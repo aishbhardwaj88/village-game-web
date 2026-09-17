@@ -106,6 +106,54 @@ async function main() {
       console.log(`Captured ${preset.name} -> ${shotPath}`);
     }
 
+    // Vehicle kitbashes (queue items 1-4) — close side/rear views, not otherwise
+    // framed by the 3 generic presets above. camRig.target defaults to the player
+    // (see main.js) and only ever switches to a vehicle on mount, which these shots
+    // never do — so it's pointed at the vehicle's own group directly here, and the
+    // player is hidden entirely rather than parked somewhere out of frame (an earlier
+    // version left camRig.target on the player and teleported the player near the
+    // vehicle instead, which put the player capsule dead centre of every one of these
+    // shots, hiding the vehicle behind it — see docs/parked.md).
+    async function framedOn(kind, distance, yaw = 0, pitch = -0.05) {
+      await page.evaluate(
+        ({ distance, yaw, pitch, kind }) => {
+          const d = window.__dopahar;
+          d.player.visible = false;
+          d.camRig.target = d.vehicles.find((v) => v.preset.kind === kind).group;
+          d.camRig.yaw = yaw;
+          d.camRig.pitch = pitch;
+          d.camRig.distance = distance;
+          d.camRig.update(10);
+        },
+        { distance, yaw, pitch, kind }
+      );
+      await page.waitForTimeout(200);
+    }
+
+    await framedOn('tractor', 6.5, 0.55, -0.1);
+    await page.screenshot({ path: resolve(shotsDir, 'vehicle_tractor_trolley_side.png') });
+    console.log(`Captured vehicle_tractor_trolley_side -> ${resolve(shotsDir, 'vehicle_tractor_trolley_side.png')}`);
+
+    await framedOn('tractor', 5, -0.35, -0.05);
+    await page.screenshot({ path: resolve(shotsDir, 'vehicle_tractor_front.png') });
+    console.log(`Captured vehicle_tractor_front -> ${resolve(shotsDir, 'vehicle_tractor_front.png')}`);
+
+    await framedOn('cart', 5.5, 0.55, -0.1);
+    await page.screenshot({ path: resolve(shotsDir, 'vehicle_cart_side.png') });
+    console.log(`Captured vehicle_cart_side -> ${resolve(shotsDir, 'vehicle_cart_side.png')}`);
+
+    await framedOn('bike', 3.6, 5.3, -0.25);
+    await page.screenshot({ path: resolve(shotsDir, 'vehicle_bike_side.png') });
+    console.log(`Captured vehicle_bike_side -> ${resolve(shotsDir, 'vehicle_bike_side.png')}`);
+
+    // Restore the default target/visibility the shots below (waypoint, feature shots)
+    // expect — they orbit the player, who has to actually be visible and positioned.
+    await page.evaluate(() => {
+      const d = window.__dopahar;
+      d.player.visible = true;
+      d.camRig.target = d.player;
+    });
+
     // Waypoint (item 4): the glow at the target when it's in view, and the edge arrow
     // when it isn't — captured before the errand-flow shots below change quest.step.
     await page.evaluate(() => {
@@ -341,7 +389,9 @@ async function main() {
       if (vehicles) {
         for (const v of vehicles) {
           checkWholeObject(v.group, v.group.name);
-          if (v.trolley) checkWholeObject(v.trolley, `${v.group.name}/trolley`);
+          // v.trolley is a Trolley class instance (queue item 2 — a separate,
+          // attach/detachable object), not itself a THREE.Object3D — check its .group.
+          if (v.trolley) checkWholeObject(v.trolley.group, `${v.group.name}/trolley`);
         }
       }
       checkWholeObject(player, 'player');
