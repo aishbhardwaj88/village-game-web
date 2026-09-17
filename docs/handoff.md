@@ -5,6 +5,22 @@ can resume without re-reading the whole session. Newest entry at the top.
 
 ---
 
+**2026-09-17, item 6 (texture format) + a bug fix, from a second concurrent session:**
+This was a separate background job running alongside the one below — see
+`docs/parked.md`'s "Two background sessions on this repo at once" entry for the full
+story. Fixed a real bug in `main`'s `tools/screenshot.js` (vehicle framing shots showed
+the player capsule, not the vehicle — branch `screenshot-camera-fix`, commit `4abd9d9`).
+Did item 6 as a texture-format swap only, not deferred loading — JPG→WebP on all 8
+texture sets, 8.34MB→5.22MB total (branch `item6-webp-textures`, commit `ecd9b65`,
+stacked on the fix above). **Neither branch is merged into `main` yet** — this session
+can't push (denied) or safely touch the shared checkout while the other session may
+still be active; both are fast-forward-clean from `main` as of `803284c` and ready for
+`git merge item6-webp-textures` whenever a session with normal access is free. Items 1-6
+are otherwise complete per the entry below. Next: item 7 — exact scope unknown to this
+session (no access to the original 13-item list beyond what's referenced here).
+
+---
+
 **2026-09-17, after queue items 4-5:** Item 4 (vehicle feel) verified numerically +
 visually, no code changes needed (physics was already tuned during items 1-3). Item 5
 (mobile perf: pixel ratio/shadow map/bloom/grain) done, committed (f0a2f41). Next: item
