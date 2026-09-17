@@ -107,45 +107,52 @@ async function main() {
     }
 
     // Vehicle kitbashes (queue items 1-4) — close side/rear views, not otherwise
-    // framed by the 3 generic presets above. Player placed a few metres SOUTH of the
-    // vehicle (larger Z), camera yaw=0 (camera further south, looking north) — the
-    // same proven framing pattern as the Maa/halwai interaction shots earlier.
-    // Player placed south of the target (larger Z) with a sideways X nudge — camera
-    // yaw=0 (further south, looking north) — same proven framing as the Maa/halwai
-    // shots earlier. The sideways nudge keeps the player capsule from sitting exactly
-    // between the camera and the target (which hid Maa completely the first time
-    // this pattern was tried, earlier in this session).
-    async function framedOn(kind, sideways, southOf, distance, yaw = 0, pitch = -0.05) {
+    // framed by the 3 generic presets above. camRig.target defaults to the player
+    // (see main.js) and only ever switches to a vehicle on mount, which these shots
+    // never do — so it's pointed at the vehicle's own group directly here, and the
+    // player is hidden entirely rather than parked somewhere out of frame (an earlier
+    // version left camRig.target on the player and teleported the player near the
+    // vehicle instead, which put the player capsule dead centre of every one of these
+    // shots, hiding the vehicle behind it — see docs/parked.md).
+    async function framedOn(kind, distance, yaw = 0, pitch = -0.05) {
       await page.evaluate(
-        ({ sideways, southOf, distance, yaw, pitch, kind }) => {
+        ({ distance, yaw, pitch, kind }) => {
           const d = window.__dopahar;
-          const target = d.vehicles.find((v) => v.preset.kind === kind).group.position;
-          d.teleportPlayer(target.x + sideways, target.z + southOf);
+          d.player.visible = false;
+          d.camRig.target = d.vehicles.find((v) => v.preset.kind === kind).group;
           d.camRig.yaw = yaw;
           d.camRig.pitch = pitch;
           d.camRig.distance = distance;
           d.camRig.update(10);
         },
-        { sideways, southOf, distance, yaw, pitch, kind }
+        { distance, yaw, pitch, kind }
       );
       await page.waitForTimeout(200);
     }
 
-    await framedOn('tractor', 3.5, 5, 9);
+    await framedOn('tractor', 6.5, 0.55, -0.1);
     await page.screenshot({ path: resolve(shotsDir, 'vehicle_tractor_trolley_side.png') });
     console.log(`Captured vehicle_tractor_trolley_side -> ${resolve(shotsDir, 'vehicle_tractor_trolley_side.png')}`);
 
-    await framedOn('tractor', 2.5, -4, 4.5, Math.PI);
+    await framedOn('tractor', 5, -0.35, -0.05);
     await page.screenshot({ path: resolve(shotsDir, 'vehicle_tractor_front.png') });
     console.log(`Captured vehicle_tractor_front -> ${resolve(shotsDir, 'vehicle_tractor_front.png')}`);
 
-    await framedOn('cart', 3, 4.5, 6.5);
+    await framedOn('cart', 5.5, 0.55, -0.1);
     await page.screenshot({ path: resolve(shotsDir, 'vehicle_cart_side.png') });
     console.log(`Captured vehicle_cart_side -> ${resolve(shotsDir, 'vehicle_cart_side.png')}`);
 
-    await framedOn('bike', 1.8, 2.5, 3.2);
+    await framedOn('bike', 3.6, 5.3, -0.25);
     await page.screenshot({ path: resolve(shotsDir, 'vehicle_bike_side.png') });
     console.log(`Captured vehicle_bike_side -> ${resolve(shotsDir, 'vehicle_bike_side.png')}`);
+
+    // Restore the default target/visibility the shots below (waypoint, feature shots)
+    // expect — they orbit the player, who has to actually be visible and positioned.
+    await page.evaluate(() => {
+      const d = window.__dopahar;
+      d.player.visible = true;
+      d.camRig.target = d.player;
+    });
 
     // Waypoint (item 4): the glow at the target when it's in view, and the edge arrow
     // when it isn't — captured before the errand-flow shots below change quest.step.
