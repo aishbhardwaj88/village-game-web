@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 28 Nov (scheduled run 33). No code change (A5 exception: one log line).
+Last updated: 28 Nov (scheduled run 34). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
+- Run 34: CI green on 8cb8381 (run 1500), 0 new commits, NEEDS_YOU unchanged. Nothing newly unblocked.
 - Run 33: CI green on ec5cfdd (run 1499), 0 new commits, NEEDS_YOU unchanged. 32 runs flat today. Nothing newly unblocked.
 - Run 32: CI green on 20f10a7 (run 1498), 0 new commits, NEEDS_YOU unchanged, temple/sabzi/load items already settled run 25.
 - Run 31: CI green (run 1497), 0 new commits, NEEDS_YOU unchanged since 25 Nov.
