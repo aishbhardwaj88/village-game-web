@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 28 Nov (scheduled run 28). No code change (A5 exception: one log line).
+Last updated: 28 Nov (scheduled run 29). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
+- Run 29: CI green on d2406d1 (run 1495). Places match map 46/0, missions 399/0/3. Nothing new unblocked.
 - Run 28 (28 Nov): CI green on 50299c1 (run 1494). No new commits from other
   workers since run 27. NEEDS_YOU.md still unanswered since 25 Nov. Did not
   re-derive LOOKS LIST/BACKLOG (27+ flat runs today, A6/no-repeat-audit rule).
