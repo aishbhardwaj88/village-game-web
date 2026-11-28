@@ -999,3 +999,18 @@
   shopsPlace.js, is out of this loop's scope (shops worker's file). Not
   reattempted. No new NEEDS_YOU answers since 25 Nov. Per A6/project rule, did
   not re-derive the rest of LOOKS LIST/BACKLOG (25+ identical flat runs today).
+- 28 Nov (scheduled run 30): no code change. CI confirmed green on 2082135 (run
+  1496) via Actions API; no new commits from other workers since run 29.
+  NEEDS_YOU.md still unanswered since 25 Nov (same open list). Retested the CC0
+  proxy (polyhaven.com/api.polyhaven.com/ambientcg.com): still 403, confirmed
+  again. `public/assets` is now 187MB total (was 106MB when last logged in
+  NEEDS_YOU) - checked the breakdown: the growth is almost entirely character
+  .glb files (parlour_didi, dada, maa, pitaji, sarpanch... 7-9MB each), which
+  are another worker's queue and out of this loop's scope (CLAUDE.md: not in
+  scope until she says so herself). The real size-budget check (world-
+  validator.js check 8b, <=56MB) is Tier-2/browser-only and still can't run in
+  this container, so this loop can't gate on it directly; not a new finding,
+  already flagged to her, not re-logged again to avoid duplicate NEEDS_YOU
+  noise. All ACTIVE BACKLOG items remain blocked the same way (her-call/real-
+  browser/CC0-403/out-of-scope/no-reworked-place). 29+ runs flat today; next
+  real driver is an answer from her.

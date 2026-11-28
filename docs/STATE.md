@@ -1,18 +1,15 @@
 # State - rewritten every run, max 40 lines
-Last updated: 28 Nov (scheduled run 29). No code change (A5 exception: one log line).
+Last updated: 28 Nov (scheduled run 30). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 29: CI green on d2406d1 (run 1495). Places match map 46/0, missions 399/0/3. Nothing new unblocked.
-- Run 28 (28 Nov): CI green on 50299c1 (run 1494). No new commits from other
-  workers since run 27. NEEDS_YOU.md still unanswered since 25 Nov. Did not
-  re-derive LOOKS LIST/BACKLOG (27+ flat runs today, A6/no-repeat-audit rule).
-- Run 27: CI green on f83c22f (run 1493). List items unchanged.
-- Run 26: CI green on b2aee62 (run 1492). landLayout.js loadLandMap() item
-  re-checked fresh: still blocked - own comment documents a real regression
-  risk (mapData.json switch sank 3 house-batch meshes before), only real
-  consumer shopsPlace.js is the shops worker's file (out of scope).
-- Run 25: temple+sabzi AS_DRAWN, load before Play 4.23 MB, missions 399/0/3.
-- Runs 20-24: all CI green, flat no-op (list settled, BACKLOG blocked same).
+- Run 30: CI green on 2082135 (run 1496). CC0 proxy retested: still 403.
+  public/assets now 187MB (was 106MB last logged) - growth is characters
+  (another worker's scope), not this loop's doing; size-budget check (8b,
+  <=56MB) is Tier-2/browser-only, can't run here. Nothing new unblocked.
+- Run 29: CI green on d2406d1 (run 1495). Places match map 46/0, missions 399/0/3.
+- Run 26-28: CI green each, landLayout.js re-checked still blocked (shopsPlace.js
+  out of scope), list items unchanged.
+- Runs 20-25: all CI green, flat no-op (list settled, BACKLOG blocked same).
 - NEEDS_YOU.md: still all open, oldest since 25 Nov, nothing answered this run.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
@@ -38,5 +35,6 @@ LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new 
 - `tools/load-time-test.mjs MARKS=1` + a one-off Playwright screenshot work here
   (full chrome, SwiftShader). `npm run build`'s browser steps are flakier.
 - reference-from-unity/ not present; use docs/layout/approved-map-2026-11-25.json.
-- CC0 proxy (polyhaven/ambientcg) still 403 as of 28 Nov (tested run 2, not
-  retested since per "don't retest same day").
+- CC0 proxy (polyhaven/ambientcg) still 403 as of 28 Nov (retested run 30).
+- public/assets is 187MB (characters, another worker's scope) vs the 56MB
+  code-asset cap; size-budget check (8b) needs a real browser, can't gate here.
