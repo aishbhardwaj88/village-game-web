@@ -1,14 +1,15 @@
 # State - rewritten every run, max 40 lines
-Last updated: 28 Nov (scheduled run 27). No code change (A5 exception: one log line).
+Last updated: 28 Nov (scheduled run 28). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 27 (28 Nov): CI green on f83c22f (run 1493). No code change; list items unchanged (temple/sabzi AS_DRAWN, load 4.23 MB, rest blocked per run 26).
-- Run 26 (28 Nov): CI green on b2aee62 (run 1492). missions-check unchanged
-  (399/0/3). Re-checked landLayout.js's loadLandMap() item fresh: still blocked
-  - its own comment documents a real regression risk (switching to mapData.json
-  sank 3 house-batch meshes), and the only consumer worth switching,
-  shopsPlace.js, is the shops worker's file (out of scope). Not reattempted. Did
-  not re-derive LOOKS LIST/BACKLOG (25+ flat runs today, A6/no-repeat-audit rule).
+- Run 28 (28 Nov): CI green on 50299c1 (run 1494). No new commits from other
+  workers since run 27. NEEDS_YOU.md still unanswered since 25 Nov. Did not
+  re-derive LOOKS LIST/BACKLOG (27+ flat runs today, A6/no-repeat-audit rule).
+- Run 27: CI green on f83c22f (run 1493). List items unchanged.
+- Run 26: CI green on b2aee62 (run 1492). landLayout.js loadLandMap() item
+  re-checked fresh: still blocked - own comment documents a real regression
+  risk (mapData.json switch sank 3 house-batch meshes before), only real
+  consumer shopsPlace.js is the shops worker's file (out of scope).
 - Run 25: temple+sabzi AS_DRAWN, load before Play 4.23 MB, missions 399/0/3.
 - Runs 20-24: all CI green, flat no-op (list settled, BACKLOG blocked same).
 - NEEDS_YOU.md: still all open, oldest since 25 Nov, nothing answered this run.

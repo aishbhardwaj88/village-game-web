@@ -1,5 +1,14 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
 # Entries older than 3 days live in docs/archive/handoff-history.md (moved 24 Nov to handoff-pre-22nov.md, moved 26 Nov: the 22 Nov block, moved 28 Nov: the Nov 7-24 block, file had grown to 2403 lines/37 stale entries).
+# 28 Nov scheduled run (28): no code change
+- CI confirmed green on 50299c1 (run 1494) via Actions API. No new commits from other
+  workers since run 27 (origin/main == last run's HEAD). NEEDS_YOU.md still unanswered
+  since 25 Nov (119 lines, same open items). Per A6/efficiency rule (no repeat audits,
+  measure first), did not re-derive LOOKS LIST/BACKLOG again - 27+ identical flat runs
+  today. LOOKS LIST items 1/3/4/5/6 done, item 2 not reproducible, item 7 partly done,
+  all already surfaced in NEEDS_YOU; all 7 ACTIVE BACKLOG items genuinely blocked, same
+  reasons as every run today (her-call/real-browser/CC0-403/out-of-scope). Next real
+  driver is an answer from her, not another pass of this loop.
 # 28 Nov scheduled run (20): docs-only, real housekeeping (A5 exception)
 - CI confirmed green on d2921f6 (run 1486) before starting. handoff.md had drifted to 2403
   lines / entries back to 7 Nov despite the A3/A4 rule (archive anything older than 3 days) -
