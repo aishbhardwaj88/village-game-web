@@ -982,3 +982,11 @@
   identical result each time. Project remains feature-complete against
   GAME_COMPLETE.md, every open BACKLOG item genuinely blocked (her-call/real-
   browser/CC0-403/out-of-scope). Next real driver is an answer from her.
+- 28 Nov (scheduled run 26): CI green on b2aee62 (run 1492); missions 399/0/3
+  unchanged. Re-checked landLayout.js's loadLandMap() dup-download item by
+  reading the file fresh (not a prior summary): still correctly blocked - its
+  own comment documents a real regression (switching to mapData.json's objects
+  sank 3 house-batch meshes before), and the only consumer worth switching,
+  shopsPlace.js, is out of this loop's scope (shops worker's file). Not
+  reattempted. No new NEEDS_YOU answers since 25 Nov. Per A6/project rule, did
+  not re-derive the rest of LOOKS LIST/BACKLOG (25+ identical flat runs today).
