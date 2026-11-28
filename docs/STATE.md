@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 28 Nov (scheduled run 26). No code change (A5 exception: one log line).
+Last updated: 28 Nov (scheduled run 27). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
+- Run 27 (28 Nov): CI green on f83c22f (run 1493). No code change; list items unchanged (temple/sabzi AS_DRAWN, load 4.23 MB, rest blocked per run 26).
 - Run 26 (28 Nov): CI green on b2aee62 (run 1492). missions-check unchanged
   (399/0/3). Re-checked landLayout.js's loadLandMap() item fresh: still blocked
   - its own comment documents a real regression risk (switching to mapData.json
