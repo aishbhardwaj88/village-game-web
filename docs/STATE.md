@@ -1,18 +1,13 @@
 # State - rewritten every run, max 40 lines
-Last updated: 28 Nov (scheduled run 32). No code change (A5 exception: one log line).
+Last updated: 28 Nov (scheduled run 33). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 32: CI green on 20f10a7 (run 1498), 0 new commits, NEEDS_YOU unchanged, temple/sabzi/load items already settled run 25. Nothing newly unblocked.
-- Run 31: fetched origin/main, 0 new commits from other workers since run 30 (still
-  1b7158f). CI confirmed green (run 1497, success) via Actions API. NEEDS_YOU.md
-  unanswered since 25 Nov, same open list. Per A6/project rule (no repeat audits,
-  measure first then propose), did not re-run the CC0-proxy retest or re-derive
-  LOOKS LIST/BACKLOG again this run - both just re-confirmed last run with no input
-  since. Nothing new unblocked.
+- Run 33: CI green on ec5cfdd (run 1499), 0 new commits, NEEDS_YOU unchanged. 32 runs flat today. Nothing newly unblocked.
+- Run 32: CI green on 20f10a7 (run 1498), 0 new commits, NEEDS_YOU unchanged, temple/sabzi/load items already settled run 25.
+- Run 31: CI green (run 1497), 0 new commits, NEEDS_YOU unchanged since 25 Nov.
 - Run 30: CI green on 2082135 (run 1496). CC0 proxy retested: still 403.
-  public/assets now 187MB (was 106MB last logged) - growth is characters
-  (another worker's scope), not this loop's doing; size-budget check (8b,
-  <=56MB) is Tier-2/browser-only, can't run here. Nothing new unblocked.
+  public/assets 187MB (characters, another worker's scope); size-budget check
+  (8b, <=56MB) is Tier-2/browser-only, can't run here.
 - Run 29: CI green on d2406d1 (run 1495). Places match map 46/0, missions 399/0/3.
 - Runs 20-28: all CI green, flat no-op (list settled, BACKLOG blocked same).
 ## Current state
