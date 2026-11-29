@@ -1159,3 +1159,12 @@
   way (real-browser/CC0-proxy/her-OK/other-worker-scope, A6 no re-audit). No
   new notification (situation unchanged since run 61's flag; silence correct
   per notification guidance). No code change.
+- 29 Nov (scheduled run 64): CI green on 93497ef (run 1530). HEAD==origin/main,
+  0 new commits since run 63 (confirmed force-fetch, no drift). NEEDS_YOU tail
+  re-checked, still no new ANSWERED lines past 25 Nov. CC0 proxy retested:
+  polyhaven/ambientcg still connect_rejected 403. Noted: actual firing cadence
+  is ~25-30 min, not hourly (run 61->62->63->64 gaps 26/32/32 min) - the loop
+  is burning a full session every ~half hour for a no-op; this compounds the
+  token-minimization conflict already flagged run 61. Not re-pinging her
+  (same substance as run 61's flag, no new answer yet) but logging the
+  cadence fact here for whoever reviews the trigger config. No code change.
