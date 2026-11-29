@@ -1205,3 +1205,10 @@
   per A6). No new stuck-loop notification (same substance as run 61's flag,
   nothing new to report). No code change.
 - 29 Nov (scheduled run 75): CI green on 4b17fb4 (run 1541); list items settled (temple/sabzi AS_DRAWN, no stale coords, 10.7 MB pre-Play and land layers her call); missions-check 399/0/3. No code change, no agents.
+- 29 Nov (scheduled run 76): HEAD==origin/main at 8a63b1c, repo clean. NEEDS_YOU
+  tail + BACKLOG [ACTIVE] re-grepped (not full read): still 66 "status: open",
+  last ANSWERED 25 Nov, every active item gated same as runs 61-75
+  (real-browser needs, her taste verdict, CC0 proxy, shops-worker scope for
+  landLayout.js). Skipped CI API call and CC0 retest - no new commit to
+  verify, checked same day already (A6, project order: no repeat audits).
+  Nothing unblocked. No agents used. No code change.
