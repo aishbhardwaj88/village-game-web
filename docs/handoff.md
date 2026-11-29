@@ -1054,3 +1054,10 @@
   browser/CC0/out-of-scope, none newly unblocked. Did not re-derive LOOKS
   LIST/BACKLOG beyond this check, per A6. 38 flat runs before this one. Next
   real driver is an answer from her.
+- 29 Nov (scheduled run 41): no code change. CI confirmed green on 1dc671b (run
+  1507) via Actions API. HEAD == origin/main, 0 new commits from other workers
+  since run 40. NEEDS_YOU.md still unanswered since 25 Nov (same ~30 open
+  items). CC0 proxy retested (polyhaven.com, ambientcg.com both connect_rejected
+  403), unchanged. ACTIVE BACKLOG unchanged, all gated on her/real-browser/CC0/
+  out-of-scope. Per A6, did not re-derive LOOKS LIST again (40 flat runs
+  before this one). Next real driver is an answer from her.
