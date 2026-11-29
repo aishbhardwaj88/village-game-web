@@ -1195,3 +1195,4 @@
   (~25 items) re-read: all still "status: open", none answered since 25 Nov.
   BACKLOG [ACTIVE] items still gated (real-browser needs, her-OK, CC0 proxy).
   Nothing unblocked. No agents used. No code change.
+- 29 Nov (scheduled list run 73): CI green on 6d1da85; temple/sabzi AS_DRAWN, no stale moved-place coords, 10.7 MB pre-Play and land layers her call; missions-check 399/0/3. No code change, no agents.
