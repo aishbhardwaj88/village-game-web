@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 47). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 48). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
 - Run 47: CI green on c33ed24 (run 1513). Fresh checkout's detached HEAD was shallow

@@ -1091,3 +1091,4 @@
   re-derive). CC0 proxy retested, still 403 both hosts. BACKLOG unchanged, all
   gated on her/real-browser/CC0/out-of-scope. NEEDS_YOU still unanswered since
   25 Nov. No code change.
+- 29 Nov (scheduled run 48): CI green on 056b786 (run 1514); list items settled (temple/sabzi AS_DRAWN, no stale coords, pre-Play and land layers her call); missions-check 399/0/3. No code change.
