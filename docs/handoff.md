@@ -1184,3 +1184,4 @@
   origin/main`. NEEDS_YOU/BACKLOG re-read: no new ANSWERED lines past 25 Nov.
   CC0 proxy retested: still 403. All [ACTIVE] items still gated. No agents
   used. No code change.
+- 29 Nov (scheduled run 69): CI green on 24f1d43 (run 1535); list items settled (temple/sabzi AS_DRAWN, no stale coords, pre-Play 10.7 MB and land layers her call); missions-check 399/0/3. No code change.

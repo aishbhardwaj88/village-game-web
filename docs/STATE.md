@@ -1,8 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 68). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 69). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 68: CI green on 47df44f (run 1534), no new commits, nothing unblocked.
+- Run 69: CI green on 24f1d43 (run 1535), missions 399/0/3, list items unchanged (temple/sabzi AS_DRAWN, no stale coords, 10.7 MB and land layers her call). Run 68: CI green on 47df44f (run 1534), no new commits, nothing unblocked.
   Local main ref was stale (shallow-clone cache) and looked 67 commits
   diverged from origin until a fresh fetch proved HEAD==origin/main all
   along - no real divergence, fixed with checkout -B main origin/main.
