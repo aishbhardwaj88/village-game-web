@@ -1,13 +1,13 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 60). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 61). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 59: CI green on 08cef26 (run 1525), no new commits, nothing unblocked.
-  NEEDS_YOU tail re-read in full: still all "status: open" past 25 Nov,
-  unanswered 6 days now. No BACKLOG item newly unblocked.
-- No new push sent this run (situation unchanged since run 20's push; silence
-  is correct per notification guidance when nothing new has happened).
-- Runs 20-58: same flat result each time. Detail in docs/handoff.md per-run.
+- Run 61: CI green on 906b4bf (run 1527), no new commits, nothing unblocked.
+  NEEDS_YOU tail re-read in full: all "status: open" past 25 Nov, 6+ days.
+- Sent a push notification this run (first in this flat stretch): 40+ runs
+  since run 20, zero code change, everything gated on her review - loop is
+  pure cost until she clears NEEDS_YOU or says to slow it. One-time flag.
+- Runs 20-61: same flat result each time. Detail in docs/handoff.md per-run.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
 - LOOKS LIST (24 Nov playtest, items 1-7) done/settled/parked - confirmed runs
