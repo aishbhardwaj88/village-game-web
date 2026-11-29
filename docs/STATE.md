@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 35). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 36). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
+- Run 36: CI green on 824c41a (run 1502), 0 new commits, NEEDS_YOU unchanged, missions 399/0/3 (npm ci first). List items settled run 25, nothing newly unblocked.
 - Run 35: CI green on 0b0bcd7 (run 1501), 0 new commits, NEEDS_YOU unchanged. Nothing newly unblocked.
 - Run 34: CI green on 8cb8381 (run 1500), 0 new commits, NEEDS_YOU unchanged.
 - Run 33: CI green on ec5cfdd (run 1499), 0 new commits, NEEDS_YOU unchanged. 32 runs flat today.
