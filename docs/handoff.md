@@ -1131,3 +1131,9 @@
   Nov (5 days, ~15-18 items). All [ACTIVE] BACKLOG items still gated on
   real-browser/CC0-proxy/her-OK/other-worker-scope (A6, no re-audit). No code
   change.
+- 29 Nov (scheduled run 57): CI green on d8e538f (run 1523). HEAD==origin/main,
+  0 new commits since run 56. Re-tested CC0 proxy: still 403 CONNECT tunnel
+  failed, unchanged. NEEDS_YOU still unanswered since 25 Nov. All [ACTIVE]
+  BACKLOG items re-checked against full list text, still gated the same way
+  (A6, no re-audit). No code change, no new push needed (silence correct per
+  notification guidance).

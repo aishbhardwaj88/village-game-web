@@ -1,14 +1,14 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 56). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 57). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 56: CI green on 03950f0 (run 1522). HEAD==origin/main, 0 new commits
-  since run 55. Re-tested CC0 proxy (polyhaven.com, ambientcg.com): still 403
+- Run 57: CI green on d8e538f (run 1523). HEAD==origin/main, 0 new commits
+  since run 56. Re-tested CC0 proxy (polyhaven.com, ambientcg.com): still 403
   CONNECT tunnel failed, no change. NEEDS_YOU tail still all "status: open",
   unanswered since 25 Nov (5 days). No BACKLOG item newly unblocked.
 - No new push sent this run (situation unchanged since run 20's push; silence
   is correct per notification guidance when nothing new has happened).
-- Runs 20-56: same flat result each time. Detail in docs/handoff.md per-run.
+- Runs 20-57: same flat result each time. Detail in docs/handoff.md per-run.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
 - LOOKS LIST (24 Nov playtest, items 1-7) done/settled/parked - confirmed runs
