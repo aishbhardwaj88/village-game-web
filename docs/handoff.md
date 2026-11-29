@@ -1099,3 +1099,11 @@
   unchanged, all gated on her/real-browser/CC0/out-of-scope. Per A6, did not
   re-derive LOOKS LIST again. No code change.
 - 29 Nov (scheduled run 50): CI green on c0215be (run 1516); list items settled (temple/sabzi AS_DRAWN, no stale coords, pre-Play and land layers her call); missions-check 399/0/3. No code change.
+- 29 Nov (scheduled run 51): CI green on e894b0c (run 1517). HEAD==origin/main,
+  0 new commits from other workers since run 50. Checked the one BACKLOG item
+  with any live thread (landLayout.js loadLandMap dup-download): its own code
+  comment + BACKLOG text already confirm the remaining fix needs shopsPlace.js
+  (shops worker's file, out of scope here) or her OK to cross scope - nothing
+  new to do on it. No other item unblocked. NEEDS_YOU still unanswered since 25
+  Nov. Per A6, did not re-derive LOOKS LIST/BACKLOG beyond that one check. No
+  code change.
