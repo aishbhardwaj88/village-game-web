@@ -1124,3 +1124,10 @@
   code change.
 
 **29 Nov (scheduled run 54, no code change):** CI green on b6f527d (run 1520). Temple already faces -z (placeMoves ry -92 deg, model gate west, AS_DRAWN), sabzi AS_DRAWN: the 152 deg item is stale. Pre-Play 10.7 MB and land layers remain her call. missions-check 399/0/3.
+
+- 29 Nov (scheduled run 56): CI green on 03950f0 (run 1522). HEAD==origin/main,
+  0 new commits since run 55. Re-tested CC0 proxy (polyhaven.com, ambientcg.com):
+  still 403 CONNECT tunnel failed, unchanged. NEEDS_YOU tail unanswered since 25
+  Nov (5 days, ~15-18 items). All [ACTIVE] BACKLOG items still gated on
+  real-browser/CC0-proxy/her-OK/other-worker-scope (A6, no re-audit). No code
+  change.
