@@ -1,15 +1,14 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 64). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 66). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 64: CI green on 93497ef (run 1530), no new commits, nothing unblocked.
-  NEEDS_YOU tail re-read, all "status: open" past 25 Nov (now 10+ days back).
-- No new notification: run 61 already flagged the stuck loop once: 40+ runs
+- Run 66: CI green on 26c241c (run 1532), no new commits, nothing unblocked.
+  NEEDS_YOU tail re-read, all "status: open" past 25 Nov (now 11+ days back).
+- No new notification: run 61 already flagged the stuck loop once: 45+ runs
   since run 20 with zero code change, everything gated on her review. Nothing
   changed since, so staying silent (same substance, no repeat push).
-- New fact: cadence is actually ~25-32 min/run not hourly (Actions API
-  timestamps) - "40+ runs" is ~20-25 hrs, logged in handoff.md for whoever
-  reviews the trigger config. Runs 20-64: same flat result each time.
+- Cadence is ~25-32 min/run not hourly (logged run 64). Runs 20-66: same flat
+  result every time - don't re-derive this, just carry it forward.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
 - LOOKS LIST (24 Nov playtest, items 1-7) done/settled/parked - confirmed runs

@@ -1169,3 +1169,10 @@
   (same substance as run 61's flag, no new answer yet) but logging the
   cadence fact here for whoever reviews the trigger config. No code change.
 - 29 Nov (scheduled run 65): CI green on 0fe9295 (run 1531); list items settled (temple/sabzi AS_DRAWN, no stale coords, pre-Play 10.7 MB and land layers her call); missions-check 399/0/3. No code change.
+- 29 Nov (scheduled run 66): CI green on 26c241c (run 1532). HEAD==origin/main,
+  0 new commits since run 65. NEEDS_YOU tail re-read, no new ANSWERED lines
+  past 25 Nov (11+ days). All [ACTIVE] BACKLOG items still gated the same way
+  (real-browser/CC0-proxy/her-OK/other-worker-scope); skipped CC0 proxy
+  retest (checked run 64, no re-audit per A6/token-minimization). Staying
+  silent on the stuck-loop flag (same substance as run 61, nothing new since).
+  No code change.
