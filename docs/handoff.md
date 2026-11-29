@@ -1218,3 +1218,5 @@
   same as runs 61-76 (real-browser needs, her taste verdict, CC0 proxy 403,
   shops-worker scope for landLayout.js). Nothing unblocked. No agents used.
   No code change.
+- 29 Nov (scheduled run 78): HEAD==origin/main at f358b20, CI green (Pages run 1544).
+  NEEDS_YOU: last her-answer still 25 Nov. All list items gated as runs 61-77. No agents. No code change.
