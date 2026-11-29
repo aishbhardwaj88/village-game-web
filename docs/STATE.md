@@ -1,8 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 43). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 44). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 43: CI green on 7a655ce (run 1509), HEAD==origin/main (0 new commits).
+- Run 44: CI green on e0ade8f (run 1510), HEAD==origin/main, missions 399/0/3. Temple/sabzi AS_DRAWN, pre-Play 10.7 MB and land layers her call. Nothing newly unblocked.
   CC0 proxy retested, still blocked (403). NEEDS_YOU unanswered since 25 Nov.
   Nothing newly unblocked; per A6 did not re-derive LOOKS LIST/BACKLOG again.
 - Runs 20-42: same flat result each time. Detail in docs/handoff.md per-run.
