@@ -1204,3 +1204,4 @@
   for landLayout.js). Skipped CC0 proxy retest (checked run 72, no re-audit
   per A6). No new stuck-loop notification (same substance as run 61's flag,
   nothing new to report). No code change.
+- 29 Nov (scheduled run 75): CI green on 4b17fb4 (run 1541); list items settled (temple/sabzi AS_DRAWN, no stale coords, 10.7 MB pre-Play and land layers her call); missions-check 399/0/3. No code change, no agents.
