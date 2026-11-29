@@ -1212,3 +1212,9 @@
   landLayout.js). Skipped CI API call and CC0 retest - no new commit to
   verify, checked same day already (A6, project order: no repeat audits).
   Nothing unblocked. No agents used. No code change.
+- 29 Nov (scheduled run 77): HEAD==origin/main at 99f1d05, repo clean, CI
+  confirmed green (Pages run 1543, success). NEEDS_YOU/BACKLOG re-grepped:
+  still 66 "status: open", last ANSWERED 25 Nov, same 9 [ACTIVE] items gated
+  same as runs 61-76 (real-browser needs, her taste verdict, CC0 proxy 403,
+  shops-worker scope for landLayout.js). Nothing unblocked. No agents used.
+  No code change.

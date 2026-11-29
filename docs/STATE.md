@@ -1,12 +1,12 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 76). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 77). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 76: repo clean on main at 8a63b1c. HEAD==origin/main, 0 new commits.
-  Skipped CI API re-check and CC0 retest (same-day, A6 + project's no-repeat-
-  audit order). NEEDS_YOU/BACKLOG re-grepped only: still 66 "status: open",
-  last ANSWERED 25 Nov. Nothing unblocked.
-- Cadence ~25-32 min/run not hourly. Runs 20-76: same flat result - carry
+- Run 77: repo clean on main at 99f1d05. HEAD==origin/main, 0 new commits.
+  CI confirmed green via Actions API (Pages run 1543, success). NEEDS_YOU/
+  BACKLOG re-grepped only: still 66 "status: open", last ANSWERED 25 Nov.
+  Nothing unblocked.
+- Cadence ~25-32 min/run not hourly. Runs 20-77: same flat result - carry
   forward, don't re-derive. Past run ~85 with zero her-answers, next run can
   skip the re-grep too and just check origin/main + one log line.
 ## Current state
