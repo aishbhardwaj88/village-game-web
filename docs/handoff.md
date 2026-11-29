@@ -1168,3 +1168,4 @@
   token-minimization conflict already flagged run 61. Not re-pinging her
   (same substance as run 61's flag, no new answer yet) but logging the
   cadence fact here for whoever reviews the trigger config. No code change.
+- 29 Nov (scheduled run 65): CI green on 0fe9295 (run 1531); list items settled (temple/sabzi AS_DRAWN, no stale coords, pre-Play 10.7 MB and land layers her call); missions-check 399/0/3. No code change.
