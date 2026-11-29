@@ -1,19 +1,14 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 52). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 53). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 51: CI green on e894b0c (run 1517). HEAD==origin/main, 0 new commits from
-  other workers since run 50. Checked the one BACKLOG item with any live thread
-  (landLayout.js dup-download): confirmed (again, from existing code comment +
-  BACKLOG text, not a fresh audit) it needs shopsPlace.js (shops worker's file)
-  or her OK - nothing left for this loop alone. No other item unblocked.
-- No new push notification this run for the Dopahar stall itself (one already
-  sent at run 20; situation unchanged in substance). Separately flagged to her
-  via push: two OTHER scheduled tasks on this account ("LOAD lane", "missions
-  lane") have had zero GitHub repo access since 27 Nov and have produced
-  nothing for 2+ days of hourly firing - that's a different, fixable problem
-  (project docs claude/load-lane-blocked-29nov.md, missions-lane-blocked-29nov.md).
-- Runs 20-51: same flat result each time. Detail in docs/handoff.md per-run.
+- Run 53: CI green on 2eb29e2 (run 1519). HEAD==origin/main, 0 new commits
+  since run 52. Re-tested CC0 proxy (polyhaven/ambientcg): still 403, no
+  change. NEEDS_YOU tail still all "status: open", unanswered since 25 Nov.
+  No BACKLOG item newly unblocked.
+- No new push sent this run (situation unchanged since run 20's push; silence
+  is correct per notification guidance when nothing new has happened).
+- Runs 20-53: same flat result each time. Detail in docs/handoff.md per-run.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
 - LOOKS LIST (her 24 Nov playtest, items 1-7) is done/settled/parked - confirmed
