@@ -1,5 +1,15 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
 # Entries older than 3 days live in docs/archive/handoff-history.md (moved 24 Nov to handoff-pre-22nov.md, moved 26 Nov: the 22 Nov block, moved 28 Nov: the Nov 7-24 block, file had grown to 2403 lines/37 stale entries).
+- 29 Nov (scheduled run 35): no code change. CI confirmed green on 0b0bcd7 (run
+  1501) via Actions API. Fetched origin/main: 0 new commits from other workers
+  since run 34. NEEDS_YOU.md still unanswered since 25 Nov (same ~66-line open
+  list: chauraha building names, material board, variety sheet, free-props
+  review, map-position calls, size/fps budget, all her-call). Per A6/project
+  rule (no repeat audits, measure first then propose), did not re-derive the
+  LOOKS LIST or BACKLOG again - confirmed done/settled/parked on runs 3-34
+  already (1 wall variety, 3 haystacks, 4/5 pots+furniture, 6 cycle feel all
+  done; 2 chauraha moot since 25 Nov map; 7 settled). Next real driver is an
+  answer from her.
 # 28 Nov scheduled run (28): no code change
 - CI confirmed green on 50299c1 (run 1494) via Actions API. No new commits from other
   workers since run 27 (origin/main == last run's HEAD). NEEDS_YOU.md still unanswered
