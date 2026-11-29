@@ -1,5 +1,13 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
 # Entries older than 3 days live in docs/archive/handoff-history.md (moved 24 Nov to handoff-pre-22nov.md, moved 26 Nov: the 22 Nov block, moved 28 Nov: the Nov 7-24 block, file had grown to 2403 lines/37 stale entries).
+- 29 Nov (scheduled run 37): no code change. Fetched origin/main: 0 new commits
+  from other workers since run 36 (still 19beffc). CI confirmed green (run 1503,
+  success) via Actions API. Ran missions-check fresh (not a re-derive, a real
+  rerun): 399 PASS/0 FAIL/3 WARN, identical to run 36 (milk-stop back-lane warns
+  paused per 5a-MAP, temple_bell ambient warn by design) - no new work surfaced.
+  NEEDS_YOU.md still unanswered since 25 Nov. All ACTIVE BACKLOG items remain
+  blocked the same way (her-call/real-browser/CC0-403/out-of-scope/no-reworked-
+  place). Next real driver is an answer from her.
 - 29 Nov (scheduled run 35): no code change. CI confirmed green on 0b0bcd7 (run
   1501) via Actions API. Fetched origin/main: 0 new commits from other workers
   since run 34. NEEDS_YOU.md still unanswered since 25 Nov (same ~66-line open
