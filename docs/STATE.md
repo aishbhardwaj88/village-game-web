@@ -1,26 +1,29 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 44). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 45). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 44: CI green on e0ade8f (run 1510), HEAD==origin/main, missions 399/0/3. Temple/sabzi AS_DRAWN, pre-Play 10.7 MB and land layers her call. Nothing newly unblocked.
-  CC0 proxy retested, still blocked (403). NEEDS_YOU unanswered since 25 Nov.
-  Nothing newly unblocked; per A6 did not re-derive LOOKS LIST/BACKLOG again.
-- Runs 20-42: same flat result each time. Detail in docs/handoff.md per-run.
+- Run 45: CI green on a655c15 (run 1511), HEAD==origin/main, missions 399/0/3 (fresh
+  rerun, same 3 pre-existing WARN). CC0 proxy retested, still blocked (403 both hosts).
+  NEEDS_YOU unanswered since 25 Nov (66 open items, same list). Nothing newly
+  unblocked; per A6 did not re-derive LOOKS LIST/BACKLOG again.
+- No new push notification this run (one already sent at run 20 for the stall;
+  situation unchanged in substance, not re-pinging every run).
+- Runs 20-44: same flat result each time. Detail in docs/handoff.md per-run.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
 - LOOKS LIST (her 24 Nov playtest, items 1-7) is done/settled/parked - confirmed
-  repeatedly runs 3-40. Don't re-derive it; skip unless NEEDS_YOU gets a new
+  repeatedly runs 3-44. Don't re-derive it; skip unless NEEDS_YOU gets a new
   answer that reopens one (A6).
 - Every [ACTIVE] BACKLOG item blocked, unchanged since run 3: real-browser needs
   (lane continuity, M7 draw-calls), CC0 proxy (403), shopsPlace/her-OK (landLayout
   dedup), GATED-HER (material library freeze), no reworked place pending.
 - missions-check's 3 WARN are pre-existing (2 milk-job lane stops, 1 by-design
   temple_bell), not actionable without her/map.
-- NEEDS_YOU.md has ~30 open items needing her eye/decision/laptop-play, none
-  answered since 25 Nov. Real bottleneck, not available work.
+- NEEDS_YOU.md has 66 open items needing her eye/decision/laptop-play, none
+  answered since 25 Nov (4 days). Real bottleneck, not available work.
 ## Next 5 items
 1. Watch NEEDS_YOU for her answers (chauraha blockers, anganwadi wall, free-props,
-   material board, variety sheet, and the ~25 other open items).
+   material board, variety sheet, and the ~60 other open items).
 2. If a place gets reworked: apply texture-pipeline verify + architecture rule.
 3. Lane continuity/live NPC-path trace - try once if a real browser becomes
    available; don't loop on it meanwhile.

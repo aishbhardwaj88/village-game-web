@@ -1,5 +1,17 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
 # Entries older than 3 days live in docs/archive/handoff-history.md (moved 24 Nov to handoff-pre-22nov.md, moved 26 Nov: the 22 Nov block, moved 28 Nov: the Nov 7-24 block, file had grown to 2403 lines/37 stale entries).
+- 29 Nov (scheduled run 45): no code change. Fresh checkout was detached HEAD on
+  a655c15 == origin/main (container quirk, per STATE.md); checked out -B main
+  origin/main, npm ci (node_modules was missing). CI confirmed green on a655c15
+  (run 1511, success) via Actions API. NEEDS_YOU.md still unanswered since 25
+  Nov (66 open items, same list). CC0 proxy retested: polyhaven.com and
+  ambientcg.com both connect_rejected 403, unchanged. missions-check rerun
+  fresh (not a re-derive): 399 PASS/0 FAIL/3 WARN, same 3 pre-existing warns
+  (2 milk-stop back-lane, 1 temple_bell by-design). All ACTIVE BACKLOG items
+  unchanged (her-call/real-browser/CC0-403/out-of-scope). Per A6, did not
+  re-derive LOOKS LIST again - settled runs 3-44. No new notification (one
+  already sent run 20 for the stall; situation unchanged, not re-pinging every
+  run). Next real driver is an answer from her.
 - 29 Nov (scheduled run 37): no code change. Fetched origin/main: 0 new commits
   from other workers since run 36 (still 19beffc). CI confirmed green (run 1503,
   success) via Actions API. Ran missions-check fresh (not a re-derive, a real
