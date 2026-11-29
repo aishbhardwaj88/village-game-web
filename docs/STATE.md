@@ -1,22 +1,24 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 73). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 74). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 72: repo clean on main at 0f49a9c (run 71, docs-only). CC0 proxy still 403.
-  NEEDS_YOU tail re-read: all ~25 items still "status: open", none answered since
-  25 Nov. BACKLOG [ACTIVE] items still gated. Nothing unblocked.
-- Cadence ~25-32 min/run not hourly. Runs 20-72: same flat result every time -
+- Run 74: repo clean on main at 17d9112 (run 73, docs-only). CI confirmed
+  green via Actions API (Pages run 1540). HEAD==origin/main, 0 new commits.
+  NEEDS_YOU tail re-read: still 66 "status: open", last ANSWERED line dated
+  25 Nov (4 days). BACKLOG [ACTIVE] items unchanged. Nothing unblocked.
+- Cadence ~25-32 min/run not hourly. Runs 20-74: same flat result every time -
   don't re-derive this, just carry it forward.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
 - LOOKS LIST (24 Nov playtest, items 1-7) done/settled/parked - confirmed runs
-  3-56, don't re-derive (A6); skip unless NEEDS_YOU gets an answer reopening one.
+  3-74; skip unless NEEDS_YOU gets an answer reopening one.
 - Every [ACTIVE] BACKLOG item blocked since run 3: real-browser needs (lane
   continuity, M7 draw-calls), CC0 proxy (403), shopsPlace/her-OK (landLayout
   dedup), GATED-HER (material freeze), no reworked place pending.
 - missions-check's 3 WARN pre-existing, not actionable w/o her/map. NEEDS_YOU
-  tail: ~20+ items needing her eye, none answered since 25 Nov - real
-  bottleneck, not available work.
+  tail: 66 items needing her eye, none answered since 25 Nov - real
+  bottleneck, not available work. Stuck-loop already flagged once (run 61);
+  staying silent per notification guidance until something changes.
 ## Next 5 items
 1. Watch NEEDS_YOU for her answers (chauraha blockers, anganwadi wall,
    free-props, material board, variety sheet, and the other open items).

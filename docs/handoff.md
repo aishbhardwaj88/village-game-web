@@ -1196,3 +1196,11 @@
   BACKLOG [ACTIVE] items still gated (real-browser needs, her-OK, CC0 proxy).
   Nothing unblocked. No agents used. No code change.
 - 29 Nov (scheduled list run 73): CI green on 6d1da85; temple/sabzi AS_DRAWN, no stale moved-place coords, 10.7 MB pre-Play and land layers her call; missions-check 399/0/3. No code change, no agents.
+- 29 Nov (scheduled run 74): CI confirmed green via Actions API on 17d9112
+  (Pages run 1540, success). HEAD==origin/main, 0 new commits since run 73.
+  NEEDS_YOU re-checked (grep, not full read): still 66 "status: open", last
+  ANSWERED line dated 25 Nov - nothing new. BACKLOG [ACTIVE] items unchanged,
+  all still gated (real-browser needs, her-OK, CC0 proxy, shops-worker scope
+  for landLayout.js). Skipped CC0 proxy retest (checked run 72, no re-audit
+  per A6). No new stuck-loop notification (same substance as run 61's flag,
+  nothing new to report). No code change.
