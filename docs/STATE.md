@@ -1,13 +1,14 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 61). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 63). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 61: CI green on 906b4bf (run 1527), no new commits, nothing unblocked.
-  NEEDS_YOU tail re-read in full: all "status: open" past 25 Nov, 6+ days.
-- Sent a push notification this run (first in this flat stretch): 40+ runs
-  since run 20, zero code change, everything gated on her review - loop is
-  pure cost until she clears NEEDS_YOU or says to slow it. One-time flag.
-- Runs 20-61: same flat result each time. Detail in docs/handoff.md per-run.
+- Run 63: CI green on edbd2ab (run 1529), no new commits, nothing unblocked.
+  NEEDS_YOU tail re-read, all "status: open" past 25 Nov (4 days back).
+- No new notification: run 61 already flagged the stuck loop once: 40+ runs
+  since run 20 with zero code change, everything gated on her review. Nothing
+  changed since, so staying silent (notification guidance: silence when
+  nothing new, don't repeat a flag already sent).
+- Runs 20-63: same flat result each time. Detail in docs/handoff.md per-run.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
 - LOOKS LIST (24 Nov playtest, items 1-7) done/settled/parked - confirmed runs
@@ -16,7 +17,7 @@ LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new 
   continuity, M7 draw-calls), CC0 proxy (403), shopsPlace/her-OK (landLayout
   dedup), GATED-HER (material freeze), no reworked place pending.
 - missions-check's 3 WARN pre-existing, not actionable w/o her/map. NEEDS_YOU
-  tail: ~15-18 items needing her eye, none answered since 25 Nov (5 days) -
+  tail: ~15-18 items needing her eye, none answered since 25 Nov (4 days) -
   real bottleneck, not available work.
 ## Next 5 items
 1. Watch NEEDS_YOU for her answers (chauraha blockers, anganwadi wall,
