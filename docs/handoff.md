@@ -1137,3 +1137,8 @@
   BACKLOG items re-checked against full list text, still gated the same way
   (A6, no re-audit). No code change, no new push needed (silence correct per
   notification guidance).
+- 29 Nov (scheduled run 59): CI green on 08cef26 (run 1525). HEAD==origin/main,
+  0 new commits since run 58. NEEDS_YOU tail re-read in full: still no new
+  "ANSWERED" lines past 25 Nov, all [ACTIVE] BACKLOG items still gated the
+  same way (real-browser/CC0-proxy/her-OK/other-worker-scope). No code change,
+  no new push needed (situation unchanged since run 20's push).
