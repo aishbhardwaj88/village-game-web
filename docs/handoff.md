@@ -1046,3 +1046,11 @@
   A6/project rule (no repeat audits, measure first then propose), did not
   re-derive LOOKS LIST/BACKLOG again - 32 runs flat today, identical result each
   time. Next real driver is an answer from her.
+- 29 Nov (scheduled run 39): no code change. CI confirmed green on a27383c (run
+  1505) via Actions API. 0 new commits from other workers since run 38.
+  NEEDS_YOU.md still unanswered since 25 Nov (same open list, ~30 items). CC0
+  proxy retested (polyhaven.com -> connection refused, worse than the prior 403,
+  still fully blocked). ACTIVE BACKLOG items unchanged: all gated on her/real-
+  browser/CC0/out-of-scope, none newly unblocked. Did not re-derive LOOKS
+  LIST/BACKLOG beyond this check, per A6. 38 flat runs before this one. Next
+  real driver is an answer from her.
