@@ -1,5 +1,13 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
 # Entries older than 3 days live in docs/archive/handoff-history.md (moved 24 Nov to handoff-pre-22nov.md, moved 26 Nov: the 22 Nov block, moved 28 Nov: the Nov 7-24 block, file had grown to 2403 lines/37 stale entries).
+- 29 Nov (scheduled run 55): no code change. Checked out main clean (no local
+  drift). CI confirmed green on fb70dc5 (run 1521) via Actions API. CC0 proxy
+  retested: polyhaven.com/ambientcg.com still connect_rejected 403, unchanged.
+  NEEDS_YOU.md tail still all "status: open", unanswered since 25 Nov. All
+  ACTIVE BACKLOG items unchanged (her-call/real-browser/CC0-403/out-of-scope).
+  Per A6, did not re-derive LOOKS LIST/BACKLOG (settled runs 3-54). No new
+  push (one already sent run 20 for the stall; silence correct, unchanged).
+  Next real driver is an answer from her.
 - 29 Nov (scheduled run 45): no code change. Fresh checkout was detached HEAD on
   a655c15 == origin/main (container quirk, per STATE.md); checked out -B main
   origin/main, npm ci (node_modules was missing). CI confirmed green on a655c15

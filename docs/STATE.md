@@ -1,18 +1,18 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 54). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 55). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 53: CI green on 2eb29e2 (run 1519). HEAD==origin/main, 0 new commits
-  since run 52. Re-tested CC0 proxy (polyhaven/ambientcg): still 403, no
+- Run 55: CI green on fb70dc5 (run 1521). HEAD==origin/main, 0 new commits
+  since run 54. Re-tested CC0 proxy (polyhaven/ambientcg): still 403, no
   change. NEEDS_YOU tail still all "status: open", unanswered since 25 Nov.
   No BACKLOG item newly unblocked.
 - No new push sent this run (situation unchanged since run 20's push; silence
   is correct per notification guidance when nothing new has happened).
-- Runs 20-53: same flat result each time. Detail in docs/handoff.md per-run.
+- Runs 20-55: same flat result each time. Detail in docs/handoff.md per-run.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
 - LOOKS LIST (her 24 Nov playtest, items 1-7) is done/settled/parked - confirmed
-  repeatedly runs 3-51. Don't re-derive it; skip unless NEEDS_YOU gets a new
+  repeatedly runs 3-54. Don't re-derive it; skip unless NEEDS_YOU gets a new
   answer that reopens one (A6).
 - Every [ACTIVE] BACKLOG item blocked, unchanged since run 3: real-browser needs
   (lane continuity, M7 draw-calls), CC0 proxy (403), shopsPlace/her-OK (landLayout
