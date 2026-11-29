@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 39). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 40). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
+- Run 40: CI green on 177c76a (run 1506), missions 399/0/3, build:unchecked ok. Temple and sabzi checked: packed mapData fronts equal the approved map ([0.017,-1] and [0.643,-0.766]), no snap nudge touches either, ry -91 deg = front yaw 179 + offset 90. No 152 deg turn exists; map-is-law holds, no change. Hard-coded coords for moved places and load size need a real browser / her call (NEEDS_YOU line 93), untouched.
 - Run 39: CI green on a27383c (run 1505), 0 new commits, NEEDS_YOU unchanged.
   CC0 proxy retested: polyhaven.com now connection-refused (was 403) - still
   fully blocked either way. Nothing newly unblocked.
