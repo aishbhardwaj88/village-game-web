@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 66). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 67). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
 - Run 66: CI green on 26c241c (run 1532), no new commits, nothing unblocked.

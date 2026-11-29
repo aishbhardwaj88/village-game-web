@@ -1176,3 +1176,4 @@
   retest (checked run 64, no re-audit per A6/token-minimization). Staying
   silent on the stuck-loop flag (same substance as run 61, nothing new since).
   No code change.
+- 29 Nov (scheduled run 67): CI green on 5badf46 (run 1533); list items settled (temple/sabzi AS_DRAWN, no stale coords, pre-Play 10.7 MB and land layers her call); missions-check 399/0/3, build:unchecked ok. No code change.
