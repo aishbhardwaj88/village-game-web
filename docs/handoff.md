@@ -1061,3 +1061,4 @@
   403), unchanged. ACTIVE BACKLOG unchanged, all gated on her/real-browser/CC0/
   out-of-scope. Per A6, did not re-derive LOOKS LIST again (40 flat runs
   before this one). Next real driver is an answer from her.
+- 29 Nov (scheduled run 42): CI green on 4799481 (run 1508); list items all settled (temple/sabzi AS_DRAWN, no stale coords, pre-Play and land layers her call); missions-check 399/0/3. No code change.
