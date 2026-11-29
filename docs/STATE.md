@@ -1,17 +1,13 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 69). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 70). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 69: CI green on 24f1d43 (run 1535), missions 399/0/3, list items unchanged (temple/sabzi AS_DRAWN, no stale coords, 10.7 MB and land layers her call). Run 68: CI green on 47df44f (run 1534), no new commits, nothing unblocked.
-  Local main ref was stale (shallow-clone cache) and looked 67 commits
-  diverged from origin until a fresh fetch proved HEAD==origin/main all
-  along - no real divergence, fixed with checkout -B main origin/main.
-  NEEDS_YOU tail re-read, all "status: open" past 25 Nov (now 12+ days back).
-- No new notification: run 61 already flagged the stuck loop once: 46+ runs
-  since run 20 with zero code change, everything gated on her review. Nothing
-  changed since, so staying silent (same substance, no repeat push).
-- Cadence is ~25-32 min/run not hourly (logged run 64). Runs 20-68: same flat
-  result every time - don't re-derive this, just carry it forward.
+- Run 70: CI green on 6725f73 (run 1536). Re-tested CC0 proxy: still 403. NEEDS_YOU
+  tail re-read: all open items still "status: open", none answered since 25 Nov.
+- No new notification: same stuck-loop substance already flagged (run 61), still
+  silent (no repeat push).
+- Cadence ~25-32 min/run not hourly. Runs 20-70: same flat result every time -
+  don't re-derive this, just carry it forward.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
 - LOOKS LIST (24 Nov playtest, items 1-7) done/settled/parked - confirmed runs
@@ -20,7 +16,7 @@ LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new 
   continuity, M7 draw-calls), CC0 proxy (403), shopsPlace/her-OK (landLayout
   dedup), GATED-HER (material freeze), no reworked place pending.
 - missions-check's 3 WARN pre-existing, not actionable w/o her/map. NEEDS_YOU
-  tail: ~15-18 items needing her eye, none answered since 25 Nov - real
+  tail: ~20+ items needing her eye, none answered since 25 Nov - real
   bottleneck, not available work.
 ## Next 5 items
 1. Watch NEEDS_YOU for her answers (chauraha blockers, anganwadi wall,

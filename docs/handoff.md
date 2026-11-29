@@ -1185,3 +1185,8 @@
   CC0 proxy retested: still 403. All [ACTIVE] items still gated. No agents
   used. No code change.
 - 29 Nov (scheduled run 69): CI green on 24f1d43 (run 1535); list items settled (temple/sabzi AS_DRAWN, no stale coords, pre-Play 10.7 MB and land layers her call); missions-check 399/0/3. No code change.
+- 29 Nov (scheduled run 70): CI green on 6725f73 (run 1536). Re-checked: CC0 proxy
+  still 403 (polyhaven CONNECT tunnel fail). NEEDS_YOU tail (~20+ items) still all
+  "status: open", none answered since 25 Nov. BACKLOG [ACTIVE] items still gated
+  (real-browser needs, her-OK, CC0 proxy). Nothing unblocked. No agents used. No
+  code change.
