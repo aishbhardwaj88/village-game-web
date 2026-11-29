@@ -1098,3 +1098,4 @@
   wall, lane-overlap calls, tea stall identity, wall posters). BACKLOG
   unchanged, all gated on her/real-browser/CC0/out-of-scope. Per A6, did not
   re-derive LOOKS LIST again. No code change.
+- 29 Nov (scheduled run 50): CI green on c0215be (run 1516); list items settled (temple/sabzi AS_DRAWN, no stale coords, pre-Play and land layers her call); missions-check 399/0/3. No code change.
