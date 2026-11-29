@@ -1,8 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 57). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 58). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 57: CI green on d8e538f (run 1523). HEAD==origin/main, 0 new commits
+- Run 58: CI green on 0703ca4 (run 1524), no new commits, nothing unblocked. Run 57: CI green on d8e538f (run 1523). HEAD==origin/main, 0 new commits
   since run 56. Re-tested CC0 proxy (polyhaven.com, ambientcg.com): still 403
   CONNECT tunnel failed, no change. NEEDS_YOU tail still all "status: open",
   unanswered since 25 Nov (5 days). No BACKLOG item newly unblocked.
