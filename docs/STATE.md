@@ -1,14 +1,16 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 46). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 47). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 45: CI green on a655c15 (run 1511), HEAD==origin/main, missions 399/0/3 (fresh
-  rerun, same 3 pre-existing WARN). CC0 proxy retested, still blocked (403 both hosts).
-  NEEDS_YOU unanswered since 25 Nov (66 open items, same list). Nothing newly
-  unblocked; per A6 did not re-derive LOOKS LIST/BACKLOG again.
+- Run 47: CI green on c33ed24 (run 1513). Fresh checkout's detached HEAD was shallow
+  and briefly looked unrelated to origin/main (no merge-base) - a concurrent worker
+  pushed c33ed24 between my first check and the fetch; `checkout -B main origin/main`
+  resolved it cleanly, nothing lost. CC0 proxy retested, still blocked (403 both
+  hosts). NEEDS_YOU unanswered since 25 Nov. Nothing newly unblocked; per A6 did not
+  re-derive LOOKS LIST/BACKLOG again.
 - No new push notification this run (one already sent at run 20 for the stall;
   situation unchanged in substance, not re-pinging every run).
-- Runs 20-44: same flat result each time. Detail in docs/handoff.md per-run.
+- Runs 20-46: same flat result each time. Detail in docs/handoff.md per-run.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
 - LOOKS LIST (her 24 Nov playtest, items 1-7) is done/settled/parked - confirmed

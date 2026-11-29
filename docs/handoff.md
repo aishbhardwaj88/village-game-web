@@ -1084,3 +1084,10 @@
   her.
 - 29 Nov (scheduled run 44): CI green on e0ade8f (run 1510); list items settled (temple/sabzi AS_DRAWN, no stale coords, pre-Play and land layers her call); missions-check 399/0/3. No code change.
 - 29 Nov (scheduled run 46): CI green on bad34cd (run 1512); HEAD==origin/main, no new commits; nothing newly unblocked. No code change.
+- 29 Nov (scheduled run 47): CI green on c33ed24 (run 1513). Fresh clone had a
+  stale shallow detached HEAD vs origin/main; fetch mid-check showed another
+  worker had just pushed c33ed24, so `checkout -B main origin/main` landed
+  clean, no local work lost. LOOKS LIST 1-7 still done/settled (A6, no
+  re-derive). CC0 proxy retested, still 403 both hosts. BACKLOG unchanged, all
+  gated on her/real-browser/CC0/out-of-scope. NEEDS_YOU still unanswered since
+  25 Nov. No code change.
