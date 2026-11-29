@@ -1114,3 +1114,5 @@
   still 403 connect_rejected, unchanged. NEEDS_YOU tail unanswered since 25 Nov
   (same items). No BACKLOG item newly unblocked. Per A6, no further re-audit. No
   code change.
+
+**29 Nov (scheduled run 54, no code change):** CI green on b6f527d (run 1520). Temple already faces -z (placeMoves ry -92 deg, model gate west, AS_DRAWN), sabzi AS_DRAWN: the 152 deg item is stale. Pre-Play 10.7 MB and land layers remain her call. missions-check 399/0/3.
