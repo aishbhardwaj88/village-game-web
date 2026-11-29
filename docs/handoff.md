@@ -1107,3 +1107,5 @@
   new to do on it. No other item unblocked. NEEDS_YOU still unanswered since 25
   Nov. Per A6, did not re-derive LOOKS LIST/BACKLOG beyond that one check. No
   code change.
+
+- 29 Nov (52): CI green on 71cb003 (run 1518). Hourly list (temple/sabzi, moved-place coords, load size, land slices) all already settled (a6c25a6, handoff 25-27 Nov). missions 399/0/3. No code change.
