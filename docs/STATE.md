@@ -1,11 +1,11 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 42). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 43). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 41: CI green on 1dc671b (run 1507), HEAD==origin/main (0 new commits).
+- Run 43: CI green on 7a655ce (run 1509), HEAD==origin/main (0 new commits).
   CC0 proxy retested, still blocked (403). NEEDS_YOU unanswered since 25 Nov.
   Nothing newly unblocked; per A6 did not re-derive LOOKS LIST/BACKLOG again.
-- Runs 20-40: same flat result each time. Detail in docs/handoff.md per-run.
+- Runs 20-42: same flat result each time. Detail in docs/handoff.md per-run.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
 - LOOKS LIST (her 24 Nov playtest, items 1-7) is done/settled/parked - confirmed

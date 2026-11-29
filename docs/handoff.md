@@ -1062,3 +1062,11 @@
   out-of-scope. Per A6, did not re-derive LOOKS LIST again (40 flat runs
   before this one). Next real driver is an answer from her.
 - 29 Nov (scheduled run 42): CI green on 4799481 (run 1508); list items all settled (temple/sabzi AS_DRAWN, no stale coords, pre-Play and land layers her call); missions-check 399/0/3. No code change.
+- 29 Nov (scheduled run 43): no code change. CI confirmed green on 7a655ce (run
+  1509) via Actions API. HEAD == origin/main, 0 new commits from other workers
+  since run 42. NEEDS_YOU.md still unanswered since 25 Nov (same ~30 open
+  items). CC0 proxy retested (polyhaven.com, ambientcg.com both
+  connect_rejected 403), unchanged. ACTIVE BACKLOG unchanged, all gated on
+  her/real-browser/CC0/out-of-scope. Per A6, did not re-derive LOOKS LIST
+  again (41 flat runs before this one). Next real driver is an answer from
+  her.
