@@ -1190,3 +1190,8 @@
   "status: open", none answered since 25 Nov. BACKLOG [ACTIVE] items still gated
   (real-browser needs, her-OK, CC0 proxy). Nothing unblocked. No agents used. No
   code change.
+- 29 Nov (scheduled run 72): repo clean on main at 0f49a9c (run 71, docs-only).
+  CC0 proxy retested: still 403 (polyhaven CONNECT tunnel fail). NEEDS_YOU tail
+  (~25 items) re-read: all still "status: open", none answered since 25 Nov.
+  BACKLOG [ACTIVE] items still gated (real-browser needs, her-OK, CC0 proxy).
+  Nothing unblocked. No agents used. No code change.

@@ -1,12 +1,11 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 71). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 72). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 71: CI green on 452ee81 (run 1537). Temple/sabzi fronts re-checked: packed mapData keeps temple front (0.017,-1) = as drawn (AS_DRAWN), no 152 deg turn exists; list items settled. missions 399/0/3. Nothing unblocked.
-  tail re-read: all open items still "status: open", none answered since 25 Nov.
-- No new notification: same stuck-loop substance already flagged (run 61), still
-  silent (no repeat push).
-- Cadence ~25-32 min/run not hourly. Runs 20-70: same flat result every time -
+- Run 72: repo clean on main at 0f49a9c (run 71, docs-only). CC0 proxy still 403.
+  NEEDS_YOU tail re-read: all ~25 items still "status: open", none answered since
+  25 Nov. BACKLOG [ACTIVE] items still gated. Nothing unblocked.
+- Cadence ~25-32 min/run not hourly. Runs 20-72: same flat result every time -
   don't re-derive this, just carry it forward.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
