@@ -1083,3 +1083,4 @@
   again (41 flat runs before this one). Next real driver is an answer from
   her.
 - 29 Nov (scheduled run 44): CI green on e0ade8f (run 1510); list items settled (temple/sabzi AS_DRAWN, no stale coords, pre-Play and land layers her call); missions-check 399/0/3. No code change.
+- 29 Nov (scheduled run 46): CI green on bad34cd (run 1512); HEAD==origin/main, no new commits; nothing newly unblocked. No code change.
