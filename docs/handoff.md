@@ -1142,3 +1142,4 @@
   "ANSWERED" lines past 25 Nov, all [ACTIVE] BACKLOG items still gated the
   same way (real-browser/CC0-proxy/her-OK/other-worker-scope). No code change,
   no new push needed (situation unchanged since run 20's push).
+- 29 Nov (scheduled run 60): CI green on 4c72ef3 (run 1526); temple/sabzi AS_DRAWN, no stale coords, pre-Play 10.7 MB and land layers her call; missions-check 399/0/3. No code change.
