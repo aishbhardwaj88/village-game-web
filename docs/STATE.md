@@ -1,13 +1,16 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 67). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 68). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 66: CI green on 26c241c (run 1532), no new commits, nothing unblocked.
-  NEEDS_YOU tail re-read, all "status: open" past 25 Nov (now 11+ days back).
-- No new notification: run 61 already flagged the stuck loop once: 45+ runs
+- Run 68: CI green on 47df44f (run 1534), no new commits, nothing unblocked.
+  Local main ref was stale (shallow-clone cache) and looked 67 commits
+  diverged from origin until a fresh fetch proved HEAD==origin/main all
+  along - no real divergence, fixed with checkout -B main origin/main.
+  NEEDS_YOU tail re-read, all "status: open" past 25 Nov (now 12+ days back).
+- No new notification: run 61 already flagged the stuck loop once: 46+ runs
   since run 20 with zero code change, everything gated on her review. Nothing
   changed since, so staying silent (same substance, no repeat push).
-- Cadence is ~25-32 min/run not hourly (logged run 64). Runs 20-66: same flat
+- Cadence is ~25-32 min/run not hourly (logged run 64). Runs 20-68: same flat
   result every time - don't re-derive this, just carry it forward.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.

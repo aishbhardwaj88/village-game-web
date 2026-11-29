@@ -1177,3 +1177,10 @@
   silent on the stuck-loop flag (same substance as run 61, nothing new since).
   No code change.
 - 29 Nov (scheduled run 67): CI green on 5badf46 (run 1533); list items settled (temple/sabzi AS_DRAWN, no stale coords, pre-Play 10.7 MB and land layers her call); missions-check 399/0/3, build:unchecked ok. No code change.
+- 29 Nov (scheduled run 68): CI green on 47df44f (run 1534). Local `main` ref
+  was stale (cached f00f10f pre-fetch, from the shallow clone) and looked
+  diverged from origin by 67 commits - a fresh `git fetch origin main` showed
+  HEAD already == origin/main, nothing lost; re-ran `checkout -B main
+  origin/main`. NEEDS_YOU/BACKLOG re-read: no new ANSWERED lines past 25 Nov.
+  CC0 proxy retested: still 403. All [ACTIVE] items still gated. No agents
+  used. No code change.
