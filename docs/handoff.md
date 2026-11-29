@@ -1152,3 +1152,4 @@
   code change because everything is gated on her review, since the loop has
   now run dry long enough that the hourly cadence itself is pure cost until
   she looks. No code change.
+- 29 Nov (scheduled run 62): CI green on 57acf78 (run 1528); list items settled (temple/sabzi AS_DRAWN, no stale coords, pre-Play 10.7 MB and land layers her call); missions-check run. No code change.
