@@ -1,8 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 29 Nov (scheduled run 70). No code change (A5 exception: one log line).
+Last updated: 29 Nov (scheduled run 71). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 70: CI green on 6725f73 (run 1536). Re-tested CC0 proxy: still 403. NEEDS_YOU
+- Run 71: CI green on 452ee81 (run 1537). Temple/sabzi fronts re-checked: packed mapData keeps temple front (0.017,-1) = as drawn (AS_DRAWN), no 152 deg turn exists; list items settled. missions 399/0/3. Nothing unblocked.
   tail re-read: all open items still "status: open", none answered since 25 Nov.
 - No new notification: same stuck-loop substance already flagged (run 61), still
   silent (no repeat push).
