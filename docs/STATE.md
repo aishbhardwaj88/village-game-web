@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 30 Nov (scheduled run 81). No code change (A5 exception: one log line).
+Last updated: 30 Nov (scheduled run 82). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
+- Run 82: HEAD==origin/main a8a9c6d, CI green (Pages run 1548), NEEDS_YOU 66 open, no answers. Nothing unblocked.
 - Run 81: repo clean on main at 99446c9. HEAD==origin/main, 0 new commits.
   CI confirmed green via Actions API (Pages run 1547, success). NEEDS_YOU
   re-grepped: still 66 "status: open", last ANSWERED 25 Nov. Nothing
