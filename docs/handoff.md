@@ -1,6 +1,16 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
 # Entries older than 3 days live in docs/archive/handoff-history.md (moved 24 Nov to handoff-pre-22nov.md, moved 26 Nov: the 22 Nov block, moved 28 Nov: the Nov 7-24 block, file had grown to 2403 lines/37 stale entries).
-- 30 Nov (scheduled run 105): no code change. Re-checked the 3 recurring blockers once
+- 30 Nov (scheduled run 107): REAL CODE CHANGE. Fixed 2 real world-validator
+  FAILs found by actually getting checks 1-3 to run (full chain still hangs at
+  check 4, A7, killed ~4min not chased). (1) tractor spawn really did overlap a
+  wall (-0.19m, a box the 26/27 Nov notes hadn't seen) - live probe
+  (tmp/probe-tractor-wall.mjs) found it, nudged missionsLayout.js tractor spot
+  637.0,32.0->637.4,32.2, reverified clear of all 3 nearby boxes. (2) school_bell
+  "float" (0.12m) is a confirmed non-bug (real verandah apron) but was never
+  added to world-validator.js's EXCLUDE list - added it, same pattern as other
+  named exceptions there. Tier 1 verify clean. gh/CC0 still blocked (one-shot).
+  handoff.md archive still deferred - entries aren't reliably newest-on-top
+  (mixed formats/order found), needs a real pass not a risky heuristic split.
   (not a repeat audit, A6 - this container's claims were 100+ runs old): gh still denied
   by the Bash permission layer, CC0 proxy still 403. Browser: chromium.launch() now
   succeeds (was failing before) and tools/screenshot.js gets through dev-server boot +

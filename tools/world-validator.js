@@ -324,6 +324,17 @@ async function main() {
         checkWholeObject(d.player, 'player');
         for (const npc of d.npcs) checkWholeObject(npc, npc.name);
         for (const prop of d.props) checkWholeObject(prop, prop.name);
+        // school_bell (src/props.js createBellProp, VERANDAH_APRON_Y): stands on the school's
+        // real north-verandah paved apron (tools/blender/build_school.py verandah(), slab 0 to
+        // 0.12m), same real-floor reasoning as TEACHER_POSITION's documented 12cm-slab comment
+        // in src/interactions.js. Not a placement bug — re-confirmed by reading multiple times
+        // (docs/handoff.md, 26 Nov and since) but never added here, so it kept re-reporting.
+        // Accept ONLY at 0.12 +-0.005, same pattern as the other named-height exceptions above.
+        // (Found by label, not by array position: d.props has other entries besides the bell.)
+        {
+          const i = rows.findIndex((r) => r.label === 'school_bell' && Math.abs(r.lowestY - 0.12) <= 0.005);
+          if (i !== -1) rows.splice(i, 1);
+        }
         scene.traverse((o) => {
           if (o.isInstancedMesh && (o.userData.groundLevel || o.name === 'grass_tufts' || o.name === 'scrub_bushes' || o.name === 'bazaar_life')) {
             checkInstancedGroundLevel(o, o.name || o.userData.kind || 'instanced');
