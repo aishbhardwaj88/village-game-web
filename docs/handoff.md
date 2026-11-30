@@ -1404,3 +1404,11 @@ unblocked. No agents used. No code change.
   access, landLayout.js off-limits). Did not re-test gh/CC0 (unchanged 10+
   straight runs, 109-118; retest only on evidence of change, not a timer, per
   run 117's decision). No code change, no agents.
+- 30 Nov scheduled run 120: clean checkout, main up to date with origin
+  (cde6675), no detached HEAD. Confirmed `gh api` still denied in this
+  container (tool-permission denial, not a gh/network error) - matches
+  109-119. Checked NEEDS_YOU.md tail: no new answers since 25-27 Nov, all
+  still "status: open". ACTIVE BACKLOG unchanged: all items blocked on
+  real-browser container limit, her material-freeze verdict, CC0/gh
+  external access, or landLayout.js's shops-owned consumer. No code change,
+  no agents, nothing newly unblocked.
