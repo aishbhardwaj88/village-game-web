@@ -39,7 +39,9 @@ wait, never stop a run. A `- [!]` item is skipped until its NEEDS_YOU line reads
       math already run every commit) and `roaming-check.mjs` (first run ever, 0 FAILs:
       5230 lane samples across 12 roads, all on-band and left-of-travel, 24 road ends
       all joins/turn-rounds). Remaining gap is a live trace against the real wall mesh
-      (world-validator check 9) - needs a real browser, this container can't run one.
+      (world-validator check 9) - browser now launches here (30 Nov, run 121) but
+      checks 5/6/9 don't finish inside one run's budget (10min+, SwiftShader is slow);
+      checks 1-4 do finish. See docs/STATE.md for how to resume this.
 - [ ] [ACTIVE] CC0 prop sourcing before hand-building, for any place still using
       hand-built generic props (pumps, matkas, pots, stools, charpais, carts, buckets,
       crates, tools). Check source + budget before each swap.

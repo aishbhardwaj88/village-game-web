@@ -1,5 +1,13 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
 # Entries older than 3 days live in docs/archive/handoff-history.md (moved 24 Nov to handoff-pre-22nov.md, moved 26 Nov: the 22 Nov block, moved 28 Nov: the Nov 7-24 block, file had grown to 2403 lines/37 stale entries).
+- 30 Nov (scheduled run 121): no game-code change, real capability finding (not a
+  repeat audit, A6 - new evidence this container now ships a working Playwright).
+  Confirmed headless Chromium actually runs the game here now: screenshot.js got
+  10+ real shots, world-validator.js ran checks 1-4 for real (check 4 genuinely
+  FAILed, 106/5302 uncovered wall cells near x~600-605,z~16-21, bazaar area, not
+  touched - may be shops worker's scope). Checks 5/6/9 still too slow to finish in
+  one run (10min+, SwiftShader). Details + how to resume in docs/STATE.md.
+  gh/CC0 both re-confirmed blocked (not assumed). docs/BACKLOG.md item updated.
 - 30 Nov (115): no code change. Fresh container, HEAD matched origin/main
   (d6cab29, no lost work), npm ci fresh. gh still denied (Bash permission
   layer), CC0 proxy still 403 (egress allowlist) - both unchanged since run
