@@ -1317,3 +1317,4 @@ her-answers since 25 Nov. Nothing unblocked. No agents used. No code change.
 Note: handoff.md is 1305+ lines, overdue for A3/A4 archiving - deferred again
 this run to stay inside the "nothing unblocked -> end within 2 min" rule;
 do it on a run that already has a real code commit to ride inside (A5).
+- 30 Nov (scheduled run 100): list items settled (temple/sabzi AS_DRAWN, no stale coords, 10.7 MB pre-Play and land layers her call). missions-check 399/0/3, build:unchecked ok after npm ci. No code change. CI unverified (gh denied).
