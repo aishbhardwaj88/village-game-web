@@ -1,5 +1,10 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
 # Entries older than 3 days live in docs/archive/handoff-history.md (moved 24 Nov to handoff-pre-22nov.md, moved 26 Nov: the 22 Nov block, moved 28 Nov: the Nov 7-24 block, file had grown to 2403 lines/37 stale entries).
+- 30 Nov (scheduled run 85): HEAD==origin/main at 43cb68d, CI confirmed green
+  (Pages run 1551, success). NEEDS_YOU re-grepped: still 66 open, last
+  her-answer 25 Nov. BACKLOG unchanged: 9 ACTIVE (same gates as runs 61-84:
+  real-browser needs, her taste verdict, CC0 proxy, shops-worker scope), 3
+  blocked. Nothing unblocked. No agents used. No code change.
 - 29 Nov (scheduled run 55): no code change. Checked out main clean (no local
   drift). CI confirmed green on fb70dc5 (run 1521) via Actions API. CC0 proxy
   retested: polyhaven.com/ambientcg.com still connect_rejected 403, unchanged.
