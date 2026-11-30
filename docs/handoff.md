@@ -1,5 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
 # Entries older than 3 days live in docs/archive/handoff-history.md (moved 24 Nov to handoff-pre-22nov.md, moved 26 Nov: the 22 Nov block, moved 28 Nov: the Nov 7-24 block, file had grown to 2403 lines/37 stale entries).
+- 30 Nov (scheduled run 87): HEAD==origin/main at 8043124, CI confirmed green
+  (Pages run 1553, success). NEEDS_YOU re-grepped precisely (open/answered/done
+  counts): still 66 open, 0 new answers since 25 Nov. BACKLOG re-read in full:
+  still 9 ACTIVE/1 GATED-HER, all blocked the same way (her taste verdict,
+  real-browser-only checks, CC0 proxy 403, shops-worker scope on
+  landLayout.js). No agents used. No code change - ended within budget per
+  efficiency.md A6/BACKLOG never-idle rule (nothing invented to fill the run).
 - 30 Nov (scheduled run 85): HEAD==origin/main at 43cb68d, CI confirmed green
   (Pages run 1551, success). NEEDS_YOU re-grepped: still 66 open, last
   her-answer 25 Nov. BACKLOG unchanged: 9 ACTIVE (same gates as runs 61-84:
