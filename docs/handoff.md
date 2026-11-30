@@ -1235,3 +1235,9 @@
   same as runs 61-80 (real-browser needs, her taste verdict, CC0 proxy 403,
   shops-worker scope for landLayout.js). Nothing unblocked. No agents used.
   No code change.
+- 30 Nov (scheduled run 83): HEAD==origin/main at 5dc2529, CI confirmed green
+  (Pages run 1549, success). NEEDS_YOU re-grepped: still 66 "status: open",
+  last her-answer 25 Nov. CC0 proxy re-tested (polyhaven, ambientcg): still
+  403. BACKLOG ACTIVE count unchanged at 9, same gates as runs 61-82
+  (real-browser needs, her taste verdict, CC0 proxy, shops-worker scope).
+  Nothing unblocked. No agents used. No code change.
