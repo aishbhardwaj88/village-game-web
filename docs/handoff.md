@@ -1,5 +1,13 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
 # Entries older than 3 days live in docs/archive/handoff-history.md (moved 24 Nov to handoff-pre-22nov.md, moved 26 Nov: the 22 Nov block, moved 28 Nov: the Nov 7-24 block, file had grown to 2403 lines/37 stale entries).
+- 30 Nov (scheduled run 105): no code change. Re-checked the 3 recurring blockers once
+  (not a repeat audit, A6 - this container's claims were 100+ runs old): gh still denied
+  by the Bash permission layer, CC0 proxy still 403. Browser: chromium.launch() now
+  succeeds (was failing before) and tools/screenshot.js gets through dev-server boot +
+  38s render, but still times out at the screenshot step (30s) - closer than before,
+  still not reliable, so the 4 real-browser-gated ACTIVE items stay blocked. landLayout.js
+  confirmed still paused (5a-MAP + shopsPlace.js off-limits). NEEDS_YOU/BACKLOG unchanged,
+  no her-answers since 25 Nov. Nothing unblocked. No agents used.
 - 30 Nov (scheduled run 87): HEAD==origin/main at 8043124, CI confirmed green
   (Pages run 1553, success). NEEDS_YOU re-grepped precisely (open/answered/done
   counts): still 66 open, 0 new answers since 25 Nov. BACKLOG re-read in full:
