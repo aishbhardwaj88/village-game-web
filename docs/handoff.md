@@ -1294,3 +1294,4 @@ permission layer, not network) - CI colour unverified, not chased past 1 try
 (A6). CC0 proxy re-tested direct, still 403 since run 83. NEEDS_YOU/BACKLOG
 unchanged (74 lines, 9 ACTIVE + 1 GATED-HER, no new her-answers since 25 Nov).
 Nothing unblocked. No agents used. No code change.
+**30 Nov (scheduled run 97, no code change):** temple/sabzi already as drawn (front -z, AS_DRAWN), 152 deg item stale; pre-Play 10.7 MB and land layers remain her call (NEEDS_YOU). missions-check 399/0/3. gh denied, CI unverified.

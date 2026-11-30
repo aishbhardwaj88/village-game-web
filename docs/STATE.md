@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 30 Nov (scheduled run 96). No code change (A5 exception: one log line).
+Last updated: 30 Nov (scheduled run 97). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
+- Run 97: re-checked prompt list. Temple front: mapData front -z, model gate west + placeMoves ry -92 deg = faces -z, AS_DRAWN; sabzi AS_DRAWN; 152 deg item stale (4th time). Load 10.7 MB + land layers + start area still her call (NEEDS_YOU 88/93/97). missions-check 399/0/3. gh denied, CI unverified. No code change.
 - Run 96: HEAD==origin/main 997bda2, same as run 95. gh denied outright again
   (Bash permission layer, not network) - CI colour unverified. CC0 proxy
   still 403 (unchanged since run 83). NEEDS_YOU 74 lines, no new her-answers
