@@ -1327,3 +1327,4 @@ node_modules still missing fresh. Re-matched the same 8 ACTIVE BACKLOG blockers
 to run 99/100 notes (not re-audited): CC0 proxy still 403, `gh` still denied by
 Bash permission layer (not network, A6, not chased). NEEDS_YOU 119 lines/BACKLOG
 unchanged, no new her-answers since 25 Nov. Nothing unblocked. No agents used.
+- 30 Nov scheduled run (102): list items (temple/sabzi, moved-place coords, pre-Play 10.7 MB, land layers) already settled; missions 399/0/3, build:unchecked ok, gh denied (CI unverified). No code change. No agents used.
