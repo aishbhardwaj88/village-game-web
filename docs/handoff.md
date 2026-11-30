@@ -1255,3 +1255,9 @@
   Nothing unblocked. No agents used. No code change.
 - 30 Nov (scheduled run 86): CI green on a86b8ce (run 1552); temple/sabzi AS_DRAWN (-z), no stale coords, pre-Play 10.7 MB and land layers her call; missions-check rerun. No code change, no agents.
 - 30 Nov (scheduled run 88): CI green on 77eb0b5 (run 1554); temple/sabzi AS_DRAWN (-z), no stale coords, pre-Play 10.7 MB and land layers her call; missions-check 399/0/3. No code change, no agents.
+- 30 Nov (scheduled run 89): HEAD==origin/main at e0a5e6b, CI confirmed green
+  (Pages run 1555, success). NEEDS_YOU re-grepped: still 66 open/1 answered/5
+  done, last her-answer 25 Nov. BACKLOG unchanged: 9 ACTIVE + 1 GATED-HER,
+  same gates as runs 61-88 (real-browser needs, her taste verdict, CC0 proxy
+  403, shops-worker scope for landLayout.js). Nothing unblocked. No agents
+  used. No code change.

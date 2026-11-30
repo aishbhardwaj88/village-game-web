@@ -1,14 +1,13 @@
 # State - rewritten every run, max 40 lines
-Last updated: 30 Nov (scheduled run 87). No code change (A5 exception: one log line).
+Last updated: 30 Nov (scheduled run 89). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 87: HEAD==origin/main 8043124, CI green (Pages run 1553), NEEDS_YOU
+- Run 89: HEAD==origin/main e0a5e6b, CI green (Pages run 1555), NEEDS_YOU
   precise count 66 open/1 answered/5 done (unchanged). BACKLOG re-read in
-  full: 9 ACTIVE + 1 GATED-HER, same gates as runs 61-86. Nothing unblocked.
-- Run 86: HEAD==origin/main a86b8ce, CI green (Pages run 1552), same result.
-- Run 85: HEAD==origin/main 43cb68d, CI green (Pages run 1551), NEEDS_YOU 66
-  open, no answers. Nothing unblocked.
-- Cadence ~25-32 min/run not hourly. Runs 20-87: same flat result - carry
+  full: 9 ACTIVE + 1 GATED-HER, same gates as runs 61-88. Nothing unblocked.
+- Run 88: HEAD==origin/main 77eb0b5, CI green (Pages run 1554), same result.
+- Run 87: HEAD==origin/main 8043124, CI green (Pages run 1553), same result.
+- Cadence ~25-32 min/run not hourly. Runs 20-89: same flat result - carry
   forward, don't re-derive. Per efficiency-rules.md (project doc, "no repeat
   audits, measure first"), this run skipped the missions-check/CC0-proxy
   re-tests (A6) and only confirmed HEAD/CI/NEEDS_YOU-count/BACKLOG-count -
@@ -16,7 +15,7 @@ LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new 
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
 - LOOKS LIST (24 Nov playtest, items 1-7) done/settled/parked - confirmed runs
-  3-87; skip unless NEEDS_YOU gets an answer reopening one.
+  3-89; skip unless NEEDS_YOU gets an answer reopening one.
 - Every [ACTIVE] BACKLOG item blocked since run 3: real-browser needs (lane
   continuity, M7 draw-calls), CC0 proxy (403, last tested run 83), shopsPlace/
   her-OK (landLayout dedup), GATED-HER (material freeze), no reworked place
@@ -25,7 +24,7 @@ LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new 
   66 items needing her eye, none answered since 25 Nov - real bottleneck, not
   available work. Stuck-loop flagged once (run 61); staying silent per
   notification guidance until something changes.
-- docs/handoff.md is 1250+ lines again (last archived run 20, 28 Nov) -
+- docs/handoff.md is 1260+ lines again (last archived run 20, 28 Nov) -
   overdue per A3/A4 but not urgent (A1 says it's read by grep/range, not in
   full, so size isn't costing cycles); a future run with spare time can
   archive the pre-28-Nov block to docs/archive/handoff-history.md.
