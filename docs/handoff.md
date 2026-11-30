@@ -1285,3 +1285,5 @@ re-tested direct (curl), still 403, unchanged since run 83. NEEDS_YOU/BACKLOG
 unchanged (66 open/1 answered/5 done, 9 ACTIVE + 1 GATED-HER, same gates as runs
 61-93). LOOKS LIST 1-7 and missions/side-jobs (item 8) all settled per STATE.md,
 not re-walked (A6). Nothing unblocked. No agents used. No code change.
+
+**30 Nov (scheduled run 95, no code change):** temple/sabzi AS_DRAWN, no stale coords, pre-Play 10.7 MB and land layers her call. missions-check 399/0/3, build:unchecked + 4 checks clean. gh denied, CI unverified.

@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 30 Nov (scheduled run 94). No code change (A5 exception: one log line).
+Last updated: 30 Nov (scheduled run 95). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
+- Run 95: list items re-checked, all settled (temple mapData front [0.017,-1] = -z AS_DRAWN, sabzi AS_DRAWN, 152 deg item stale). missions-check 399/0/3, build:unchecked + 4 checks clean. gh denied again, CI colour unverified.
 - Run 94: HEAD==origin/main d162032, same as run 93. gh CLI denied outright this
   run (every `gh api`/`gh run list` call refused by the Bash permission layer, not
   a proxy/network error) - could not confirm CI colour; didn't retry past 3 tries
