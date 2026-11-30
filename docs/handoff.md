@@ -1220,3 +1220,9 @@
   No code change.
 - 29 Nov (scheduled run 78): HEAD==origin/main at f358b20, CI green (Pages run 1544).
   NEEDS_YOU: last her-answer still 25 Nov. All list items gated as runs 61-77. No agents. No code change.
+- 29 Nov (scheduled run 79): HEAD==origin/main at 784b3df, CI green (Pages run
+  1545). NEEDS_YOU/BACKLOG re-grepped: still 66 open, last her-answer 25 Nov.
+  CC0 proxy re-tested direct (polyhaven.com, ambientcg.com): still 403, blocked
+  same as all prior runs. All 9 ACTIVE items gated same as runs 61-78
+  (real-browser needs, her taste verdict, CC0 proxy, shops-worker scope). No
+  agents used. No code change.
