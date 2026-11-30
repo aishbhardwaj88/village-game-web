@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 30 Nov (scheduled run 83). No code change (A5 exception: one log line).
+Last updated: 30 Nov (scheduled run 84). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
+- Run 84: HEAD==origin/main 9795fb5, CI green (Pages run 1550), missions 399/0/3, NEEDS_YOU 66 open, no answers. Temple/sabzi/coords/load all still her-call. Nothing unblocked.
 - Run 83: HEAD==origin/main 5dc2529, CI green (Pages run 1549), NEEDS_YOU 66 open,
   no answers. CC0 proxy re-tested: still 403. BACKLOG ACTIVE still 9. Nothing
   unblocked.
