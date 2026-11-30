@@ -1228,3 +1228,10 @@
   agents used. No code change.
 
 **30 Nov (scheduled run 80, no code change):** CI green on 1a36a77 (run 1546). Temple/sabzi already as drawn (-z), moved-place coords none left, pre-Play 10.7 MB and land layers her call (NEEDS_YOU). missions-check 399/0/3. Nothing unblocked.
+
+- 30 Nov (scheduled run 81): HEAD==origin/main at 99446c9, repo clean, CI
+  confirmed green (Pages run 1547, success). NEEDS_YOU re-grepped: still 66
+  "status: open", last her-answer 25 Nov. All 9 ACTIVE BACKLOG items gated
+  same as runs 61-80 (real-browser needs, her taste verdict, CC0 proxy 403,
+  shops-worker scope for landLayout.js). Nothing unblocked. No agents used.
+  No code change.
