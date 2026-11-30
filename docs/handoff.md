@@ -1395,3 +1395,4 @@ unblocked. No agents used. No code change.
   against docs/STATE.md's existing blockers only (her-gated, container
   browser-step limit, off-limits scope, external access) - genuinely nothing
   newly unblocked. No agents used.
+- 30 Nov scheduled run 118: gh denied (CI unreadable); list items (temple/sabzi AS_DRAWN, moved-place coords, pre-Play 10.7 MB, land layers) already settled. missions 399/0/3, build:unchecked ok. No code change, no agents.
