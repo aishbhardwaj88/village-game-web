@@ -1,26 +1,24 @@
 # State - rewritten every run, max 40 lines
-Last updated: 30 Nov (scheduled run 101). No code change (A5 exception: one log line).
+Last updated: 30 Nov (scheduled run 103). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Fixed a real repo-health issue: local `main` branch had diverged 57/50 commits
-  from origin/main (a stale ref from before some earlier history rewrite on
-  origin). The container's detached HEAD already matched origin/main exactly, so
-  this was never visible as lost work - just a branch pointer that would have
-  caused a bad merge if a future run had done `git pull` on local `main` instead
-  of resetting to origin first. Repointed main to origin/main (detach, force the
-  branch ref, checkout) - clean and tracking now.
-- Re-matched the same 8 ACTIVE BACKLOG items to run 99/100's blockers (not
-  re-audited): 3 need a real browser, 1 needs the CC0 proxy (still 403), 2
-  (architecture/texture-pipeline) have no reworked/new place to apply to right
-  now, 1 (M7 NPC) has no draw-call headroom signal, 1 (landLayout.js) is an
-  off-limits file pending shops worker/her OK. `gh` denied again (Bash
-  permission layer, not network) - CI colour unverified, not chased past 1 try
-  (A6). NEEDS_YOU 119 lines, BACKLOG unchanged, no new her-answers since 25 Nov.
-  No code change.
+- Container arrived with HEAD detached again (fresh container, not the stale-`main`
+  bug from run 101) - detached HEAD matched origin/main exactly (no lost work),
+  repointed `main` -> origin/main, clean/tracking. `npm ci` run (node_modules
+  missing fresh, as every run).
+- Re-matched the same 12 ACTIVE BACKLOG items to existing blockers (not
+  re-audited, A6): 4 need a real browser (lane continuity, M7 draw-calls,
+  NPC/wall live trace, MAP.md checklist look), 1 needs the CC0 proxy (still
+  403), 2 (architecture/texture-pipeline) have no reworked/new place to apply
+  to right now, 1 (M7 NPC) no draw-call headroom signal, 1 (landLayout.js)
+  off-limits file pending shops worker/her OK, 1 GATED-HER (material freeze).
+  `gh` denied again (Bash permission layer, not network) - CI colour
+  unverified, not chased past 1 try (A6). NEEDS_YOU 119 lines, BACKLOG
+  unchanged, no new her-answers since 25 Nov. No code change.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
 - LOOKS LIST (24 Nov playtest, items 1-7) and missions/side-jobs (item 8) done/
-  settled/parked - confirmed runs 3-101; skip unless NEEDS_YOU gets an answer
+  settled/parked - confirmed runs 3-103; skip unless NEEDS_YOU gets an answer
   reopening one.
 - Every [ACTIVE] BACKLOG item blocked since run 3: real-browser needs (lane
   continuity, M7 draw-calls, NPC/wall live trace), CC0 proxy (403), landLayout.js
@@ -29,8 +27,9 @@ LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new 
 - missions-check's 3 WARN pre-existing, not actionable w/o her/map. NEEDS_YOU:
   119 lines, none answered since 25 Nov - real bottleneck, not available work.
   Stuck-loop flagged once (run 61); staying silent per notification guidance.
-- docs/handoff.md is 1300+ lines (last archived run 20, 28 Nov) - overdue per
-  A3/A4 but not urgent (A1: read by grep/range); archive when a run has spare time.
+- docs/handoff.md is 1340+ lines (last archived run 20, 28 Nov) - overdue per
+  A3/A4, deferred again (A5: no code commit to ride inside this run); archive
+  on the next run that lands a real code change.
 ## Next 5 items
 1. Watch NEEDS_YOU for her answers (chauraha blockers, anganwadi wall,
    free-props, material board, variety sheet, and the other open items).
@@ -39,10 +38,10 @@ LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new 
 4. If CC0 proxy ever returns non-error: resume prop sourcing (matka/charpare).
    If `gh` ever works again: confirm CI colour; until then, note it unverified.
 ## Known about this container
-- node_modules missing fresh - `npm ci` first. Local `main` branch can go stale
-  vs origin/main after an upstream history rewrite even when detached HEAD
-  matches origin - always `git branch -f main origin/main` (after detaching)
-  rather than trusting a pre-existing local `main`, before trusting `git status`.
+- node_modules missing fresh - `npm ci` first. Fresh containers can also start
+  with HEAD detached (harmless if it matches origin/main - just repoint
+  `main` and move on); a separate, now-fixed bug (run 101) was a stale local
+  `main` ref diverged from origin even while detached HEAD was fine.
 - `npm run build`'s browser steps (world-validator, regression-check,
   screenshot) are flaky/crash here - container limit, not a bug signal unless
   the diff plausibly touches what they check.

@@ -1328,3 +1328,16 @@ to run 99/100 notes (not re-audited): CC0 proxy still 403, `gh` still denied by
 Bash permission layer (not network, A6, not chased). NEEDS_YOU 119 lines/BACKLOG
 unchanged, no new her-answers since 25 Nov. Nothing unblocked. No agents used.
 - 30 Nov scheduled run (102): list items (temple/sabzi, moved-place coords, pre-Play 10.7 MB, land layers) already settled; missions 399/0/3, build:unchecked ok, gh denied (CI unverified). No code change. No agents used.
+
+## Scheduled run 30 Nov (103)
+HEAD detached from origin/main again fresh container (commit matched exactly,
+no lost work); re-detached->`git branch -f main`->checkout, clean/tracking.
+node_modules missing fresh, `npm ci` run. 12 ACTIVE BACKLOG items re-matched to
+existing blockers (not re-audited, A6): real-browser needs (lane continuity, M7
+draw-calls, NPC live trace, MAP.md checklist look), CC0 proxy still 403, no
+reworked/new place pending (architecture/texture-pipeline), landLayout.js still
+off-limits (shops worker/her OK). `gh` denied again by Bash permission layer
+(not chased, A6) - CI colour unverified. NEEDS_YOU 119 lines/BACKLOG unchanged,
+no her-answers since 25 Nov. handoff.md still overdue for A3/A4 archive -
+deferred again (no code commit to ride inside this run either, A5). Nothing
+unblocked. No agents used. No code change.
