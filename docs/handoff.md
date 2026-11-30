@@ -1226,3 +1226,5 @@
   same as all prior runs. All 9 ACTIVE items gated same as runs 61-78
   (real-browser needs, her taste verdict, CC0 proxy, shops-worker scope). No
   agents used. No code change.
+
+**30 Nov (scheduled run 80, no code change):** CI green on 1a36a77 (run 1546). Temple/sabzi already as drawn (-z), moved-place coords none left, pre-Play 10.7 MB and land layers her call (NEEDS_YOU). missions-check 399/0/3. Nothing unblocked.
