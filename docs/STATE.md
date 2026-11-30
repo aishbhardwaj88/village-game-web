@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 30 Nov (scheduled run 91). No code change (A5 exception: one log line).
+Last updated: 30 Nov (scheduled run 92). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
+- Run 92: HEAD==origin/main 49bf7aa, CI green (Pages run 1558), list items settled (temple/sabzi AS_DRAWN, no stale coords, 10.7 MB and land layers her call), same gates.
 - Run 91: HEAD==origin/main 938586c, CI green (Pages run 1557), NEEDS_YOU
   65 open/1 answered/5 done (last her-answer 25 Nov, unchanged). BACKLOG:
   9 ACTIVE + 1 GATED-HER, same gates as runs 61-90. Nothing unblocked.

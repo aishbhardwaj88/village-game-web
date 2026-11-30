@@ -1269,3 +1269,4 @@
   shops-worker scope for landLayout.js). LOOKS LIST 1-7 settled/parked,
   confirmed runs 3-90, not re-walked (A6). Nothing unblocked. No agents used.
   No code change.
+- 30 Nov (92): CI green on 49bf7aa (run 1558). List items settled per a6c25a6; NEEDS_YOU unchanged. No code change.
