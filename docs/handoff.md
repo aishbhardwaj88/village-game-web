@@ -1261,3 +1261,4 @@
   same gates as runs 61-88 (real-browser needs, her taste verdict, CC0 proxy
   403, shops-worker scope for landLayout.js). Nothing unblocked. No agents
   used. No code change.
+- 30 Nov (90): CI green on b34139f (run 1556). List items (temple/sabzi fronts, moved-place coords, load size, land slices) settled per a6c25a6; NEEDS_YOU 66 open unchanged. No code change.

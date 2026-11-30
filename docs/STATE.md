@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 30 Nov (scheduled run 89). No code change (A5 exception: one log line).
+Last updated: 30 Nov (scheduled run 90). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
+- Run 90: HEAD==origin/main b34139f, CI green (Pages run 1556), list items all settled, same gates.
 - Run 89: HEAD==origin/main e0a5e6b, CI green (Pages run 1555), NEEDS_YOU
   precise count 66 open/1 answered/5 done (unchanged). BACKLOG re-read in
   full: 9 ACTIVE + 1 GATED-HER, same gates as runs 61-88. Nothing unblocked.
