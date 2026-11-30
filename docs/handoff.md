@@ -1318,3 +1318,12 @@ Note: handoff.md is 1305+ lines, overdue for A3/A4 archiving - deferred again
 this run to stay inside the "nothing unblocked -> end within 2 min" rule;
 do it on a run that already has a real code commit to ride inside (A5).
 - 30 Nov (scheduled run 100): list items settled (temple/sabzi AS_DRAWN, no stale coords, 10.7 MB pre-Play and land layers her call). missions-check 399/0/3, build:unchecked ok after npm ci. No code change. CI unverified (gh denied).
+
+## Scheduled run 30 Nov (101)
+HEAD==origin/main 214cf84 (no code change). Fixed local `main` branch: it had
+diverged 57/50 commits from origin/main (stale pre-rewrite ref), while detached
+HEAD already matched origin - repointed main to origin/main, now clean/tracking.
+node_modules still missing fresh. Re-matched the same 8 ACTIVE BACKLOG blockers
+to run 99/100 notes (not re-audited): CC0 proxy still 403, `gh` still denied by
+Bash permission layer (not network, A6, not chased). NEEDS_YOU 119 lines/BACKLOG
+unchanged, no new her-answers since 25 Nov. Nothing unblocked. No agents used.
