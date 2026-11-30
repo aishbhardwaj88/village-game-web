@@ -1341,3 +1341,4 @@ off-limits (shops worker/her OK). `gh` denied again by Bash permission layer
 no her-answers since 25 Nov. handoff.md still overdue for A3/A4 archive -
 deferred again (no code commit to ride inside this run either, A5). Nothing
 unblocked. No agents used. No code change.
+- 30 Nov (scheduled run 104): list items settled (temple/sabzi AS_DRAWN, her 25 Nov face-the-road answer, no stale coords, 10.7 MB pre-Play and land layers her call). missions 399/0/3, build:unchecked ok. gh denied, CI unverified. No agents.
