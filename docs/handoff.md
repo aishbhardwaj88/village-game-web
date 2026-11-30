@@ -1276,3 +1276,12 @@
   answered/5 done, 9 ACTIVE + 1 GATED-HER, same gates as runs 61-92). LOOKS
   LIST 1-7 and missions/side-jobs (item 8) all settled per STATE.md, not
   re-walked (A6). Nothing unblocked. No agents used. No code change.
+
+## Scheduled run 30 Nov (94)
+HEAD==origin/main d162032 (no code change). `gh` CLI denied outright this run
+(api/run-list/version/auth all refused by the Bash permission layer itself, not
+network) - couldn't confirm CI colour, didn't chase past 3 tries (A6). CC0 proxy
+re-tested direct (curl), still 403, unchanged since run 83. NEEDS_YOU/BACKLOG
+unchanged (66 open/1 answered/5 done, 9 ACTIVE + 1 GATED-HER, same gates as runs
+61-93). LOOKS LIST 1-7 and missions/side-jobs (item 8) all settled per STATE.md,
+not re-walked (A6). Nothing unblocked. No agents used. No code change.
