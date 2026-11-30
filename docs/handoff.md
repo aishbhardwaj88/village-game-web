@@ -1396,3 +1396,11 @@ unblocked. No agents used. No code change.
   browser-step limit, off-limits scope, external access) - genuinely nothing
   newly unblocked. No agents used.
 - 30 Nov scheduled run 118: gh denied (CI unreadable); list items (temple/sabzi AS_DRAWN, moved-place coords, pre-Play 10.7 MB, land layers) already settled. missions 399/0/3, build:unchecked ok. No code change, no agents.
+- 30 Nov scheduled run 119: fresh container, HEAD detached but matched origin/main
+  exactly (7b40fa0), repointed main cleanly, no lost work. LOOKS LIST items 1-7
+  re-confirmed already settled/parked per STATE.md (run 109 measurement), not
+  re-audited (A6). All ACTIVE BACKLOG items still match existing blockers
+  (her-gated material freeze, real-browser container limit, CC0/gh external
+  access, landLayout.js off-limits). Did not re-test gh/CC0 (unchanged 10+
+  straight runs, 109-118; retest only on evidence of change, not a timer, per
+  run 117's decision). No code change, no agents.

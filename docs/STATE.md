@@ -1,10 +1,10 @@
 # State - rewritten every run, max 40 lines
-Last updated: 30 Nov (scheduled run 118). No code change.
-- Run 117: fresh container, HEAD matched origin/main exactly (0d92fd0),
-  repointed main, no lost work. Stopped the repeat gh/CC0 retest pattern - both
-  unchanged for 8 runs (109-116); re-testing an unchanged blocker every run is
-  the repeat-audit A6/efficiency-rules.md forbid. Treating both as still-
-  blocked from run 116's reading until something actually changes.
+Last updated: 30 Nov (scheduled run 119). No code change.
+- Run 118: no code change, missions 399/0/3, build ok, gh denied (CI unreadable).
+- Run 119: fresh container, HEAD detached but matched origin/main exactly
+  (7b40fa0), repointed main, no lost work. Did not re-test gh/CC0 - unchanged
+  for 10+ straight runs (109-118), retest only on evidence of change, not a
+  timer (run 117's decision, still followed).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step still crashes/hangs, container limit).
 ## This run
 - No diff -> A5 exception, docs-only commit, no build needed.
@@ -14,7 +14,8 @@ LAST_FULL_PASS=3362c4f (Tier 2 browser step still crashes/hangs, container limit
   container limit: no headless browser runs here), CC0 proxy (403, assumed
   unchanged), landLayout.js (off-limits file, needs shops worker or her OK),
   GATED-HER material freeze (her verdict pending). NEEDS_YOU.md unchanged
-  since 25-27 Nov. Nothing newly unblocked. No code change, no agents.
+  since 25-27 Nov (checked top ~40 lines, no new answer from her). Nothing
+  newly unblocked. No code change, no agents.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. No regressions found/expected.
 - LOOKS LIST (items 1-7) + missions/side-jobs (item 8) done/settled/parked,
@@ -22,7 +23,7 @@ LAST_FULL_PASS=3362c4f (Tier 2 browser step still crashes/hangs, container limit
 - Remaining [ACTIVE]: lane continuity/NPC-wall live trace/M7 draw-calls/MAP.md
   look (all blocked on the browser limit above), CC0 proxy (403), landLayout.js
   (5a-MAP + off-limits consumer file), GATED-HER (material freeze).
-- handoff.md ~1397 lines, overdue for A3/A4 archive - deferred: run 107 found
+- handoff.md ~1405 lines, overdue for A3/A4 archive - deferred: run 107 found
   entries aren't reliably newest-on-top, needs a dedicated pass, not a
   heuristic split unsupervised.
 ## Next 5 items
@@ -37,5 +38,5 @@ LAST_FULL_PASS=3362c4f (Tier 2 browser step still crashes/hangs, container limit
 - Fresh containers start shallow + detached HEAD - fetch/repoint main, move on.
 - `npm run build`'s heavier steps (world-validator check 4+, regression-check,
   screenshot.js, perf-budget-check.js) all need a real headless browser - one
-  container limit, not four bugs. `gh`/CC0 proxy: denied/403 as of run 116.
+  container limit, not four bugs. `gh`/CC0 proxy: denied/403 as of run 116-118.
 - public/assets is 187MB (characters, another worker's scope) vs 56MB cap.
