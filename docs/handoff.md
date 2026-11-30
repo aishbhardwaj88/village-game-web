@@ -1303,3 +1303,17 @@ proxy not re-tested this run (A6, already logged 403 since run 83, STATE.md
 has it). NEEDS_YOU 119 lines, BACKLOG 9 ACTIVE + 1 GATED-HER unchanged, no new
 her-answers since 25 Nov. LOOKS LIST 1-7 and missions/side-jobs settled per
 STATE.md, not re-walked (A6). Nothing unblocked. No agents used. No code change.
+
+## Scheduled run 30 Nov (99)
+HEAD==origin/main 70d3082 (no code change). All 8 ACTIVE BACKLOG items checked
+against their own blockers (not re-audited, just matched to existing notes):
+real-browser needs (lane continuity, NPC/animal live trace, MAP.md checklist
+look), CC0 proxy 403 (prop sourcing), no reworked/new place pending
+(architecture/texture-pipeline items have nothing to apply to), no draw-call
+headroom signal (M7 NPC), off-limits file needing shops worker/her OK
+(landLayout.js). `gh` denied again by Bash permission layer - CI unverified,
+not chased past 1 try (A6). NEEDS_YOU 119 lines / BACKLOG unchanged, no new
+her-answers since 25 Nov. Nothing unblocked. No agents used. No code change.
+Note: handoff.md is 1305+ lines, overdue for A3/A4 archiving - deferred again
+this run to stay inside the "nothing unblocked -> end within 2 min" rule;
+do it on a run that already has a real code commit to ride inside (A5).

@@ -1,13 +1,15 @@
 # State - rewritten every run, max 40 lines
-Last updated: 30 Nov (scheduled run 98). No code change (A5 exception: one log line).
+Last updated: 30 Nov (scheduled run 99). No code change (A5 exception: one log line).
 LAST_FULL_PASS=3362c4f (Tier 2 browser step crashed, container limit, not a new pass).
 ## This run
-- Run 98: HEAD==origin/main 64a1349, same as run 97. `gh` denied outright again
-  (Bash permission layer, not network) - CI colour unverified, not chased past
-  1 try (A6). CC0 proxy not re-tested (A6: already logged 403 since run 83,
-  no re-audits). NEEDS_YOU 119 lines, BACKLOG 9 ACTIVE + 1 GATED-HER, same
-  gates as runs 61-97, no new her-answers since 25 Nov. Not re-walked LOOKS
-  LIST or missions-check this run (A6, already settled/logged). No code change.
+- Run 99: HEAD==origin/main 70d3082, same as run 98. Matched each of the 8
+  ACTIVE BACKLOG items to its already-logged blocker (no re-audit): 3 need a
+  real browser, 1 needs the CC0 proxy, 2 (architecture/texture-pipeline) have
+  no reworked/new place to apply to right now, 1 (M7 NPC) has no draw-call
+  headroom signal, 1 (landLayout.js) is an off-limits file pending shops
+  worker/her OK. `gh` denied outright again (Bash permission layer, not
+  network) - CI colour unverified, not chased past 1 try (A6). NEEDS_YOU 119
+  lines, BACKLOG unchanged, no new her-answers since 25 Nov. No code change.
 ## Current state
 - Feature-complete against GAME_COMPLETE.md. Nothing newly unblocked this run.
 - LOOKS LIST (24 Nov playtest, items 1-7) and missions/side-jobs (item 8) done/
