@@ -1295,3 +1295,11 @@ permission layer, not network) - CI colour unverified, not chased past 1 try
 unchanged (74 lines, 9 ACTIVE + 1 GATED-HER, no new her-answers since 25 Nov).
 Nothing unblocked. No agents used. No code change.
 **30 Nov (scheduled run 97, no code change):** temple/sabzi already as drawn (front -z, AS_DRAWN), 152 deg item stale; pre-Play 10.7 MB and land layers remain her call (NEEDS_YOU). missions-check 399/0/3. gh denied, CI unverified.
+
+## Scheduled run 30 Nov (98)
+HEAD==origin/main 64a1349 (no code change). `gh` denied again (Bash permission
+layer, not network) - CI colour unverified, not chased past 1 try (A6). CC0
+proxy not re-tested this run (A6, already logged 403 since run 83, STATE.md
+has it). NEEDS_YOU 119 lines, BACKLOG 9 ACTIVE + 1 GATED-HER unchanged, no new
+her-answers since 25 Nov. LOOKS LIST 1-7 and missions/side-jobs settled per
+STATE.md, not re-walked (A6). Nothing unblocked. No agents used. No code change.
