@@ -1287,3 +1287,10 @@ unchanged (66 open/1 answered/5 done, 9 ACTIVE + 1 GATED-HER, same gates as runs
 not re-walked (A6). Nothing unblocked. No agents used. No code change.
 
 **30 Nov (scheduled run 95, no code change):** temple/sabzi AS_DRAWN, no stale coords, pre-Play 10.7 MB and land layers her call. missions-check 399/0/3, build:unchecked + 4 checks clean. gh denied, CI unverified.
+
+## Scheduled run 30 Nov (96)
+HEAD==origin/main 997bda2 (no code change). `gh` denied outright again (Bash
+permission layer, not network) - CI colour unverified, not chased past 1 try
+(A6). CC0 proxy re-tested direct, still 403 since run 83. NEEDS_YOU/BACKLOG
+unchanged (74 lines, 9 ACTIVE + 1 GATED-HER, no new her-answers since 25 Nov).
+Nothing unblocked. No agents used. No code change.
