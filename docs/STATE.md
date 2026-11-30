@@ -1,5 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 30 Nov (scheduled run 115). No code change.
+Last updated: 30 Nov (scheduled run 116). No code change.
+- Run 116: re-checked her list: temple packed front = map front (-z), AS_DRAWN, so nothing to fix (the '152 deg' item is stale, same as 26 Nov); no hard-coded moved-place coords found; pre-Play 10.7 MB cut = her call. missions 399/0/3. gh still denied.
 LAST_FULL_PASS=3362c4f (Tier 2 browser step still crashes/hangs, container limit).
 ## This run
 - Fresh container, HEAD matched origin/main exactly (d6cab29, no lost work) -
