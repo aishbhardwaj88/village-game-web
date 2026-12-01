@@ -1587,3 +1587,10 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   --since 3 days: all 50 commits are scheduled no-op runs, no human commit, no new
   NEEDS_YOU reply. Nothing unblocked. No agents. No push notification (nothing new
   since the one sent at run 140).
+- Scheduled run 1 Dec (155): no code change, same 3 blockers (gh denied, CC0 sites
+  403, no real browser in container). Checked out main clean onto origin/main
+  (075bb2d, was detached). BACKLOG.md [ACTIVE] list re-scanned: every item still
+  needs one of the 3 blockers or her cross-scope OK (landLayout.js/shops worker).
+  NEEDS_YOU.md tail unchanged, no new reply from her. Did not re-test gh/CC0/
+  browser (last retest run 151, A6: no new evidence). No meta-escalation repeat
+  (sent once at 140). Nothing unblocked. No agents.
