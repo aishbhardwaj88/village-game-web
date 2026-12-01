@@ -1,6 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 156). No game change, Tier 0. Same 3 blockers.
-Checked fresh: HEAD was detached on a97486c, re-synced to origin/main clean,
+Last updated: 1 Dec (scheduled run 157). No game change, Tier 0. Same blockers: temple front needs MAP.md/WorldData (absent here), gh denied, no browser for load/Play measuring. Fresh checks: missions-check 399 pass/0 fail/3 warn, build:unchecked ok (npm ci needed first).
 no node_modules (not needed, docs-only). No new reply from her.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play - runs 105/121/135).
