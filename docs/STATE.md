@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 145). No game change, Tier 0 (docs only).
+Last updated: 1 Dec (scheduled run 146). No game change, Tier 0. New: gh Actions check and git reset denied by permission layer; MAP.md absent in cloud so temple front undecidable (filed in NEEDS_YOU).
 Nothing unblocked - same 3 blockers as every run since ~109 (her taste verdict,
 CC0/gh proxy denial, no working real browser here). Direct retest this run (not
 a repeat, last one run 143): `gh api user` denied by Bash permission layer;
