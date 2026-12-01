@@ -1,19 +1,17 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 143). No game change, Tier 0 (docs only).
+Last updated: 1 Dec (scheduled run 145). No game change, Tier 0 (docs only).
 Nothing unblocked - same 3 blockers as every run since ~109 (her taste verdict,
-CC0/gh proxy denial, no working real browser here). One-line retest this run:
-CC0 (polyhaven/ambientCG) still 403 via proxy, gh still denied by Bash
-permission layer - both re-confirmed, not new. Re-verified items 1/4/5 are
-really wired in code (not just cited from the log): materials.js MIX_GROUPS,
-villageProps.js PLANT_MODELS/MODELS, scenery.js abadiPropSites (2-4 doorstep
-props per row). No reply from her yet (NEEDS_YOU.md: still 67 open/7 closed,
-unchanged since run 129) - not sending a second push with nothing new.
+CC0/gh proxy denial, no working real browser here). Direct retest this run (not
+a repeat, last one run 143): `gh api user` denied by Bash permission layer;
+`curl polyhaven.com` 403 at agent proxy (CONNECT tunnel failed) - both
+re-confirmed, not new. No reply yet from her (NEEDS_YOU.md: still 67 open/7
+closed, unchanged since run 129) - not sending a second push with nothing new.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play - runs 105/121/135).
 ## Current state
 - LOOKS LIST (1-8) settled/parked, nothing new to do: 1 wall variety=
   materials.js MIX_GROUPS/pickMixVariant; 2 chauraha buildings=no overlap in map
-  data/screenshot/this run's bbox search, needs her building names; 3 haystacks
+  data/screenshot/bbox search, needs her building names; 3 haystacks
   roughness=1 (both systems); 4/5 plants+furniture=villageProps.js
   PLANT_MODELS/MODELS; 6 cycle 25/32 km/h is HER OWN post-playtest verdict
   (tried 20/27 live, called it "far too slow" - main.js comment) - do not
@@ -25,22 +23,24 @@ after Play - runs 105/121/135).
   script (load+Play+~20s, no full ride) works for error/404 checks instead - reuse
   tmp/check404b.mjs pattern (run 135) if that check is ever owed again.
 - [ACTIVE] BACKLOG all gated: lane/NPC-wall look (real browser), landLayout.js
-  (shops-worker/her-OK, and its own file header already shows the field-by-field
-  reconcile was done 24 Nov - the switch itself is what's parked, [PAUSED-MAP]),
-  GATED-HER material freeze, M7 NPC (headroom unmeasurable), CC0 swaps (proxy 403).
+  (shops-worker/her-OK, field-by-field reconcile already done 24 Nov - only the
+  consumer switch is parked, [PAUSED-MAP]/scope), GATED-HER material freeze,
+  M7 NPC (headroom unmeasurable), CC0 swaps (proxy 403, re-confirmed this run).
 - public/assets 187MB vs 56MB cap - all characters (134MB of models/), out of
-  scope (parked). handoff.md ~1500 lines, overdue archive. NEEDS_YOU.md ~40+
+  scope (parked). handoff.md ~1545 lines, overdue archive (per A5, do it inside
+  the next real code commit, not alone as a notes-only one). NEEDS_YOU.md ~40+
   items, unchanged since 25-27 Nov.
 ## Next items
 1. Flag check-4's bazaar gap to the shops worker when seen (don't edit it).
 2. handoff.md archive pass - do it inside the next real code commit, not alone.
 3. Watch for her reply (now also pushed to her phone); re-test gh/CC0/browser
-   only on new evidence, not every run.
+   only on new evidence, not every run (last direct retest: run 145).
 ## Known about this container
-- Fresh: no node_modules (npm ci), shallow+detached HEAD (fetch/repoint). Headless
-  browser loads the real game fine, 0 errors; post-Play/long-ride steps (perf-ride,
-  validator 5/6/9, screenshot.js) die on this software-GL CPU - short load+Play+
-  ~20s script works for error/404 checks instead.
-- Meta-escalation in NEEDS_YOU.md (~run 109): 30+ empty runs, same 3 blockers
+- Fresh/not fresh varies by firing: no node_modules sometimes (npm ci), shallow
+  history, HEAD occasionally detaches (fetch/repoint, as in runs 124/133/140).
+  Headless browser loads the real game fine, 0 errors; post-Play/long-ride steps
+  (perf-ride, validator 5/6/9, screenshot.js) die on this software-GL CPU - short
+  load+Play+~20s script works for error/404 checks instead.
+- Meta-escalation in NEEDS_YOU.md (~run 109): 40+ empty runs, same 3 blockers
   (her taste, CC0/gh network, browser-check limit) - don't re-file, don't
   re-test every run.

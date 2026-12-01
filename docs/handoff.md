@@ -1534,3 +1534,12 @@ unblocked. No agents used. No code change.
   No agents.
 
 **1 Dec (scheduled run 144, no code change):** temple (front -z, frontYaw 179) and sabzi already AS_DRAWN in mapData, the 152 deg item is stale; no hard-coded moved-place coords left; pre-Play 10.7 MB and land layers remain her call. missions-check 399/0/3, build:unchecked pass. gh denied, Actions not checkable.
+
+**1 Dec (scheduled run 145, no code change):** repo already in sync (f360a32), no
+npm ci needed. BACKLOG/NEEDS_YOU re-read on demand only (no full audit, A6) - every
+ACTIVE item still maps to the same 3 blockers open since run ~109. One direct
+retest, not a repeat (last done run 143): `gh api user` still denied by the Bash
+permission layer; `curl polyhaven.com` still 403 at the agent proxy (CONNECT tunnel
+failed). No reply yet in NEEDS_YOU.md to run 140's push (67 open/7 closed,
+unchanged). Nothing to unblock without her OR without a container/Settings change on
+her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
