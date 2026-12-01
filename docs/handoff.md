@@ -1510,3 +1510,10 @@ unblocked. No agents used. No code change.
   else left as-is per A6/project rule (no repeat audits). LOOKS LIST 1-8 +
   BACKLOG still map to her-taste/CC0-403/browser-limit/shops-scope/map-freeze,
   all already logged across 30+ runs. No gh/CC0/browser re-test. No agents.
+- 1 Dec (scheduled run 140): no code change, Tier 0 (docs only). Fixed detached
+  HEAD again (checkout -B main origin/main, already in sync, no commits lost).
+  Re-read BACKLOG.md + NEEDS_YOU.md tail (on-demand, not a code audit): every
+  open item still maps to the 3 blockers logged since run ~109. Did not re-test
+  gh/CC0/browser (A6). New this run: sent her a push notification directly,
+  since the in-repo NEEDS_YOU.md escalation has sat unanswered 30+ hours. No
+  agents.
