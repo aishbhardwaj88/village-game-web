@@ -1,11 +1,11 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 140). No game change, Tier 0 (docs only).
+Last updated: 1 Dec (scheduled run 141). No game change, Tier 0 (docs only).
 Nothing unblocked - same 3 blockers as every run since ~109 (her taste verdict,
 CC0/gh proxy denial, no working real browser here). Did not re-test them (A6).
-New this run: sent a push notification to her directly, since NEEDS_YOU.md's
-in-repo escalation has sat open 30+ hours with no reply. LAST_FULL_PASS=3362c4f
-(outside this shallow history; Tier 2 browser checks die after Play - runs
-105/121/135).
+No reply from her yet to run 140's push notification (checked NEEDS_YOU.md
+status counts: still 67 open/7 closed, last change was run 129) - not sending
+a second notification with nothing new to say. LAST_FULL_PASS=3362c4f (outside
+this shallow history; Tier 2 browser checks die after Play - runs 105/121/135).
 ## Current state
 - LOOKS LIST (1-8) settled/parked, nothing new to do: 1 wall variety=
   materials.js MIX_GROUPS/pickMixVariant; 2 chauraha buildings=no overlap in map
