@@ -1523,3 +1523,4 @@ unblocked. No agents used. No code change.
   notification, so no second one sent (nothing new to report). BACKLOG open
   items unchanged, all still map to the 3 blockers logged since run ~109. No
   gh/CC0/browser re-test (A6). No agents.
+- 1 Dec (scheduled run 142): list items (temple/sabzi AS_DRAWN, moved-place coords, pre-Play 10.7 MB, land slices) still settled; missions-check 399/0/3, build:unchecked pass. gh denied, CI unverified. No code change.
