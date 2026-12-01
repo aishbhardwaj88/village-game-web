@@ -1487,3 +1487,12 @@ unblocked. No agents used. No code change.
   CC0/gh proxy denial - gh re-confirmed denied by Bash permission layer this run).
   Run ~109's meta-escalation (slow the schedule or flip Settings>Capabilities) is
   still open, unanswered, not re-filed (A6). Nothing unblocked, no agents.
+- 1 Dec (scheduled run 135): no code change. New direct check (not a repeat): fresh
+  headless Playwright load+Play against current main caught 0 console errors/0 404s
+  over ~32s - matches the 27 Nov wallWriting.js fix, gives item 8's "zero console
+  errors" real fresh evidence (not just missions-check). Short perf-ride retry (item
+  7 MB/s) still dies after Play (container limit, runs 105/121) - reverted
+  latest.json/.md to the good 21 Nov baseline rather than keep a worse partial run.
+  CC0 proxy still 403 (one-line retest). gh push fine for this lane (dry-run clean) -
+  denials are the separate duplicate lane tasks. Cycle 25/32 re-confirmed her own
+  post-20/27 verdict, untouched. No agents.
