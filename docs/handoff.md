@@ -1562,3 +1562,10 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   (stricter than the earlier "403" - the command itself is refused). NEEDS_YOU.md
   unchanged (68 open/7 resolved), no new reply. Nothing unblocked. No agents.
 - Scheduled run 1 Dec (150): no code change. MAP.md/reference folders absent (temple/sabzi/moved-place fixes need them), gh denied, same 3 blockers. In sync at 34754cf.
+- Scheduled run 1 Dec (151): no code change. Repo was detached HEAD on fc1dc91 with
+  origin/main showing stale (cde6675) before a fresh `fetch` - re-checked after
+  fetching and origin/main was actually already at fc1dc91 (prior run's push had
+  landed fine; nothing was actually unpushed). Reset local `main` to track it
+  cleanly. Did not re-test gh/curl/CC0 blockers (done fresh 2 runs ago at 149, no
+  reason to repeat per efficiency.md A6). NEEDS_YOU.md unchanged (68 open/6
+  resolved), no new reply from her. Nothing unblocked. No agents.

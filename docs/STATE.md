@@ -1,14 +1,13 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 149). No game change, Tier 0. Repo in sync at
-83f79f4, fresh npm ci this run, no reference folders (MAP.md/WorldData absent),
-gh run list denied, direct curl to outside hosts also denied by the Bash
-permission layer (stricter than earlier "403 at proxy" wording - same blocker).
+Last updated: 1 Dec (scheduled run 151). No game change, Tier 0. Repo was found
+detached HEAD on fc1dc91 with a stale local origin/main ref (cde6675); after a
+fresh fetch, origin/main was already at fc1dc91 (prior run's push had landed,
+nothing was actually unpushed) - reset local `main` to track origin/main cleanly.
 Nothing unblocked - same 3 blockers as every run since ~109 (her taste verdict,
-CC0/gh network denial, no working real browser here). This run spot-checked (not
-a full audit) that LOOKS LIST items 1/4/5 are really wired in code, not just
-claimed in old log lines - confirmed (see handoff). No reply yet from her
-(NEEDS_YOU.md: 68 open/7 resolved, unchanged) - not sending a second push with
-nothing new.
+CC0/gh network denial, no working real browser here). Did not re-test gh/curl
+this run (done fresh at 149, no reason to repeat every run). No reply yet from
+her (NEEDS_YOU.md: 68 open/6 resolved, unchanged) - not sending a second push
+with nothing new.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play - runs 105/121/135).
 ## Current state
