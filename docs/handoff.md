@@ -1460,3 +1460,11 @@ unblocked. No agents used. No code change.
   either file in full. All ACTIVE BACKLOG items still gated the same way (her
   taste verdict, container browser-check limit, CC0/gh proxy denial,
   landLayout.js's shops-owned consumer). Nothing unblocked, no agents used.
+- 1 Dec (scheduled run 129): no code change. origin/main exact match (5536a77),
+  no detached HEAD, no npm ci needed. Re-verified `gh` (denied) and CC0 domains
+  (polyhaven/ambientcg, both 403) myself fresh this run, not from the log -
+  still blocked, same as every run since 109. Traced every LOOKS LIST item
+  (1-8) and ACTIVE BACKLOG item to its real blocker by reading the actual
+  code (haystacks, sharedTextures dedup, school_bell, canal) - all genuinely
+  settled/parked, nothing newly freed, no busywork added. ~20th straight
+  empty run on the same 3 blockers - flagged once in NEEDS_YOU.md. No agents.
