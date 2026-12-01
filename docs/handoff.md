@@ -1477,3 +1477,13 @@ unblocked. No agents used. No code change.
   note is stale) both confirm no building sits in the chauraha box - still
   needs her building names. Container was fresh (npm ci needed). gh denied,
   not re-tested. No agents, no busywork.
+- 1 Dec (scheduled run 133): no code change. origin/main exact match (9a0d6c9) after
+  fetch/rebuild (was detached HEAD, 2nd time since ~run 124). npm ci run (node_modules
+  missing fresh). Checked for real, not from log: landLayout.js (reconciliation still
+  genuinely parked - Y-ground mismatch under corrected footprints is position work,
+  stays [PAUSED-MAP]/shops-scope per its own in-file comment), NEEDS_YOU.md tail (no
+  new ANSWERED lines since 25-27 Nov), BACKLOG (all 9 ACTIVE items still gated the
+  same 3 ways: her taste verdict, container browser-check limit on checks 5/6/9,
+  CC0/gh proxy denial - gh re-confirmed denied by Bash permission layer this run).
+  Run ~109's meta-escalation (slow the schedule or flip Settings>Capabilities) is
+  still open, unanswered, not re-filed (A6). Nothing unblocked, no agents.
