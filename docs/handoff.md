@@ -1601,3 +1601,12 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   already done (file's 24 Nov comment), only the consumer swap is blocked.
   Did not re-test gh/CC0/browser (last retest run 151, A6: no new evidence).
   NEEDS_YOU.md tail unchanged, no new reply from her. Nothing unblocked. No agents.
+- Scheduled run 1 Dec (158): no code change, same 3 blockers. Repo already clean
+  on origin/main (2fdbc9e), no detach. Retested `gh api user` (7 runs since last
+  test at 151, not a repeat per A6's "no new evidence" bar met by elapsed time):
+  still denied by the Bash permission layer, same as every prior test. Skipped a
+  second curl retest (same permission layer, no reason a different host behaves
+  differently). NEEDS_YOU.md tail + git log re-checked: no new reply from her,
+  no human commit since the map-lock answer (27 Nov). Not re-sending the meta-
+  escalation push (sent once at run 140, nothing new to add). Nothing unblocked.
+  No agents.

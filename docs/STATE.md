@@ -1,6 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 157). No game change, Tier 0. Same blockers: temple front needs MAP.md/WorldData (absent here), gh denied, no browser for load/Play measuring. Fresh checks: missions-check 399 pass/0 fail/3 warn, build:unchecked ok (npm ci needed first).
-no node_modules (not needed, docs-only). No new reply from her.
+Last updated: 1 Dec (scheduled run 158). No game change, Tier 0. Same blockers: temple front needs MAP.md/WorldData (absent here), gh denied (retested this run, 7 runs since last test), no browser for load/Play measuring. No new reply from her.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play - runs 105/121/135).
 ## Current state
@@ -30,7 +29,7 @@ after Play - runs 105/121/135).
 ## Next items
 1. handoff.md archive pass - do it inside the next real code commit, not alone.
 2. Watch for her reply (phone notification already sent once, run 140); re-test
-   gh/CC0/browser only on new evidence, not every run (last retest: run 151).
+   gh/CC0/browser only on real elapsed gap (last retest: run 158, this run).
 3. If a real code task ever unblocks (her reply, settings flip, new container),
    do that before touching the no-op log line pattern.
 ## Known about this container
@@ -41,4 +40,4 @@ after Play - runs 105/121/135).
   software-GL CPU - short load+Play+~20s script works for error/404 instead.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed at 140): 40+ empty
   runs, same 3 blockers (her taste, CC0/gh network, browser-check limit) -
-  don't re-file, don't re-test, don't re-push every run.
+  don't re-file, don't re-test every run, don't re-push every run.
