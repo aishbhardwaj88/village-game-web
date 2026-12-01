@@ -1594,3 +1594,10 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   NEEDS_YOU.md tail unchanged, no new reply from her. Did not re-test gh/CC0/
   browser (last retest run 151, A6: no new evidence). No meta-escalation repeat
   (sent once at 140). Nothing unblocked. No agents.
+- Scheduled run 1 Dec (156): no code change, same 3 blockers. HEAD was detached
+  on fetch again (a97486c), reset clean to origin/main. BACKLOG.md [ACTIVE]
+  re-scanned: every item still needs real-browser work, network, or the shops
+  worker/her cross-scope OK; landLayout.js's own data-reconcile half confirmed
+  already done (file's 24 Nov comment), only the consumer swap is blocked.
+  Did not re-test gh/CC0/browser (last retest run 151, A6: no new evidence).
+  NEEDS_YOU.md tail unchanged, no new reply from her. Nothing unblocked. No agents.
