@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 133). No code change. origin/main at 9a0d6c9,
+Last updated: 1 Dec (scheduled run 134). No game change. Temple/sabzi front: already AS_DRAWN (layoutSnap.js), packed temple front [0.017,-1] = faces -z as approved map, nothing to fix. Moved-place hard-codes (mandi/khalihan/mela/tanki/bhatta): no stale old coords in src, all via pt(). missions 399/0/3. Load-size cuts + unsliced land-layer not started (need browser measure).
 clean checkout (was detached, repointed). Container was FRESH (no node_modules -
 ran npm ci). gh re-confirmed denied by Bash permission layer this run; CC0 domains
 not re-tested (no new evidence, A6). LAST_FULL_PASS=3362c4f (outside this
