@@ -1,11 +1,15 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 141). No game change, Tier 0 (docs only).
+Last updated: 1 Dec (scheduled run 143). No game change, Tier 0 (docs only).
 Nothing unblocked - same 3 blockers as every run since ~109 (her taste verdict,
-CC0/gh proxy denial, no working real browser here). Did not re-test them (A6).
-No reply from her yet to run 140's push notification (checked NEEDS_YOU.md
-status counts: still 67 open/7 closed, last change was run 129) - not sending
-a second notification with nothing new to say. LAST_FULL_PASS=3362c4f (outside
-this shallow history; Tier 2 browser checks die after Play - runs 105/121/135).
+CC0/gh proxy denial, no working real browser here). One-line retest this run:
+CC0 (polyhaven/ambientCG) still 403 via proxy, gh still denied by Bash
+permission layer - both re-confirmed, not new. Re-verified items 1/4/5 are
+really wired in code (not just cited from the log): materials.js MIX_GROUPS,
+villageProps.js PLANT_MODELS/MODELS, scenery.js abadiPropSites (2-4 doorstep
+props per row). No reply from her yet (NEEDS_YOU.md: still 67 open/7 closed,
+unchanged since run 129) - not sending a second push with nothing new.
+LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
+after Play - runs 105/121/135).
 ## Current state
 - LOOKS LIST (1-8) settled/parked, nothing new to do: 1 wall variety=
   materials.js MIX_GROUPS/pickMixVariant; 2 chauraha buildings=no overlap in map

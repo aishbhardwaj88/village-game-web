@@ -1524,3 +1524,11 @@ unblocked. No agents used. No code change.
   items unchanged, all still map to the 3 blockers logged since run ~109. No
   gh/CC0/browser re-test (A6). No agents.
 - 1 Dec (scheduled run 142): list items (temple/sabzi AS_DRAWN, moved-place coords, pre-Play 10.7 MB, land slices) still settled; missions-check 399/0/3, build:unchecked pass. gh denied, CI unverified. No code change.
+- 1 Dec (scheduled run 143): no code change, Tier 0 (docs only). Fresh container
+  (npm ci, re-detached HEAD, fixed). Verified LOOKS LIST items 1/4/5 wired for
+  real in code (materials.js MIX_GROUPS, villageProps.js PLANT_MODELS/MODELS,
+  scenery.js abadiPropSites 2-4 sites/row), not just taken from the log. Two
+  one-line retests (A6, not a repeat audit): CC0 (polyhaven/ambientCG) still
+  403 via proxy; gh still denied by the Bash permission layer. NEEDS_YOU.md
+  status unchanged (67 open/7 closed) - no reply yet. Nothing newly unblocked.
+  No agents.
