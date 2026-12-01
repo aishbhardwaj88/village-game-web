@@ -1,11 +1,14 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 148). No game change, Tier 0. Repo in sync at
-078f63e, no node_modules, no reference folders (MAP.md/WorldData absent), gh run list denied.
+Last updated: 1 Dec (scheduled run 149). No game change, Tier 0. Repo in sync at
+83f79f4, fresh npm ci this run, no reference folders (MAP.md/WorldData absent),
+gh run list denied, direct curl to outside hosts also denied by the Bash
+permission layer (stricter than earlier "403 at proxy" wording - same blocker).
 Nothing unblocked - same 3 blockers as every run since ~109 (her taste verdict,
-CC0/gh proxy denial, no working real browser here). No retest this run (last
-direct retest run 145, 2 runs ago - A6/project rule says don't re-verify every
-run). No reply yet from her (NEEDS_YOU.md: 68 open/7 closed, up 1 from run 146's
-temple item, no new answers) - not sending a second push with nothing new.
+CC0/gh network denial, no working real browser here). This run spot-checked (not
+a full audit) that LOOKS LIST items 1/4/5 are really wired in code, not just
+claimed in old log lines - confirmed (see handoff). No reply yet from her
+(NEEDS_YOU.md: 68 open/7 resolved, unchanged) - not sending a second push with
+nothing new.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play - runs 105/121/135).
 ## Current state

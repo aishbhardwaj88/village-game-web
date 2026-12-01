@@ -1550,3 +1550,14 @@ permission layer; `curl polyhaven.com` still 403 at the agent proxy (CONNECT tun
 failed). No reply yet in NEEDS_YOU.md to run 140's push (67 open/7 closed,
 unchanged). Nothing to unblock without her OR without a container/Settings change on
 her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
+
+- 1 Dec (scheduled run 149): no code change. Fresh container (npm ci run). Didn't
+  trust the log blindly - spot-checked LOOKS LIST items in actual code: item 1
+  (materials.js MIX_GROUPS/pickMixVariant), item 4 (villageProps.js PLANT_MODELS
+  using potted_plant_01/02/04 + planter_pot_clay), item 5 (charpai/bench/stool/
+  table built in armFrontage.js, chaurahaEdges.js, farmSites.js, not just
+  claimed) - all genuinely wired in, not stale notes. Retested the 2 live
+  blockers (not a repeat audit, last done run 143): `gh run list` denied by the
+  Bash permission layer; direct `curl` to any outside host also denied here
+  (stricter than the earlier "403" - the command itself is refused). NEEDS_YOU.md
+  unchanged (68 open/7 resolved), no new reply. Nothing unblocked. No agents.
