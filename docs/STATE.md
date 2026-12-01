@@ -1,13 +1,14 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 152). No game change, Tier 0. Repo was detached
-HEAD again on fetch (same container quirk as runs 124/133/140/151); fresh
-`fetch`+`checkout -B main origin/main` landed clean at 40321b7, no local commits
-lost. Nothing unblocked - same 3 blockers as every run since ~109 (her taste
-verdict, CC0/gh network denial, no working real browser here). Did not re-test
-gh/curl/CC0 this run (done fresh at 149/151, no reason to repeat every run). No
-reply yet from her (NEEDS_YOU.md: 68 open/6 resolved, unchanged) - meta-escalation
-about the ~20-run streak already pushed to her phone once (run 140); not
-repeating with nothing new to add.
+Last updated: 1 Dec (scheduled run 153). No game change, Tier 0. HEAD was already
+clean at origin/main (bb05b1e), no detach this run. Nothing unblocked - same 3
+blockers as every run since ~109 (her taste verdict, CC0/gh network denial, no
+working real browser here). Did not re-test gh/curl/CC0 this run (done fresh at
+149/151, no reason to repeat every run, A6). Fresh this run (not done last 2):
+re-read BACKLOG.md [ACTIVE] list line by line + docs/PARALLEL.md end to end -
+PARALLEL.md is a stale 10 Nov queue, fully superseded, nothing live in it, no
+action item found there. No reply yet from her (NEEDS_YOU.md: 68 open/6 resolved,
+unchanged) - meta-escalation about the ~20-run streak already pushed to her phone
+once (run 140); not repeating with nothing new to add.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play - runs 105/121/135).
 ## Current state
