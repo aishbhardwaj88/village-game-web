@@ -1561,3 +1561,4 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   Bash permission layer; direct `curl` to any outside host also denied here
   (stricter than the earlier "403" - the command itself is refused). NEEDS_YOU.md
   unchanged (68 open/7 resolved), no new reply. Nothing unblocked. No agents.
+- Scheduled run 1 Dec (150): no code change. MAP.md/reference folders absent (temple/sabzi/moved-place fixes need them), gh denied, same 3 blockers. In sync at 34754cf.
