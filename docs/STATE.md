@@ -1,6 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 147). No game change, Tier 0. Repo in sync at
-7f66ffa, fresh container (npm ci).
+Last updated: 1 Dec (scheduled run 148). No game change, Tier 0. Repo in sync at
+078f63e, no node_modules, no reference folders (MAP.md/WorldData absent), gh run list denied.
 Nothing unblocked - same 3 blockers as every run since ~109 (her taste verdict,
 CC0/gh proxy denial, no working real browser here). No retest this run (last
 direct retest run 145, 2 runs ago - A6/project rule says don't re-verify every
