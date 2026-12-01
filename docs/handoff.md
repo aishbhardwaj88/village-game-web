@@ -1532,3 +1532,5 @@ unblocked. No agents used. No code change.
   403 via proxy; gh still denied by the Bash permission layer. NEEDS_YOU.md
   status unchanged (67 open/7 closed) - no reply yet. Nothing newly unblocked.
   No agents.
+
+**1 Dec (scheduled run 144, no code change):** temple (front -z, frontYaw 179) and sabzi already AS_DRAWN in mapData, the 152 deg item is stale; no hard-coded moved-place coords left; pre-Play 10.7 MB and land layers remain her call. missions-check 399/0/3, build:unchecked pass. gh denied, Actions not checkable.
