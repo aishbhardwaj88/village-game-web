@@ -1468,3 +1468,12 @@ unblocked. No agents used. No code change.
   code (haystacks, sharedTextures dedup, school_bell, canal) - all genuinely
   settled/parked, nothing newly freed, no busywork added. ~20th straight
   empty run on the same 3 blockers - flagged once in NEEDS_YOU.md. No agents.
+- 1 Dec (scheduled run 131): no code change, but closed a gap in runs 128-130's
+  "all 8 LOOKS LIST settled" claim, which only cited code for items 3/7/8.
+  Verified 1/4/5/6 directly in code (materials.js MIX_GROUPS, villageProps.js
+  PLANT_MODELS/MODELS tagged "item 4"/"item 5", main.js CYCLE_* consts) - all
+  genuinely built. Item 2: existing tools/road-clearance.mjs + a real headless
+  screenshot at ?at=603,30 (works now, NEEDS_YOU.md:73's "can't screenshot"
+  note is stale) both confirm no building sits in the chauraha box - still
+  needs her building names. Container was fresh (npm ci needed). gh denied,
+  not re-tested. No agents, no busywork.

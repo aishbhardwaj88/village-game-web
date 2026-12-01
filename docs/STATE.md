@@ -1,52 +1,42 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 130). No code change. missions-check 399/0/3, build:unchecked + 4 instant checks all pass on fcff356 (needed npm ci). Prompt's 25 Nov deadline is already past. gh still denied.
-match (5536a77), no detached HEAD, no npm ci needed. Re-verified this run
-(not from old notes): `gh auth status`/`gh run list` still denied by the Bash
-permission layer; CC0 domains (polyhaven.com, ambientcg.com) still 403 at the
-agent proxy. Both unchanged since run 109 - these are account-level
-Claude.ai Capability settings, not something this loop can fix itself.
-LAST_FULL_PASS=3362c4f (outside this container's shallow history now;
-Tier 2 browser checks still slow/incomplete here - see run 121 finding below,
-unchanged).
-## Run 121 finding (carried forward, not re-measured)
-- Headless Chromium runs real content here: checks 1-4 complete for real. Checks
-  5/6/9 (reachability/structural-mesh/NPC-waypoint) didn't finish in two attempts
-  (150s, 9m40s+) - likely slow SwiftShader, not a hang. Per A7/A6: don't re-chase
-  without new evidence. check 4 FAILed for real: 106/5302 wall-collider cells
-  uncovered near bazaar/new-shops (shops worker's scope, flagged not touched).
+Last updated: 1 Dec (scheduled run 131). No code change. origin/main at 05c9c31,
+clean checkout. Container was FRESH (no node_modules - ran npm ci). missions-
+check 399/0/3 (3 WARN, all by-design per missions-check.mjs's own doc comment,
+not bugs). build:unchecked + check-budget pass; 55 breaches are all characters
+(Tripo/char-pipeline's scope) plus before-Play size/time they drive (new-
+layout: 13.01 MB before Play/limit 8, Play ready 7.2s/limit 4s - item 7
+numbers, cause is character payload). gh denied, CC0 domains 403 (neither
+re-tested - no new evidence). LAST_FULL_PASS=3362c4f (outside this container's
+shallow history; Tier 2 browser checks still slow - see run 121, unchanged).
 ## Current state
+- Run 121 (carried forward, not re-measured): headless Chromium runs real
+  content, checks 1-4 complete; 5/6/9 don't finish in one run's budget (slow
+  SwiftShader, not a hang) - don't re-chase without new evidence. Check 4
+  FAILed for real: 106/5302 wall-collider cells uncovered near bazaar/new-
+  shops (shops worker's scope, flagged not touched).
 - Feature-complete against GAME_COMPLETE.md, no regressions found/expected.
-- LOOKS LIST (1-8) re-traced this run by reading the real code, not the log:
-  haystacks roughness=1 (src/haystacks.js), textures-fetched-twice fixed
-  (src/sharedTextures.js, 24 Nov), school_bell "float" confirmed not-a-bug
-  (26 Nov), canal distance is [PAUSED-MAP]. All genuinely settled or parked.
-- [ACTIVE] BACKLOG items, all still gated: lane continuity/NPC-wall trace/MAP.md
-  look (need a real browser, container can't run one reliably), landLayout.js
-  (shops-worker/her-OK needed to cross scope - see below), GATED-HER material
-  freeze, M7 NPC (needs a draw-call count this container can't take).
-- landLayout.js re-measured fresh this run (not just quoted from 24 Nov): raw
-  file (approved-map-2026-11-25.json) vs mapData.json now agree on 410/436
-  place positions and 1042/1059 object rings within 5cm - divergence is much
-  smaller than the 24 Nov finding and mostly confined to `new_sqx_*` (not-yet-
-  built bazaar/shop units, already shops-worker scope). Still can't verify a
-  consumer switch is safe without a working browser (ground-height sink risk,
-  same as the one real regression this caused before) - still parked, not
-  attempted.
-- handoff.md ~1470+ lines, overdue for A3/A4 archive - deferred (A5 blocks a
-  notes-only commit; needs a real code commit to ride in, or her exception).
-- NEEDS_YOU.md ~40+ open items, confirmed unchanged since 25-27 Nov via git log.
-  Added one new line this run: flagged the ~20-run empty streak and asked her
-  to either flip the gh/CC0 capability settings or slow this schedule down.
-## Next 5 items
-1. Flag check-4's bazaar-area gap to the shops worker when seen (don't edit it).
-2. handoff.md archive pass (A3/A4) - deferred, needs a real-commit ride-along.
-3. Watch for her NEEDS_YOU/schedule answer via `git log` on the file (cheap).
-4. Re-test gh/CC0 only on new evidence, not a timer.
-5. If she answers material-freeze/landLayout.js-scope/props-review or the
-   schedule question, that's the next real unblock.
+- LOOKS LIST (1-8): this run verified EVERY item against real code (earlier
+  "all settled" claims only cited 3/7/8 - gap closed, see handoff.md run 131).
+  1 wall variety = materials.js MIX_GROUPS/pickMixVariant; 2 chauraha
+  buildings = still can't find one in map data or a fresh screenshot, needs
+  her building names (NEEDS_YOU.md); 3 haystacks roughness=1; 4/5 doorstep
+  plants + street furniture = villageProps.js PLANT_MODELS/MODELS (tagged
+  "item 4"/"item 5"); 6 cycle feel = main.js CYCLE_* consts, re-tuned 25 Nov
+  after her follow-up playtest; 7 textures-fetched-twice fixed, map-shipped-
+  twice SLIMMED at build (vite land-map-slim plugin), rest [PAUSED-MAP]; 8
+  school_bell/canal not-a-bug/[PAUSED-MAP]. All genuinely settled or parked.
+- [ACTIVE] BACKLOG items, all still gated: lane/NPC-wall/MAP.md look (need a
+  real browser), landLayout.js (shops-worker/her-OK to cross scope), GATED-HER
+  material freeze, M7 NPC (draw-call headroom this container can't measure).
+- handoff.md ~1480 lines, overdue for A3/A4 archive - deferred (A5: needs a
+  real code commit to ride in). NEEDS_YOU.md ~40+ items, unchanged since
+  25-27 Nov (via git log).
+## Next items
+1. Flag check-4's bazaar gap to the shops worker when seen (don't edit it).
+2. handoff.md archive pass (A3/A4) - needs a real-commit ride-along.
+3. Watch her answer via `git log` on NEEDS_YOU.md; re-test gh/CC0 only on new
+   evidence - her answer is the next real unblock.
 ## Known about this container
-- node_modules present this run - `npm ci` only when missing.
-- Fresh containers start shallow + detached HEAD - fetch/repoint main, move on.
-- Headless browser: works but slow (see above) - no longer a flat "can't run one".
-- public/assets is 187MB (characters, another worker's scope) vs 56MB cap.
-- gh CLI: Bash permission layer denies it - every run since 109, re-confirmed.
+- Fresh containers: no node_modules (npm ci), shallow + detached HEAD (fetch/
+  repoint). Headless browser works but slow; gh denied every run since 109;
+  public/assets is 187MB (characters' scope) vs 56MB cap.
