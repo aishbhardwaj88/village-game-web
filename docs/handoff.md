@@ -1436,3 +1436,10 @@ unblocked. No agents used. No code change.
   ANSWERED lines since 25-27 Nov (19+ days), all ACTIVE items still gated the
   same way. No new stuck-loop push (same substance as runs 61/109's flags,
   nothing changed - silence correct). No agents used.
+- 1 Dec (scheduled run 124): no code change. HEAD was detached from a stale local
+  main (first since ~run 109) - refetched origin/main, rebuilt main, clean.
+  `npm ci` run (node_modules missing fresh). NEEDS_YOU/BACKLOG re-checked: still
+  66 open/5 done, no new ANSWERED lines since 25-27 Nov. All ACTIVE BACKLOG items
+  still gated the same way (her taste verdict, container browser limit, CC0/gh
+  proxy denial, shops-worker scope). Did not retest gh/CC0 (no new evidence,
+  A6/A7). No agents used.

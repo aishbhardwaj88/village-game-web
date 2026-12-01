@@ -1,9 +1,10 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 123). No game-code change; all ACTIVE BACKLOG items
+Last updated: 1 Dec (scheduled run 124). No game-code change; all ACTIVE BACKLOG items
 still blocked on existing gates (her material-freeze verdict, real-browser container
 limit, CC0/gh external access, landLayout.js off-limits scope). Not a repeat audit
-(A6) - re-checked NEEDS_YOU.md for new her-answers, found none since 25-27 Nov (19th+
-no-code-change run in this stretch, 103-123 minus 107).
+(A6) - re-checked NEEDS_YOU.md for new her-answers, found none since 25-27 Nov (20th+
+no-code-change run in this stretch). HEAD was detached from a stale local main this
+run (first since ~109) - refetched, rebuilt main to match origin/main, clean.
 LAST_FULL_PASS=3362c4f (outside this container's shallow history now; Tier 2
 browser checks still slow/incomplete here - see run 121 finding below, unchanged).
 ## Run 121 finding (carried forward, not re-measured)
@@ -17,9 +18,9 @@ browser checks still slow/incomplete here - see run 121 finding below, unchanged
 - LOOKS LIST (1-7) + missions/side-jobs (item 8) done/settled/parked, last measured
   399/0/3 at run 109; nothing to re-measure (no code change since).
 - [ACTIVE] items, all still gated: lane continuity/NPC-wall trace/MAP.md look (slow
-  not impossible), CC0 proxy (403, not retested this run), `gh` denied (Bash
-  permission layer, retested this run - same denial), landLayout.js (shops-worker/
-  her-OK needed), GATED-HER material freeze.
+  not impossible), CC0 proxy + `gh` (both denied, not retested this run - no new
+  evidence, A6/A7), landLayout.js (shops-worker/her-OK needed), GATED-HER material
+  freeze.
 - handoff.md ~1435+ lines, overdue for A3/A4 archive - deferred (A5 blocks a
   notes-only commit; needs a real code commit to ride in, or her exception).
 - NEEDS_YOU.md ~25+ open items, unchanged since 25-27 Nov (19+ days) - re-checked
@@ -36,5 +37,4 @@ browser checks still slow/incomplete here - see run 121 finding below, unchanged
 - Fresh containers start shallow + detached HEAD - fetch/repoint main, move on.
 - Headless browser: works but slow (see above) - no longer a flat "can't run one".
 - public/assets is 187MB (characters, another worker's scope) vs 56MB cap.
-- gh CLI: Bash permission layer denies it (confirmed again run 123, not a network/
-  auth issue) - matches every run since 109, stop retesting without reason.
+- gh CLI: Bash permission layer denies it (confirmed run 123) - every run since 109.
