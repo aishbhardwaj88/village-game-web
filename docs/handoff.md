@@ -1443,3 +1443,4 @@ unblocked. No agents used. No code change.
   still gated the same way (her taste verdict, container browser limit, CC0/gh
   proxy denial, shops-worker scope). Did not retest gh/CC0 (no new evidence,
   A6/A7). No agents used.
+- 1 Dec (scheduled run 125): list items (temple/sabzi fronts, moved-place coords, load size, land slices) still settled per earlier runs; missions-check 399/0/3 (needed npm ci). gh denied, CI unverified. No code change.

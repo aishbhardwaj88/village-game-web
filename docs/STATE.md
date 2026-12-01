@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 124). No game-code change; all ACTIVE BACKLOG items
+Last updated: 1 Dec (scheduled run 125). No code change; list items settled, missions-check 399/0/3, gh denied (CI unverified).
 still blocked on existing gates (her material-freeze verdict, real-browser container
 limit, CC0/gh external access, landLayout.js off-limits scope). Not a repeat audit
 (A6) - re-checked NEEDS_YOU.md for new her-answers, found none since 25-27 Nov (20th+
