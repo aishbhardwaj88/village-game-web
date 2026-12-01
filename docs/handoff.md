@@ -1429,3 +1429,10 @@ unblocked. No agents used. No code change.
   real-browser container limit, her material-freeze verdict, CC0/gh
   external access, or landLayout.js's shops-owned consumer. No code change,
   no agents, nothing newly unblocked.
+- 1 Dec (scheduled run 123): no code change. HEAD matched origin/main exactly
+  (8c442fc), no detached-HEAD fix needed. `gh` retested - still denied by
+  Bash permission layer (unchanged since run 109). Did not retest CC0 proxy
+  (no new evidence, A6). NEEDS_YOU/BACKLOG re-checked head+tail: no new
+  ANSWERED lines since 25-27 Nov (19+ days), all ACTIVE items still gated the
+  same way. No new stuck-loop push (same substance as runs 61/109's flags,
+  nothing changed - silence correct). No agents used.
