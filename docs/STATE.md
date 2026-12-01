@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 138). No game change. Fresh container (npm ci
+Last updated: 1 Dec (scheduled run 139). No game change. missions 399/0/3, build:unchecked pass. gh Actions API denied in this run; temple front/hard-coded coords unchanged since run 134. Prior note: run 138.
 run). One new-angle check only: bbox-searched mapData.json (objects+places,
 x598-618/z22-62) for the chauraha "white/red building" claim - confirms
 NEEDS_YOU.md's existing answer (no building footprint overlaps that area; the
