@@ -1503,3 +1503,10 @@ unblocked. No agents used. No code change.
   the field-by-field reconcile happened 24 Nov, only the unsafe switch is parked.
   No gh/CC0/browser re-test (A6: don't re-verify already-logged work). Nothing
   unblocked, no agents. Meta-escalation (run ~109) stays open, not re-filed.
+- 1 Dec (scheduled run 138): no code change. One genuinely new check (not a
+  repeat): bbox-searched mapData.json objects+places at x598-618,z22-62 for the
+  "white/red chauraha building" - confirms NEEDS_YOU.md's existing finding (no
+  building footprint there, nearest is the tan 2-storey shop strip). Everything
+  else left as-is per A6/project rule (no repeat audits). LOOKS LIST 1-8 +
+  BACKLOG still map to her-taste/CC0-403/browser-limit/shops-scope/map-freeze,
+  all already logged across 30+ runs. No gh/CC0/browser re-test. No agents.

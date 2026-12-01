@@ -1,21 +1,22 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 137). No game change. missions 399/0/3 re-run after npm ci; origin/main unchanged since run 136; gh still denied.
-ACTIVE item against the known blockers by reading docs only (no gh/CC0/browser
-re-test - A6 bars re-verifying already-logged work): all of them map to one of
-her taste [GATED-HER], CC0/network 403, the browser-check container limit, the
-shops-worker file-scope line, or the 5a-MAP position freeze. Nothing new found.
-Clean checkout (was detached, repointed to origin/main). LAST_FULL_PASS=3362c4f
-(outside this shallow history; Tier 2 browser checks die after Play - runs
-105/121/135).
+Last updated: 1 Dec (scheduled run 138). No game change. Fresh container (npm ci
+run). One new-angle check only: bbox-searched mapData.json (objects+places,
+x598-618/z22-62) for the chauraha "white/red building" claim - confirms
+NEEDS_YOU.md's existing answer (no building footprint overlaps that area; the
+road-clearance.mjs place-check only tests each place's centre point at r=0.1,
+not its real footprint, but a real headless screenshot already backed this up
+in run 131). No other re-verification done this run (A6 + project rule: don't
+repeat audits). LAST_FULL_PASS=3362c4f (outside this shallow history; Tier 2
+browser checks die after Play - runs 105/121/135).
 ## Current state
 - LOOKS LIST (1-8) settled/parked, nothing new to do: 1 wall variety=
   materials.js MIX_GROUPS/pickMixVariant; 2 chauraha buildings=no overlap in map
-  data/screenshot, needs her building names; 3 haystacks roughness=1 (both systems);
-  4/5 plants+furniture=villageProps.js PLANT_MODELS/MODELS; 6 cycle 25/32 km/h is
-  HER OWN post-playtest verdict (tried 20/27 live, called it "far too slow" - main.js
-  comment) - do not revert; 7 double-fetch fixed, map-ship slimmed, rest
-  [PAUSED-MAP]; 8 missions 399/0/3, 0 console errors/404s proven run 135;
-  school_bell/canal already fixed.
+  data/screenshot/this run's bbox search, needs her building names; 3 haystacks
+  roughness=1 (both systems); 4/5 plants+furniture=villageProps.js
+  PLANT_MODELS/MODELS; 6 cycle 25/32 km/h is HER OWN post-playtest verdict
+  (tried 20/27 live, called it "far too slow" - main.js comment) - do not
+  revert; 7 double-fetch fixed, map-ship slimmed, rest [PAUSED-MAP]; 8 missions
+  399/0/3, 0 console errors/404s proven run 135; school_bell/canal already fixed.
 - Perf-ride JSON still the stale 21 Nov partial (7.1-7.2s Play-ready, 11.35/13.01 MB,
   both over budget) - re-measure here always dies after Play (software GL too slow,
   page.waitForFunction timeout). Don't retry without real GPU; a short targeted
@@ -39,5 +40,5 @@ Clean checkout (was detached, repointed to origin/main). LAST_FULL_PASS=3362c4f
   validator 5/6/9, screenshot.js) die on this software-GL CPU - use a short
   load+Play+~20s script for error/404 checks instead.
 - Meta-escalation in NEEDS_YOU.md (~run 109): 20+ empty runs, same 3 blockers (her
-  taste, CC0/gh network, browser-check limit). Still open - don't re-file, don't
-  re-test the same way every run (that's the exact pattern it flagged).
+  taste, CC0/gh network, browser-check limit). Still open, still unanswered as of
+  this run - don't re-file, don't re-test the same way every run.
