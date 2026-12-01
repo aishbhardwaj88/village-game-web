@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 126). No code change; local main matched
+Last updated: 1 Dec (scheduled run 127). No code change. Temple packed front already [0.017,-1] = faces -z = approved map (AS_DRAWN), no 152 deg turn in mapData; sabzi AS_DRAWN as drawn; no stale hard-coded old coords found (grep: only comments); load 10.7 MB cuts are her call (NEEDS_YOU l.88-97); missions-check 399/0/3; build:unchecked ok. gh and MAP.md unavailable in this container.
 origin/main exactly (f49676e), no divergence, no other worker pushed since
 run 125. NEEDS_YOU.md read in full this run: ~40+ open items, all still
 "status: open", no new ANSWERED lines since 25-27 Nov (21st+ no-code-change
