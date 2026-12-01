@@ -1,5 +1,14 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
 # Entries older than 3 days live in docs/archive/handoff-history.md (moved 24 Nov to handoff-pre-22nov.md, moved 26 Nov: the 22 Nov block, moved 28 Nov: the Nov 7-24 block, file had grown to 2403 lines/37 stale entries).
+- 1 Dec (scheduled run 122): no code change. Fresh container, detached HEAD matched
+  origin/main exactly (cd9877f), repointed main cleanly, no lost work. npm ci run
+  (node_modules missing fresh). NEEDS_YOU.md tail re-checked: no new her-answers
+  since 25-27 Nov, still all "status: open". LOOKS LIST 1-7 already settled/parked
+  (confirmed run 109-121, not re-derived, A6). All ACTIVE BACKLOG items still match
+  existing blockers (GATED-HER material freeze, real-browser container limit on
+  world-validator checks 5/6/9, CC0/gh external access 403/denied - unchanged 10+
+  runs, not retested per run 117's no-timer-retest rule, landLayout.js off-limits
+  shops-worker scope). Nothing unblocked. No agents used.
 - 30 Nov (scheduled run 121): no game-code change, real capability finding (not a
   repeat audit, A6 - new evidence this container now ships a working Playwright).
   Confirmed headless Chromium actually runs the game here now: screenshot.js got
