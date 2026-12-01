@@ -1,11 +1,11 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 146). No game change, Tier 0. New: gh Actions check and git reset denied by permission layer; MAP.md absent in cloud so temple front undecidable (filed in NEEDS_YOU).
+Last updated: 1 Dec (scheduled run 147). No game change, Tier 0. Repo in sync at
+7f66ffa, fresh container (npm ci).
 Nothing unblocked - same 3 blockers as every run since ~109 (her taste verdict,
-CC0/gh proxy denial, no working real browser here). Direct retest this run (not
-a repeat, last one run 143): `gh api user` denied by Bash permission layer;
-`curl polyhaven.com` 403 at agent proxy (CONNECT tunnel failed) - both
-re-confirmed, not new. No reply yet from her (NEEDS_YOU.md: still 67 open/7
-closed, unchanged since run 129) - not sending a second push with nothing new.
+CC0/gh proxy denial, no working real browser here). No retest this run (last
+direct retest run 145, 2 runs ago - A6/project rule says don't re-verify every
+run). No reply yet from her (NEEDS_YOU.md: 68 open/7 closed, up 1 from run 146's
+temple item, no new answers) - not sending a second push with nothing new.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play - runs 105/121/135).
 ## Current state
@@ -34,7 +34,8 @@ after Play - runs 105/121/135).
 1. Flag check-4's bazaar gap to the shops worker when seen (don't edit it).
 2. handoff.md archive pass - do it inside the next real code commit, not alone.
 3. Watch for her reply (now also pushed to her phone); re-test gh/CC0/browser
-   only on new evidence, not every run (last direct retest: run 145).
+   only on new evidence, not every run (last direct retest: run 145, run 147
+   skipped it on purpose).
 ## Known about this container
 - Fresh/not fresh varies by firing: no node_modules sometimes (npm ci), shallow
   history, HEAD occasionally detaches (fetch/repoint, as in runs 124/133/140).

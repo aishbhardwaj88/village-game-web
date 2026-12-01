@@ -1,4 +1,11 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 1 Dec (scheduled run 147): no code change, Tier 0 (docs only). Repo already in
+  sync (7f66ffa), fresh node_modules installed. Re-read BACKLOG.md + NEEDS_YOU.md
+  tail on demand only (no full audit, A6): every ACTIVE item still maps to the
+  same 3 blockers open since run ~109; no new reply from her (68 open/7 closed,
+  up by 1 from run 145's temple item, no new answers). Not re-testing gh/CC0 this
+  run (last direct retest run 145, 2 runs ago - A6 says don't re-verify every
+  run). Nothing newly unblocked. No agents.
 # Entries older than 3 days live in docs/archive/handoff-history.md (moved 24 Nov to handoff-pre-22nov.md, moved 26 Nov: the 22 Nov block, moved 28 Nov: the Nov 7-24 block, file had grown to 2403 lines/37 stale entries).
 - 1 Dec (scheduled run 122): no code change. Fresh container, detached HEAD matched
   origin/main exactly (cd9877f), repointed main cleanly, no lost work. npm ci run
