@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 160). No game change, Tier 0. Same blockers: temple front needs MAP.md/WorldData (absent), gh denied, no browser for load/Play. missions-check 399/0/3.
+Last updated: 1 Dec (scheduled run 161). No game change, Tier 0. Same blockers (MAP.md/WorldData absent, gh denied, no browser). missions-check 399/0/3.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play - runs 105/121/135).
 ## Current state
