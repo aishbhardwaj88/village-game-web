@@ -1610,3 +1610,11 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   no human commit since the map-lock answer (27 Nov). Not re-sending the meta-
   escalation push (sent once at run 140, nothing new to add). Nothing unblocked.
   No agents.
+- Scheduled run 1 Dec (160): no code change, same 3 blockers (gh denied, CC0
+  sites 403, no working browser for real-playtest checks). Repo clean on
+  origin/main (e752b9d), no detach. Did not re-test gh/CC0/browser (last
+  retest run 158, no new evidence since). git log -40 confirms zero human
+  commits since the 27 Nov map-lock answer; NEEDS_YOU.md tail unchanged.
+  BACKLOG.md [ACTIVE] items all still need real-browser work, network, or
+  her cross-scope OK. Not re-sending meta-escalation (sent once at run 140).
+  Nothing unblocked. No agents.

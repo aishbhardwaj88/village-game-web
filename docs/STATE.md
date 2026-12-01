@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 159). No game change, Tier 0. Same blockers: temple front needs MAP.md/WorldData (absent), gh denied, no browser for load/Play. missions-check 399/0/3.
+Last updated: 1 Dec (scheduled run 160). No game change, Tier 0. Same blockers: temple front needs MAP.md/WorldData (absent), gh denied, no browser for load/Play. missions-check 399/0/3.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play - runs 105/121/135).
 ## Current state
@@ -29,7 +29,7 @@ after Play - runs 105/121/135).
 ## Next items
 1. handoff.md archive pass - do it inside the next real code commit, not alone.
 2. Watch for her reply (phone notification already sent once, run 140); re-test
-   gh/CC0/browser only on real elapsed gap (last retest: run 158, this run).
+   gh/CC0/browser only on real elapsed gap (last retest: run 158).
 3. If a real code task ever unblocks (her reply, settings flip, new container),
    do that before touching the no-op log line pattern.
 ## Known about this container
