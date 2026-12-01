@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 136). No game change. Re-checked every BACKLOG
+Last updated: 1 Dec (scheduled run 137). No game change. missions 399/0/3 re-run after npm ci; origin/main unchanged since run 136; gh still denied.
 ACTIVE item against the known blockers by reading docs only (no gh/CC0/browser
 re-test - A6 bars re-verifying already-logged work): all of them map to one of
 her taste [GATED-HER], CC0/network 403, the browser-check container limit, the
