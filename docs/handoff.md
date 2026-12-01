@@ -1444,3 +1444,11 @@ unblocked. No agents used. No code change.
   proxy denial, shops-worker scope). Did not retest gh/CC0 (no new evidence,
   A6/A7). No agents used.
 - 1 Dec (scheduled run 125): list items (temple/sabzi fronts, moved-place coords, load size, land slices) still settled per earlier runs; missions-check 399/0/3 (needed npm ci). gh denied, CI unverified. No code change.
+- 1 Dec (scheduled run 126): no code change. Local main matched origin/main
+  exactly (f49676e), clean checkout, no divergence, no other worker pushed
+  since run 125. NEEDS_YOU.md re-read in full this run (not just tail): ~40+
+  open items, all still "status: open", no new ANSWERED lines since 25-27
+  Nov. BACKLOG's 8 ACTIVE items still gated the same way (her taste verdict,
+  container browser-check limit on checks 5/6/9, CC0/gh proxy denial,
+  landLayout.js's shops-owned consumer). Per A6: not re-chasing gh/CC0/browser
+  without new evidence. No agents used, no game change this run.
