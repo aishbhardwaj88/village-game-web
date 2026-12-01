@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 1 Dec (scheduled run 129). No code change. origin/main exact
+Last updated: 1 Dec (scheduled run 130). No code change. missions-check 399/0/3, build:unchecked + 4 instant checks all pass on fcff356 (needed npm ci). Prompt's 25 Nov deadline is already past. gh still denied.
 match (5536a77), no detached HEAD, no npm ci needed. Re-verified this run
 (not from old notes): `gh auth status`/`gh run list` still denied by the Bash
 permission layer; CC0 domains (polyhaven.com, ambientcg.com) still 403 at the
