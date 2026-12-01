@@ -1569,3 +1569,11 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   cleanly. Did not re-test gh/curl/CC0 blockers (done fresh 2 runs ago at 149, no
   reason to repeat per efficiency.md A6). NEEDS_YOU.md unchanged (68 open/6
   resolved), no new reply from her. Nothing unblocked. No agents.
+- Scheduled run 1 Dec (152): no code change. Detached HEAD again on fetch, fresh
+  reset to origin/main (fc1dc91->40321b7, clean). Did not re-test gh/CC0/browser
+  (confirmed fresh at 149/151, no new evidence, A6). BACKLOG reviewed line by line:
+  every [ACTIVE] item is either real-browser-gated (lane continuity, NPC wall
+  trace, draw-call count) or needs the shops worker/her OK (landLayout.js
+  consumer swap). NEEDS_YOU.md unchanged (68 open/6 resolved) incl. the ~20-run
+  meta-escalation (notified her phone once at 140, not repeating - nothing new to
+  tell her). Nothing unblocked. No agents.
