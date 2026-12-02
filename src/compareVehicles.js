@@ -19,6 +19,8 @@ export const VEHICLES = [
   { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'rdr_cycle', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.87, z: -0.22 }, grip: { x: 0.22, y: 0.92, z: 0.24 }, crank: { y: 0.31, z: -0.045, r: 0.15, x: 0.11 }, lean: 0.32, pedals: true },
   { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.32, z: 0.5 }, shift: 4 }, // no grip / foot: sits only, no IK
 ];
+// vertex-exact bottom of each model in the measured frame (tmp/vehpts.mjs); x/z are centred
+const MBOX = { auto_rickshaw: { y: 0 }, old_tractor: { y: 0 }, motorbike: { y: -0.03 }, bicycle: { y: 0 } };
 export const ROLL = { range: 3.2, speed: 0.8 }; // metres rolled before it wraps, m/s
 export const SPACING = 6.5;
 
@@ -47,6 +49,11 @@ export function createVehicles(scene) {
         const fix = new THREE.Group();
         m.scale.multiplyScalar(k); m.position.set(-ctr.x * k, footOffsetY(def.file, box.min.y, size.y, k), -ctr.z * k);
         fix.add(m); fix.rotation.y = frontFix(def.file); root.add(fix); it.model = fix;
+        { // 2 Dec: snap the model onto the measured frame (vertex-exact box, not the loader's bounding boxes): centre x/z and the measured bottom.
+          // Live check: the bicycle drew ~0.4 m above where its measured saddle / bottom bracket put the rider and pedals.
+          root.updateMatrixWorld(true); const pb = new THREE.Box3().setFromObject(fix, true), mb = MBOX[def.file];
+          if (mb && isFinite(pb.min.y)) { const c = pb.getCenter(new THREE.Vector3()); fix.position.set(-c.x, mb.y - pb.min.y, -c.z); it.snap = fix.position.toArray(); }
+        }
         if (def.pedals) { // two pedals + crank arms, drawn on the clip's own pedal circle (hips + (+-0.06, -0.33, +0.16) H, radius 0.085 H)
           const mat = new THREE.MeshStandardMaterial({ color: 0x1b1b1b, roughness: 0.6, metalness: 0.5 }), P = [];
           for (const sx of [1, -1]) {
