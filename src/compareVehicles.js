@@ -17,8 +17,8 @@ export const VEHICLES = [
   // bike hips -> 0.882, pitch 0.05 -> 0.15 (arms were fully stretched: fists 4 cm off), wrist fed back; cycle pitch 0.05 -> 0.33 (fists were 12 cm high/behind: arms too short at 0.05), wrist fed back, hips +0.7 cm
   { id: 'auto', label: 'AUTO', file: 'auto_rickshaw', who: 'seat_auto', seated: true, H: 1.30, seat: { x: 0, y: 0.92, z: 0.155 }, grip: { x: 0.273, y: 0.927, z: 0.518 }, wrist: { x: 0.047, y: 0.023, z: -0.066 }, elbow: [0.6, 0.3], pitch: 0.1, foot: { x: 0.155, y: 0.272, z: 0.50 }, ball: 0.023, footPitch: 0.51, knee: [0.4, 0.15], torso: 0.91 }, // 2 Dec (k): owner: huge man, feet off the floor -> auto back to REAL size (len 2.6, height 1.72; x1.10 of 033b2fa undone in world too). Ray-measured (tmp/aray.mjs): cushion top 0.739, floor top 0.268-0.279 under his feet, roof underside 1.62-1.64. Driver stays a 1.70 m man (H 1.30: seat-to-head 0.86); hips = cushion 0.739 + 0.140 drop - 0.015 give. Torso (Spine1/Spine2/Neck offsets) x0.91 = ~4 cm shorter, owner's ask. Feet: sole FLAT on the floor (footPitch = bind ankle->toe angle 0.51, ToeBase 0.023 over the sole). // 2 Dec (i, live): his arms (0.43 m) were 8 cm short of the grips -> hips 5 cm forward on the cushion + whole body (rigid, spine unbent) pitched 0.1 rad: wrists now within ~2 cm of the grips, head top 1.684, lowest sole 0.309 (floor ~0.30). // 2 Dec (i): owner: own seated AUTO DRIVER (autodriver.glb, seated bbox 1.30 = ~1.70 m man, not shrunk). Hips = cushion top 0.85 + 0.140 buttocks drop (0.108 model units x 1.30) - 2 cm cushion give; back upright (pitch 0). Head top ~1.70 vs roof underside 1.79. His modelled soles sit ~10 cm over the floor (auto floor top ~0.30, measured tmp/vp_auto_rickshaw.json): small knee/ankle IK puts the ball of each foot on the floor (bind pose is seated, so it deforms cleanly). Arms: IK onto the grips
   { id: 'tractor', label: 'TRACTOR', file: 'old_tractor', who: 'seat_tractor', seated: true, H: 1.205, seat: { x: 0, y: 1.455, z: -0.42 }, grip: { x: 0.186, y: 1.476, z: 0.007 }, wrist: { y: 0.01, z: -0.06 }, elbow: [0.6, 0.3], pitch: 0.05, arm: 1.2, foot: { x: 0.153, y: 0.972, z: 0.04 }, ball: 0.026, footPitch: 0.545, knee: [0.4, 0.15] }, // 2 Dec (l): owner: own seated TRACTOR DRIVER (tractordriver.glb, seated bind pose, 1.70 m man: H 1.205 = seat-to-head 0.87). Ray-measured (tmp/aray.mjs, le0tard tractor): seat cushion top 1.257 at z -0.42 (pan slopes 1.30 at the back z -0.65 to 1.25 at the front edge z -0.33); foot platform = deck top 0.972 (x -0.375..0.375, z -0.3..0.3; the 0.62 plate is a lower side step); steering rim: hub (0,1.537,0.095) r 0.215, wheel tilted ~55 deg (top forward), grip = rim at 4 / 8 o'clock. Hips = cushion 1.257 + buttocks drop 0.199 (0.165 model units x 1.205), no sink. Back upright (rigid body pitch only 0.05 rad, spine unbent). His modelled arms are short (shoulder-to-wrist 0.42 m vs ~0.55 real) and the wheel is 0.48 m from the shoulder: arm bone offsets x1.2 (bone lengths, not bone scale) so his hands reach the rim with bent elbows. Soles: bind sole is 5 cm under the deck -> small knee/ankle IK puts each sole flat on the deck (footPitch = bind ankle->toe 0.545, ToeBase 0.026 over the sole). Was: drv_tractor (driverbase + clip). // earlier: 2 Dec (d): kurta tear under the armpit: hands lower on the rim (~4 / 8 o'clock, was 3 / 9) and elbow pole tucked in (out 0.3, was 0.8) = less upper-arm lift // 2 Dec: new tractor (le0tard, roofless): cushion top 1.33 (+0.20 hips drop), wheel hub (0,1.52,0.105) r 0.215, footplate top 0.65 z -0.25..0.31, measured by tmp/tr/pts.mjs
-  { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'seat_bike', seated: true, H: 1.28, seat: { x: 0, y: 0.882, z: -0.33 }, grip: { x: 0.31, y: 0.95, z: 0.08 }, wrist: { x: 0.03, y: -0.024, z: -0.052 }, elbow: [1.0, 0.3], pitch: 0.15, foot: { x: 0.16, y: 0.26, z: -0.19 }, knee: [0.2, 0.3] }, // 2 Dec (k): owner: giant rider -> H 1.55 -> 1.28 (a 1.70 m man: seat-to-head 0.87). Ray-measured cushion top 0.70 (z -0.33); hips = 0.70 + 0.143 drop - 0.015. // 2 Dec (h): owner: feet were on the road -> leg IK onto the foot-pegs (previous peg fit), 11-deg pitch hack dropped (0.05 = slight lean). Knee ~54 deg (bind 93): bike is small for him. 2 Dec (g): whole body pitched ~11 deg forward about the hips: feet swing back toward the pegs, torso leans to the bars. 2 Dec (f): SEATED rider, scale 1.55: hips = cushion 0.59 + 0.177 buttocks drop. His fists already sit ~at the grips; only the arms are fitted. Legs as modelled: feet sit forward of / below the pegs
-  { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'seat_cycle', seated: true, H: 1.28, seat: { x: 0, y: 1.027, z: -0.22 }, grip: { x: 0.24, y: 1.02, z: 0.27 }, wrist: { x: 0.036, y: -0.08, z: 0.005 }, elbow: [1.0, 0.3], crank: { y: 0.345, z: -0.05, r: 0.167, x: 0.12 }, pitch: 0.33, knee: [0.2, 0.2], pedals: true }, // 2 Dec (k): owner: giant on a small cycle -> rider H 1.55 -> 1.28 (1.70 m man) AND bicycle to real roadster size (len 1.7 -> 1.89: wheel 0.64 -> 0.71 m, saddle top 0.80 -> 0.89, bar 0.92 -> 1.02); hips = saddle 0.888 + 0.143 - 0.01; crank / grips x1.11. // 2 Dec (h): owner: feet on the pedals and MOVING -> crank spins again, leg IK keeps the ball of each foot on its pedal (knee 41-92 deg over the turn, bind 93). // 2 Dec (g): pitch ~11 deg forward: feet ~12 cm back onto the pedals // 2 Dec (f): SEATED rider, scale 1.55, hips = saddle top 0.70 + 0.177. Legs cannot move: the pedals stand still with the crank level (no fake spin)
+  { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'seat_bike', seated: true, H: 1.28, seat: { x: 0, y: 0.882, z: -0.33 }, grip: { x: 0.31, y: 0.95, z: 0.08 }, wrist: { x: 0.03, y: -0.024, z: -0.052 }, elbow: [1.0, 0.3], pitch: 0.15, sit: { y: 0.701, z: -0.28, c: -0.27 }, foot: { x: 0.16, y: 0.26, z: -0.19 }, knee: [0.2, 0.3] }, // 2 Dec (k): owner: giant rider -> H 1.55 -> 1.28 (a 1.70 m man: seat-to-head 0.87). Ray-measured cushion top 0.70 (z -0.33); hips = 0.70 + 0.143 drop - 0.015. // 2 Dec (h): owner: feet were on the road -> leg IK onto the foot-pegs (previous peg fit), 11-deg pitch hack dropped (0.05 = slight lean). Knee ~54 deg (bind 93): bike is small for him. 2 Dec (g): whole body pitched ~11 deg forward about the hips: feet swing back toward the pegs, torso leans to the bars. 2 Dec (f): SEATED rider, scale 1.55: hips = cushion 0.59 + 0.177 buttocks drop. His fists already sit ~at the grips; only the arms are fitted. Legs as modelled: feet sit forward of / below the pegs
+  { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'seat_cycle', seated: true, H: 1.28, seat: { x: 0, y: 1.027, z: -0.22 }, grip: { x: 0.24, y: 1.02, z: 0.27 }, wrist: { x: 0.036, y: -0.08, z: 0.005 }, elbow: [1.0, 0.3], crank: { y: 0.345, z: -0.05, r: 0.167, x: 0.12 }, pitch: 0.33, sit: { y: 0.80, z: -0.24, c: -0.22 }, knee: [0.2, 0.2], pedals: true }, // 2 Dec (k): owner: giant on a small cycle -> rider H 1.55 -> 1.28 (1.70 m man) AND bicycle to real roadster size (len 1.7 -> 1.89: wheel 0.64 -> 0.71 m, saddle top 0.80 -> 0.89, bar 0.92 -> 1.02); hips = saddle 0.888 + 0.143 - 0.01; crank / grips x1.11. // 2 Dec (h): owner: feet on the pedals and MOVING -> crank spins again, leg IK keeps the ball of each foot on its pedal (knee 41-92 deg over the turn, bind 93). // 2 Dec (g): pitch ~11 deg forward: feet ~12 cm back onto the pedals // 2 Dec (f): SEATED rider, scale 1.55, hips = saddle top 0.70 + 0.177. Legs cannot move: the pedals stand still with the crank level (no fake spin)
   { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.22, z: 0.66 }, grip: { x: 0.13, y: 1.4, z: 1.04 }, foot: { x: 0.16, y: 0.42, z: 1.08 }, lean: 0.04, shift: -1.0 }, // 2 Dec: on the bed's front edge (model bed top y 1.0, front z 0.72 at scale 0.875), legs over the front, hands on knees. Seat y live-measured 2 Dec: bed top 0.97 + buttocks 0.25 below Hips in the sit pose = 1.22 (was 1.01: sat inside the bed)
 ];
 // vertex-exact bottom of each model in the measured frame (tmp/vehpts.mjs); x/z are centred
@@ -115,8 +115,10 @@ export function seatActor(it, g, hips, actionTime, actionDur) {
   const hw = hips.getWorldPosition(new THREE.Vector3()), hl = g.worldToLocal(hw.clone()); // hips in the character group's own frame
   g.rotation.order = 'YXZ'; g.rotation.set(d.pitch || 0, v.rotation.y, 0); // 2 Dec (f): seated rider: optional whole-body forward pitch (the body itself is never bent)
   const seatW = v.localToWorld(new THREE.Vector3(d.seat.x, d.seat.y, d.seat.z));
-  const off = hl.applyEuler(new THREE.Euler(d.pitch || 0, g.rotation.y, 0, 'YXZ')); // group scale is 1: rotate the local offset into world
-  g.position.set(seatW.x - off.x, seatW.y - off.y, seatW.z - off.z);
+  const bt = d.sit && g.userData.butt; // 2 Dec (m): owner: buttocks must REST on the seat -> pivot = buttock contact point (rider frame, measured in the seated clip pose by fitRider), not the hip joint
+  const piv = bt ? bt.clone() : hl, tgt = bt ? v.localToWorld(new THREE.Vector3(0, d.sit.y + 0.003, d.sit.z)) : seatW; // contact skin 3 mm over the measured seat top
+  const off = piv.applyEuler(new THREE.Euler(d.pitch || 0, g.rotation.y, 0, 'YXZ')); // group scale is 1: rotate the local offset into world
+  g.position.set(tgt.x - off.x, tgt.y - off.y, tgt.z - off.z);
   if (it.pedals) { // pedals on the bicycle's own bottom bracket (measured), turning FORWARD at 1 rev/s (front pedal moves down; owner 2 Dec: it pedalled backwards); the feet follow them by IK in fitRider()
     it.crankA = (d.seated && !d.foot && !d.knee) ? 0 : ((performance.now() / 1000) % 1) * Math.PI * 2; // 2 Dec (f): seated rider's legs cannot move -> crank stands still, level
     const c = d.crank, R = c.r;
@@ -187,6 +189,7 @@ export function fitRider(it, g) {
     const AN = ['LeftForeArm', 'LeftHand', 'RightForeArm', 'RightHand'], A0 = g.userData.arm0 || (g.userData.arm0 = AN.map((n) => B[n].position.clone()));
     AN.forEach((n, i) => B[n].position.copy(A0[i]).multiplyScalar(d.arm)); g.updateMatrixWorld(true);
   }
+  if (d.sit && !g.userData.butt) { g.updateMatrixWorld(true); const b = buttPoint(g, B.Hips, true); if (b) g.userData.butt = b; } // clip pose (bones just restored), before any IK
   if (d.seated) { // 2 Dec (f): owner: legs and torso EXACTLY as modelled (leg IK / spine bending = rubber legs + cracked shirt). Only the arms are fitted to the grips.
     for (const s of [1, -1]) {
       const L = s > 0 ? 'Left' : 'Right', out = left.clone().multiplyScalar(s);
@@ -216,6 +219,27 @@ export function fitRider(it, g) {
   }
   g.userData.fitQ = B.Spine.quaternion.clone();
   if (it.ropes) updateRopes(it, B);
+}
+
+/** 2 Dec (m): BUTTOCK CONTACT POINT, rider-group frame: skin under the pelvis (Hips / UpLeg-weighted, within 9 cm sideways and -8..+5 cm fore-aft of the hip joint,
+ *  i.e. between the sit bones, not the thighs). Lowest skin, then the mean of the skin within 1.5 cm of it -> (hips x, lowest y, mean z). raw: also return the lowest y itself. */
+function buttPoint(g, hips, cache) {
+  const V = THREE.Vector3, hl = g.worldToLocal(hips.getWorldPosition(new V())), pts = [];
+  g.traverse((m) => {
+    if (!m.isSkinnedMesh || !m.visible) return;
+    const P = m.geometry.attributes.position, SI = m.geometry.attributes.skinIndex, SW = m.geometry.attributes.skinWeight, bones = m.skeleton.bones, v = new V();
+    for (let i = 0; i < P.count; i++) {
+      let bi = 0, bw = -1; for (let j = 0; j < 4; j++) { const w = SW.getComponent(i, j); if (w > bw) { bw = w; bi = SI.getComponent(i, j); } }
+      if (!bones[bi] || !/(Hips|UpLeg)$/i.test(bones[bi].name)) continue;
+      m.getVertexPosition(i, v); m.localToWorld(v); g.worldToLocal(v);
+      const x = v.x - hl.x, y = v.y - hl.y, z = v.z - hl.z; if (Math.abs(x) > 0.09 || z < -0.08 || z > 0.05 || y > 0 || y < -0.3) continue;
+      pts.push(v.x, v.y, v.z);
+    }
+  });
+  if (!pts.length) return null;
+  let lo = Infinity; for (let k = 1; k < pts.length; k += 3) lo = Math.min(lo, pts[k]);
+  let z = 0, n = 0; for (let k = 0; k < pts.length; k += 3) if (pts[k + 1] < lo + 0.015) { z += pts[k + 2]; n++; }
+  return new V(hl.x, lo, z / n);
 }
 
 // ---- 2 Dec: nose ropes (nakel) of the bullock cart. Real carts: each bull has a thin jute rope through the nose, running back to the driver's hands. 
@@ -318,5 +342,7 @@ export function measureContact(it, g) {
     const l = it.root.worldToLocal(new V(x / n, y / n, z / n)), gx = s * d.grip.x;
     return [cm(Math.hypot(l.x - gx, l.y - d.grip.y, l.z - d.grip.z)), cm(l.x - gx), cm(l.y - d.grip.y), cm(l.z - d.grip.z)];
   };
-  return { id: d.id, seat: onSupport(groups.seat, hips.x, hips.z, 0.2, seatS, 0.03), soleL: sole(1, groups.L), soleR: sole(-1, groups.R), gripL: fist(groups.LH, 1), gripR: fist(groups.RH, -1), crank: it.crankA != null ? Math.round(it.crankA * 57.3) : undefined };
+  let butt; // 2 Dec (m): buttock contact point (current pose) vs the seat top straight under it: [gap cm (+ = above), offset cm along the seat from its centre (+ = forward)]
+  if (d.sit) { const b = buttPoint(g, H); if (b) { const w = g.localToWorld(b.clone()), s = surf(w.x, w.z, w.y + 0.05), l = it.root.worldToLocal(w.clone()); butt = [s === null ? null : cm(w.y - s), cm(l.z - (d.sit.c != null ? d.sit.c : d.sit.z))]; } }
+  return { id: d.id, butt, seat: onSupport(groups.seat, hips.x, hips.z, 0.2, seatS, 0.03), soleL: sole(1, groups.L), soleR: sole(-1, groups.R), gripL: fist(groups.LH, 1), gripR: fist(groups.RH, -1), crank: it.crankA != null ? Math.round(it.crankA * 57.3) : undefined };
 }
