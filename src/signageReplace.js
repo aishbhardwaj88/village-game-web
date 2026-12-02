@@ -41,7 +41,7 @@ function wipeBox(mesh, cx, cz, ry, hw) {
 }
 async function run() {
   const [rows, man, atl] = await Promise.all(['rows.json', 'manifest.json', 'atlas.json'].map((f) => fetch(BASE + f).then((r) => r.json())));
-  const scene = window.__dopahar.scene; const old = []; scene.traverse((o) => { if (OLD.includes(o.name)) old.push(o); });
+  const scene = window.__dopaharScene || window.__dopahar.scene; const old = []; scene.traverse((o) => { if (OLD.includes(o.name)) old.push(o); });
   const shopOld = old.find((o) => o.name === 's7_shop_signs'); const faces = old.flatMap(oldFaces);
   const loader = new THREE.TextureLoader(); const pages = [];
   for (let i = 0; i < atl.pages; i++) { const t = loader.load(`${BASE}page${i}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; pages.push(t); }
@@ -102,4 +102,4 @@ async function run() {
   window.__signageReplace = { boards: n, skipped, drawCalls: g.children.length, yawFixed, old: old.map((o) => o.name), meshes: g.children.length };
 }
 let seen = 0;
-const poll = setInterval(() => { const d = window.__dopahar; if (!(d && d.scene && d.scene.getObjectByName('s7_shop_signs'))) return; seen++; if (d.scene.getObjectByName('s7_map_signs_boards') || seen > 25) { clearInterval(poll); run().catch((e) => { window.__signageReplace = { error: String(e) }; }); } }, 1000);
+const poll = setInterval(() => { const sc = window.__dopaharScene || (window.__dopahar && window.__dopahar.scene); if (!(sc && sc.getObjectByName('s7_shop_signs'))) return; seen++; if (sc.getObjectByName('s7_map_signs_boards') || seen > 25) { clearInterval(poll); run().catch((e) => { window.__signageReplace = { error: String(e) }; }); } }, 1000);
