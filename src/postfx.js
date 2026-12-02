@@ -19,7 +19,15 @@ import {
  * and reads as washed-out grey rather than a saturated golden-hour image. See docs/parked.md.
  */
 export function createComposer(renderer, scene, camera, { enableBloom, enableGrain = true }) {
-  const composer = new EffectComposer(renderer);
+  // 2 Dec (her report: glitchy, unclear picture while cycling): the composer's buffer had NO anti-aliasing at all (the canvas MSAA never
+  // touches it), so every edge crawled and shimmered in motion. 4x MSAA on the scene buffer on desktop; phones keep 0 (GPU cost). ?msaa=0|2|4 overrides.
+  let msaa = 0;
+  try {
+    const touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const q = new URLSearchParams(window.location.search).get('msaa');
+    msaa = q != null && q !== '' ? Math.max(0, Math.min(8, parseInt(q, 10) || 0)) : (touch ? 0 : 4);
+  } catch (e) { msaa = 0; }
+  const composer = new EffectComposer(renderer, { multisampling: msaa });
   composer.addPass(new RenderPass(scene, camera));
 
   const effects = [
