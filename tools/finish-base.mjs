@@ -126,6 +126,22 @@ for (let i = 0; i < N; i++) {
   }
   console.log(`small shells (pen, buttons): ${n} vertices re-weighted to the chest`);
 }
+// 2 Dec (d): ARMFADE: torso side under the armpit. Arm-chain weight fades smoothly to Spine2 by distance from the shoulder (y below F1, |x| inside X0..X1), so a raised / forward arm stretches the cloth over a band, not one seam row (tractor kurta tear).
+if (process.env.ARMFADE) {
+  const F0 = +(process.env.F0 ?? 0.58), F1 = +(process.env.F1 ?? 0.78), X0 = +(process.env.X0 ?? 0.14), X1 = +(process.env.X1 ?? 0.13), AMAX = +(process.env.AMAX ?? 0.3); // AMAX: a vertex with more arm weight than this is the sleeve / arm itself and is left alone
+  const sm = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }, jj = [0, 0, 0, 0], ww = [0, 0, 0, 0]; let n = 0;
+  console.log(`arm joint x ${bp('LeftArm').x.toFixed(3)} y ${bp('LeftArm').y.toFixed(3)}, shoulder y ${bp('LeftShoulder').y.toFixed(3)}`);
+  for (let i = 0; i < N; i++) {
+    if (handDom[i]) continue; const p = pos[i]; if (p.y >= F1 || p.y < F0 - 0.1 || Math.abs(p.x) >= X1) continue;
+    const sy = sm((p.y - F0) / (F1 - F0)); if (sy >= 1) continue;
+    J.getElement(i, jj); W.getElement(i, ww); let aw = 0; for (let k = 0; k < 4; k++) if (ARM.test(jn[jj[k]])) aw += ww[k]; const s = 1 - (1 - sy) * (1 - sm((aw - AMAX) / (1 - AMAX))); const o = {}; let moved = 0; // soft: pure-arm vertices keep their weights, mixed torso ones fade const o = {}; let moved = 0;
+    for (let k = 0; k < 4; k++) { if (ww[k] <= 0) continue; const b = jn[jj[k]]; if (ARM.test(b)) { o[b] = (o[b] || 0) + ww[k] * s; moved += ww[k] * (1 - s); } else o[b] = (o[b] || 0) + ww[k]; }
+    if (moved < 1e-4) continue; o.Spine2 = (o.Spine2 || 0) + moved; n++;
+    const top = Object.entries(o).filter(([, v]) => v > 1e-4).sort((a, b) => b[1] - a[1]).slice(0, 4), t = top.reduce((a, b) => a + b[1], 0); while (top.length < 4) top.push(['Hips', 0]);
+    J.setElement(i, top.map(([b]) => ji[b])); W.setElement(i, top.map(([, v]) => v / t));
+  }
+  console.log(`ARMFADE: ${n} torso-side vertices faded arm -> Spine2 (y ${F0}..${F1}, |x| ${X0}..${X1})`);
+}
 // The sleeves touch the vest / kurta edge and Tripo joined them: cut every triangle below the armpit that joins an arm-chain vertex to a body vertex, or raising the arm drags a sheet of cloth along.
 {
   const jj = [0, 0, 0, 0], ww = [0, 0, 0, 0], armW = new Float32Array(N);
