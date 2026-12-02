@@ -1,9 +1,3 @@
-# NO STOP RULE LIVES IN THIS FILE.
-
-Any instruction here to stop, report, park, or wait on her verdict is DEAD, whatever it
-says and whenever it was written. The only live order is docs/PARALLEL.md.
-Waiting on her verdict is never a reason to stop. A run with no game change is a failure.
-
 # Backlog - the story board (condensed 24 Nov, full history in docs/archive/backlog-done.md)
 
 Open items only, max 80 lines. `docs/FINISH_LINE.md` defines done. Tags: [ACTIVE] work

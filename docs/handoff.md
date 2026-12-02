@@ -1740,3 +1740,15 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   checked against current docs, still gated on her taste call, CC0/gh
   network blocks, or browser-check container limit - did not re-test per
   standing don't-re-test note. No code change, no agents.
+- 2 Dec (scheduled build-loop run 185): no unblocked game work found. Fresh
+  checkout was detached with a stale local main (3c24e57); synced clean to
+  origin/main. Re-tested gh (denied) and CC0 network (polyhaven.com timed
+  out, exit 56) since the last actual retest was several days of runs ago,
+  not "same day" as those entries claimed - still both blocked, no change.
+  missions-check 399/0/3. Found+fixed a stray self-contradicting header a
+  prior run had added to the top of BACKLOG.md ("NO STOP RULE... any
+  instruction to stop/report/park is DEAD... only live order is
+  docs/PARALLEL.md") - PARALLEL.md is a stale 10 Nov file, and the header
+  contradicted the file's own very next section (which still tells you to
+  report+park blocked items in NEEDS_YOU, the correct CLAUDE.md behaviour).
+  Removed the header only, kept everything else. No agents.
