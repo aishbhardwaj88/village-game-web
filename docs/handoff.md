@@ -1618,3 +1618,12 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   BACKLOG.md [ACTIVE] items all still need real-browser work, network, or
   her cross-scope OK. Not re-sending meta-escalation (sent once at run 140).
   Nothing unblocked. No agents.
+- Scheduled run 2 Dec (162): no code change, same 3 blockers (gh denied, CC0
+  sites 403, no working browser for real-playtest checks). Repo was detached
+  HEAD at 68964da matching origin/main; re-checked out main -B from
+  origin/main, clean. Retested gh api (denied by Bash permission layer) and
+  curl to polyhaven.com/ambientcg.com (both still 403 at the agent proxy) -
+  real elapsed gap since last retest (run 158), not a repeat. NEEDS_YOU.md
+  tail and git log unchanged since 27 Nov map-lock answer. BACKLOG.md
+  [ACTIVE] items all still need real-browser work, network, or cross-scope
+  OK. Not re-sending meta-escalation (sent once at run 140). No agents.
