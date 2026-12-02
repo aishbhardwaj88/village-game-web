@@ -724,7 +724,7 @@ function buildBullock(offsetX, offsetZ) {
   return { bodyGeometry: body, legs, legGeometry: legGeo, legMaterial };
 }
 
-function buildCartGroup() {
+export function buildCartGroup() {
   const group = new THREE.Group();
   const bodyPivot = new THREE.Group();
   group.add(bodyPivot);

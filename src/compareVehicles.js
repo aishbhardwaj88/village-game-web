@@ -4,7 +4,7 @@
  * variant (src/charVariants.js) seated by its HIPS: the character group is moved every frame so the Hips bone lands on `seat` (vehicle-local metres,
  * +z = nose, +y up, +x = the vehicle's left). Clips: 'drive' (hands on a bar) or 'pedal' (feet on two pedals, 1 rev/s). Per vehicle tuning = the table below.
  * Each vehicle slowly rolls along its own line and wraps; the bicycle gets two fake pedals + crank arms on the clip's own pedal circle (the model is one mesh).
- * BULLOCK CART: there is no bullock cart model in the repo (only thela_gadi hand carts), so it is skipped.
+ * BULLOCK CART: built in code (src/vehicles.js buildCartGroup: planked bed, two spoked wheels, yoke, two bullocks), no GLB. Its front is -z, so it is turned PI to match.
  */
 import * as THREE from 'three';
 import { VEHICLE_FIT, frontFix, footOffsetY } from './vehicleFit.js';
@@ -15,6 +15,7 @@ export const VEHICLES = [
   { id: 'tractor', label: 'TRACTOR', file: 'old_tractor', who: 'drv_tractor', clip: 'drive', H: 1.7, seat: { x: 0, y: 1.05, z: -0.35 } },
   { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'rdr_bike3', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.80, z: -0.20 } },
   { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'rdr_cycle', clip: 'pedal', H: 1.75, seat: { x: 0, y: 0.92, z: -0.26 }, pedals: true },
+  { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.08, z: 1.05 }, shift: 3 },
 ];
 export const ROLL = { range: 3.2, speed: 0.8 }; // metres rolled before it wraps, m/s
 export const SPACING = 6.5;
@@ -25,6 +26,10 @@ export function createVehicles(scene) {
     const it = { def, root, model: null, i, rollS: 0, pedals: null };
     (async () => {
       try {
+        if (def.build === 'cart') { // code-built bullock cart: front is -z, turn it to +z
+          const { buildCartGroup } = await import('./vehicles.js');
+          const fix = new THREE.Group(); fix.add(buildCartGroup().group); fix.rotation.y = Math.PI; root.add(fix); it.model = fix; return;
+        }
         const { fetchModel, getGLTFLoader, assetUrl, exemptModelUrls } = await import('./loaders.js');
         const url = assetUrl(`assets/vehicles_free/${def.file}.glb`); exemptModelUrls.add(url);
         const g = await getGLTFLoader().parseAsync(await fetchModel(url), url.slice(0, url.lastIndexOf('/') + 1));
@@ -55,7 +60,7 @@ export function updateVehicles(items, dt, base, T, groundAt, on) {
   for (const it of items) {
     it.root.visible = on && !!it.model; if (!on || !it.model) continue;
     it.rollS = (it.rollS + ROLL.speed * dt) % ROLL.range;
-    const along = (it.i - (n - 1) / 2) * SPACING + it.rollS - ROLL.range / 2;
+    const along = (it.i - (n - 1) / 2) * SPACING + (it.def.shift || 0) + it.rollS - ROLL.range / 2;
     const x = base.x + T.x * along, z = base.z + T.z * along;
     it.root.position.set(x, groundAt(x, z, 0), z); it.root.rotation.y = yaw; it.root.updateMatrixWorld(true);
   }
