@@ -456,7 +456,7 @@ export function networkMesh(net, rect, name) {
       if (proj[k00] && proj[k10] && proj[k01] && proj[k11]) continue; // all four lie on the end plane: no area
       const v00 = vert(k00), v10 = vert(k10), v01 = vert(k01), v11 = vert(k11);
       // split along the diagonal whose ends agree best, so the fade has no saw-tooth
-      const L = (hwv[k00] + hwv[k10] + hwv[k01] + hwv[k11]) >= 2 ? idxA : idx; // quads that are mostly highway take the asphalt material
+      const L = Math.max(hwv[k00], hwv[k10], hwv[k01], hwv[k11]) >= 0.5 ? idxA : idx; // 2 Dec: any highway corner takes the asphalt, so the highway edge is one clean line and a crossing road never cuts a dirt zigzag into it // quads that are mostly highway take the asphalt material
       if (Math.abs(A(k00) - A(k11)) <= Math.abs(A(k10) - A(k01))) L.push(v00, v01, v11, v00, v11, v10);
       else L.push(v00, v01, v10, v10, v01, v11);
     }
