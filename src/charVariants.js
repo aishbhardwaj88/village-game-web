@@ -65,7 +65,9 @@ const FRAG_TINT = `
     outc = mix(outc, tk.rgb * even, max(light, reg) * tk.a);
   } else {                                                     // rider: light cloth = shirt, blue cloth = trousers
     float sleeve = smoothstep(0.650, 0.660, y) * smoothstep(0.05, 0.07, ax);
-    float reg = max(tw * smoothstep(0.50, 0.54, y), sleeve) * (1.0 - neck) * body;
+    float notSkin = 1.0 - smoothstep(0.07, 0.13, s.r - s.b);         // pale / grey leftover texels (skin is warm: red well above blue)
+    float band = smoothstep(0.52, 0.55, y) * smoothstep(0.05, 0.07, ax) * notSkin;   // arms + torso sides between waist and collar
+    float reg = max(max(tw * smoothstep(0.50, 0.54, y), sleeve), band) * (1.0 - neck) * body;
     outc = mix(outc, uTop.rgb * even, max(light, reg) * uTop.a);
     float blue = smoothstep(0.07, 0.17, s.b - s.r) * (1.0 - smoothstep(0.55, 0.72, lum)) * smoothstep(0.03, 0.06, y) * body * (1.0 - reg * uTop.a);
     outc = mix(outc, uBot.rgb * clamp(lum / 0.26, 0.35, 1.5), blue * uBot.a);
@@ -272,7 +274,7 @@ function patchMaterial(mat, base, spec) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint; vReg = aReg;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_TINT);
   };
-  mat.customProgramCacheKey = () => prevKey() + 'cvar4';
+  mat.customProgramCacheKey = () => prevKey() + 'cvar5';
   mat.needsUpdate = true;
 }
 
