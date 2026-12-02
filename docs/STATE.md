@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec, run 187 (scheduled head-of-eng list). Tier 0, no code change. Run 187: HEAD==origin/main (f344858, seated-rider, interactive-chat scope); missions 399/0/3; same 3 blockers, not re-tested (same day as run 185). No-op.
+Last updated: 2 Dec, run 188 (scheduled head-of-eng list). Tier 0, no code change. HEAD==origin/main (390682c); missions 399/0/3 re-run; temple/sabzi already decided 2 Dec (NEEDS_YOU l.122); gh Actions still denied; same 3 blockers. No-op.
 - 2 Dec run 185: re-tested gh (denied) and CC0 network (polyhaven.com
   timeout) for real - recent handoff entries claiming "same day as run 162"
   were wrong/copy-paste; still both blocked, nothing new. Fixed a stray
