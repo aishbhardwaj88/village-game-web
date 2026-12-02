@@ -8,6 +8,7 @@ import { kitMaterials } from './landMaterials.js';
 import { labelKey, labelName, ringRect, matchPlace, hash01, makeRoadIndex } from './landLayout.js';
 import { PALETTE, WALL_TINT_STRENGTH } from '../village.js';
 import { stockTradeOf, stallGoodsOf } from './shopsStock.js';
+import { goodsMaterial } from '../shopGoods.js'; // shared goods atlas material (2 Dec)
 import { buildWallMuralsGen } from './wallMurals.js'; // S7 WIRING (integrator, signage)
 import { runSync, sliceGen } from './lateBuild.js';
 import { roadEmptyPush } from '../mapRoads.js';
@@ -246,6 +247,7 @@ function* buildShopsGen(map, { camera = null } = {}) {
   const group = new THREE.Group();
   group.name = 's7_shops';
   const mats = kitMaterials(['plaster', 'plaster_j', 'plaster_m', 'plaster_p', 'brick', 'brick_b', 'concrete', 'concrete_f', 'wood', 'rust', 'metal_shop', 'plaster_e', 'concrete_tiles_02']);
+  mats.goods = typeof document !== 'undefined' ? goodsMaterial() : new THREE.MeshStandardMaterial({ roughness: 0.5 }); // 2 Dec: the shared goods atlas = ONE extra batched mesh (+1 draw call) for every shop's real-shaped stock
   const bodies = kit.finalize(mats);
   group.add(bodies);
 

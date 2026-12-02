@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadModel } from './villageProps.js';
+import { itemGeo, paintItemCells } from './shopItems.js';
 
 /**
  * Real-shaped village shop goods (FEEDBACK 24 Oct item 4: Gupta General Store had coloured cuboids): pillow packs of chips and
@@ -12,7 +13,7 @@ import { loadModel } from './villageProps.js';
 
 const CELL = 256;
 const COLS = 4;
-const ROWS = 14; // rows 11-13 added 2 Dec for shelf-bay pictures (bays span two cells wide)
+const ROWS = 16; // rows 11-13 added 2 Dec for shelf-bay pictures; rows 14-15 (2 Dec) hold the 128 px item cells of src/shopItems.js (atlas stays 1024 x 4096, within the 4096 limit)
 // atlas cell index per design
 export const DESIGN = {
   chipsRed: 0, chipsGreen: 1, chipsBlue: 2, biscuitBlue: 3, biscuitOrange: 4, soapGreen: 5, soapPink: 6, soapBlue: 7,
@@ -181,6 +182,7 @@ function getAtlas() {
     cell(DESIGN.towel, () => { g.fillStyle = '#f1ede2'; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? '#2f5d9a' : '#b8352b'; g.fillRect(0, 20 + k * 38, CELL, k % 2 ? 10 : 18); } for (let k = 0; k < 3000; k++) { g.fillStyle = k % 2 ? 'rgba(120,110,95,.10)' : 'rgba(255,255,255,.18)'; g.fillRect(Math.random() * CELL, Math.random() * CELL, 1, 1 + Math.random() * 3); } g.fillStyle = 'rgba(160,150,130,.5)'; for (let x = 0; x < CELL; x += 4) g.fillRect(x, 0, 1, 12); });
     cell(DESIGN.tyre, () => { g.fillStyle = '#1b1b1a'; g.fillRect(0, 0, CELL, CELL); speckle(600, 'rgba(70,70,66,.55)', 2); for (let x = 0; x < CELL; x += 16) { g.fillStyle = 'rgba(8,8,8,.7)'; g.fillRect(x, 0, 6, CELL); } g.fillStyle = '#1b1b1a'; g.fillRect(0, 88, CELL, 80); speckle(240, 'rgba(90,90,84,.4)', 2); for (let k = 0; k < 4; k++) { text('TUBELESS', k * 64 + 32, 112, 12, 'rgba(210,210,200,.85)', 700); text('90/90-17', k * 64 + 32, 140, 12, 'rgba(210,210,200,.85)', 700); } });
     Math.random = realRandom;
+    paintItemCells(g); // src/shopItems.js: mini cells (footwear, cloth, bangles, steel, tools ...) and trade shelf pictures
     texture.needsUpdate = true;
   };
   paint();
@@ -195,6 +197,9 @@ function getAtlas() {
   atlas = { texture, material };
   return atlas;
 }
+
+/** The shared goods atlas material (one draw call wherever it is used; also drawn by BatchKit shops via the 'goods' part). */
+export function goodsMaterial() { return getAtlas().material; }
 
 function cellUV(design) {
   const col = design % COLS, row = Math.floor(design / COLS);
@@ -262,7 +267,6 @@ export function buildGoodsMesh(items, world, name = 'shop_goods') {
       case 'syrup': g = lathe(BOTTLE, it.design); g.scale(s * 1.15, s * 1.15, s * 1.15); break;
       case 'medbox': g = flatPack(0.13 * s, 0.07 * s, 0.045 * s, it.design); g.translate(0, 0.035 * s, 0); break;
       case 'phonebox': g = flatPack(0.1 * s, 0.17 * s, 0.05 * s, it.design); g.translate(0, 0.085 * s, 0); break;
-      case 'bolt': g = lathe([[0, 0], [0.13, 0], [0.14, 0.01], [0.14, 0.49], [0.13, 0.5], [0, 0.5]], it.design); g.scale(s, s, s); break;
       case 'tomato': g = new THREE.SphereGeometry(0.04, 6, 3); g.scale(s, 0.82 * s, s); g.translate(0, 0.033 * s, 0); setUVs(g, it.design); break;
       case 'onion': g = new THREE.SphereGeometry(0.045, 6, 3); g.scale(s, 0.88 * s, s); g.translate(0, 0.04 * s, 0); setUVs(g, it.design); break;
       case 'potato': g = new THREE.SphereGeometry(0.045, 6, 3); g.scale(1.35 * s, 0.85 * s, s); g.translate(0, 0.038 * s, 0); setUVs(g, it.design); break;
@@ -285,7 +289,7 @@ export function buildGoodsMesh(items, world, name = 'shop_goods') {
       case 'samosa': g = new THREE.ConeGeometry(0.058 * s, 0.085 * s, 3, 1); g.rotateY(0.3); g.translate(0, 0.0425 * s, 0); g.scale(1, 0.9, 1); setUVs(g, it.design); break;
       case 'towel': g = flatPack(0.14 * s, 0.4 * s, 0.012 * s, it.design); g.translate(0, -0.2 * s, 0); break;
       case 'folded': g = flatPack(0.38 * s, 0.035 * s, 0.26 * s, it.design); g.translate(0, 0.0175 * s, 0); break;
-      case 'tyre': { g = new THREE.TorusGeometry(0.3 * s, 0.075 * s, 8, 20); g.scale(1, 1, 1.15); setUVs(g, it.design); g.translate(0, 0.3 * s, 0); break; }
+      case 'tyre': { g = itemGeo('tyre', { d: it.design }).clone(); g.scale(s, s, s); break; } // 2 Dec: 5 x 12 torus (120 triangles, was 320)
       case 'tube': { g = new THREE.TorusGeometry(0.22 * s, 0.04 * s, 6, 16); setUVs(g, it.design); g.translate(0, 0.22 * s, 0); break; }
       case 'bangle': g = new THREE.TorusGeometry(0.042 * s, 0.0065 * s, 4, 10); g.rotateX(Math.PI / 2); setUVs(g, it.design); break;
       case 'milkpouch': g = pillowPack(0.13 * s, 0.17 * s, 0.05 * s, it.design); g.translate(0, 0.085 * s, 0); break;
@@ -298,7 +302,7 @@ export function buildGoodsMesh(items, world, name = 'shop_goods') {
         for (let k = 0; k < 7; k++) parts.push(place(flatPack(0.06 * s, 0.085 * s, 0.014 * s, it.design), 0, -k * 0.095 * s - 0.045 * s, 0, 0, (k % 2 ? 0.05 : -0.05))); // 2 Dec: flat foil packs (12 triangles, was 20)
         g = mergeGeometries(parts); break;
       }
-      default: continue;
+      default: { const lib = itemGeo(it.kind, { v: it.v, d: it.design, n: it.n, len: it.len, style: it.style, stand: it.stand, barfi: it.barfi }); if (!lib) continue; g = lib.clone(); g.scale(s, s, s); } // src/shopItems.js library kinds
     }
     geos.push(place(g, it.x, it.y, it.z, it.ry ?? 0, it.rz ?? 0, it.rx ?? 0));
   }

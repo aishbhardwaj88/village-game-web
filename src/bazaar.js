@@ -12,6 +12,7 @@ import { buildStripSegment, buildKerbSegments, buildDrainSegments } from './path
 import { colliderBoxFromTransform } from './collision.js';
 import { applyTurn, turnXZ } from './turn.js';
 import { buildGoodsMesh, DESIGN as GOODS } from './shopGoods.js';
+import { itemTris, itemSize } from './shopItems.js';
 
 /**
  * Bazaar row — Places V1/bazaar_row/LAYOUT.md is the authority for counts, names,
@@ -491,9 +492,12 @@ export async function buildBazaarSignboards() {
 // (src/shopGoods.js, generic, no brands); crates, rack posts/boards and sacks are boxes/cylinders merged into the existing interior meshes.
 // No new draw call: goods stay in 'bazaar_kirana_stock', boxes/cylinders in 'bazaar_interior_boxes'/'_cylinders'. ---
 export const STOCK_TRI_CAP = 4000;
+const LIBK = new Set(['bolt', 'tyre', 'bangleBox', 'bangleSet', 'clothStack', 'kurta', 'shirt', 'saree', 'dupatta', 'tubeRing', 'tyreFlat', 'pump', 'bell', 'phoneStand', 'cableBundle', 'strip', 'tin', 'bottle']);
 const KIND_TRI = { chips: 20, namkeen: 20, tea: 20, salt: 12, biscuit: 12, soap: 12, syrup: 72, medbox: 12, phonebox: 12, bolt: 60, tomato: 24, onion: 24, potato: 24, brinjal: 24, greens: 84, laddoo: 24, gulab: 24, barfi: 12, jalebi: 64, samosa: 6, towel: 12, folded: 12, tyre: 320, tube: 192, bangle: 80, milkpouch: 20, tub: 60, bottle: 72, toiletry: 72, jar: 60, sachets: 84 };
 const KIND_W = { chips: 0.145, namkeen: 0.145, tea: 0.125, salt: 0.115, biscuit: 0.145, soap: 0.1, syrup: 0.1, medbox: 0.15, phonebox: 0.115, toiletry: 0.09, jar: 0.17, bottle: 0.08, milkpouch: 0.13 };
 const lift19 = (() => { const c = new THREE.Color(), cache = new Map(); return (hex) => { let v = cache.get(hex); if (v === undefined) { c.set(hex); c.r = Math.min(1, c.r * 1.9); c.g = Math.min(1, c.g * 1.9); c.b = Math.min(1, c.b * 1.9); v = c.getHex(); cache.set(hex, v); } return v; }; })();
+const kindTri = (it) => (it.kind in KIND_TRI && !LIBK.has(it.kind) ? KIND_TRI[it.kind] : itemTris(it.kind, { v: it.v, d: it.design, n: it.n })) || 0;
+const kindW = (it) => (it.kind in KIND_W ? KIND_W[it.kind] : itemSize(it.kind, { v: it.v, n: it.n }).w) || 0.13;
 const unitOfX = (x) => Math.max(0, Math.min(7, Math.floor((x - BAZAAR_WEST_X) / BAZAAR_UNIT_W)));
 
 let _front = null, _stockTri = null;
@@ -511,8 +515,8 @@ function bazaarFrontLayout() {
     let x = c + x0, k = Math.floor(rnd() * 3);
     while (x < c + x1) {
       const kind = kinds[k % kinds.length], design = designs[(k + Math.floor(k / 2)) % designs.length];
-      put({ kind, design, x, y, z: z + (rnd() - 0.5) * 0.04, ry: face(), rx: lean, s: s * (0.95 + rnd() * 0.12) }, opt);
-      x += (KIND_W[kind] || 0.13) * s * 1.02; k++;
+      const vv = k % 3; put({ kind, design, v: vv, x, y, z: z + (rnd() - 0.5) * 0.04, ry: face(), rx: lean, s: s * (0.95 + rnd() * 0.12) }, opt);
+      x += (KIND_W[kind] ?? itemSize(kind, { v: vv }).w) * s * 1.02; k++;
     }
   };
   const box = (w, h, d, x, y, z, tint, ry = 0) => boxes.push({ w, h, d, x, y, z, tint, ry });
@@ -565,13 +569,13 @@ function bazaarFrontLayout() {
   // 4 tailor (darzi): hanging cloth lengths on a rail, cloth bolts on pavement, folded stacks on shelf, rack and counter
   { const c = bazaarUnitCx(3); rack(c, wood);
     box(3.6, 0.04, 0.04, c, 2.5, F + 0.45, wood);
-    for (let i = 0; i < 7; i++) put({ kind: 'towel', design: [D.clothStripe, D.clothCheck, D.clothPrint][i % 3], x: c - 1.5 + i * 0.5, y: 2.5, z: F + 0.45 + (i % 2) * 0.05, ry: P + (rnd() - 0.5) * 0.2, s: 2.0 + rnd() * 0.3 });
-    for (let s = 0; s < 6; s++) for (let l = 0; l < 4; l++) put({ kind: 'folded', design: [D.clothCheck, D.clothStripe, D.clothPrint][(s + l) % 3], x: c - 1.55 + s * 0.6, y: 1.325 + l * 0.037, z: F + 0.55, ry: face() - P, s: 1.2 });
-    for (let s = 0; s < 6; s++) for (let l = 0; l < 3; l++) put({ kind: 'folded', design: [D.clothPrint, D.clothStripe, D.clothCheck][(s + l) % 3], x: c - 1.55 + s * 0.6, y: 1.745 + l * 0.037, z: F + 0.5, ry: face() - P, s: 1.2 }, true);
+    for (let i = 0; i < 7; i++) put({ kind: ['kurta', 'shirt', 'saree', 'kurta', 'dupatta', 'shirt', 'saree'][i % 7], v: i % 3, x: c - 1.5 + i * 0.5, y: 2.45, z: F + 0.45 + (i % 2) * 0.05, ry: P + (rnd() - 0.5) * 0.2, s: 1.0 });
+    for (let s = 0; s < 6; s++) for (let l = 0; l < 4; l++) put({ kind: 'clothStack', n: 3, v: (s + l) % 3, x: c - 1.55 + s * 0.6, y: 1.325 + l * 0.037, z: F + 0.55, ry: face() - P, s: 1.2 });
+    for (let s = 0; s < 6; s++) for (let l = 0; l < 3; l++) put({ kind: 'clothStack', n: 3, v: (s + l) % 3, x: c - 1.55 + s * 0.6, y: 1.745 + l * 0.037, z: F + 0.5, ry: face() - P, s: 1.2 }, true);
     crate(c - 1.2, pz, woodB); crate(c + 1.2, pz, woodA);
-    [D.clothStripe, D.clothPrint, D.clothCheck, D.clothStripe].forEach((d, i) => put({ kind: 'bolt', design: d, x: c - 1.45 + (i % 2) * 0.3, y: 0.35, z: pz + (i > 1 ? 0.0 : 0.0) + (Math.floor(i / 2) - 0.5) * 0.0, ry: i * 1.9, s: 0.7 }));
-    [D.clothCheck, D.clothPrint, D.clothStripe].forEach((d, i) => put({ kind: 'bolt', design: d, x: c + 0.95 + i * 0.28, y: 0.35, z: pz, ry: i * 1.3, s: 0.7 }, true));
-    for (let l = 0; l < 4; l++) for (let k = 0; k < 3; k++) put({ kind: 'folded', design: [D.clothCheck, D.clothPrint, D.clothStripe][(k + l) % 3], x: c - 0.2 + k * 0.45, y: 0.98 + l * 0.036, z: F + 0.45, ry: face() - P, s: 1.0 }, l > 1);
+    [D.clothStripe, D.clothPrint, D.clothCheck, D.clothStripe].forEach((d, i) => put({ kind: 'bolt', v: i % 3, x: c - 1.45 + (i % 2) * 0.3, y: 0.35, z: pz + (i > 1 ? 0.0 : 0.0) + (Math.floor(i / 2) - 0.5) * 0.0, ry: i * 1.9, s: 0.7 }));
+    [D.clothCheck, D.clothPrint, D.clothStripe].forEach((d, i) => put({ kind: 'bolt', v: i % 3, x: c + 0.95 + i * 0.28, y: 0.35, z: pz, ry: i * 1.3, s: 0.7 }, true));
+    for (let l = 0; l < 4; l++) for (let k = 0; k < 3; k++) put({ kind: 'clothStack', n: 3, v: (k + l) % 3, x: c - 0.2 + k * 0.45, y: 0.98 + l * 0.036, z: F + 0.45, ry: face() - P, s: 1.0 }, l > 1);
     hang(c, [D.clothStripe, D.clothCheck, D.clothPrint], 4, 0.9); }
 
   // 5 barber (nai): oil and shampoo racks, towel rail, bottle crates, sachet strings
@@ -580,10 +584,10 @@ function bazaarFrontLayout() {
     run(c, -1.7, 1.7, 1.745, F + 0.5, ['soap', 'toiletry'], [D.soapGreen, D.soapPink, D.soapBlue, D.shampoo], { opt: true });
     run(c, -1.6, 1.6, CH + 0.08, F + 0.45, ['soap', 'soap', 'jar'], [D.soapPink, D.soapBlue, D.soapGreen, D.toffeeJar], { opt: true });
     box(1.6, 0.04, 0.04, c + 1.3, 2.4, F + 0.6, wood);
-    for (let i = 0; i < 6; i++) put({ kind: 'towel', design: D.towel, x: c + 0.65 + i * 0.26, y: 2.4, z: F + 0.6, ry: P + (rnd() - 0.5) * 0.15, s: 1.5 + rnd() * 0.2 });
+    for (let i = 0; i < 6; i++) put({ kind: i % 2 ? 'shirt' : 'dupatta', v: i % 3, x: c + 0.65 + i * 0.26, y: 2.4, z: F + 0.6, ry: P + (rnd() - 0.5) * 0.15, s: 0.9 });
     crate(c - 1.3, pz, woodA, 0.9); crate(c + 1.3, pz, woodB, 0.9);
     for (let i = 0; i < 5; i++) for (let r = 0; r < 2; r++) put({ kind: 'toiletry', design: (i + r) % 2 ? D.hairOil : D.shampoo, x: c - 1.6 + i * 0.16, y: 0.35, z: pz - 0.1 + r * 0.2, ry: rnd() * 6, s: 1.1 }, r > 0);
-    for (let i = 0; i < 4; i++) for (let l = 0; l < 3; l++) put({ kind: 'folded', design: D.towel, x: c + 1.3 + (i % 2) * 0.4 - 0.2, y: 0.35 + l * 0.036, z: pz + (i > 1 ? 0.15 : -0.15), ry: face() - P, s: 1.1 }, l > 0);
+    for (let i = 0; i < 4; i++) for (let l = 0; l < 3; l++) put({ kind: 'clothStack', n: 3, v: 1, x: c + 1.3 + (i % 2) * 0.4 - 0.2, y: 0.35 + l * 0.036, z: pz + (i > 1 ? 0.15 : -0.15), ry: face() - P, s: 1.1 }, l > 0);
     hang(c, [D.sachet, D.shampoo, D.sachet, D.soapBlue], 5); }
 
   // 6 mobile and cyber: phone/charger carton racks, strings of covers and chargers, carton stack crates
@@ -601,25 +605,25 @@ function bazaarFrontLayout() {
   // 7 bangle shop (manihari): fewer, chunkier bangles on the three rods (was 40 thin each = 9.6k triangles), bangle cards on racks and counter
   { const c = bazaarUnitCx(6), backZ = BAZAAR_ROW_CZ + BAZAAR_UNIT_D / 2 - WALL_THICKNESS - 0.18; rack(c, wood);
     const cols = [D.bangleRed, D.bangleBlue, D.bangleGreen];
-    for (let rod = 0; rod < 3; rod++) for (let i = 0; i < 12; i++) put({ kind: 'bangle', design: cols[(rod + Math.floor(i / 4)) % 3], x: c - 1.3 + rod * 1.3, y: 1.08 + i * 0.058, z: backZ - 0.2, ry: rnd() * 6, s: 1.2 }, i > 6);
-    run(c, -1.7, 1.7, 1.325, F + 0.55, ['medbox'], [D.bangleRed, D.bangleBlue, D.bangleGreen, D.bangleRed]);
-    run(c, -1.7, 1.7, 1.745, F + 0.5, ['medbox'], [D.bangleGreen, D.bangleRed, D.bangleBlue], { opt: true });
-    run(c, -1.6, 1.6, CH + 0.08, F + 0.42, ['medbox', 'medbox', 'jar'], [D.bangleBlue, D.bangleRed, D.bangleGreen, D.toffeeJar], { opt: true });
+    for (let rod = 0; rod < 3; rod++) for (let i = 0; i < 12; i++) put({ kind: 'bangleSet', v: (rod + Math.floor(i / 4)) % 3, x: c - 1.3 + rod * 1.3, y: 1.08 + i * 0.058, z: backZ - 0.2, ry: rnd() * 6, s: 1.2 }, i > 6);
+    run(c, -1.7, 1.7, 1.325, F + 0.55, ['bangleBox'], [D.bangleRed, D.bangleBlue, D.bangleGreen, D.bangleRed]);
+    run(c, -1.7, 1.7, 1.745, F + 0.5, ['bangleBox'], [D.bangleGreen, D.bangleRed, D.bangleBlue], { opt: true });
+    run(c, -1.6, 1.6, CH + 0.08, F + 0.42, ['bangleBox', 'bangleBox', 'bangleBox'], [D.bangleBlue, D.bangleRed, D.bangleGreen, D.toffeeJar], { opt: true });
     crate(c - 1.2, pz, woodA, 0.9); crate(c + 1.2, pz, woodB, 0.9);
-    for (let i = 0; i < 5; i++) for (let l = 0; l < 3; l++) put({ kind: 'medbox', design: cols[(i + l) % 3], x: c - 1.6 + i * 0.16, y: 0.35 + l * 0.05, z: pz, ry: face(), s: 1.1 }, l > 0);
-    for (let i = 0; i < 5; i++) for (let l = 0; l < 3; l++) put({ kind: 'medbox', design: cols[(i + l + 1) % 3], x: c + 0.8 + i * 0.16, y: 0.35 + l * 0.05, z: pz, ry: face(), s: 1.1 }, l > 0);
+    for (let i = 0; i < 5; i++) for (let l = 0; l < 3; l++) put({ kind: 'bangleBox', v: (i + l) % 3, x: c - 1.6 + i * 0.16, y: 0.35 + l * 0.05, z: pz, ry: face(), s: 1.1 }, l > 0);
+    for (let i = 0; i < 5; i++) for (let l = 0; l < 3; l++) put({ kind: 'bangleBox', v: (i + l + 1) % 3, x: c + 0.8 + i * 0.16, y: 0.35 + l * 0.05, z: pz, ry: face(), s: 1.1 }, l > 0);
     hang(c, [D.bangleRed, D.bangleBlue, D.bangleGreen, D.bangleRed], 4); }
 
   // 8 puncture and cycle repair: tyres stacked outside, oil cans and patch kits at the opening, tubes hung (the existing hung tyres stay)
   { const c = bazaarUnitCx(7); // no rack here: the existing hung tyres and tubes fill the opening (y 1.15-1.75), so the stock sits on the counter top
-    run(c, -1.7, 1.7, CH + 0.08, F + 0.42, ['jar', 'medbox', 'medbox'], [D.toffeeJar, D.tyre, D.medWhite, D.tyre]);
-    run(c, -1.7, 1.7, CH + 0.08, F + 0.62, ['medbox', 'medbox', 'jar'], [D.tyre, D.medGreen, D.tyre], { opt: true });
-    put({ kind: 'tyre', design: D.tyre, x: c - 1.7, y: 0.0, z: pz, rx: Math.PI / 2, s: 0.95 }); put({ kind: 'tyre', design: D.tyre, x: c - 1.7, y: 0.14, z: pz, rx: Math.PI / 2, s: 0.95 }, true);
+    run(c, -1.7, 1.7, CH + 0.08, F + 0.42, ['tin', 'pump', 'bell'], [D.toffeeJar, D.tyre, D.medWhite, D.tyre]);
+    run(c, -1.7, 1.7, CH + 0.08, F + 0.62, ['bell', 'tin', 'pump'], [D.tyre, D.medGreen, D.tyre], { opt: true });
+    put({ kind: 'tyreFlat', x: c - 1.7, y: 0.0, z: pz, s: 0.95 }); put({ kind: 'tyreFlat', x: c - 1.7, y: 0.14, z: pz, s: 0.95 }, true);
     put({ kind: 'tyre', design: D.tyre, x: c + 1.6, y: 0.31, z: pz, ry: 0.4, rx: 0.1, s: 0.85 }, true);
-    for (let i = 0; i < 4; i++) put({ kind: 'jar', design: D.toffeeJar, x: c - 0.7 + i * 0.2, y: 0.0, z: pz, ry: i * 2, s: 1.4 }, i > 1);
+    for (let i = 0; i < 4; i++) put({ kind: 'tin', v: 0, x: c - 0.7 + i * 0.2, y: 0.0, z: pz, ry: i * 2, s: 1.4 }, i > 1);
     crate(c + 0.5, pz, woodB, 0.8);
-    for (let i = 0; i < 4; i++) put({ kind: 'medbox', design: D.tyre, x: c + 0.2 + i * 0.16, y: 0.35, z: pz, ry: face(), s: 1.1 }, true);
-    for (let i = 0; i < 3; i++) put({ kind: 'medbox', design: i % 2 ? D.medWhite : D.medGreen, x: c - 0.5 + i * 0.16, y: CH + 0.08, z: F + 0.45, ry: face(), s: 1.1 }, true); }
+    for (let i = 0; i < 4; i++) put({ kind: 'bell', v: 0, x: c + 0.2 + i * 0.16, y: 0.35, z: pz, ry: face(), s: 1.1 }, true);
+    for (let i = 0; i < 3; i++) put({ kind: 'pump', v: 0, x: c - 0.5 + i * 0.16, y: CH + 0.08, z: F + 0.45, ry: face(), s: 1.1 }, true); }
 
   _front = { items, boxes, cyls };
   return _front;
@@ -628,13 +632,13 @@ function bazaarFrontLayout() {
 /** Thin each unit's `opt` items (from the tail) until its stock is at most `cap` triangles (boxes 12 each, cylinders 52). */
 function capUnitStock(items, boxes, cyls, cap) {
   const tri = new Array(8).fill(0);
-  for (const it of items) tri[unitOfX(it.x)] += KIND_TRI[it.kind] || 0;
+  for (const it of items) tri[unitOfX(it.x)] += kindTri(it);
   for (const b of boxes) tri[unitOfX(b.x)] += 12;
   for (const y of cyls) tri[unitOfX(y.x)] += 52;
   const drop = new Set();
   for (let i = items.length - 1; i >= 0; i--) {
     const it = items[i], u = unitOfX(it.x);
-    if (tri[u] > cap && it.opt) { tri[u] -= KIND_TRI[it.kind] || 0; drop.add(it); }
+    if (tri[u] > cap && it.opt) { tri[u] -= kindTri(it); drop.add(it); }
   }
   return { items: items.filter((it) => !drop.has(it)), tri };
 }
@@ -685,21 +689,21 @@ export function bazaarGoodsItems() {
   for (let k = 0; k < 3; k++) items.push({ kind: 'syrup', design: D.syrup, x: medCx - 0.6 + k * 0.14, y: BAZAAR_COUNTER_H + 0.08, z: counterZ, ry: k * 2 });
   // Tailor (unit 4): bolts of printed and woven cloth standing along the upper shelf board.
   const tailCx = bazaarUnitCx(3);
-  [D.clothStripe, D.clothCheck, D.clothPrint, D.clothStripe, D.clothCheck].forEach((d, i) => items.push({ kind: 'bolt', design: d, x: tailCx - 1.4 + i * 0.7, y: 2.1, z: backZ, ry: i * 1.7, s: 0.95 + (i % 3) * 0.05 }));
-  [D.clothPrint, D.clothCheck, D.clothStripe].forEach((d, i) => items.push({ kind: 'bolt', design: d, x: tailCx - 1.0 + i * 0.9, y: 1.25, z: backZ, ry: i * 2.3, s: 0.8 }));
+  [D.clothStripe, D.clothCheck, D.clothPrint, D.clothStripe, D.clothCheck].forEach((d, i) => items.push({ kind: 'bolt', v: i % 3, x: tailCx - 1.4 + i * 0.7, y: 2.1, z: backZ, ry: i * 1.7, s: 0.95 + (i % 3) * 0.05 }));
+  [D.clothPrint, D.clothCheck, D.clothStripe].forEach((d, i) => items.push({ kind: 'bolt', v: i % 3, x: tailCx - 1.0 + i * 0.9, y: 1.25, z: backZ, ry: i * 2.3, s: 0.8 }));
   // Tailor: folded cloth stacks on the counter beside the machine.
-  [[0.85, 0], [1.2, 1]].forEach(([dx, k]) => { for (let l = 0; l < 4; l++) items.push({ kind: 'folded', design: [D.clothCheck, D.clothStripe, D.clothPrint][(k + l) % 3], x: tailCx + dx + (rnd() - 0.5) * 0.02, y: BAZAAR_COUNTER_H + 0.08 + l * 0.036, z: counterZ + 0.05, ry: (rnd() - 0.5) * 0.18, s: 0.85 }); });
+  [[0.85, 0], [1.2, 1]].forEach(([dx, k]) => { for (let l = 0; l < 4; l++) items.push({ kind: 'clothStack', n: 3, v: (k + l) % 3, x: tailCx + dx + (rnd() - 0.5) * 0.02, y: BAZAAR_COUNTER_H + 0.08 + l * 0.036, z: counterZ + 0.05, ry: (rnd() - 0.5) * 0.18, s: 0.85 }); });
   // Barber (unit 5): oil and shampoo bottles on the mirror shelf (top y 1.0, z backZ-0.15) and striped towels on the rail.
   const barCx = bazaarUnitCx(4);
   for (let j = 0; j < 6; j++) items.push({ kind: 'toiletry', design: j % 2 ? D.shampoo : D.hairOil, x: barCx - 0.8 + j * 0.3, y: 1.006, z: backZ - 0.15, ry: rnd() * 6, s: 1.1 + (j % 3) * 0.08 });
-  for (let j = 0; j < 4; j++) items.push({ kind: 'towel', design: D.towel, x: barCx + 1.4 + j * 0.15, y: 1.7, z: backZ - 0.12, ry: Math.PI + (rnd() - 0.5) * 0.1, s: 0.9 + rnd() * 0.15 });
+  for (let j = 0; j < 4; j++) items.push({ kind: 'dupatta', v: 1, x: barCx + 1.4 + j * 0.15, y: 1.7, z: backZ - 0.12, ry: Math.PI + (rnd() - 0.5) * 0.1, s: 0.9 + rnd() * 0.15 });
   // Puncture (unit 8): the tyre soaking in the tub and tyres and tubes hung from the front beam.
   const punCx = bazaarUnitCx(7);
   items.push({ kind: 'tyre', design: D.tyre, x: punCx - 1.1, y: 0.31, z: counterZ + 1.0 - 0.3, rx: Math.PI / 2, ry: 0.3, s: 0.85 });
-  for (let j = 0; j < 5; j++) items.push({ kind: j % 2 ? 'tube' : 'tyre', design: D.tyre, x: punCx - 1.8 + j * 0.9, y: j % 2 ? 1.53 : 1.45, z: BAZAAR_FRONT_Z + 0.55, ry: (rnd() - 0.5) * 0.3, s: 0.9 + rnd() * 0.12 });
+  for (let j = 0; j < 5; j++) items.push({ kind: j % 2 ? 'tubeRing' : 'tyre', x: punCx - 1.8 + j * 0.9, y: j % 2 ? 1.53 : 1.45, z: BAZAAR_FRONT_Z + 0.55, ry: (rnd() - 0.5) * 0.3, s: 0.9 + rnd() * 0.12 });
   // Mobile (unit 6): phone and charger cartons on the shelves.
   const mobCx = bazaarUnitCx(5);
-  for (const y of [1.225, 2.075]) for (let i = 0; i < 9; i++) items.push({ kind: 'phonebox', design: (i + (y > 2 ? 1 : 0)) % 3 === 0 ? D.chargerBox : D.phoneBox, x: mobCx - 1.6 + i * 0.4, y, z: backZ - 0.03 + (rnd() - 0.5) * 0.05, ry: Math.PI + (rnd() - 0.5) * 0.25, s: 0.95 + rnd() * 0.1 });
+  for (const y of [1.225, 2.075]) for (let i = 0; i < 9; i++) items.push({ kind: (i + (y > 2 ? 1 : 0)) % 3 === 0 ? 'cableBundle' : 'phoneStand', x: mobCx - 1.6 + i * 0.4, y, z: backZ - 0.03 + (rnd() - 0.5) * 0.05, ry: Math.PI + (rnd() - 0.5) * 0.25, s: 0.95 + rnd() * 0.1 });
   // sabzi and bangle stock now live in bazaarFrontLayout() (produceAndBangleItems was 4.7k + 9.6k triangles, over the 4k cap)
   const front = bazaarFrontLayout();
   const capped = capUnitStock([...items, ...front.items], front.boxes, front.cyls, STOCK_TRI_CAP);
