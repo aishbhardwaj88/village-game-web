@@ -3237,7 +3237,7 @@ if (!DBG_OFF.has('props3d')) {
 
     if (!started && zoneManager) { zoneManager.update(gateSpawns[0].x, gateSpawns[0].z, 0, null); syncPlaceBatches(); } // 26 Nov: zones around the spawn build behind the title (the gate waits for them)
     const _held = started && (streamHold() || zoneHold); // the player outran the prop stream or the zone stream: freeze like pause, with a notice, instead of showing holes
-    setStreamHoldNotice(_held);
+    setStreamHoldNotice(_held); window.__streamHolding = _held; // the title screen (ui.js launch) waits on this so the player never sees bare sky
     if (started && (paused || _held)) {
       // Drain any input that landed while paused so it doesn't fire the instant the
       // game resumes (e.g. an E press meant for the pause panel).
