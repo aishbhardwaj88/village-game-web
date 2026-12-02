@@ -4,7 +4,7 @@ import { getLayout } from '../layout/layout.js';
 import { orientedBoxes, frameHook } from './landInstancing.js';
 import { landMaterial } from './landMaterials.js';
 import { planMapObjects, hash01, toWorld, nearestRoad } from './mapObjectsPlan.js';
-import { buildDesign } from './mapObjectsKit.js';
+import { buildDesign, GATE_WALL_LEN } from './mapObjectsKit.js';
 import { buildGroundAndWater } from './mapObjectsGround.js';
 import { makeSignTexture, signQuad, signMaterial, SIGN_RECTS } from './mapObjectsSigns.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -237,6 +237,12 @@ export async function buildMapObjects(scene, { map = null, camera = null } = {})
     kit.design(key, () => buildDesign('gate', { span, beamY0: arch.y0, beamY1: arch.y1, pillarH: p1.h }));
     kit.add(key, mat4(gx, 0, gz, gry), tint('gate', 0.03), REACH.gate);
     for (const p of [p1, p2]) colliders.push({ minX: p.x - 0.75, maxX: p.x + 0.75, minZ: p.z - 0.75, maxZ: p.z + 0.75 });
+    // 2 Dec: the low brick wall out from each pillar (local z axis), a solid box per side in world AABB
+    for (const s of [-1, 1]) {
+      const z0 = s * (span / 2 + 0.75), z1 = z0 + s * GATE_WALL_LEN, c = Math.cos(gry), sn = Math.sin(gry), xs = [], zs = [];
+      for (const [lx0, lz0] of [[-0.25, z0], [0.25, z0], [-0.25, z1], [0.25, z1]]) { xs.push(gx + lx0 * c + lz0 * sn); zs.push(gz - lx0 * sn + lz0 * c); }
+      colliders.push({ minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) });
+    }
     // which face looks at the highway: local +x is (cos ry, -sin ry)
     const hw = nearestRoad(map.roads.filter((r) => r.kind === 'highway'), gx, gz);
     const lx = [Math.cos(gry), -Math.sin(gry)], out = hw ? Math.sign((hw.p[0] - gx) * lx[0] + (hw.p[1] - gz) * lx[1]) || 1 : 1;
