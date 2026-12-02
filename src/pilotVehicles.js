@@ -10,7 +10,7 @@ import { registerPropSite } from './propGate.js';
 import { addThelaSign } from './thelaSign.js';
 
 export const PILOT_VEHICLES = [
-  { file: 'auto_rickshaw', x: 610.35, z: 45.6, yaw: 1.2, length: 2.86 },
+  { file: 'auto_rickshaw', x: 610.35, z: 45.6, yaw: 1.2, length: 2.65 },
   { file: 'tuk_tuk', x: 604.2, z: 42.8, yaw: 0.6, length: 2.65 },
   { file: 'motorbike', x: 613.43, z: 44.77, yaw: 2.2, length: 2.0 },
   { file: 'thela_gadi', x: 603.8, z: 47.4, yaw: 0.3, length: 2.4 },

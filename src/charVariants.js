@@ -32,8 +32,8 @@ export const DRIVER_VARIANTS = [
 ];
 // 2 Dec (f): the seated rider (owner: "change colour of his clothes and use him for bike, bicycle and autos"). h = his seated bbox height in metres (the slot scale)
 export const SEAT_VARIANTS = [
-  { id: 'bike', label: 'BIKE RIDER', h: 1.55, shirt: '#8f3540', trousers: '#b5a27e', moustache: { color: '#17120e', size: 1.0 } },
-  { id: 'cycle', label: 'CYCLE RIDER', h: 1.55, shirt: '#e3d6b4', trousers: '#41536f' },
+  { id: 'bike', label: 'BIKE RIDER', h: 1.28, shirt: '#8f3540', trousers: '#b5a27e', moustache: { color: '#17120e', size: 1.0 } },
+  { id: 'cycle', label: 'CYCLE RIDER', h: 1.28, shirt: '#e3d6b4', trousers: '#41536f' },
   { id: 'auto', label: 'AUTO DRIVER', h: 1.30, file: 'autodriver', native: true }, // 2 Dec (i): owner: own seated auto driver (autodriver.glb, khaki uniform + moustache modelled): native colours, no recolour, no code moustache. h 1.30 = seated soles-to-head-top of a ~1.70 m man
 ];
 export const RIDER_VARIANTS = [
