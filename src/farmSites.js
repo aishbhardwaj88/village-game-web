@@ -1,6 +1,21 @@
 import { dairyGoods, chemistGoods, buildGoodsMesh, DESIGN as GOODS } from './shopGoods.js';
 import { createNPC } from './npc.js';
-import { placeBoardsMesh } from './placeBoards.js';
+import { placeBoardsMesh as rawPlaceBoardsMesh } from './placeBoards.js';
+
+/** Signage system: board id -> row id in public/assets/signage-atlas/rows.json, so the old painted board can be hidden. */
+const OLD_SIGN_IDS = {
+  anganwadi: 'PB-farm-anganwadi-anganwadi', banta: 'PB-farm-banta-banta', chaat: 'PB-farm-chaat-chaat',
+  gaushala: 'PB-farm-gaushala-gaushala', gurudwara: 'PB-farm-gurudwara-gurudwara', health: 'PB-farm-health-health',
+  busadda: 'PB-farm-highway-busadda', jalebi: 'PB-farm-jalebi-jalebi', mandi: 'PB-farm-mandi-mandi',
+  dhaba: 'PB-farm-mandi-dhaba', godown: 'PB-farm-mandi-godown', masjid: 'PB-farm-masjid-masjid',
+  mela: 'PB-farm-mela-mela', haveli: 'PB-farm-haveli-haveli', sabzi: 'PB-farm-sabzi-sabzi',
+};
+function placeBoardsMesh(boards, name, tag = true) {
+  const holder = rawPlaceBoardsMesh(boards, name);
+  const ids = tag ? [...new Set(boards.map((b) => OLD_SIGN_IDS[b.id]).filter(Boolean))] : [];
+  if (ids.length) holder.userData.oldSignId = ids.join(','); else delete holder.userData.oldSignId; // farm sites own only their own rows (the yard dairy owns PB-yard_dairy)
+  return holder;
+}
 import { batchPlaceModelWhenRooted } from './placeBatch.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -894,7 +909,7 @@ export function createDudhDairy(position) {
   group.add(dairyGoods());
   const dairyBoard = parapetBoard('dairy', { w: 5, d: 4, h: 3.0 }, 3.6);
   // Second board on the lane (south) face: the front opens north, so walkers coming from the bazaar saw a blank back wall.
-  group.add(placeBoardsMesh([dairyBoard, { ...dairyBoard, z: -dairyBoard.z, ry: Math.PI }], 'dairy_boards'));
+  group.add(placeBoardsMesh([dairyBoard, { ...dairyBoard, z: -dairyBoard.z, ry: Math.PI }], 'dairy_boards', false)); // old farm dairy: no signage row (the yard dairy owns PB-yard_dairy-*)
   group.position.set(position.x, 0, position.z);
   return group;
 }

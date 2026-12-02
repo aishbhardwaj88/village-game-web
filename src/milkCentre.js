@@ -152,6 +152,7 @@ export function createMilkCentre(scene) {
   sg.translate(0, 2.0 * SITE.sc, (D / 2 + 0.55) * SITE.sc); sg.rotateX(0.07); sg.rotateY(SITE.ry); sg.translate(SITE.x, 0, SITE.z);
   const signMesh = new THREE.Mesh(sg, signPageMaterial(atlas, sg));
   signMesh.name = 'milk_centre_sign'; signMesh.castShadow = true;
+  signMesh.userData.oldSignId = 'MC-milk-centre';
   group.add(signMesh);
 
   scene.add(group);

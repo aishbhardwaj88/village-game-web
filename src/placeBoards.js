@@ -108,9 +108,16 @@ export function placeBoardsMesh(boards, name = 'place_boards') {
   holder.name = name;
   holder.userData.boardGeos = boards.map(placeBoardGeometry);
   holder.userData.boardIds = null;
+  const oldIds = [...new Set(boards.map((b) => YARD_ROW_IDS[b.id]).flat().filter(Boolean))]; // signage system: lets the new board hide this old one
+  if (oldIds.length) holder.userData.oldSignId = oldIds.join(',');
   holders.add(holder);
   return holder;
 }
+const YARD_ROW_IDS = {
+  chakki_v2: 'PB-yard_chakki-chakki_v2', bus_adda: ['PB-yard_bus_adda-bus_adda-A', 'PB-yard_bus_adda-bus_adda-B'], dairy: 'PB-yard_dairy-dairy',
+  dairy_slogan: 'PB-yard_dairy-dairy_slogan', gurukul_v2: 'PB-yard_gurukul-gurukul_v2', halwai: 'PB-halwai-hero', panchayat_v2: 'PB-yard_panchayat-panchayat_v2',
+  petrol_v2: 'PB-yard_petrol-petrol_v2', post_v2: 'PB-yard_post-post_v2', school: 'PB-school-hero-gate', puncture: 'PB-yard_puncture-puncture', ration_v2: 'PB-yard_ration-ration_v2',
+};
 
 function rooted(o) {
   let visible = true;
