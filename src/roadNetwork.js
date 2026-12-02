@@ -297,13 +297,13 @@ function sample(net, x, z, out) {
     if (free) { endPl = bestPl[minLine]; endOver = bestOver[minLine]; }
   }
   // Soft weights blend the look of lines meeting at a junction.
-  let wsum = 0, lift = 0, amp = 0, band = 0, bump = 0, tr = 0, tg = 0, tb = 0, er = 0, eg = 0, eb = 0, drain = 0, rut = 0, pot = 0, hwW = 0, hwBest = -1, hwLat = 0;
+  let wsum = 0, lift = 0, amp = 0, band = 0, bump = 0, tr = 0, tg = 0, tb = 0, er = 0, eg = 0, eb = 0, drain = 0, rut = 0, pot = 0, hwW = 0, hwBest = -1, hwLat = 0, hwDiMin = 1e9;
   for (const li of touched) {
     const l = net.lines[li];
     const di = bestD[li];
     touchedMark[li] = 0;
     const w = Math.exp(-(di - dmin) / 0.7);
-    if (l.kind === 'highway') { hwW += w; if (w > hwBest) { hwBest = w; hwLat = bestLat[li]; } }
+    if (l.kind === 'highway') { hwDiMin = Math.min(hwDiMin, di); hwW += w; if (w > hwBest) { hwBest = w; hwLat = bestLat[li]; } }
     wsum += w; lift += w * l.lift; amp += w * l.k.amp; band += w * l.k.band; bump += w * l.k.bump; pot += w * (l.k.potholes ? 1 : 0);
     tr += w * l.tint.r; tg += w * l.tint.g; tb += w * l.tint.b;
     er += w * l.edgeTint.r; eg += w * l.edgeTint.g; eb += w * l.edgeTint.b;
@@ -351,7 +351,9 @@ function sample(net, x, z, out) {
   // HIGHWAY (25 Nov): dark tarmac carriageway, paler paved shoulders, gravel strip beyond, a slight crown. Blended in by the highway's
   // share of the junction weights, so a village road meeting it keeps its own dirt. Vertex colour multiplies the shared asphalt
   // material (concrete_e normal+roughness), so the base grey here is dark.
-  const hwF = hwW / wsum;
+  // 2 Dec (her order, highway must run continuous): a wider road crossing the carriageway out-weighted it and the quads turned to dirt in a
+  // zigzag. Inside the highway's own band the highway always wins.
+  const hwF = Math.max(hwW / wsum, Math.min(1, Math.max(0, (-hwDiMin - 0.2) / 0.6)));
   let camber = 0;
   out.hw = hwF; out.lat = hwLat;
   if (hwF > 0.001) {
