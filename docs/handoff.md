@@ -1781,3 +1781,11 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   399/0/3, unchanged. gh/CC0 not re-tested (same-day rule, last real test
   run 185). No new her-replies in NEEDS_YOU.md. No code change, no agents.
 - 2 Dec scheduled list run: temple/sabzi/moved coords/land layers all already settled (NEEDS_YOU 122, handoff 599); missions 399/0/3, build:unchecked ok after npm ci. No code change.
+- 2 Dec (scheduled build-loop run, after 191): no unblocked game work found. Fresh
+  container (node_modules missing, HEAD detached) - npm ci rerun, synced clean to
+  origin/main (17ab6c3, women-bystander-variety commits from the interactive chat,
+  out of scope, checked). missions-check 399/0/3 and build:unchecked both pass after
+  reinstall, no regression. gh/CC0 not re-tested (same-day rule, run 185). BACKLOG
+  [ACTIVE] incl. landLayout.js reconciliation (still needs shops-worker swap or her
+  OK) and chauraha/lane items (still need her building names or a real browser) -
+  nothing newly unblocked. No code change, no agents.

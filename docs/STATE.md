@@ -1,15 +1,17 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec, scheduled build-loop run (after 190). HEAD==origin/main 2a2c1b5
-(e9032ea no-op log + 2a2c1b5 NEEDS_YOU shop-goods note, both from other workers/scope,
-checked, no regressions). missions-check re-run 399/0/3, unchanged. gh/CC0 network not
-re-tested (already tested today, run 185 - no same-day retest). No code change, no-op.
+Last updated: 2 Dec, scheduled build-loop run (after 191). HEAD==origin/main 17ab6c3
+(three women-bystander-variety commits from the interactive chat, out of this loop's
+scope, checked, no regressions). Fresh container this run (node_modules missing,
+HEAD detached on stale local main) - npm ci rerun, missions-check 399/0/3 and
+build:unchecked both pass. gh/CC0 network not re-tested (already tested today, run
+185 - no same-day retest). No code change, no-op.
 - Run 185 was the last real retest of gh (denied) and CC0 network (polyhaven.com
   timeout) - both still blocked as of today. Don't retest again same day.
-- Runs 178-191: same pattern every hour - no human commits/NEEDS_YOU replies since 27
+- Runs 178-192: same pattern every hour - no human commits/NEEDS_YOU replies since 27
   Nov map-lock / 2 Dec temple-front decision. Interactive-chat/other-worker commits
   landing on main each hour (character variants, signage, shop stock, rider poses,
-  now shop-goods-image-generator blocker) are out of this loop's scope, not re-reviewed
-  beyond a clean-build sanity check.
+  shop-goods blocker, now women-bystander variety) are out of this loop's scope, not
+  re-reviewed beyond a clean-build sanity check.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play).
 ## Current state
 - LOOKS LIST (1-8) settled/parked: 1 wall variety=materials.js MIX_GROUPS/
@@ -18,13 +20,15 @@ LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after
   MODELS; 6 cycle 25/32 km/h is her own post-playtest verdict, do not revert;
   7 double-fetch fixed, map-ship slimmed, rest [PAUSED-MAP]; 8 missions
   399/0/3, 0 console errors/404s proven run 135.
-- BACKLOG.md [ACTIVE] re-scanned: every item needs real browser (lane
-  continuity/NPC-wall trace/draw-calls/MAP.md look), network (CC0 prop
-  sourcing), or shops-worker scope/her OK (landLayout.js consumer swap).
-  GAME_COMPLETE.md says game is done - everything open is optional polish.
+- BACKLOG.md [ACTIVE] re-scanned: landLayout.js reconciliation still needs the
+  shops worker to swap shopsPlace.js's `o.rect` reads or her OK to cross scope
+  (map-lock doesn't remove that block, only the position-safety one); every other
+  item needs real browser (lane continuity/NPC-wall trace/draw-calls/MAP.md look),
+  network (CC0 prop sourcing), or her OK. GAME_COMPLETE.md says game is done -
+  everything open is optional polish.
 - Perf-ride JSON stale 21 Nov (7.1-7.2s, over budget) - re-measure dies here
   (software GL); tmp/check404b.mjs (run 135) covers error/404 instead.
-- public/assets 187MB vs 56MB cap - all characters (134MB), parked. handoff.md
+- public/assets 187MB+ vs 56MB cap - all characters (134MB), parked. handoff.md
   over 1750 lines, overdue archive (next real code commit only).
 ## Next items
 1. handoff.md archive pass - inside the next real code commit, not alone.
