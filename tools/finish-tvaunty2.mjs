@@ -139,17 +139,38 @@ function clearance(deg = ARM_OUT) { rotWorld(B.LeftArm, qa(Z, deg)); rotWorld(B.
 // phone ear geometry in the head's local frame (bind pose): phone centre against the right ear
 rig.top.updateMatrixWorld(true);
 const headQ0 = wq(B.Head), headP0 = wp(B.Head);
-const earLocal = V(-0.082, 0.862, -0.006).sub(headP0).applyQuaternion(headQ0.clone().invert());
-const PHONE_L = V(0, 0.95, 0.31).normalize(), PHONE_N = V(1, 0, 0), WRIST_TO_CENTRE = 0.056, PALM_OFF = 0.005;
+const earLocal = V(-0.082, 0.862 + (+(process.env.EDY ?? -0.02)), -0.006 + (+(process.env.EDZ ?? 0.02))).sub(headP0).applyQuaternion(headQ0.clone().invert());
+const PHONE_L = V(0, 1, -(+process.env.LZ || 1.0) ).normalize(), PHONE_N = V(1, 0, 0).applyAxisAngle(V(0, 1, -(+process.env.LZ || 1.0) ).normalize(), (+(process.env.ROLL ?? 30)) * D2R), WRIST_TO_CENTRE = +(process.env.W2C || 0.075), PALM_OFF = +(process.env.POFF || 0.025);
+const PHONE_POLE = V(...(process.env.POLE || '-0.6,-0.8,0.2').split(',').map(Number)).normalize(); // 2 Dec: elbow hangs DOWN and a little forward/out (was out and up: chicken wing)
+const HEAD_TILT = +(process.env.TILT ?? 10); // head tilts toward the phone shoulder
+// twist of the hand about the forearm axis relative to the bind pose (swing-twist), degrees
+const bindRel = (() => { rig.top.updateMatrixWorld(true); return wq(B.RightForeArm).invert().multiply(wq(B.RightHand)); })();
+function twistDeg() {
+  const rel = wq(B.RightForeArm).invert().multiply(wq(B.RightHand)), d = rel.multiply(bindRel.clone().invert());
+  const ax = B.RightHand.position.clone().normalize(); // forearm long axis in its own frame
+  const proj = ax.clone().multiplyScalar(ax.dot(new THREE.Vector3(d.x, d.y, d.z)));
+  const t = new THREE.Quaternion(proj.x, proj.y, proj.z, d.w).normalize();
+  let a = 2 * Math.atan2(proj.dot(ax), t.w) * 180 / Math.PI * (1); if (a > 180) a -= 360; if (a < -180) a += 360; return a;
+}
+function elbowFlex() { const s = wp(B.RightArm), e = wp(B.RightForeArm), w = wp(B.RightHand); return 180 - e.clone().sub(s).angleTo(e.clone().sub(w)) * 180 / Math.PI; }
 function phoneArm(amount = 1, wobble = 0) { // right hand holds the phone to the ear
   const hq = wq(B.Head), ear = earLocal.clone().applyQuaternion(hq).add(wp(B.Head));
   const L = PHONE_L.clone().applyQuaternion(hq), N = PHONE_N.clone().applyQuaternion(hq);
   const wrist = ear.clone().addScaledVector(L, -WRIST_TO_CENTRE).addScaledVector(N, -PALM_OFF);
   wrist.y += wobble;
   if (amount < 1) { const w0 = wp(B.RightHand); wrist.lerp(w0, 1 - amount); }
-  ik(B.RightArm, B.RightForeArm, B.RightHand, wrist, V(-0.6, -0.7, 0.25));
+  ik(B.RightArm, B.RightForeArm, B.RightHand, wrist, PHONE_POLE.clone());
   const hqT = handQuat('Right', L, N); if (amount < 1) hqT.slerp(wq(B.RightHand), 1 - amount);
   setWorldQuat(B.RightHand, hqT);
+  { // keep the wrist twist within 20 degrees: the forearm takes the rest (it can really roll), hand orientation re-applied
+    const t = twistDeg();
+    if (Math.abs(t) > 20) {
+      const ax = wp(B.RightHand).sub(wp(B.RightForeArm)).normalize(), a = t - Math.sign(t) * 20;
+      rotWorld(B.RightForeArm, new THREE.Quaternion().setFromAxisAngle(ax, a * D2R));
+      setWorldQuat(B.RightHand, hqT);
+    }
+  }
+  if (process.env.TWIST) console.log('twist', twistDeg().toFixed(1), 'elbow flex', elbowFlex().toFixed(1));
 }
 // pose of the hand relative to the phone, fixed: used to place the phone mesh in the hand bone's frame (computed once at the ear pose)
 function phoneLocal() {
@@ -162,6 +183,18 @@ function phoneLocal() {
   const q = new THREE.Quaternion().setFromRotationMatrix(m).premultiply(hinv);
   const p = ear.clone().sub(wp(B.RightHand)).applyQuaternion(hinv);
   return { q, p };
+}
+if (process.env.DIM) { pose(rig, clipData(doc, 'idle'), 0); const f=(n)=>wp(B[n]).toArray().map(x=>+x.toFixed(3)); console.log('RightArm',f('RightArm'),'ForeArm',f('RightForeArm'),'Hand',f('RightHand'),'Head',f('Head'),'ear',earLocal.clone().applyQuaternion(wq(B.Head)).add(wp(B.Head)).toArray().map(x=>+x.toFixed(3)),'Neck',f('Neck'),'mid',f('RightHandMiddle1'),'LShoulder',f('RightShoulder')); process.exit(0);}
+if (process.env.SCAN) { // search pole directions x phone roll for the smallest hand twist with the elbow hanging below the wrist
+  pose(rig, clipData(doc, 'idle'), 0); clearance();
+  const res = [];
+  for (let az = 0; az < 360; az += 15) for (let el = -80; el <= 40; el += 10) for (const rl of [-45, -30, -15, 0, 15, 30, 45]) {
+    const pole = V(Math.cos(el * D2R) * Math.sin(az * D2R), Math.sin(el * D2R), Math.cos(el * D2R) * Math.cos(az * D2R));
+    PHONE_POLE.copy(pole); PHONE_N.copy(V(1, 0, 0).applyAxisAngle(PHONE_L, rl * D2R)); phoneArm(1);
+    const ey = wp(B.RightForeArm), wy = wp(B.RightHand);
+    res.push({ az, el, rl, tw: twistDeg(), fl: elbowFlex(), dy: ey.y - wy.y, ex: ey.x, ez: ey.z });
+  }
+  res.sort((a, b) => Math.abs(a.tw) - Math.abs(b.tw)); console.log(res.filter((r) => r.dy < -0.03 && r.ez > -0.03 && r.ex > -0.17).slice(0, 12).map((r) => JSON.stringify(r)).join('\n')); process.exit(0);
 }
 const PH = phoneLocal();
 
@@ -223,6 +256,7 @@ const walkFrame = (phone) => (i) => {
   clearance(CLR);
   rotWorld(B.LeftHand, qa(X, -8)); rotWorld(B.RightHand, qa(X, -8));
   rotWorld(B.Head, qa(X, 0));
+  if (phone) rotWorld(B.Head, qa(Z, HEAD_TILT));
   if (phone) phoneArm(1, 0.004 * Math.sin(2 * Math.PI * i / 28));
 };
 const meanQ = new Map();
@@ -249,7 +283,7 @@ function talkFrame(dur, gestures, nodAmp, lively) {
     // head nods and a slight turn
     const nod = nodAmp * (Math.sin(2 * Math.PI * u * (lively ? 9 : 6)) * (0.5 + 0.5 * Math.sin(2 * Math.PI * u * 3)));
     rotWorld(B.Head, qa(X, nod)); rotWorld(B.Head, qa(Y, (lively ? 7 : 4) * Math.sin(2 * Math.PI * u * 2)));
-    rotWorld(B.Neck, qa(Z, 2.5));
+    rotWorld(B.Neck, qa(Z, 2.5)); rotWorld(B.Head, qa(Z, HEAD_TILT));
     if (lively) legIK(ft);
     phoneArm(1, 0.003 * Math.sin(2 * Math.PI * u * 5));
   };
