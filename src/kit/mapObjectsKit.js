@@ -477,35 +477,27 @@ export function gate(P, { span = 10.8, beamY0 = 5, beamY1 = 6.5, pillarH = 6 } =
     const z = s * span / 2, sd = s * 7 + 3;
     P.box('brick', 0, 0.2, z, 1.5, 0.4, 1.5, { color: 0xa89a88 });                         // old stone plinth
     const n = Math.round((pillarH - 0.4) / COURSE);
+    // damage plan: a few corner bites, each 0.5 x 0.5 m cut out of 2-4 stacked courses (recessed, nothing sticks out)
+    const bites = [];
+    for (let k = 0; k < 5; k++) bites.push({ c0: Math.floor(h01(k, sd + 40) * (n - 6)) + (k === 0 ? 4 : 0), len: 2 + Math.floor(h01(k, sd + 41) * 3), qx: h01(k, sd + 42) < 0.5 ? -1 : 1, qz: h01(k, sd + 43) < 0.5 ? -1 : 1 });
+    bites.push({ c0: n - 4, len: 4, qx: s, qz: 1 });                                       // the top is the worst
     for (let c = 0; c < n; c++) {
-      const y0 = 0.4 + c * COURSE, y = y0 + COURSE / 2, odd = c % 2;
+      const y0 = 0.4 + c * COURSE, y = y0 + COURSE / 2;
       const tone = BRICKS[Math.floor(h01(c, sd) * BRICKS.length)];
-      // core, a little under size so broken faces show a darker inner brick
-      P.box('brick', 0, y, z, W - 0.24, COURSE - 0.01, W - 0.24, { color: 0x8a5238 });
-      // four face slabs per course, bonded (alternate courses shift), each can be missing or chipped
-      for (let f = 0; f < 4; f++) {
-        const r = h01(c * 4 + f, sd + 1);
-        const hi = y0 > 3.4 ? 0.1 : 0;                                                       // upper courses lose more
-        if (r < 0.07 + hi) continue;                                                          // a broken-out patch
-        const lx = f < 2 ? (f ? 1 : -1) * (HALF - 0.06) : 0, lz = f >= 2 ? (f === 3 ? 1 : -1) * (HALF - 0.06) : 0;
-        const len = (f < 2 ? W : W - 0.12) * (r < 0.2 ? 0.55 + r : 1) , off = (h01(c, f + sd) - 0.5) * 0.18 * odd;
-        const hh = COURSE * (r < 0.15 ? 0.6 : 0.98);
-        P.box('brick', lx + (f >= 2 ? off : 0), y0 + hh / 2, z + lz + (f < 2 ? off : 0), f < 2 ? 0.12 : len, hh, f < 2 ? len : 0.12, { color: tone });
-      }
+      const bite = bites.find((b) => c >= b.c0 && c < b.c0 + b.len);
+      if (!bite) { P.box('brick', 0, y, z, W, COURSE, W, { color: tone }); continue; }
+      // the course keeps an L shape: the corner (qx, qz), 0.5 x 0.5 m, is gone
+      const q = 0.5;
+      P.box('brick', 0, y, z - bite.qz * (q / 2), W, COURSE, W - q, { color: tone });
+      P.box('brick', -bite.qx * (q / 2), y, z + bite.qz * (HALF - q / 2), W - q, COURSE, q, { color: tone });
     }
-    // patches of old plaster still clinging, cracked off at the edges
-    for (let k = 0; k < 6; k++) {
-      const f = k % 4, py = 0.7 + h01(k, sd + 9) * (pillarH - 2.2), pw = 0.3 + h01(k, sd + 3) * 0.4, ph = 0.4 + h01(k, sd + 5) * 0.8;
-      const lx = f < 2 ? (f ? 1 : -1) * (HALF + 0.005) : (h01(k, sd + 7) - 0.5) * 0.4, lz = f >= 2 ? (f === 3 ? 1 : -1) * (HALF + 0.005) : (h01(k, sd + 7) - 0.5) * 0.4;
-      P.box('plaster', lx, py, z + lz, f < 2 ? 0.015 : pw, ph, f < 2 ? pw : 0.015, { color: 0xcfc2a6 });
-    }
-    // broken cap: stepped courses with a chunk gone, a loose brick on the plinth and rubble at the foot
+    // flush brick cap with a plain slab on top
     P.box('concrete', 0, pillarH + 0.08, z, 1.45, 0.16, 1.45, { color: CEMENT_OLD });
-    P.box('brick', 0.12 * s, pillarH + 0.3, z, 0.95, 0.28, 0.95, { color: 0xb06a48 });
-    P.box('brick', -0.18, pillarH + 0.55, z + 0.1, 0.6, 0.22, 0.5, { color: 0xa65e40, ry: 0.35 });
-    for (let k = 0; k < 7; k++) {
-      const a = h01(k, sd + 21) * 6.28, d = 0.95 + h01(k, sd + 22) * 0.9;
-      P.box('brick', Math.cos(a) * d, 0.06 + (k % 2) * 0.04, z + Math.sin(a) * d, 0.22, 0.09 + (k % 3) * 0.03, 0.11, { color: BRICKS[k % BRICKS.length], ry: h01(k, sd) * 3 });
+    P.box('brick', 0, pillarH + 0.3, z, 1.0, 0.28, 1.0, { color: 0xb06a48 });
+    P.box('concrete', 0, pillarH + 0.5, z, 0.7, 0.12, 0.7, { color: CEMENT });
+    for (let k = 0; k < 4; k++) {                                                          // a few fallen bricks, lying flat on the ground
+      const a = h01(k, sd + 21) * 6.28, d = 1.0 + h01(k, sd + 22) * 0.6;
+      P.box('brick', Math.cos(a) * d, 0.05, z + Math.sin(a) * d, 0.22, 0.1, 0.11, { color: BRICKS[k % BRICKS.length], ry: h01(k, sd) * 3 });
     }
   }
   P.box('concrete', 0, (beamY0 + beamY1) / 2, 0, 0.6, beamY1 - beamY0, span - 1.0, { color: 0xd8d0c0 });
