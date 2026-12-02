@@ -4,7 +4,7 @@
  * variant (src/charVariants.js) seated by its HIPS: the character group is moved every frame so the Hips bone lands on `seat` (vehicle-local metres,
  * +z = nose, +y up, +x = the vehicle's left). Clips: 'drive' (hands on a bar) or 'pedal' (feet on two pedals, 1 rev/s). Per vehicle tuning = the table below.
  * Each vehicle slowly rolls along its own line and wraps; the bicycle gets two fake pedals + crank arms on the clip's own pedal circle (the model is one mesh).
- * BULLOCK CART: built in code (src/vehicles.js buildCartGroup: planked bed, two spoked wheels, yoke, two bullocks), no GLB. Its front is -z, so it is turned PI to match.
+ * BULLOCK CART: public/assets/vehicles_free/bullock_cart.glb (CC-BY, see docs/CREDITS.md) + the two code-built bullocks from src/vehicles.js buildCartGroup (no free bullock model exists).
  */
 import * as THREE from 'three';
 import { VEHICLE_FIT, frontFix, footOffsetY } from './vehicleFit.js';
@@ -17,7 +17,7 @@ export const VEHICLES = [
   { id: 'tractor', label: 'TRACTOR', file: 'old_tractor', who: 'drv_tractor', clip: 'drive', H: 1.7, seat: { x: 0, y: 1.20, z: -0.72 }, grip: { x: 0.21, y: 1.43, z: -0.27 }, foot: { x: 0.2, y: 0.93, z: -0.22 }, lean: 0.1 },
   { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'rdr_bike3', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.79, z: -0.33 }, grip: { x: 0.31, y: 0.95, z: 0.08 }, foot: { x: 0.2, y: 0.22, z: 0.02 }, lean: 0.08 },
   { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'rdr_cycle', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.87, z: -0.22 }, grip: { x: 0.22, y: 0.92, z: 0.24 }, crank: { y: 0.31, z: -0.045, r: 0.15, x: 0.11 }, lean: 0.32, pedals: true },
-  { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.08, z: 1.05 }, shift: 3 }, // no grip / foot: sits only, no IK
+  { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.32, z: 0.5 }, shift: 4 }, // no grip / foot: sits only, no IK
 ];
 export const ROLL = { range: 3.2, speed: 0.8 }; // metres rolled before it wraps, m/s
 export const SPACING = 6.5;
@@ -28,9 +28,15 @@ export function createVehicles(scene) {
     const it = { def, root, model: null, i, rollS: 0, pedals: null };
     (async () => {
       try {
-        if (def.build === 'cart') { // code-built bullock cart: front is -z, turn it to +z
-          const { buildCartGroup } = await import('./vehicles.js');
-          const fix = new THREE.Group(); fix.add(buildCartGroup().group); fix.rotation.y = Math.PI; root.add(fix); it.model = fix; return;
+        if (def.build === 'cart') { // CC-BY cart GLB (front +z, ground at y -0.155, wheel dia 1.6, pole tip z 3.2) + the code-built pair of bullocks from src/vehicles.js
+          const { fetchModel, getGLTFLoader, assetUrl, exemptModelUrls } = await import('./loaders.js');
+          const url = assetUrl('assets/vehicles_free/bullock_cart.glb'); exemptModelUrls.add(url);
+          const g = await getGLTFLoader().parseAsync(await fetchModel(url), url.slice(0, url.lastIndexOf('/') + 1));
+          const fix = new THREE.Group(); g.scene.position.y = 0.155; fix.add(g.scene);
+          const { buildCartGroup } = await import('./vehicles.js'); const old = buildCartGroup().group;
+          for (const c of old.children) if (c.name !== 'bullock_legs' && !c.children.some((k) => k.name === 'bullock_bodies')) c.visible = false; // keep only the bullocks
+          old.rotation.y = Math.PI; old.position.z = 3.2 + 4.3 - 0.4 - 0.4; // their shoulders at the pole tip, facing +z (code cart faces -z)
+          fix.add(old); root.add(fix); it.model = fix; return;
         }
         const { fetchModel, getGLTFLoader, assetUrl, exemptModelUrls } = await import('./loaders.js');
         const url = assetUrl(`assets/vehicles_free/${def.file}.glb`); exemptModelUrls.add(url);
