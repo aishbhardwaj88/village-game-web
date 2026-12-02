@@ -206,7 +206,14 @@ export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart
     continueBtn.removeEventListener('pointerdown', startContinue);
     playBtn.removeEventListener('click', startNew);
     continueBtn.removeEventListener('click', startContinue);
-    overlay.classList.add('hidden');
+    // 2 Dec (speed review): the title used to vanish at once and the screen stayed BLACK until the village's first frame (maps still
+    // downloading, first upload). Now the title stays up, saying Loading, until main.js has drawn that first frame.
+    if (window.__firstFrameDrawn === true) overlay.classList.add('hidden');
+    else {
+      overlay.classList.add('starting'); showLoading();
+      const t0 = performance.now(), poll = () => { if (window.__firstFrameDrawn === true || performance.now() - t0 > 90000) overlay.classList.add('hidden'); else setTimeout(poll, 100); };
+      poll();
+    }
     releaseSettling(); // see finish() in setupLoadingScreen: post-title work starts once the player is in
 
     if (isTouch) {

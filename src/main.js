@@ -3616,7 +3616,7 @@ if (!DBG_OFF.has('props3d')) {
       warmTextures(_pt1, 8);
       if (_pt1 >= postPressCompileAt) { postPressCompileAt = _pt1 + 800; preCompile(); }
     }
-    if (renderOK) { if (!_lm.firstRender) _lm.firstRenderStart = _pt1; (DBG_OFF.has('post') ? renderer.render(scene, camera) : composer.render()); if (!_lm.firstRender) { _lm.firstRender = performance.now(); _lm.programs = renderer.info.programs.length; _lm.textures = renderer.info.memory.textures; _lm.geometries = renderer.info.memory.geometries; _lm.calls = renderer.info.render.calls; } }
+    if (renderOK) { if (!_lm.firstRender) _lm.firstRenderStart = _pt1; (DBG_OFF.has('post') ? renderer.render(scene, camera) : composer.render()); if (!_lm.firstRender) { _lm.firstRender = performance.now(); window.__firstFrameDrawn = true; _lm.programs = renderer.info.programs.length; _lm.textures = renderer.info.memory.textures; _lm.geometries = renderer.info.memory.geometries; _lm.calls = renderer.info.render.calls; } }
     // L1 (10 Nov): "Village in X.X s" on the F overlay = Play press to the first frame drawn after the opening view is fully
     // built: deferred assembly done, no zone near the player waiting or half-built, no queued job, no group waiting to batch.
     // settledAll also waits for every in-flight download (far models keep streaming, so it lands later).
