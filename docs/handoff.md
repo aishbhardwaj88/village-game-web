@@ -1638,3 +1638,10 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   her cross-scope OK (landLayout.js consumer swap). Not re-sending meta-
   escalation (sent once at run 140). No agents.
 - 2 Dec (scheduled run 165): no code change. List items settled (temple/sabzi AS_DRAWN, no stale coords, 10.7 MB pre-Play and land layers her call). missions 399/0/3, build:unchecked + 4 checks green. gh denied (CI unverified). No agents.
+- 2 Dec (scheduled run 166): no code change, same 3 blockers (gh denied,
+  CC0 sites 403, no working browser). Repo clean on origin/main (5bca2b3),
+  no detach. Did not re-test gh/CC0/browser (tested run 162, same day, no
+  real elapsed gap per A6). git log and NEEDS_YOU.md tail unchanged since
+  27 Nov map-lock / 2 Dec temple-front decision. BACKLOG.md [ACTIVE] items
+  re-scanned, all still need real-browser work, CC0/gh network, or her
+  cross-scope OK. Not re-sending meta-escalation (sent once run 140). No agents.
