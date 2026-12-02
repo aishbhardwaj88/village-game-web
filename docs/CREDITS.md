@@ -214,3 +214,6 @@ from `tools/licence-records.json`; every new file under `public/` needs a record
 
 ## Bullock cart (2 Dec 2026), `public/assets/vehicles_free/bullock_cart.glb`
 - "Indian Bullock Cart" by bhargavslimjes24, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://sketchfab.com/3d-models/indian-bullock-cart-d1ef39214ef64a11b7d22f6cb7c8ba86 . Shrunk with tools/shrink.js (21k triangles, 1K WebP textures, 1.9 MB). Bullocks are the code-built ones from src/vehicles.js.
+
+## Zebu bull (2 Dec 2026), `public/assets/vehicles_free/zebu_bull.glb`
+- "Zebu bull" by Mily, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://sketchfab.com/3d-models/zebu-bull-8de29dda35fb4b4296a60908c9ff97c4 . Shrunk with tools/shrink.js (9k triangles, 1K WebP textures, 1.2 MB, skin and 4 animations kept). Used for the two bulls of the bullock cart in the Vehicles compare view (src/zebuBull.js).

@@ -4,7 +4,7 @@
  * variant (src/charVariants.js) seated by its HIPS: the character group is moved every frame so the Hips bone lands on `seat` (vehicle-local metres,
  * +z = nose, +y up, +x = the vehicle's left). Clips: 'drive' (hands on a bar) or 'pedal' (feet on two pedals, 1 rev/s). Per vehicle tuning = the table below.
  * Each vehicle slowly rolls along its own line and wraps; the bicycle gets two fake pedals + crank arms on the clip's own pedal circle (the model is one mesh).
- * BULLOCK CART: public/assets/vehicles_free/bullock_cart.glb (CC-BY, see docs/CREDITS.md) + the two code-built bullocks from src/vehicles.js buildCartGroup (no free bullock model exists).
+ * BULLOCK CART: public/assets/vehicles_free/bullock_cart.glb (CC-BY, see docs/CREDITS.md) + two animated zebu bulls (zebu_bull.glb, src/zebuBull.js).
  */
 import * as THREE from 'three';
 import { VEHICLE_FIT, frontFix, footOffsetY } from './vehicleFit.js';
@@ -21,6 +21,8 @@ export const VEHICLES = [
 ];
 // vertex-exact bottom of each model in the measured frame (tmp/vehpts.mjs); x/z are centred
 const MBOX = { auto_rickshaw: { y: 0 }, old_tractor: { y: 0 }, motorbike: { y: -0.03 }, bicycle: { y: 0 } };
+// bulls under the yoke (vehicle frame, +z = nose): x = half spacing, yokeAtBull = the yoke's z in the bull's own metres
+const BULLS = { x: 0.45, yokeAtBull: 0.4 };
 export const ROLL = { range: 3.2, speed: 0.8 }; // metres rolled before it wraps, m/s
 export const SPACING = 6.5;
 
@@ -47,10 +49,10 @@ export function createVehicles(scene) {
           const tipZv = 3.19 * S; // vehicle-space z of the pole tip
           const yoke = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.09, 0.11), new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.85 }));
           yoke.position.set(0, 1.33, tipZv); root.add(yoke);
-          const { buildCartGroup } = await import('./vehicles.js'); const old = buildCartGroup().group;
-          for (const c of old.children) if (c.name !== 'bullock_legs' && !c.children.some((k) => k.name === 'bullock_bodies')) c.visible = false; // keep only the bullocks
-          old.rotation.y = Math.PI; old.position.z = tipZv - 4.3; // shoulders (code frame z -4.3) under the yoke, side by side, facing +z (code cart faces -z)
-          root.add(old); root.add(fix); it.model = fix; return;
+          // 2 Dec: two animated zebu bulls (src/zebuBull.js), side by side, facing +z, necks under the yoke just ahead of the hump (bull-local yoke point z 0.40)
+          const { loadZebu, makeBull, updateBull } = await import('./zebuBull.js'); it.updateBull = updateBull; const zg = await loadZebu(), bulls = [];
+          for (const [sx, ph] of [[-1, 0], [1, 0.45]]) { const b = makeBull(zg, ph); b.root.position.set(sx * BULLS.x, 0, tipZv - BULLS.yokeAtBull); root.add(b.root); bulls.push(b); }
+          it.bulls = bulls; root.add(fix); it.model = fix; return;
         }
         const { fetchModel, getGLTFLoader, assetUrl, exemptModelUrls } = await import('./loaders.js');
         const url = assetUrl(`assets/vehicles_free/${def.file}.glb`); exemptModelUrls.add(url);
@@ -87,6 +89,7 @@ export function updateVehicles(items, dt, base, T, groundAt, on) {
   for (const it of items) {
     it.root.visible = on && !!it.model; if (!on || !it.model) continue;
     it.rollS = (it.rollS + ROLL.speed * dt) % ROLL.range;
+    if (it.bulls) { const sp = it.stopped ? 0 : ROLL.speed; for (const b of it.bulls) it.updateBull(b, dt, sp); }
     const along = (it.i - (n - 1) / 2) * SPACING + (it.def.shift || 0) + it.rollS - ROLL.range / 2;
     const x = base.x + T.x * along, z = base.z + T.z * along;
     it.root.position.set(x, groundAt(x, z, 0), z); it.root.rotation.y = yaw; it.root.updateMatrixWorld(true);
