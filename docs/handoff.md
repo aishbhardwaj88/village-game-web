@@ -1789,3 +1789,4 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   [ACTIVE] incl. landLayout.js reconciliation (still needs shops-worker swap or her
   OK) and chauraha/lane items (still need her building names or a real browser) -
   nothing newly unblocked. No code change, no agents.
+- 2 Dec (run 193): no-op. Temple/sabzi already decided 2 Dec, gh still denied, rest needs browser/network. missions 399/0/3, build:unchecked ok.
