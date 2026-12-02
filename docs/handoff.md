@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 2 Dec (scheduled build-loop run, after run 188): no unblocked game work
+  found. Fresh checkout: detached HEAD on a stale local main, synced clean
+  to origin/main (29be9c0, tractor/auto-driver pose fixes from the
+  interactive chat, out of this loop's scope). npm ci run (node_modules
+  missing). missions-check re-run: 399 PASS, 0 FAIL, 3 WARN, unchanged.
+  LOOKS LIST 1-8 and BACKLOG [ACTIVE] all still map to the same 3 blockers
+  (her taste call, CC0/gh network, browser-check container limit) - not
+  re-tested, same day as run 185's real retest. No code change, no agents.
 - 2 Dec (scheduled run 187): no code change. Fresh checkout clean, HEAD matched
   origin/main exactly (f344858, seated-rider work from interactive chat, out of
   this loop's scope) - no detach/lost-work issue. npm ci run (node_modules
