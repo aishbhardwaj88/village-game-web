@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec, run 185 (scheduled head-of-eng list). Tier 0, no code change.
+Last updated: 2 Dec, run 186 (scheduled head-of-eng list). Tier 0, no code change. Run 186: temple/sabzi front already decided 2 Dec (NEEDS_YOU, no code); gh still denied (Actions not checkable); missions 399/0/3; rest of list needs browser/network. No-op.
 - 2 Dec run 185: re-tested gh (denied) and CC0 network (polyhaven.com
   timeout) for real - recent handoff entries claiming "same day as run 162"
   were wrong/copy-paste; still both blocked, nothing new. Fixed a stray
