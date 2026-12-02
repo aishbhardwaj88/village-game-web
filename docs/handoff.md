@@ -1,4 +1,11 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 2 Dec (run 198): no-op. No new commits landed since run 197 (still
+  2d24c1c), no new her-replies in NEEDS_YOU.md. npm ci rerun (fresh
+  container), build:unchecked EXIT:0 (same budget-cap advisories as every
+  prior run, not regressions), missions-check 399/0/3 unchanged. gh/CC0
+  network not re-tested (same-day rule, last real test run 185). LOOKS
+  LIST 1-8 and BACKLOG [ACTIVE] all still gated on her taste call, CC0/gh
+  network, or browser-check container limit, same as runs 179-197.
 - 2 Dec (scheduled build-loop run, after run 188): no unblocked game work
   found. Fresh checkout: detached HEAD on a stale local main, synced clean
   to origin/main (29be9c0, tractor/auto-driver pose fixes from the
