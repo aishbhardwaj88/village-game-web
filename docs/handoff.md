@@ -1647,3 +1647,10 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   cross-scope OK. Not re-sending meta-escalation (sent once run 140). No agents.
 
 **2 Dec (scheduled run 167, no code change):** temple/sabzi AS_DRAWN, no hard-coded moved-place coords left, pre-Play 10.7 MB and land layers her call (NEEDS_YOU l.93). missions-check 399/0/3 after npm ci. gh Actions query denied in this container.
+- 2 Dec (scheduled run 168): no code change. LOOKS LIST 1-8 all settled/
+  parked, confirmed against NEEDS_YOU.md (the "Looks fixes ready" line and
+  the chauraha building-name asks are already filed, nothing new to add).
+  BACKLOG.md [ACTIVE] items re-scanned: each still needs real-browser work,
+  CC0/gh network, her taste verdict, or cross-scope OK - same 3 blockers.
+  Not re-testing gh/CC0/browser this run (last retest run 162, no new
+  evidence per A6). Repo clean on origin/main, no detach. No agents.
