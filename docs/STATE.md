@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec (scheduled run 178). No game change, Tier 0 (docs only). Same 3 blockers.
+Last updated: 2 Dec (scheduled run 179). No game change, Tier 0. Same 3 blockers; gh api denied (Actions unreadable); moved-place dirt tracks already skipped (MOVED_TRACKS).
 No human commits or new NEEDS_YOU replies since the 27 Nov map-lock / 2 Dec temple-front decision.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play - runs 105/121/135).
