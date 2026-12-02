@@ -7,7 +7,7 @@
  * 2. pallu / shoulder drape re-weighted to Spine/Spine1/Spine2/Neck/LeftShoulder/Hips (welded-vertex smoothing), no more arm or leg weights
  * 3. every clip rebuilt from the original frames with an arm-clearance offset (arms ~9 degrees off the body so hands stay outside the saree)
  * 4. new ladylike walk (shorter steps, near-line feet, hip sway, shoulder counter-sway, small arm swing, upright), feet pinned by leg IK
- * 5. new walk_phone (same legs, right hand at the ear), phone-talking idle and call, bigger laugh (head back, shoulders shaking, hand to chest, slap thigh, bounce)
+ * 5. (2 Dec: phone removed) plain idle, call without phone, bigger laugh (head back, shoulders shaking, hand to chest, slap thigh, bounce)
  * 6. phone mesh (15 x 7.5 x 0.8 cm) parented to the RIGHT hand bone; scaled to 0 in clips where the hand must be free
  * Model scale: 1 model unit = 1.6 m in game, so 1 cm = 0.00625.
  */
@@ -23,6 +23,7 @@ const [inArg, outArg] = process.argv.slice(2);
 const { io, doc } = await load(resolve(inArg));
 const root = doc.getRoot();
 if (root.listNodes().some((n) => n.getName() === 'phone_right')) throw new Error('already patched');
+// 2 Dec: phone removed entirely; no phone mesh, no phone clips
 const rig = buildRig(doc), B = rig.byName;
 const CM = 0.00625, D2R = Math.PI / 180;
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
@@ -196,7 +197,6 @@ if (process.env.SCAN) { // search pole directions x phone roll for the smallest 
   }
   res.sort((a, b) => Math.abs(a.tw) - Math.abs(b.tw)); console.log(res.filter((r) => r.dy < -0.03 && r.ez > -0.03 && r.ex > -0.17).slice(0, 12).map((r) => JSON.stringify(r)).join('\n')); process.exit(0);
 }
-const PH = phoneLocal();
 
 // ---------- clip builder ----------
 const orig = Object.fromEntries(['walk', 'idle', 'gesture_greet', 'gesture_lookaround', 'gesture_laugh', 'gesture_call'].map((n) => [n, clipData(doc, n)]));
@@ -266,7 +266,6 @@ for (const s of ['LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm']) { // mea
   meanQ.set(s, acc.normalize());
 }
 addClip('walk', WF, false, walkFrame(false));
-addClip('walk_phone', WF, true, walkFrame(true));
 
 // ---------- idle (phone talking) and call ----------
 const ID = orig.idle, IF = ID.times.length;
@@ -283,14 +282,12 @@ function talkFrame(dur, gestures, nodAmp, lively) {
     // head nods and a slight turn
     const nod = nodAmp * (Math.sin(2 * Math.PI * u * (lively ? 9 : 6)) * (0.5 + 0.5 * Math.sin(2 * Math.PI * u * 3)));
     rotWorld(B.Head, qa(X, nod)); rotWorld(B.Head, qa(Y, (lively ? 7 : 4) * Math.sin(2 * Math.PI * u * 2)));
-    rotWorld(B.Neck, qa(Z, 2.5)); rotWorld(B.Head, qa(Z, HEAD_TILT));
-    if (lively) legIK(ft);
-    phoneArm(1, 0.003 * Math.sin(2 * Math.PI * u * 5));
+        if (lively) legIK(ft);
   };
 }
 const IDLE_DUR = (IF - 1) / 24;
-addClip('idle', IF, true, talkFrame(IDLE_DUR, [[2.6, 1.2], [8.2, 1.4], [12.6, 1.0]], 4.5, false));
-addClip('gesture_call', IF, true, talkFrame(IDLE_DUR, [[1.6, 1.0], [4.4, 1.2], [7.2, 1.0], [10.0, 1.2], [13.0, 1.0]], 6.5, true));
+addClip('idle', IF, false, (i) => { pose(rig, ID, i); clearance(); }); // 2 Dec: plain relaxed idle, arms at her sides, no phone
+addClip('gesture_call', IF, false, talkFrame(IDLE_DUR, [[1.6, 1.0], [4.4, 1.2], [7.2, 1.0], [10.0, 1.2], [13.0, 1.0]], 6.5, true));
 
 // ---------- loud laugh ----------
 {
@@ -328,8 +325,6 @@ addClip('gesture_call', IF, true, talkFrame(IDLE_DUR, [[1.6, 1.0], [4.4, 1.2], [
 // ---------- write the animations ----------
 for (const a of root.listAnimations()) a.dispose();
 const buf = root.listBuffers()[0];
-const phoneNode = (() => { const n = doc.createNode('phone_right'); n.setTranslation(PH.p.toArray()); n.setRotation(PH.q.toArray()); return n; })();
-rig.map.forEach((o, j) => { if (j.getName() === 'mixamorig:RightHand') j.addChild(phoneNode); });
 const f32 = (name, arr, type) => doc.createAccessor(name).setType(type).setArray(arr).setBuffer(buf);
 for (const c of outClips) {
   const anim = doc.createAnimation(c.name), times = new Float32Array(c.frames); for (let i = 0; i < c.frames; i++) times[i] = i / 24;
@@ -343,23 +338,6 @@ for (const c of outClips) {
     else { const p = jointNode[n].getTranslation(); mk(jointNode[n], 'translation', f32(`${c.name}_${n}_p`, new Float32Array([...p, ...p]), 'VEC3'), T2); }
     const sc = jointNode[n].getScale(); mk(jointNode[n], 'scale', f32(`${c.name}_${n}_s`, new Float32Array([...sc, ...sc]), 'VEC3'), T2);
   }
-  const v = c.phone ? 1 : 0;
-  mk(phoneNode, 'scale', f32(`${c.name}_phone_s`, new Float32Array([v, v, v, v, v, v]), 'VEC3'), T2);
-}
-
-// ---------- the phone ----------
-{
-  const body = doc.createMaterial('phone_body').setBaseColorFactor([0.025, 0.027, 0.032, 1]).setMetallicFactor(0.6).setRoughnessFactor(0.35);
-  const glass = doc.createMaterial('phone_screen').setBaseColorFactor([0.02, 0.03, 0.06, 1]).setEmissiveFactor([0.03, 0.06, 0.14]).setMetallicFactor(0).setRoughnessFactor(0.15);
-  const box = (w, h, d, oz) => { // centred box, 24 verts
-    const P = [], Nn = [], I = [], hw = w / 2, hh = h / 2, hd = d / 2;
-    const faces = [[[0, 0, 1], [-hw, -hh, hd], [hw, -hh, hd], [hw, hh, hd], [-hw, hh, hd]], [[0, 0, -1], [hw, -hh, -hd], [-hw, -hh, -hd], [-hw, hh, -hd], [hw, hh, -hd]], [[1, 0, 0], [hw, -hh, hd], [hw, -hh, -hd], [hw, hh, -hd], [hw, hh, hd]], [[-1, 0, 0], [-hw, -hh, -hd], [-hw, -hh, hd], [-hw, hh, hd], [-hw, hh, -hd]], [[0, 1, 0], [-hw, hh, hd], [hw, hh, hd], [hw, hh, -hd], [-hw, hh, -hd]], [[0, -1, 0], [-hw, -hh, -hd], [hw, -hh, -hd], [hw, -hh, hd], [-hw, -hh, hd]]];
-    faces.forEach(([n, ...c], f) => { for (const p of c) { P.push(p[0], p[1], p[2] + oz); Nn.push(...n); } I.push(f * 4, f * 4 + 1, f * 4 + 2, f * 4, f * 4 + 2, f * 4 + 3); });
-    return { P: new Float32Array(P), N: new Float32Array(Nn), I: new Uint16Array(I) };
-  };
-  const mkPrim = (g, m, nm) => doc.createPrimitive().setAttribute('POSITION', f32(`${nm}_p`, g.P, 'VEC3')).setAttribute('NORMAL', f32(`${nm}_n`, g.N, 'VEC3')).setIndices(doc.createAccessor(`${nm}_i`).setType('SCALAR').setArray(g.I).setBuffer(buf)).setMaterial(m);
-  const W_ = 7.5 * CM, H_ = 15 * CM, D_ = 0.8 * CM;
-  phoneNode.setMesh(doc.createMesh('phone').addPrimitive(mkPrim(box(W_, H_, D_, 0), body, 'phone_body')).addPrimitive(mkPrim(box(W_ * 0.9, H_ * 0.93, 0.05 * CM, D_ / 2 + 0.01 * CM), glass, 'phone_screen')));
 }
 
 if (process.env.PREVIEW) { for (const e of root.listExtensionsUsed()) if (e.extensionName === 'EXT_meshopt_compression') e.dispose(); await io.write(resolve(outArg), doc); process.exit(0); }
