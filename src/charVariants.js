@@ -76,7 +76,7 @@ const FRAG_TINT = `
     float belt = 1.0 - smoothstep(0.465, 0.48, y), torso = smoothstep(0.4, 0.6, vReg.w) * hands * body;
     float shirt = torso * (1.0 - belt) * (1.0 - skin) * (1.0 - legR);
     float trou = max(legR, torso * belt) * hands * (1.0 - skin) * smoothstep(0.03, 0.05, y);
-    float waist = smoothstep(0.37, 0.39, y) * (1.0 - smoothstep(0.55, 0.57, y)) * hands * body * (1.0 - skin); // 2 Dec (g): belt-line texels with mixed hip weights were left untinted (pale patch)
+    float waist = smoothstep(0.37, 0.39, y) * (1.0 - smoothstep(0.55, 0.57, y)) * hands * body; // 2 Dec (g): belt-line texels with mixed hip weights were left untinted (pale patch)
     trou = max(trou, waist * belt); shirt = max(shirt, waist * (1.0 - belt));
     float evenB = clamp(mix(lum, uHem, 0.75) / uHem, 0.86, 1.06);
     outc = mix(outc, uTop.rgb * even, shirt * uTop.a);
