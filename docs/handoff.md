@@ -1668,3 +1668,10 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   browser (same day as run 162 retest, no new evidence per A6). Repo clean
   on origin/main. No agents.
 - 2 Dec (scheduled run 171): no code change, missions 399/0/3, npm ci ok, same blockers (browser, network, her OK). gh CLI denied in this run, Actions not checked. No agents.
+- 2 Dec (scheduled run 174): no code change, same 3 blockers (her taste,
+  CC0/gh network, browser-check limit). Repo clean on origin/main (88b29ca),
+  no detach. Not re-testing gh/CC0/browser (same day as run 162 retest, no
+  new evidence per A6 - this is the pattern, not a fresh check). git log and
+  NEEDS_YOU.md tail unchanged since 27 Nov map-lock / 2 Dec temple-front
+  decision. BACKLOG.md [ACTIVE] items unchanged, all still gated. Not
+  re-sending meta-escalation (sent once run 140). No agents.

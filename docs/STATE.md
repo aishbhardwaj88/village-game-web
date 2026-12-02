@@ -1,8 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec (scheduled run 173). No game change, Tier 0 (docs only). Missions
-399/0/3 (needed npm ci first). gh api denied by permissions this run, Actions not
-checked. Temple/sabzi fronts already decided 2 Dec. Did not re-test
-gh/CC0/browser (last retest run 162, same day, no new evidence per A6; not
+Last updated: 2 Dec (scheduled run 174). No game change, Tier 0 (docs only). Did not
+re-test gh/CC0/browser (last retest run 162, same day, no new evidence per A6; not
 a real elapsed gap). No human commits or new NEEDS_YOU replies since the
 27 Nov map-lock answer / 2 Dec temple-front decision.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
