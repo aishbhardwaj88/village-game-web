@@ -1710,3 +1710,11 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
 - 2 Dec (late) signage live: root cause of "no new boards" was window.__dopahar (debug only) in signageReplace.js; now uses __dopaharScene. Live in the pane: 139 main + 28 fallback boards. STILL PENDING (20, meshes not matched by wipe/tag): BZ-unit1-8, SS-book/cd/mithai, SH-096, SH-030, SB-general-store, SB-tea-stall, PB-farm-highway-busadda, PB-farm-masjid-masjid, MC-milk-centre, MO-gate-A/B (gate board still old at spawn). Next: debug why wipeTight finds nothing on bazaar_signboards/s7_mapobjects_signs (mesh name or row coords), via the built-in browser.
 - Loading: title now stays up until the stream hold ("Loading the next part of the village", bare sky) clears (ui.js poll on window.__streamHolding set in main.js tick).
 - Agents this task: Opus medium (fallback overlay, signageReplace.js), Sonnet medium x2 (tag place boards; tag bazaar/gate/notice: only milk centre taggable, rest merged), Haiku low (kiosk check: merged). Fable not used.
+- 2 Dec (scheduled build-loop run, after run 179): no code change from this
+  loop. gh re-denied (`gh run list` -> permission denied). Noticed 9 commits
+  landed since run 179 from the interactive chat (character variants,
+  signage live, loading fix, far-LOD) - out of this loop's scope, not
+  re-reviewed, that session owns its own NEEDS_YOU/handoff lines. LOOKS
+  LIST 1-8 and BACKLOG [ACTIVE] unchanged, still gated on her taste,
+  CC0/gh network, or browser-check limit. Repo clean on origin/main
+  (cbc7b18), no detach. No agents.

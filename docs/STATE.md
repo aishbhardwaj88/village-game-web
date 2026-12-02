@@ -1,8 +1,12 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec (scheduled run 179). No game change, Tier 0. Same 3 blockers; gh api denied (Actions unreadable); moved-place dirt tracks already skipped (MOVED_TRACKS).
-No human commits or new NEEDS_YOU replies since the 27 Nov map-lock / 2 Dec temple-front decision.
-LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
-after Play - runs 105/121/135).
+Last updated: 2 Dec (scheduled run after 179). No game change from this loop, Tier 0.
+Same 3 blockers; gh re-denied this run (`gh run list` -> permission denied).
+Since run 179, 9 commits landed from the interactive chat (not this loop): character
+riderbase/driverbase + variants, signage live, loading fix, far-LOD for batched places.
+HEAD cbc7b18 = origin/main, clean. Out of this loop's scope (no characters, shops-
+worker owns signboards) - not re-reviewed here, that session owns its own logging.
+No human commits or NEEDS_YOU replies since 27 Nov map-lock / 2 Dec temple-front.
+LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play).
 ## Current state
 - LOOKS LIST (1-8) settled/parked: 1 wall variety=materials.js MIX_GROUPS/
   pickMixVariant; 2 chauraha overlap=none found, needs her building names;
@@ -10,18 +14,16 @@ after Play - runs 105/121/135).
   MODELS; 6 cycle 25/32 km/h is her own post-playtest verdict, do not revert;
   7 double-fetch fixed, map-ship slimmed, rest [PAUSED-MAP]; 8 missions
   399/0/3, 0 console errors/404s proven run 135.
-- BACKLOG.md [ACTIVE] re-scanned: every item needs one of 3 blockers -
-  real browser (lane continuity/NPC-wall trace/draw-call count/MAP.md
-  look), network (CC0 prop sourcing), or shops-worker scope/her OK
-  (landLayout.js consumer swap). GAME_COMPLETE.md says game is done -
-  everything open here is optional polish.
+- BACKLOG.md [ACTIVE] re-scanned: every item needs real browser (lane
+  continuity/NPC-wall trace/draw-calls/MAP.md look), network (CC0 prop
+  sourcing), or shops-worker scope/her OK (landLayout.js consumer swap).
+  GAME_COMPLETE.md says game is done - everything open is optional polish.
 - Perf-ride JSON still stale 21 Nov partial (7.1-7.2s, 11.35/13.01 MB, both
   over budget) - re-measure dies after Play here (software GL). Short
   load+Play+~20s script (tmp/check404b.mjs, run 135) works for error/404
   checks instead, if ever owed again.
 - public/assets 187MB vs 56MB cap - all characters (134MB), parked.
-  handoff.md ~1640 lines, overdue archive (do inside next real code
-  commit, not alone). NEEDS_YOU.md ~40+ items, unchanged since 25-27 Nov.
+  handoff.md ~1700 lines, overdue archive (next real code commit only).
 ## Next items
 1. handoff.md archive pass - inside the next real code commit, not alone.
 2. Watch for her reply (phone notification sent once, run 140); re-test
@@ -30,10 +32,9 @@ after Play - runs 105/121/135).
    container), do that before touching the no-op log line pattern.
 ## Known about this container
 - Fresh/not fresh varies by firing: no node_modules sometimes, shallow
-  history, HEAD occasionally detaches. Headless browser loads the real
-  game fine, 0 errors; post-Play/long-ride steps (perf-ride, validator
-  5/6/9, screenshot.js) die on software-GL CPU - short load+Play+~20s
-  script works for error/404 instead.
+  history, HEAD occasionally detaches. Headless browser loads fine, 0
+  errors; post-Play/long-ride steps (perf-ride, validator 5/6/9,
+  screenshot.js) die on software-GL CPU - short load+Play+~20s script
+  works for error/404 instead.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed at 140): same
-  3 blockers every run (her taste, CC0/gh network, browser-check limit) -
-  don't re-file, don't re-test, don't re-push every run.
+  3 blockers every run - don't re-file, don't re-test, don't re-push.
