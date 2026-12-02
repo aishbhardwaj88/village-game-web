@@ -40,14 +40,24 @@ export function flatFaceLight(root, file) {
   root.updateMatrixWorld(true);
   root.traverse((o) => { if (o.isSkinnedMesh && !mesh) mesh = o; if (o.isBone && /Head$/.test(o.name) && !/Top|End/.test(o.name)) head = o; });
   if (!mesh || !head) return;
-  const hp = head.getWorldPosition(new THREE.Vector3()).applyMatrix4(mesh.matrixWorld.clone().invert()); // neck top, in the mesh's own (possibly quantised) coordinates
+  // neck top in the mesh's OWN position-attribute space (quantised models store positions as -1..1, so the world height of the head bone cannot be
+  // mapped back by the node matrix: measured 2 Dec, it landed 0.12 too high and left the eyes outside the mask). Instead: skin the rest pose, take the
+  // vertices of the neck / head column at the head bone's height, and read their raw position.y.
+  const hw = head.getWorldPosition(new THREE.Vector3()), P = mesh.geometry.attributes.position, V = new THREE.Vector3(), ys = [];
+  for (let i = 0; i < P.count; i += 5) {
+    mesh.getVertexPosition(i, V).applyMatrix4(mesh.matrixWorld);
+    if (Math.abs(V.y - hw.y) < 0.03 && Math.hypot(V.x - hw.x, V.z - hw.z) < 0.16) ys.push(P.getY(i));
+  }
+  if (ys.length < 5) return;
+  ys.sort((a, b) => a - b);
+  const hp = { y: ys[ys.length >> 1] };
   const faceY = { value: hp.y };
   for (const m of [].concat(mesh.material)) {
     if (!m || !m.isMeshStandardMaterial) continue;
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uFaceY = faceY; sh.uniforms.uFlatGain = flatGain;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFaceMask;\nuniform float uFaceY;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFaceMask = smoothstep(uFaceY - 0.05, uFaceY + 0.02, position.y);');
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFaceMask = smoothstep(uFaceY - 0.06, uFaceY + 0.02, position.y);');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFaceMask;\nuniform float uFlatGain;')
         .replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, diffuseColor.rgb * uFlatGain, vFaceMask);\n#include <opaque_fragment>');
     };
