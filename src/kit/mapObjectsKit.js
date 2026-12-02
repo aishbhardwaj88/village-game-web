@@ -470,35 +470,16 @@ export function templeTank(P, { outer = 12, inner = 8 } = {}) {
 /** two plastered pillars on plinths with stepped caps, an RCC beam across (the painted board faces are the signs
  *  layer). Local frame: the span runs along z from -span/2 to +span/2, the board faces +-x. */
 export function gate(P, { span = 10.8, beamY0 = 5, beamY1 = 6.5, pillarH = 6 } = {}) {
-  // 2 Dec (her order): the pillars are exposed old brick, bonded courses, broken in several places, no wall, no beds
-  const BRICKS = [0xc27a56, 0xb06a48, 0xc98a62, 0xa65e40, 0xbb7450, 0x9a5a3e];
-  const COURSE = 0.25, W = 1.2, HALF = W / 2;
+  // 2 Dec (her order): the original cuboid pillars, now brick instead of plaster. No cut-outs, no wall, no beds.
   for (const s of [-1, 1]) {
-    const z = s * span / 2, sd = s * 7 + 3;
-    P.box('brick', 0, 0.2, z, 1.5, 0.4, 1.5, { color: 0xa89a88 });                         // old stone plinth
-    const n = Math.round((pillarH - 0.4) / COURSE);
-    // damage plan: a few corner bites, each 0.5 x 0.5 m cut out of 2-4 stacked courses (recessed, nothing sticks out)
-    const bites = [];
-    for (let k = 0; k < 5; k++) bites.push({ c0: Math.floor(h01(k, sd + 40) * (n - 6)) + (k === 0 ? 4 : 0), len: 2 + Math.floor(h01(k, sd + 41) * 3), qx: h01(k, sd + 42) < 0.5 ? -1 : 1, qz: h01(k, sd + 43) < 0.5 ? -1 : 1 });
-    bites.push({ c0: n - 4, len: 4, qx: s, qz: 1 });                                       // the top is the worst
-    for (let c = 0; c < n; c++) {
-      const y0 = 0.4 + c * COURSE, y = y0 + COURSE / 2;
-      const tone = BRICKS[Math.floor(h01(c, sd) * BRICKS.length)];
-      const bite = bites.find((b) => c >= b.c0 && c < b.c0 + b.len);
-      if (!bite) { P.box('brick', 0, y, z, W, COURSE, W, { color: tone }); continue; }
-      // the course keeps an L shape: the corner (qx, qz), 0.5 x 0.5 m, is gone
-      const q = 0.5;
-      P.box('brick', 0, y, z - bite.qz * (q / 2), W, COURSE, W - q, { color: tone });
-      P.box('brick', -bite.qx * (q / 2), y, z + bite.qz * (HALF - q / 2), W - q, COURSE, q, { color: tone });
-    }
-    // flush brick cap with a plain slab on top
-    P.box('concrete', 0, pillarH + 0.08, z, 1.45, 0.16, 1.45, { color: CEMENT_OLD });
-    P.box('brick', 0, pillarH + 0.3, z, 1.0, 0.28, 1.0, { color: 0xb06a48 });
-    P.box('concrete', 0, pillarH + 0.5, z, 0.7, 0.12, 0.7, { color: CEMENT });
-    for (let k = 0; k < 4; k++) {                                                          // a few fallen bricks, lying flat on the ground
-      const a = h01(k, sd + 21) * 6.28, d = 1.0 + h01(k, sd + 22) * 0.6;
-      P.box('brick', Math.cos(a) * d, 0.05, z + Math.sin(a) * d, 0.22, 0.1, 0.11, { color: BRICKS[k % BRICKS.length], ry: h01(k, sd) * 3 });
-    }
+    const z = s * span / 2;
+    P.box('brick', 0, 0.2, z, 1.5, 0.4, 1.5, { color: BRICK });
+    P.box('brick', 0, 0.4 + (pillarH - 0.4) / 2, z, 1.2, pillarH - 0.4, 1.2, { color: 0xc27a56 });
+    P.box('brick', 0, 1.0, z, 1.24, 0.08, 1.24, { color: 0xa65e40 });                      // darker band
+    P.box('concrete', 0, pillarH + 0.08, z, 1.45, 0.16, 1.45, { color: CEMENT });
+    P.box('brick', 0, pillarH + 0.35, z, 1.0, 0.38, 1.0, { color: 0xb06a48 });
+    P.box('concrete', 0, pillarH + 0.6, z, 0.7, 0.12, 0.7, { color: CEMENT });
+    P.box('brick', 0, pillarH + 0.78, z, 0.36, 0.24, 0.36, { color: 0xb06a48 });
   }
   P.box('concrete', 0, (beamY0 + beamY1) / 2, 0, 0.6, beamY1 - beamY0, span - 1.0, { color: 0xd8d0c0 });
   P.box('concrete', 0, beamY1 + 0.05, 0, 0.8, 0.1, span - 0.8, { color: CEMENT_OLD });
