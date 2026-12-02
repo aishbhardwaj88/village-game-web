@@ -1767,3 +1767,10 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   contradicted the file's own very next section (which still tells you to
   report+park blocked items in NEEDS_YOU, the correct CLAUDE.md behaviour).
   Removed the header only, kept everything else. No agents.
+- 2 Dec (scheduled build-loop run 190): no unblocked game work found. HEAD was
+  detached on a stale local main; synced clean to origin/main (a889798, shop
+  stock + vehicle-rider contact work from other Claude workers, out of this
+  loop's scope - checked, no regressions). Did not re-test gh/CC0 network
+  (already retested today, run 185 - no same-day retest). missions-check
+  399/0/3, unchanged. NEEDS_YOU.md checked for her replies: none since 27
+  Nov/2 Dec entries, same open items. No code change, no agents.

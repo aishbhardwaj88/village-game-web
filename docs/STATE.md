@@ -1,6 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec, scheduled run (after 189). Tier 0, no code change; missions 399/0/3, temple+sabzi already decided 2 Dec, rest needs browser/network. No-op.
-HEAD==origin/main (29be9c0, tractor/auto driver pose work from the
+Last updated: 2 Dec, scheduled run (after 190). Tier 0, no code change; missions 399/0/3, temple+sabzi already decided 2 Dec, rest needs browser/network. No-op.
+HEAD==origin/main (a889798, shop stock + vehicle-rider contact work from the
 interactive chat, out of this loop's scope); missions re-run 399/0/3,
 unchanged; same 3 blockers, not re-tested (already tested today, run
 185 - no same-day retest). No-op.
