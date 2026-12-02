@@ -211,7 +211,7 @@ function setUVs(geo, design) {
 
 /** A pillow pack: front/back printed faces that bulge in the middle, flat crimped ends. */
 function pillowPack(w, h, d, design) {
-  const geo = new THREE.BoxGeometry(w, h, d, 2, 4, 1);
+  const geo = new THREE.BoxGeometry(w, h, d, 1, 2, 1); // 2 Dec: one column, two rows (20 triangles, was 56): the belly bends at the middle ring
   const p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -229,15 +229,15 @@ function flatPack(w, h, d, design) { return setUVs(new THREE.BoxGeometry(w, h, d
 
 /** Lathe bottle/jar with the label cell wrapped around it. profile: [[radius, y]...]. */
 function lathe(profile, design) {
-  const geo = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 10);
+  const geo = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 6); // 2 Dec: 6 sides (was 10): a bottle is about 70 triangles, not 180
   const uv = geo.attributes.uv; const maxY = profile[profile.length - 1][1];
   for (let i = 0; i < uv.count; i++) uv.setY(i, geo.attributes.position.getY(i) / maxY);
   return setUVs(geo, design);
 }
-const BOTTLE = [[0, 0], [0.032, 0], [0.034, 0.012], [0.034, 0.17], [0.03, 0.2], [0.014, 0.235], [0.013, 0.265], [0.016, 0.268], [0.016, 0.28], [0, 0.28]];
+const BOTTLE = [[0, 0], [0.034, 0], [0.034, 0.17], [0.03, 0.2], [0.014, 0.235], [0.014, 0.28], [0, 0.28]]; // 2 Dec: 7 profile points (was 10)
 // squat toiletry bottle: wide body, short shoulder, flip-top cap (reads as shampoo/hair oil, not a wine neck)
-const SQUAT = [[0, 0], [0.034, 0], [0.037, 0.01], [0.037, 0.125], [0.03, 0.15], [0.016, 0.16], [0.016, 0.17], [0.02, 0.172], [0.02, 0.19], [0.014, 0.196], [0, 0.196]];
-const JAR = [[0, 0], [0.07, 0], [0.075, 0.02], [0.075, 0.2], [0.065, 0.225], [0.065, 0.26], [0, 0.26]];
+const SQUAT = [[0, 0], [0.037, 0], [0.037, 0.125], [0.03, 0.15], [0.017, 0.165], [0.02, 0.196], [0, 0.196]];
+const JAR = [[0, 0], [0.074, 0], [0.075, 0.2], [0.065, 0.225], [0.065, 0.26], [0, 0.26]];
 
 function place(geo, x, y, z, ry = 0, rz = 0, rx = 0) {
   const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z);
@@ -263,10 +263,10 @@ export function buildGoodsMesh(items, world, name = 'shop_goods') {
       case 'medbox': g = flatPack(0.13 * s, 0.07 * s, 0.045 * s, it.design); g.translate(0, 0.035 * s, 0); break;
       case 'phonebox': g = flatPack(0.1 * s, 0.17 * s, 0.05 * s, it.design); g.translate(0, 0.085 * s, 0); break;
       case 'bolt': g = lathe([[0, 0], [0.13, 0], [0.14, 0.01], [0.14, 0.49], [0.13, 0.5], [0, 0.5]], it.design); g.scale(s, s, s); break;
-      case 'tomato': g = new THREE.SphereGeometry(0.04, 6, 4); g.scale(s, 0.82 * s, s); g.translate(0, 0.033 * s, 0); setUVs(g, it.design); break;
-      case 'onion': g = new THREE.SphereGeometry(0.045, 6, 4); g.scale(s, 0.88 * s, s); g.translate(0, 0.04 * s, 0); setUVs(g, it.design); break;
-      case 'potato': g = new THREE.SphereGeometry(0.045, 6, 4); g.scale(1.35 * s, 0.85 * s, s); g.translate(0, 0.038 * s, 0); setUVs(g, it.design); break;
-      case 'brinjal': g = new THREE.SphereGeometry(0.035, 6, 4); g.scale(s, 2.6 * s, s); g.rotateZ(Math.PI / 2); g.translate(0, 0.035 * s, 0); setUVs(g, it.design); break;
+      case 'tomato': g = new THREE.SphereGeometry(0.04, 6, 3); g.scale(s, 0.82 * s, s); g.translate(0, 0.033 * s, 0); setUVs(g, it.design); break;
+      case 'onion': g = new THREE.SphereGeometry(0.045, 6, 3); g.scale(s, 0.88 * s, s); g.translate(0, 0.04 * s, 0); setUVs(g, it.design); break;
+      case 'potato': g = new THREE.SphereGeometry(0.045, 6, 3); g.scale(1.35 * s, 0.85 * s, s); g.translate(0, 0.038 * s, 0); setUVs(g, it.design); break;
+      case 'brinjal': g = new THREE.SphereGeometry(0.035, 6, 3); g.scale(s, 2.6 * s, s); g.rotateZ(Math.PI / 2); g.translate(0, 0.035 * s, 0); setUVs(g, it.design); break;
       case 'greens': { // a bundle of leafy stalks: tilted double-sided blades fanning out from a tied base
         const parts = [];
         for (let k = 0; k < 7; k++) for (const flip of [0, Math.PI]) {
@@ -278,10 +278,10 @@ export function buildGoodsMesh(items, world, name = 'shop_goods') {
         }
         g = mergeGeometries(parts); g.translate(0, 0.02 * s, 0); break;
       }
-      case 'laddoo': g = new THREE.SphereGeometry(0.036, 6, 4); g.scale(s, 0.92 * s, s); g.translate(0, 0.033 * s, 0); setUVs(g, it.design); break;
-      case 'gulab': g = new THREE.SphereGeometry(0.034, 6, 4); g.scale(s, 0.85 * s, s); g.translate(0, 0.029 * s, 0); setUVs(g, it.design); break;
+      case 'laddoo': g = new THREE.SphereGeometry(0.036, 6, 3); g.scale(s, 0.92 * s, s); g.translate(0, 0.033 * s, 0); setUVs(g, it.design); break;
+      case 'gulab': g = new THREE.SphereGeometry(0.034, 6, 3); g.scale(s, 0.85 * s, s); g.translate(0, 0.029 * s, 0); setUVs(g, it.design); break;
       case 'barfi': g = flatPack(0.07 * s, 0.026 * s, 0.07 * s, it.design); g.translate(0, 0.013 * s, 0); break;
-      case 'jalebi': { const t = new THREE.TorusGeometry(0.036 * s, 0.0085 * s, 5, 12); t.rotateX(Math.PI / 2); const t2 = new THREE.TorusGeometry(0.019 * s, 0.0085 * s, 5, 8); t2.rotateX(Math.PI / 2); t2.translate(0, 0.004 * s, 0); g = mergeGeometries([setUVs(t, it.design), setUVs(t2, it.design)]); g.translate(0, 0.01 * s, 0); break; }
+      case 'jalebi': { g = new THREE.TorusGeometry(0.03 * s, 0.011 * s, 4, 8); g.rotateX(Math.PI / 2); setUVs(g, it.design); g.translate(0, 0.012 * s, 0); break; } // 2 Dec: one coil of 64 triangles (two coils of 120 before)
       case 'samosa': g = new THREE.ConeGeometry(0.058 * s, 0.085 * s, 3, 1); g.rotateY(0.3); g.translate(0, 0.0425 * s, 0); g.scale(1, 0.9, 1); setUVs(g, it.design); break;
       case 'towel': g = flatPack(0.14 * s, 0.4 * s, 0.012 * s, it.design); g.translate(0, -0.2 * s, 0); break;
       case 'folded': g = flatPack(0.38 * s, 0.035 * s, 0.26 * s, it.design); g.translate(0, 0.0175 * s, 0); break;
@@ -295,7 +295,7 @@ export function buildGoodsMesh(items, world, name = 'shop_goods') {
       case 'jar': g = lathe(JAR, it.design); g.scale(s, s, s); break;
       case 'sachets': { // a strip of foil sachets on a string, hanging from y downward
         const parts = [];
-        for (let k = 0; k < 7; k++) parts.push(place(pillowPack(0.06 * s, 0.085 * s, 0.014 * s, it.design), 0, -k * 0.095 * s - 0.045 * s, 0, 0, (k % 2 ? 0.05 : -0.05)));
+        for (let k = 0; k < 7; k++) parts.push(place(flatPack(0.06 * s, 0.085 * s, 0.014 * s, it.design), 0, -k * 0.095 * s - 0.045 * s, 0, 0, (k % 2 ? 0.05 : -0.05))); // 2 Dec: flat foil packs (12 triangles, was 20)
         g = mergeGeometries(parts); break;
       }
       default: continue;
@@ -342,18 +342,18 @@ export function kiranaBayItems(W = 2.0) {
   }
   return items;
 }
-export function buildKiranaBay(world, name = 'kirana_bay_sample', W = 2.0) {
-  const H = 1.0, y0 = 1.0, z = 0.02;
+export function buildKiranaBay(world, name = 'kirana_bay_sample', W = 2.0, { planks: withPlanks = true, items: withItems = true, H = 1.0, y0 = 1.0 } = {}) {
+  const z = 0.02;
   const quad = new THREE.PlaneGeometry(W, H); quad.translate(0, y0 + H / 2, z);
   const c = DESIGN.bayKirana, col = c % COLS, row = Math.floor(c / COLS), e = 0.002;
   const rect = (geo, u0, v0, u1, v1) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0)); return geo; };
   const U0 = col / COLS + e, U1 = (col + 2) / COLS - e, V1 = 1 - row / ROWS - e, V0 = 1 - (row + 1) / ROWS + e;
   rect(quad, U0, V0, U1, V1);
   const pv = V0 + (V1 - V0) * 0.02;
-  const planks = [1.0, 1.297, 1.539, 1.781].map((py) => { const p = new THREE.BoxGeometry(W, 0.03, 0.4); p.translate(0, py - 0.015, 0.2); return rect(p, U0, pv, U0 + 0.05, pv + 0.01); }); // planks cut from the picture's bottom strip
-  const goods = buildGoodsMesh(kiranaBayItems(W), new THREE.Matrix4(), name);
+  const planks = (withPlanks ? [1.0, 1.297, 1.539, 1.781] : []).map((py) => { const p = new THREE.BoxGeometry(W, 0.03, 0.4); p.translate(0, py - 0.015, 0.2); return rect(p, U0, pv, U0 + 0.05, pv + 0.01); }); // planks cut from the picture's bottom strip
+  const goods = withItems ? buildGoodsMesh(kiranaBayItems(W), new THREE.Matrix4(), name) : null;
   const toNI = (g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); return n; };
-  const mesh = new THREE.Mesh(mergeGeometries([toNI(quad), ...planks.map(toNI), goods.geometry]), goods.material);
+  const mesh = new THREE.Mesh(mergeGeometries([toNI(quad), ...planks.map(toNI), ...(goods ? [goods.geometry] : [])]), getAtlas().material);
   mesh.applyMatrix4(world); mesh.name = name; mesh.receiveShadow = true;
   return mesh;
 }
@@ -370,6 +370,7 @@ export function generalStoreGoods(world) {
     let x = -1.08;
     while (x < 1.08) {
       const roll = rnd();
+      if (small && roll < 0.62) { x += 0.12; continue; } // 2 Dec: the back line is thinned (the printed picture behind it carries the density)
       const z = zBase + rnd() * 0.06;
       const ry = (rnd() - 0.5) * 0.35;
       const sc = (small ? 0.8 : 0.92) + rnd() * 0.16;
@@ -389,12 +390,12 @@ export function generalStoreGoods(world) {
   };
   for (const [y, row] of [[1.23, 0], [1.58, 1], [1.93, 2]]) { shelf(y, row, 0.7, false); shelf(y, row, 0.9, true); }
   // hanging sachet strips under the two upper planks, along the front edge
-  for (const y of [1.56, 1.91]) for (let x = -0.95; x < 1.0; x += 0.32) items.push({ kind: 'sachets', design: D.sachet, x, y, z: 1.0, s: 0.45 });
+  for (const y of [1.56, 1.91]) for (let x = -0.95; x < 1.0; x += 0.46) items.push({ kind: 'sachets', design: D.sachet, x, y, z: 1.0, s: 0.45 });
   // counter top (y 0.96): toffee jars at the front corners, a tray of soap and sodas
   for (const [x, z] of [[-1.05, 1.72], [-0.55, 1.78], [1.05, 1.72]]) items.push({ kind: 'jar', design: D.toffeeJar, x, y: 0.96, z, ry: x * 5, s: 1.1 });
   for (let k = 0; k < 5; k++) items.push({ kind: 'chips', design: [D.chipsRed, D.chipsGreen, D.chipsBlue][k % 3], x: 0.05 + k * 0.17, y: 0.96, z: 1.7, ry: 0.15 * (k % 2 ? 1 : -1), rx: -0.25, s: 0.95 });
   // counter: a row of jars at the back, a tray of soaps and biscuits in front
-  for (let k = 0; k < 5; k++) items.push({ kind: 'jar', design: D.toffeeJar, x: -0.35 + k * 0.17, y: 0.96, z: 1.62, ry: k * 2.1, s: 0.8 + (k % 3) * 0.06 });
+  for (let k = 0; k < 4; k++) items.push({ kind: 'jar', design: D.toffeeJar, x: -0.35 + k * 0.17, y: 0.96, z: 1.62, ry: k * 2.1, s: 0.8 + (k % 3) * 0.06 });
   for (let k = 0; k < 6; k++) items.push({ kind: 'soap', design: [D.soapGreen, D.soapPink, D.soapBlue][k % 3], x: -0.35 + k * 0.1, y: 0.96, z: 1.88, ry: (k % 2 ? 0.2 : -0.2) });
   for (let k = 0; k < 4; k++) items.push({ kind: 'biscuit', design: k % 2 ? D.biscuitBlue : D.biscuitOrange, x: 0.45 + k * 0.14, y: 0.96, z: 1.88, ry: 0.1 * (k % 2 ? 1 : -1), rx: -0.35, s: 0.9 });
   // strings of snack packs and sachet strips down both sides of the window (the string itself is in the Blender model)
@@ -405,13 +406,16 @@ export function generalStoreGoods(world) {
   items.push({ kind: 'sachets', design: D.sachet, x: -1.2, y: 2.05, z: 1.56 });
   items.push({ kind: 'sachets', design: D.sachet, x: 1.2, y: 2.05, z: 1.56 });
   // the red crate of soda bottles outside, left of the counter (y:0.3 = standing on the crate's top, see loadSodaCrate below)
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) items.push({ kind: 'bottle', design: [D.sodaOrange, D.sodaLime, D.sodaCola][(i + j) % 3], x: -1.5 + i * 0.13, y: 0.3, z: 1.85 + j * 0.15, ry: i * 1.7 + j });
-  // the approved sample bay is always on (2 Dec): one bay in front of the store facing the street, a narrower second bay on the left side wall
-  // (x -1.62, facing +x, z 0.7..1.45: clear of the back shelf at x >= -1.08 and the window strings at z 1.56). Merged: no extra draw call.
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 1; j++) items.push({ kind: 'bottle', design: [D.sodaOrange, D.sodaLime, D.sodaCola][(i + j) % 3], x: -1.5 + i * 0.13, y: 0.3, z: 1.85 + j * 0.15, ry: i * 1.7 + j });
+  // 2 Dec (art director: the bay stood free in the road, 1.7 m in front of the store): it is now INSIDE the counter-window recess, the printed shelf
+  // picture flat on the recess back wall (recess z 0.65..1.6, y 0.9..2.1, x +-1.25 in tools/blender/build_general_store.py), behind the real packets
+  // on the three planks. No loose bay items (the planks already carry the real ones), no side bay (it stood inside the solid wall).
+  // At the threshold: a row of toffee jars and leaning biscuit packs on the front step, a short walk from the street.
+  for (const [x, z] of [[-1.15, 1.95], [-0.2, 2.0], [0.75, 1.95], [1.2, 2.0]]) items.push({ kind: 'jar', design: D.toffeeJar, x, y: 0.14, z, ry: x * 4, s: 0.9 });
+  for (let k = 0; k < 5; k++) items.push({ kind: 'biscuit', design: k % 2 ? D.biscuitBlue : D.biscuitOrange, x: -0.7 + k * 0.14, y: 0.14, z: 1.95, ry: 0.1 * (k % 2 ? 1 : -1), rx: -0.3, s: 0.9 });
   const m = buildGoodsMesh(items, world, 'general_store_stock');
-  const front = buildKiranaBay(new THREE.Matrix4()).geometry.clone().translate(0, 0, 3.2);
-  const side = buildKiranaBay(new THREE.Matrix4(), 'kirana_bay_side', 0.75).geometry.clone().rotateY(Math.PI / 2).translate(-1.62, 0, 1.075);
-  m.geometry = mergeGeometries([m.geometry, front, side]);
+  const back = buildKiranaBay(new THREE.Matrix4(), 'kirana_bay_recess', 2.4, { planks: false, items: false, H: 1.2, y0: 0.9 }).geometry.clone().translate(0, 0, 0.66); // local frame: the mesh keeps the world transform buildGoodsMesh gave it
+  m.geometry = mergeGeometries([m.geometry, back]);
   return m;
 }
 

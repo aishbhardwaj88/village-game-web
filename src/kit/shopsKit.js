@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Parts } from './landInstancing.js';
-import { stockInterior, stockStall, stockLite } from './shopsStock.js';
+import { stockInterior, stockStall, stockLite, hangStrips } from './shopsStock.js';
 
 /**
  * Shop bodies for ?layout=new, code-built from the approved library materials only (brick, plaster, concrete, wood,
@@ -29,12 +29,16 @@ export const TILES = { brick: 1.2, brick_b: 0.7, plaster: 1.5, concrete: 1.0, co
 const CEMENT = 0xd7d2c4; // neutral concrete (look-standard law)
 const PLINTH = 0x8f8878; // plinth course (law)
 const DEEP = 0x2e2a25; // the back of a deep opening
+// 2 Dec: the inside of a shop was PLINTH grey x a grey texture = near black from the street; the shell is lifted so the stock reads against it
+const SHELL_WALL = 0xd2c8b4, SHELL_FLOOR = 0xb4ab9a, SHELL_CEIL = 0xa89f90;
 const IRON = 0x8a8a8c; // rust texture pulled toward painted/oxidised iron grey
 const SHUTTER = [0xa9aca6, 0x8fa39a, 0x98a6b4, 0xb4aa94]; // painted steel: grey, faded green, faded blue, buff (concrete set = paint over grimy metal)
 const DOORS = [0x8a6a4a, 0x6f8a80, 0x7c8fa4, 0x9a7a52]; // wood trim, faded green, faded blue, teak
 const GOODS = [0xc8a060, 0xb8463a, 0x4a7a8a, 0xd8c890, 0x7a8a4a, 0xe0d0b0, 0x8a5a7a, 0xc87a3a, 0x5a6a8a, 0xd4b46a];
 
 let LITE = false; // mid-distance tier: no stock on the shelves, fewer slats and bars
+let STOCK = true; // tools/shop-coverage-check.mjs flips this off to measure a design's stock triangles (shell only)
+export const stockSwitch = (on) => { STOCK = on; };
 const rnd = (seed, k) => { const s = Math.sin(seed * 91.17 + k * 47.31) * 43758.5453; return s - Math.floor(s); };
 
 // ------------------------------------------------------------------------------------------------------------ pieces
@@ -125,14 +129,15 @@ function shutterAt(P, x0, x1, y0, y1, zf, down, seed) {
 }
 
 /** Inside of an open shop: shade lining, floor, shelves with stock, a counter near the front, by trade. */
-function interior(P, x0, x1, zBack, zFront, yFloor, yCeil, trade, seed) {
+function interior(P, x0, x1, zBack, zFront, yFloor, yCeil, trade, seed, ex = {}) {
   const w = x1 - x0, cx = (x0 + x1) / 2, d = zFront - zBack;
-  P.box('concrete_tiles_02', cx, yFloor + 0.01, (zBack + zFront) / 2, w, 0.02, d, { color: PLINTH, skip: ['ny'] });
-  P.box('plaster_e', cx, (yFloor + yCeil) / 2, zBack + 0.02, w, yCeil - yFloor, 0.04, { color: PLINTH, skip: ['nz'] });
-  P.box('plaster_e', x0 + 0.02, (yFloor + yCeil) / 2, (zBack + zFront) / 2, 0.04, yCeil - yFloor, d, { color: PLINTH, skip: ['nx'] });
-  P.box('plaster_e', x1 - 0.02, (yFloor + yCeil) / 2, (zBack + zFront) / 2, 0.04, yCeil - yFloor, d, { color: PLINTH, skip: ['px'] });
-  P.box('plaster', cx, yCeil - 0.02, (zBack + zFront) / 2, w, 0.04, d, { color: 0x6a645a, skip: ['py'] });
-  const g = (k) => new THREE.Color(GOODS[Math.floor(rnd(seed, k) * GOODS.length)]).multiplyScalar(0.62).getHex(); // stock sits in the shop's shade
+  P.box('concrete_tiles_02', cx, yFloor + 0.01, (zBack + zFront) / 2, w, 0.02, d, { color: SHELL_FLOOR, skip: ['ny'] });
+  P.box('plaster_e', cx, (yFloor + yCeil) / 2, zBack + 0.02, w, yCeil - yFloor, 0.04, { color: SHELL_WALL, skip: ['nz'] });
+  P.box('plaster_e', x0 + 0.02, (yFloor + yCeil) / 2, (zBack + zFront) / 2, 0.04, yCeil - yFloor, d, { color: SHELL_WALL, skip: ['nx'] });
+  P.box('plaster_e', x1 - 0.02, (yFloor + yCeil) / 2, (zBack + zFront) / 2, 0.04, yCeil - yFloor, d, { color: SHELL_WALL, skip: ['px'] });
+  P.box('plaster', cx, yCeil - 0.02, (zBack + zFront) / 2, w, 0.04, d, { color: SHELL_CEIL, skip: ['py'] });
+  if (!STOCK) return;
+  const g = (k) => new THREE.Color(GOODS[Math.floor(rnd(seed, k) * GOODS.length)]).multiplyScalar(1.0).getHex();
   if (trade === 'dhaba') {
     // tables and benches, a brick chulha with a black tawa by the front
     for (let i = 0; i < 2; i++) {
@@ -159,12 +164,12 @@ function interior(P, x0, x1, zBack, zFront, yFloor, yCeil, trade, seed) {
     return;
   }
   if (LITE) { // mid distance: the shelf block reads as a dark stocked wall, the counter stays
-    P.box('wood', cx, (yFloor + yCeil) / 2 - 0.2, zBack + 0.25, w - 0.2, yCeil - yFloor - 0.6, 0.4, { color: 0x6a5240, skip: ['nz', 'ny'] });
-    stockLite(P, trade, { x0, x1, zBack, zFront, yFloor, yCeil, seed });
+    P.box('wood', cx, (yFloor + yCeil) / 2 - 0.2, zBack + 0.25, w - 0.2, yCeil - yFloor - 0.6, 0.4, { color: 0x9a8062, skip: ['nz', 'ny'] });
+    stockLite(P, trade, { x0, x1, zBack, zFront, yFloor, yCeil, seed, ...ex });
     P.box('plaster', cx + w * 0.1, yFloor + 0.45, zFront - 0.55, w * 0.6, 0.9, 0.5, { color: 0xd8d0c0, skip: ['ny'] });
     return;
   }
-  if (stockInterior(P, trade, { x0, x1, zBack, zFront, yFloor, yCeil, seed })) return; // trade-specific stock (src/kit/shopsStock.js)
+  if (stockInterior(P, trade, { x0, x1, zBack, zFront, yFloor, yCeil, seed, ...ex })) return; // trade-specific stock (src/kit/shopsStock.js)
   // stock shelves on the back wall and one side: planks on uprights, boxes / bales / tins on each level
   const levels = 4, sh = (yCeil - yFloor - 0.5) / levels;
   for (const [sx0, sx1, sz, along] of [[x0 + 0.1, x1 - 0.1, zBack + 0.25, 'x'], [x0 + 0.1, x0 + 0.5, null, 'z']]) {
@@ -238,7 +243,7 @@ export function shopHouse({ W, D, H = 7, shutterDown = false, balcony = 'rail', 
     doorAt(P, hdx, plinthH, hdw, hdh, fz + t / 2, t, seed + 11);
     P.box('concrete', hdx, plinthH + hdh + 0.06, fz + t / 2 + 0.03, hdw + 0.2, 0.12, 0.1, { color: CEMENT }); // lintel
   }
-  if (!shutterDown) interior(P, -W / 2 + t, W / 2 - t, -D / 2 + t + Math.max(0, D - otla - 4.2), fz - t / 2, plinthH, gfTop, trade, seed);
+  if (!shutterDown) interior(P, -W / 2 + t, W / 2 - t, -D / 2 + t + Math.max(0, D - otla - 4.2), fz - t / 2, plinthH, gfTop, trade, seed, { pf: otla - 0.475, hangY: gfTop - 0.03 });
   // first-floor slab, running out over the otla as the balcony floor; drip edge
   P.box('concrete', 0, gfTop + slab / 2, -0.02, W + 0.04, slab, D - 0.04, { color: CEMENT });
   P.box('concrete', 0, gfTop - 0.03, D / 2 - 0.08, W + 0.04, 0.06, 0.06, { color: 0xbcb6a8 });
@@ -316,7 +321,7 @@ export function shop({ W, D, H = 3.6, front = 'shutter', shutterDown = false, tr
   });
   const anyOpen = ops.some((o) => o.kind === 'open' || (o.kind === 'shutter' && !(shutterDown && ops.length === 1)));
   if (front === 'office') interior(P, -W / 2 + t, W / 2 - t, -D / 2 + t, fz - t / 2, plinthH, top, 'office', seed);
-  else if (anyOpen) interior(P, -W / 2 + t, W / 2 - t, -D / 2 + t, fz - t / 2, plinthH, top, trade, seed);
+  else if (anyOpen) interior(P, -W / 2 + t, W / 2 - t, -D / 2 + t, fz - t / 2, plinthH, top, trade, seed, { pf: otla - 0.225, hangY: top - 0.54 });
   // roof slab, chajja over the otla, parapet
   P.box('concrete', 0, top + slab / 2, (fz - D / 2) / 2 + 0.05, W + 0.08, slab, fz + D / 2 + 0.3, { color: CEMENT });
   const cj = otla - t / 2 - 0.03;
@@ -351,11 +356,11 @@ export function kiosk({ W, D, kind = 'gumti', seed = 1, lite = false, goods = nu
     P.box('wood', 0, y0 + 0.92, zf - 0.15, w - 0.1, 0.04, 0.36, { color: 0x8a6a4a }); // counter board
     // inside: shade lining and a shelf of stock
     P.box('plaster_e', 0, y0 + h / 2, -d / 2 + 0.05, w - 0.1, h - 0.1, 0.02, { color: PLINTH, skip: ['nz'] });
-    for (let l = 0; l < 2; l++) {
+    for (let l = 0; l < (STOCK ? 2 : 0); l++) {
       P.box('wood', 0, y0 + 1.25 + l * 0.35, -d / 2 + 0.2, w - 0.16, 0.03, 0.28, { color: 0x8a6a4a });
       for (let k = 0; k < 6; k++) P.box('concrete', -w / 2 + 0.25 + k * (w - 0.4) / 5, y0 + 1.36 + l * 0.35, -d / 2 + 0.2, 0.16, 0.2, 0.2, { color: GOODS[(seed + k + l * 3) % GOODS.length] });
     }
-    if (goods && !LITE) stockStall(P, goods, -w / 2 + 0.1, w / 2 - 0.1, zf - 0.15, y0 + 0.945, seed);
+    if (goods && !LITE && STOCK) stockStall(P, goods, -w / 2 + 0.1, w / 2 - 0.1, zf - 0.15, y0 + 0.945, seed);
     // the flap awning propped up on two rods
     const fl = 0.7;
     const flap = new THREE.Matrix4().makeTranslation(0, y0 + h - 0.05, zf).multiply(new THREE.Matrix4().makeRotationX(-0.35));
@@ -370,12 +375,13 @@ export function kiosk({ W, D, kind = 'gumti', seed = 1, lite = false, goods = nu
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) P.box('wood', sx * (w / 2 + 0.05), h / 2, sz * (d / 2), 0.07, h, 0.07, { color: 0x5a4430 });
   const ribs = LITE ? 1 : Math.round((w + 0.5) / 0.12);
   for (let i = 0; i < ribs; i++) P.box('rust', -w / 2 - 0.25 + (i + 0.5) * (w + 0.5) / ribs, h + 0.05 + (i % 2) * 0.025, 0, (w + 0.5) / ribs, 0.012, d + 0.5, { color: 0xb09a86, skip: ['px', 'nx'] });
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < (STOCK ? 4 : 0); k++) {
     const cx = -w / 2 + 0.3 + k * (w - 0.6) / 3;
     P.box('wood', cx, 0.95, 0.1, 0.45, 0.2, 0.35, { color: 0x9a7a52 });
     P.box('concrete', cx, 1.06, 0.1, 0.4, 0.04, 0.3, { color: GOODS[(seed * 3 + k) % GOODS.length] });
   }
-  if (goods && !LITE) stockStall(P, goods, -w / 2 + 0.1, w / 2 - 0.1, 0.1, 1.07, seed);
+  if (goods && !LITE && STOCK) stockStall(P, goods, -w / 2 + 0.1, w / 2 - 0.1, 0.1, 1.07, seed);
+  if (goods && !LITE && STOCK) hangStrips(P, -w / 2 + 0.1, w / 2 - 0.1, h - 0.05, d / 2 + 0.04, seed);
   return { geo: P.build(), sign: { x: 0, y: h - 0.5, z: d / 2 + 0.06, w: w * 0.85, h: 0.4 } };
 }
 
@@ -418,15 +424,17 @@ export function cart({ W, D, seed = 1, food = false, lite = false, goods = null 
     P.cyl('rust', L * 0.22, bedY + 0.05, 0, 0.28, 0.25, 0.08, { color: 0x2a2826, seg: 12 });
     P.box('concrete', L * 0.22, bedY + 0.2, -0.3, 0.3, 0.3, 0.25, { color: 0xb8b0a0 });
   } else {
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < (STOCK ? 4 : 0); k++) {
       const cx = -L / 2 + 0.3 + k * (L - 0.6) / 3;
       P.box('wood', cx, bedY + 0.15, 0.05, 0.42, 0.2, B * 0.7, { color: 0x9a7a52 });
       P.box('concrete', cx, bedY + 0.27, 0.05, 0.38, 0.06, B * 0.64, { color: GOODS[(seed + k * 2) % GOODS.length], skip: ['ny'] }); // the heap of produce in the crate
     }
   }
-  if (goods && !LITE) stockStall(P, goods, -L / 2 + 0.1, L / 2 - 0.1, 0.05, bedY + 0.31, seed);
+  if (goods && !LITE && STOCK) stockStall(P, goods, -L / 2 + 0.1, L / 2 - 0.1, 0.05, bedY + 0.31, seed);
+  if (goods && LITE && STOCK) P.box('concrete', 0, bedY + 0.2, 0.2, L * 0.7, 0.12, 0.3, { color: GOODS[(seed * 5 + goods.length) % GOODS.length], skip: ['ny'] }); // mid distance: one heap block keeps the cart reading as stocked
   // canopy: four thin poles and a rusted sheet
   const ch = 2.05;
+  if (goods && !LITE && STOCK) hangStrips(P, -L / 2 + 0.1, L / 2 - 0.1, ch - 0.05, B / 2 + 0.06, seed); // strips of snack packs under the canopy front
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) P.box('wood', sx * (L / 2 - 0.05), (bedY + ch) / 2, sz * (B / 2 - 0.05), 0.035, ch - bedY, 0.035, { color: 0x5a4430 });
   const ribs = LITE ? 1 : Math.round((L + 0.3) / 0.12);
   for (let i = 0; i < ribs; i++) P.box('rust', -L / 2 - 0.15 + (i + 0.5) * (L + 0.3) / ribs, ch + (i % 2) * 0.02, 0, (L + 0.3) / ribs, 0.012, B + 0.3, { color: 0xb09a86, skip: ['px', 'nx'] });

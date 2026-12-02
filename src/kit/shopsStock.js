@@ -19,7 +19,8 @@ export const STOCKED = new Set(['bangle', 'watch', 'toy', 'cloth', 'utensil', 'e
 
 export function stockTradeOf(name) {
   const n = name.toLowerCase();
-  if (/dhaba|tea stall|tea and/.test(n)) return 'dhaba2';
+  if (/dhaba|tea stall|tea and|snack|samosa/.test(n)) return 'dhaba2';
+  if (/tent/.test(n)) return 'electrical'; // tent and wedding lights: cable drums, tube lights, bulbs on cords
   if (/cycle|puncture/.test(n) && !/stand/.test(n)) return 'cycle';
   if (/tractor (repair|workshop)/.test(n)) return 'tractor';
   if (/blacksmith/.test(n)) return 'smith';
@@ -33,7 +34,7 @@ export function stockTradeOf(name) {
   if (/saree|cloth|readymade|uniform/.test(n) && !/books/.test(n)) return 'cloth';
   if (/utensil/.test(n)) return 'utensil';
   if (/electrical/.test(n)) return 'electrical';
-  if (/medical|chemist|pharma/.test(n) && !/health/.test(n)) return 'medical';
+  if (/medical|chemist|pharma/.test(n)) return 'medical'; // 2 Dec: the health-centre chemist is a shop too
   if (/stationery|book/.test(n)) return 'stationery';
   if (/shoe|footwear/.test(n)) return 'footwear';
   if (/bag shop/.test(n)) return 'bag';
@@ -71,37 +72,69 @@ export function stockLite(P, trade, g) {
     const c = [BRIGHT, MUTED][l % 2][Math.floor(rnd(seed + trade.length * 7, l * 3) * 8)];
     B(P, cx, y + sh * 0.4, zBack + 0.2, w - 0.1, sh * 0.7, 0.12, c, { skip: ['nz', 'ny'] });
   }
+  frontLite(P, trade, g);
   return true;
 }
 
 // ------------------------------------------------------------------------------------------------------ primitives
-const B = (P, x, y, z, w, h, d, c, o = {}) => P.box('concrete', x, y, z, w, h, d, { color: c, skip: ['ny'], ...o });
+// 2 Dec (empty-shops fix): stock colours are baked into vertices and multiplied with the grey concrete texture, which left every pack at about
+// half brightness inside the shade of the opening. lift() brightens them in linear space (clamped), cached per colour.
+const _lc = new THREE.Color(), _lifted = new Map();
+const lift = (hex) => {
+  let v = _lifted.get(hex);
+  if (v === undefined) { _lc.set(hex); _lc.r = Math.min(1, _lc.r * 1.9); _lc.g = Math.min(1, _lc.g * 1.9); _lc.b = Math.min(1, _lc.b * 1.9); v = _lc.getHex(); _lifted.set(hex, v); }
+  return v;
+};
+let DENS = 1; // 0..1: share of shelf items drawn; the budget loop in stockInterior lowers it until the shop's stock fits TRI_BUDGET
+let CUR = 0; // seed of the shop being stocked (backing-band colours)
+const hash1 = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
+export const TRI_BUDGET = 4000; // triangles of stock per shop (her 2 Dec cap)
+// cylinder: <= 6 sides on small items and ONE square cap quad instead of a fan (the stock cylinders were 32 triangles each, now 14)
+function cyl(P, mat, cx, cy0, cz, r0, r1, h, color, seg, cap, matrix = null) {
+  const r = Math.max(r0, r1), sg = Math.min(seg, r <= 0.05 ? 5 : r <= 0.12 ? 6 : 8);
+  P.cyl(mat, cx, cy0, cz, r0, r1, h, { color, seg: sg, cap: false, matrix });
+  if (cap && r1 > 0.001) {
+    const M = new THREE.Matrix4().setPosition(cx, cy0, cz); if (matrix) M.premultiply(matrix);
+    const q = r1 * 0.82, u = cx, v = cz;
+    P.quad(mat, [-q, h, q], [q, h, q], [q, h, -q], [-q, h, -q], [[u, v], [u + 2 * q, v], [u + 2 * q, v + 2 * q], [u, v + 2 * q]], color, M);
+  }
+}
+const B = (P, x, y, z, w, h, d, c, o = {}) => P.box('concrete', x, y, z, w, h, d, { skip: ['ny'], ...o, color: lift(c) });
 const W_ = (P, x, y, z, w, h, d, c = WOOD, o = {}) => P.box('wood', x, y, z, w, h, d, { color: c, ...o });
 const Iron = (P, x, y, z, w, h, d, c = 0x6a6a6c) => P.box('rust', x, y, z, w, h, d, { color: c });
-const V = (P, x, y0, z, r0, r1, h, c, seg = 8, cap = true) => P.cyl('concrete', x, y0, z, r0, r1, h, { color: c, seg, cap });
+const V = (P, x, y0, z, r0, r1, h, c, seg = 8, cap = true) => cyl(P, 'concrete', x, y0, z, r0, r1, h, lift(c), seg, cap);
 // cylinder lying along x (len), centred on (x,y,z)
-const X = (P, x, y, z, r, len, c, seg = 8, mat = 'concrete') => P.cyl(mat, 0, 0, 0, r, r, len, { color: c, seg, matrix: new THREE.Matrix4().makeTranslation(x - len / 2, y, z).multiply(new THREE.Matrix4().makeRotationZ(-Math.PI / 2)) });
+const X = (P, x, y, z, r, len, c, seg = 8, mat = 'concrete') => cyl(P, mat, 0, 0, 0, r, r, len, mat === 'concrete' ? lift(c) : c, seg, true, new THREE.Matrix4().makeTranslation(x - len / 2, y, z).multiply(new THREE.Matrix4().makeRotationZ(-Math.PI / 2)));
 // cylinder disc facing +z (a clock face, a tin lid seen from the front), centre (x,y,z), thickness len
-const Z = (P, x, y, z, r, len, c, seg = 14, mat = 'concrete') => P.cyl(mat, 0, 0, 0, r, r, len, { color: c, seg, matrix: new THREE.Matrix4().makeTranslation(x, y, z - len / 2).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)) });
-// low-poly ball: three tapered bands
+const Z = (P, x, y, z, r, len, c, seg = 14, mat = 'concrete') => cyl(P, mat, 0, 0, 0, r, r, len, mat === 'concrete' ? lift(c) : c, seg, true, new THREE.Matrix4().makeTranslation(x, y, z - len / 2).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)));
+// low-poly ball: two tapered bands (26 triangles, was about 80)
 function ball(P, x, y, z, r, c, seg = 8) {
-  V(P, x, y - r, z, r * 0.5, r * 0.92, r * 0.5, c, seg, false);
-  V(P, x, y - r * 0.5, z, r * 0.92, r * 0.92, r, c, seg, false);
-  V(P, x, y + r * 0.5, z, r * 0.92, r * 0.45, r * 0.5, c, seg, true);
+  V(P, x, y - r, z, r * 0.55, r * 0.98, r, c, seg, false);
+  V(P, x, y, z, r * 0.98, r * 0.5, r, c, seg, true);
 }
 // ------------------------------------------------------------------------------------------- shelf structure + helpers
 function shelves(P, xa, xb, z, y0, levels, sh, deep = 0.4) {
   for (let l = 0; l <= levels; l++) W_(P, (xa + xb) / 2, y0 + l * sh, z, xb - xa, 0.03, deep);
   const n = Math.max(2, Math.round((xb - xa) / 1.3) + 1);
   for (let i = 0; i < n; i++) W_(P, xa + 0.025 + (i * (xb - xa - 0.05)) / (n - 1), y0 + (levels * sh) / 2, z, 0.05, levels * sh, deep, 0x6a4e34);
+  // packed backing band: a run of coloured blocks against the wall on every level (8 triangles each) so a shelf reads full even where DENS thins the loose items
+  for (let l = 0; l < levels; l++) {
+    let x = xa + 0.06, k = 0;
+    while (x < xb - 0.2) {
+      const bw = Math.min((0.34 + hash1(CUR + l * 7, k) * 0.3) * (1 + (1 - DENS) * 1.5), xb - 0.06 - x);
+      if (bw < 0.12) break;
+      B(P, x + bw / 2, y0 + l * sh + 0.015 + sh * 0.31, z - 0.14, bw - 0.02, sh * (0.5 + hash1(CUR + l, k + 50) * 0.2), 0.1, [BRIGHT, MUTED][(l + k) % 2][Math.floor(hash1(CUR + l * 3, k + 9) * 8)], { skip: ['ny', 'nz'] });
+      x += bw; k++;
+    }
+  }
 }
-/** Fill x from xa to xb with items; pick(k) -> { w, draw(xc) }. */
+/** Fill x from xa to xb with items; pick(k) -> { w, draw(xc) }. DENS thins the loose items (the pitch is kept, so gaps show the backing band). */
 function row(xa, xb, pick, maxN = 60) {
   let x = xa;
   for (let k = 0; k < maxN; k++) {
     const it = pick(k);
     if (x + it.w > xb) break;
-    it.draw(x + it.w / 2);
+    if (DENS >= 1 || hash1(x * 31 + CUR, k) < DENS) it.draw(x + it.w / 2);
     x += it.w;
   }
 }
@@ -523,7 +556,7 @@ function stockBase(P, trade, g) {
 
 // ------------------------------------------------------------------------------------------------ dense stock (2 Dec)
 /** Trades that get the dense layer: back row, filled front row, a side-wall bay, hanging strips and more on the counter. */
-const DENSE = new Set(['kirana2', 'dhaba2', 'cloth', 'tailor', 'mobile', 'cyber', 'utensil', 'hardware', 'electrical', 'seeds2', 'cycle', 'tractor', 'chakki', 'ration', 'smith', 'carpenter']);
+const DENSE = new Set(['kirana2', 'dhaba2', 'cloth', 'tailor', 'mobile', 'cyber', 'utensil', 'hardware', 'electrical', 'seeds2', 'cycle', 'tractor', 'chakki', 'ration', 'smith', 'carpenter', 'footwear', 'toy', 'gift', 'plastic', 'stationery', 'cosmetics', 'medical', 'spices', 'pooja']);
 const tint = (c, f) => new THREE.Color(c).multiplyScalar(f).getHex();
 const PK = [0xc8402f, 0x2f6fb0, 0xe0a82a, 0x3a9a58, 0xd86aa0, 0xe07a2a, 0x7a4aa8, 0x2aa0a8, 0xe8e4d8];
 const SACK = [0xc8b48c, 0xb8a078, 0xd8c8a0, 0xa8946a];
@@ -575,6 +608,45 @@ function itemFor(trade, k, r, u, hmax, front) {
       if (t < 0.7) return { w: 0.16 * sc, draw: (a, y) => u.bx(a, y, 0, 0.14 * sc, hm(0.1 + r(5) * 0.06), 0.1, c([0xb8a888, 0x8a7a5a, 0xd8d0b8]), r(7) * 0.2 - 0.1) }; // box of fittings
       return { w: 0.19 * sc, draw: (a, y) => { u.cy(a, y, 0, 0.09 * sc, 0.09 * sc, 0.05, c(SACK), 8); u.cy(a, y + 0.05, 0, 0.075 * sc, 0.075 * sc, 0.05, c(SACK), 8); } }; // rope / wire coil
     }
+    case 'footwear': {
+      if (front) return { w: 0.1, draw: (a, y) => u.bx(a, y, 0, 0.08, 0.05, 0.1, c([0x3a2e24, 0x8a5a2a, 0x2a2a38, 0xc8402f]), 0) };
+      if (t < 0.6) return { w: 0.24, draw: (a, y) => { for (const sd of [-1, 1]) { u.bx(a + sd * 0.055, y, 0, 0.085, 0.045, 0.24, c([0x3a2e24, 0x8a5a2a, 0x2a2a38, 0xc8402f, 0x2a6a4a]), 0); u.bx(a + sd * 0.055, y + 0.045, -0.05, 0.07, 0.05, 0.1, 0xd8d0c0, 0); } } }; // a pair of shoes
+      return { w: 0.3, draw: (a, y) => u.bx(a, y, 0, 0.27, hm(0.11), 0.17, c([0xc8a05a, 0xe0d4b8, 0xb87a5a]), 0) }; // shoe box
+    }
+    case 'toy': case 'gift': case 'plastic': {
+      if (front) return { w: 0.1, draw: (a, y) => u.bx(a, y, 0, 0.08, 0.06, 0.08, c(), 0) };
+      if (t < 0.35) return { w: 0.2 * sc, draw: (a, y) => { u.cy(a, y, 0, 0.075 * sc, 0.095 * sc, hm(0.16), c(), 6); u.cy(a, y + hm(0.16), 0, 0.095 * sc, 0.06, 0.04, c(), 6); } }; // bucket / ball
+      if (t < 0.7) return { w: 0.2 * sc, draw: (a, y) => u.bx(a, y, 0, 0.17 * sc, hm(0.14 + r(5) * 0.08), 0.13, c(), r(7) * 0.3 - 0.15) }; // boxed toy / gift
+      return { w: 0.17 * sc, draw: (a, y) => { u.cy(a, y, 0, 0.065, 0.075, 0.07, c(), 6); u.cy(a, y + 0.07, 0, 0.075, 0.075, 0.07, c(), 6); } }; // bowls / mugs
+    }
+    case 'sweets2': case 'bakery': {
+      if (front) return { w: 0.08, draw: (a, y) => u.bx(a, y, 0, 0.06, 0.04, 0.06, c([0xe08a1a, 0xe8e0d0, 0x8a5a2a, 0xe8c63a]), 0) };
+      if (t < 0.5) return { w: 0.3, draw: (a, y) => { u.bx(a, y, 0, 0.27, 0.035, 0.2, 0xd8d8d4, 0); for (let q = 0; q < 3; q++) u.bx(a - 0.08 + q * 0.08, y + 0.035, 0, 0.065, 0.045, 0.1, c([0xe08a1a, 0xe8e0d0, 0xa8723a, 0xe8c63a]), 0); } }; // steel tray of mithai / buns
+      return { w: 0.18 * sc, draw: (a, y) => { u.cy(a, y, 0, 0.075 * sc, 0.085 * sc, hm(0.17), c(MUTED), 6); u.cy(a, y + hm(0.17), 0, 0.085 * sc, 0.085 * sc, 0.025, 0xc4993a, 6); } }; // jar
+    }
+    case 'dairy': {
+      if (front) return { w: 0.1, draw: (a, y) => u.bx(a, y, 0, 0.085, 0.07, 0.04, c([0xe8e4d8, 0x9ab8d8]), 0) };
+      if (t < 0.45) return { w: 0.26, draw: (a, y) => { u.cy(a, y, 0, 0.11, 0.13, hm(0.36), STEEL, 7); u.cy(a, y + hm(0.36), 0, 0.075, 0.06, 0.05, STEEL, 7); } }; // milk can
+      if (t < 0.8) return { w: 0.2, draw: (a, y) => u.cy(a, y, 0, 0.075, 0.085, 0.1, c([0xe8e4d8, 0xf0e8c8]), 6) }; // curd tub
+      return { w: 0.17, draw: (a, y) => u.bx(a, y, 0, 0.14, 0.12, 0.08, c([0xe8e4d8, 0x9ab8d8]), 0) }; // pouch carton
+    }
+    case 'spices': {
+      if (front) return { w: 0.08, draw: (a, y) => u.bx(a, y, 0, 0.06, 0.08, 0.03, c(), 0) };
+      if (t < 0.5) return { w: 0.28 * sc, draw: (a, y) => { u.cy(a, y, 0, 0.12 * sc, 0.13 * sc, hm(0.3), 0xc8b48c, 7); u.cy(a, y + hm(0.3), 0, 0.1, 0.1, 0.02, c([0xc8402f, 0xe0a82a, 0x8a5a2a, 0x6a8a3a]), 7); } }; // open sack of spice
+      return { w: 0.17 * sc, draw: (a, y) => { u.cy(a, y, 0, 0.07 * sc, 0.075 * sc, hm(0.2), c(MUTED), 6); u.cy(a, y + hm(0.2), 0, 0.078 * sc, 0.078 * sc, 0.025, 0xd8d0c0, 6); } }; // pickle / dry fruit jar
+    }
+    case 'pooja': {
+      if (front) return { w: 0.08, draw: (a, y) => u.cy(a, y, 0, 0.03, 0.035, 0.05, BRASS, 5) };
+      if (t < 0.4) return { w: 0.16, draw: (a, y) => { u.cy(a, y, 0, 0.06, 0.07, hm(0.1), BRASS, 6); u.cy(a, y + hm(0.1), 0, 0.07, 0.03, 0.05, BRASS, 6); } }; // brass diya / lota
+      if (t < 0.75) return { w: 0.2, draw: (a, y) => u.cy(a, y, 0, 0.085, 0.085, 0.045, c([0xe07a2a, 0xe8c63a, 0xc8402f]), 6) }; // marigold garland coil
+      return { w: 0.12, draw: (a, y) => u.bx(a, y, 0, 0.1, hm(0.14), 0.05, c(), 0) }; // incense box
+    }
+    case 'stationery': case 'bangle': case 'cosmetics': case 'medical': case 'bag': case 'watch': case 'jeweller': case 'optician': case 'photo': case 'barber': {
+      if (front) return { w: 0.07, draw: (a, y) => u.bx(a, y, 0, 0.05, 0.09 * sc, 0.025, c(), 0) };
+      if (t < 0.4) return { w: 0.24, draw: (a, y) => { for (let s2 = 0; s2 < 4; s2++) u.bx(a, y + s2 * 0.03, 0, 0.2, 0.028, 0.15, c(s2 % 2 ? MUTED : PK), 0); } }; // stack of notebooks / folded goods
+      if (t < 0.75) return { w: 0.12 * sc, draw: (a, y) => u.bx(a, y, 0, 0.1 * sc, hm(0.14 + r(5) * 0.08), 0.06, c(), r(7) * 0.3 - 0.15) }; // boxed item
+      return { w: 0.13, draw: (a, y) => u.cy(a, y, 0, 0.05, 0.055, hm(0.13), c(), 6) }; // bottle / tube
+    }
     default: return { w: 0.12, draw: (a, y) => u.bx(a, y, 0, 0.1, hm(0.15), 0.05, c(), 0) };
   }
 }
@@ -599,7 +671,7 @@ function densify(P, trade, g) {
           const r = (i) => rnd(tag + salt + li * 131 + l * 17, k * 9 + i);
           const it = itemFor(trade, k, r, { bx: (aa, yy, ddz, ...rest) => u.bx(aa, yy, dz + ddz, ...rest), cy: (aa, yy, ddz, ...rest) => u.cy(aa, yy, dz + ddz, ...rest) }, lsh - 0.05, front);
           if (a + it.w > a1) break;
-          if (r(11) > 0.04) it.draw(a + it.w / 2, y);
+          if (r(11) > 0.04 && (DENS >= 1 || hash1(tag + salt + l * 17 + a * 40, k) < DENS)) it.draw(a + it.w / 2, y);
           a += it.w; k++;
         }
       });
@@ -610,7 +682,7 @@ function densify(P, trade, g) {
   if (trade === 'kirana2') fill(back, x0 + 0.18, x1 - 0.18, yFloor + 0.3, levels, sh, lines, 1);
   else fill(back, x0 + 0.18, x1 - 0.18, yFloor + 0.3, levels, sh, [[-0.14, false], [0.17, true]], 1); // existing front row stays; back row + front lip added
   // hanging strips (sachets, bindis, threads) under every plank above the first, front edge
-  if (['kirana2', 'dhaba2', 'mobile', 'cyber', 'cloth', 'tailor'].includes(trade)) for (let l = 1; l <= levels; l++) for (let a = x0 + 0.3; a < x1 - 0.3; a += 0.26) {
+  if (['kirana2', 'dhaba2', 'mobile', 'cyber', 'cloth', 'tailor'].includes(trade)) for (let l = 1; l <= levels; l++) for (let a = x0 + 0.3; a < x1 - 0.3; a += 0.26 / Math.max(0.22, DENS)) {
     const rr = rnd(tag + l * 5, a * 13);
     P.box('concrete', a, yFloor + 0.3 + l * sh - 0.11 * (0.7 + rr * 0.6), zs + 0.2, 0.05, 0.2 * (0.7 + rr * 0.6), 0.012, { color: tint(PK[Math.floor(rr * 8.9)], 0.9 + rr * 0.2), skip: ['ny', 'nz'] });
   }
@@ -629,16 +701,107 @@ function densify(P, trade, g) {
     const r = (i) => rnd(tag + 77, k * 9 + i);
     const it = itemFor(trade, k, r, { bx: (aa, yy, dz, ...rest) => cl.bx(aa, yy, dz + 0.17, ...rest), cy: (aa, yy, dz, ...rest) => cl.cy(aa, yy, dz + 0.17, ...rest) }, 0.2, k % 3 === 0);
     if (a + it.w > a1) break;
-    it.draw(a + it.w / 2, cy); a += it.w;
+    if (DENS >= 1 || hash1(tag + k * 7, a * 31) < Math.max(0.5, DENS)) it.draw(a + it.w / 2, cy); a += it.w;
   }
 }
 const DENSE_LINES = { kirana2: [[-0.13, false], [0.0, false], [0.15, true]] };
 
-/** Draws the stock. Returns true when the trade is handled (the caller then skips its generic shelves). */
+// ---------------------------------------------------------------------------------------- front threshold display (2 Dec)
+// The street sees the opening, not the back wall 4 m behind it. So the main display stands on the otla at the threshold: a low crate bank with the
+// trade's goods in two lines, a tall rack at each end of a wide shop, and a rail of hanging strings under the chajja / slab. Frame: g.pf = how far the
+// otla platform runs in front of the wall's back face (z from zFront), g.hangY = underside of whatever overhangs it.
+const HANG = { cloth: 'cloth', tailor: 'cloth', utensil: 'pots', plastic: 'pots', toy: 'balloons', gift: 'balloons', footwear: 'bags', bag: 'bags', electrical: 'bulbs', cycle: 'tyres', tractor: 'tyres', smith: 'tools', carpenter: 'tools', hardware: 'tools', bangle: 'bangles' };
+const frontFrame = (g) => {
+  const fd = Math.min(0.5, (g.pf ?? 0.6) - 0.35), w = g.x1 - g.x0, cx = (g.x0 + g.x1) / 2;
+  return { fd, w, cx, zc: g.zFront + 0.33 + Math.max(fd, 0) / 2, hy: g.hangY ?? g.yCeil - 0.55, zh: g.zFront + 0.33 + Math.max(fd, 0.2) * 0.85 };
+};
+function frontDisplay(P, trade, g) {
+  const { x0, x1, yFloor, seed } = g, { fd, w, cx, zc, hy, zh } = frontFrame(g);
+  const tag = trade.length * 7 + seed + 313, dn = Math.max(0.6, DENS), style = HANG[trade] || 'strips';
+  const r = (i, k) => hash1(tag + i * 17, k);
+  // hanging strings: a rail, then a style per trade
+  Iron(P, cx, hy, zh, w - 0.4, 0.015, 0.015, 0x6a6a6c);
+  const step = ({ cloth: 0.46, pots: 0.4, tyres: 0.75, bags: 0.5, tools: 0.26 }[style] || 0.3) / Math.max(0.4, DENS);
+  for (let a = x0 + 0.3, k = 0; a < x1 - 0.25; a += step, k++) {
+    const rr = r(k, 3), col = PK[Math.floor(rr * 8.9)];
+    switch (style) {
+      case 'cloth': B(P, a, hy - 0.45, zh, 0.32, 0.8 - rr * 0.15, 0.02, col, { skip: ['ny', 'nz'] }); break;
+      case 'pots': V(P, a, hy - 0.34, zh, 0.085, 0.11, 0.17, k % 2 ? BRASS : STEEL, 6); V(P, a, hy - 0.15, zh, 0.09, 0.09, 0.1, k % 3 ? STEEL : COPPER, 6); break;
+      case 'balloons': V(P, a, hy - 0.3 - rr * 0.1, zh, 0.07, 0.1, 0.17, col, 6); V(P, a + 0.1, hy - 0.5 - rr * 0.1, zh, 0.07, 0.1, 0.17, PK[(Math.floor(rr * 8.9) + 3) % 9], 6); break;
+      case 'bags': B(P, a, hy - 0.3, zh, 0.28, 0.34, 0.1, col, { skip: ['ny', 'nz'] }); break;
+      case 'bulbs': V(P, a, hy - 0.3 - rr * 0.1, zh, 0.05, 0.09, 0.12, 0xf4ecd0, 6); break;
+      case 'tyres': Z(P, a, hy - 0.32, zh, 0.27, 0.07, 0x2c2a28, 8); break;
+      case 'tools': Iron(P, a, hy - 0.2, zh, 0.035, 0.4, 0.02, k % 2 ? 0x9a9a9c : 0x5a5a5c); break;
+      case 'bangles': for (let q = 0; q < 3; q++) X(P, a, hy - 0.08 - q * 0.1, zh, 0.05, 0.05, PK[(Math.floor(rr * 8.9) + q * 2) % 9], 6); break;
+      default: for (let q = 0; q < 3; q++) B(P, a, hy - 0.1 - q * 0.16, zh, 0.07, 0.15, 0.015, PK[(Math.floor(rr * 8.9) + q * 2) % 9], { skip: ['ny', 'nz'] }); // sachet strip
+    }
+  }
+  if (fd < 0.22) return; // a platform too shallow for a table: strings only
+  // crate bank across the middle of the opening, goods in two lines on its top
+  const tw = Math.min(w * 0.62, 3.2), ty = yFloor + 0.62, tx0 = cx - tw / 2, tx1 = cx + tw / 2;
+  W_(P, cx, yFloor + 0.3, zc, tw, 0.6, fd * 0.96, 0x7a5a3a, { skip: ['ny'] });
+  W_(P, cx, ty - 0.01, zc, tw + 0.04, 0.03, fd, WOOD, { skip: ['ny'] });
+  const row2 = (xa, xb, yb, z, hmax, salt, lines) => {
+    const u = { bx: (a, y, dz, bw, bh, bd, col, ry = 0) => B(P, a, y + bh / 2, z + dz, bw, bh, bd, col, { ry }), cy: (a, y, dz, r0, r1, h, col, sg = 7) => V(P, a, y, z + dz, r0, r1, h, col, sg) };
+    lines.forEach(([dz, front], li) => {
+      let a = xa, k = 0;
+      while (k < 60) {
+        const rr = (i) => hash1(tag + salt + li * 131, k * 9 + i);
+        const it = itemFor(trade, k, rr, { bx: (aa, yy, d2, ...rest) => u.bx(aa, yy, dz + d2, ...rest), cy: (aa, yy, d2, ...rest) => u.cy(aa, yy, dz + d2, ...rest) }, hmax, front);
+        if (a + it.w > xb) break;
+        if (rr(11) > 0.03 && (dn >= 1 || hash1(tag + a * 40, k) < dn)) it.draw(a + it.w / 2, yb);
+        a += it.w; k++;
+      }
+    });
+  };
+  row2(tx0 + 0.06, tx1 - 0.06, ty + 0.005, zc, 0.3, 5, [[-fd * 0.2, false], [fd * 0.24, true]]);
+  if (w < 3.6) return;
+  for (const sd of [-1, 1]) { // a tall rack at each end
+    const rx = sd < 0 ? x0 + 0.42 : x1 - 0.42, rw = 0.56, lv = 3, rsh = 0.45, ry0 = yFloor + 0.12;
+    for (const px of [rx - rw / 2, rx + rw / 2]) W_(P, px, ry0 + (lv * rsh) / 2, zc, 0.04, lv * rsh, fd * 0.9, 0x6a4e34, { skip: ['ny'] });
+    for (let l = 0; l <= lv; l++) W_(P, rx, ry0 + l * rsh, zc, rw, 0.03, fd * 0.9, WOOD, { skip: ['ny'] });
+    for (let l = 0; l < lv; l++) row2(rx - rw / 2 + 0.05, rx + rw / 2 - 0.05, ry0 + l * rsh + 0.015, zc, rsh - 0.06, 20 + l + (sd > 0 ? 7 : 0), [[0, false]]);
+  }
+}
+/** Mid-distance threshold: a crate bank, three coloured heaps on it and six hanging blocks (about 120 triangles). */
+function frontLite(P, trade, g) {
+  const { x0, x1, yFloor, seed } = g, { fd, w, cx, zc, hy, zh } = frontFrame(g);
+  const tag = trade.length * 7 + seed + 313;
+  for (let a = x0 + 0.5, k = 0; a < x1 - 0.4 && k < 6; a += (w - 0.9) / 5, k++) B(P, a, hy - 0.2, zh, 0.24, 0.4, 0.04, PK[Math.floor(hash1(tag, k) * 8.9)], { skip: ['ny', 'nz'] });
+  if (fd < 0.22) return;
+  const tw = Math.min(w * 0.62, 3.2);
+  W_(P, cx, yFloor + 0.31, zc, tw, 0.62, fd * 0.96, 0x7a5a3a, { skip: ['ny'] });
+  for (let k = 0; k < 3; k++) B(P, cx - tw / 2 + (tw / 3) * (k + 0.5), yFloor + 0.62 + 0.1, zc, tw / 3 - 0.08, 0.2, fd * 0.7, PK[Math.floor(hash1(tag, k + 20) * 8.9)]);
+}
+
+const triCount = (P) => { let n = 0; for (const b of P.m.values()) n += b.idx.length / 3; return n; };
+const snapOf = (P) => { const o = new Map(); for (const [m, b] of P.m) o.set(m, [b.pos.length, b.nor.length, b.uv.length, b.col.length, b.idx.length]); return o; };
+const rollback = (P, snap) => { for (const [m, b] of [...P.m]) { const s = snap.get(m); if (!s) { P.m.delete(m); continue; } b.pos.length = s[0]; b.nor.length = s[1]; b.uv.length = s[2]; b.col.length = s[3]; b.idx.length = s[4]; } };
+
+/**
+ * Draws the stock. Returns true when the trade is handled (the caller then skips its generic shelves). 2 Dec: every shop's stock is held to
+ * TRI_BUDGET triangles: the full pass is tried first and, when it is over, rolled back and redrawn with a lower DENS (the threshold display, the
+ * packed backing band and the counter always stay; only loose shelf items thin out).
+ */
 export function stockInterior(P, trade, g) {
   if (!STOCKED.has(trade)) return false;
-  const done = stockBase(P, trade, g);
-  if (done && DENSE.has(trade)) densify(P, trade, g);
+  CUR = trade.length * 7 + g.seed * 13 + Math.round(g.x1 * 10);
+  const snap = snapOf(P), t0 = triCount(P);
+  let done = false;
+  const attempt = (d) => { DENS = d; done = stockBase(P, trade, g); if (done && DENSE.has(trade)) densify(P, trade, g); if (done) frontDisplay(P, trade, g); return triCount(P) - t0; };
+  // at most four draws: full; if over budget, the floor (DENS 0.03) to learn the fixed part; then an interpolated DENS; one safety step down
+  let n = attempt(1);
+  if (n > TRI_BUDGET) {
+    rollback(P, snap);
+    const full = n, lo = attempt(0.03);
+    if (lo < TRI_BUDGET) {
+      rollback(P, snap);
+      const d = Math.max(0.03, 0.03 + ((TRI_BUDGET - lo) / Math.max(1, full - lo)) * 0.97 * 0.92);
+      n = attempt(d);
+      if (n > TRI_BUDGET) { rollback(P, snap); attempt(Math.max(0.03, d * 0.6)); }
+    }
+  }
+  DENS = 1;
   return done;
 }
 
@@ -652,6 +815,20 @@ export function stockStall(P, kind, x0, x1, z, y, seed) {
     case 'toy': row(xa, xb, (k) => ({ w: 0.22, draw: (xc) => { ball(P, xc, y + 0.28, z, 0.1, pal(k), 7); Iron(P, xc, y + 0.12, z, 0.004, 0.2, 0.004, 0xcccccc); B(P, xc, y + 0.04, z + 0.05, 0.18, 0.08, 0.12, pal(k + 4)); } })); return true;
     case 'food': row(xa, xb, (k) => ({ w: 0.24, draw: (xc) => { V(P, xc, y, z, 0.1, 0.11, 0.06, k % 2 ? STEEL : 0x2a2826, 9); ball(P, xc, y + 0.1, z, 0.05, pal(k, [0xc87a3a, 0xe8c63a, 0xa8522a]), 6); } })); return true;
     case 'mobile': row(xa, xb, (k) => ({ w: 0.12, draw: (xc) => B(P, xc, y + 0.1, z, 0.09, 0.17, 0.05, pal(k, [0x2a2a38, 0xe8e4d8, 0xc8402f])) })); return true;
+    case 'veg': row(xa, xb, (k) => ({ w: 0.22, draw: (xc) => { const cs = [0xc8402f, 0xb4607c, 0xb79463, 0x5a9a3a, 0xe88a1a]; V(P, xc, y, z - 0.1, 0.1, 0.04, 0.1, pal(k, cs), 6); V(P, xc, y, z + 0.1, 0.1, 0.04, 0.1, pal(k + 3, cs), 6); V(P, xc, y + 0.1, z - 0.1, 0.05, 0.02, 0.05, pal(k + 5, cs), 5); } })); return true; // heaps of tomato, onion, potato, greens
+    case 'cane': { // press machine, a bundle of cane, a tray of glasses
+      Iron(P, xa + 0.3, y + 0.3, z, 0.5, 0.6, 0.4, 0x8a8e90); V(P, xa + 0.3, y + 0.6, z, 0.17, 0.17, 0.05, STEEL, 8); Iron(P, xa + 0.3, y + 0.4, z + 0.28, 0.1, 0.04, 0.2, 0x5a5a5c);
+      for (let q = 0; q < 6; q++) X(P, xb - 0.5 + (q % 3) * 0.06, y + 0.05 + Math.floor(q / 3) * 0.1, z - 0.1, 0.045, 0.85, 0x6a9a3a, 6);
+      row(xa + 0.9, xb - 1.2, (k) => ({ w: 0.1, draw: (xc) => V(P, xc, y, z + 0.1, 0.035, 0.045, 0.1, 0xe8e4d8, 6) })); return true;
+    }
+    case 'news': row(xa, xb, (k) => ({ w: 0.3, draw: (xc) => { const n = 2 + (k % 3); for (let q = 0; q < n; q++) B(P, xc + (q - 1) * 0.015, y + 0.012 + q * 0.026, z - 0.06, 0.26, 0.024, 0.36, q % 2 ? 0xe8e4d8 : pal(k + q, [0xd8d0b8, 0xc8d8e0, 0xe8d8c8]), { ry: (q - 1) * 0.12 }); for (let q = 0; q < 4; q++) B(P, xc - 0.1 + q * 0.07, y + 0.13, z + 0.14, 0.05, 0.24, 0.012, pal(k * 4 + q), { skip: ['ny', 'nz'] }); } })); return true; // newspaper stacks and standing magazines
+    case 'gola': { B(P, xa + 0.3, y + 0.14, z, 0.5, 0.28, 0.4, 0xdce8f0); for (let q = 0; q < 7; q++) V(P, xa + 0.75 + q * 0.12, y, z + 0.1, 0.035, 0.04, 0.2, pal(q, [0xc8402f, 0xe0a82a, 0x3a9a58, 0x7a4aa8, 0xe07a2a, 0x2f6fb0, 0xd86aa0]), 6); return true; } // ice block and syrup bottles
+    case 'kulfi': row(xa, xb, (k) => ({ w: 0.26, draw: (xc) => { ball(P, xc, y + 0.12, z - 0.05, 0.12, 0x9a5a3a, 6); V(P, xc, y + 0.2, z - 0.05, 0.08, 0.1, 0.04, 0xc8402f, 6); V(P, xc, y, z + 0.14, 0.04, 0.0, 0.14, pal(k, [0xe8d8b0, 0xe8e0d0]), 5); } })); return true; // matkas with red cloth lids, kulfi cones
+    case 'corn': { for (let q = 0; q < 12; q++) X(P, xa + 0.2 + (q % 6) * 0.11, y + 0.06 + Math.floor(q / 6) * 0.1, z - 0.1, 0.045, 0.3, q % 3 ? 0xe8c63a : 0xd8d84a, 6); V(P, xb - 0.35, y, z + 0.05, 0.22, 0.2, 0.18, 0x2a2826, 8); return true; } // cobs and a coal brazier
+    case 'chai': { V(P, xa + 0.3, y, z - 0.05, 0.17, 0.2, 0.2, STEEL, 8); V(P, xa + 0.3, y + 0.2, z - 0.05, 0.12, 0.1, 0.1, STEEL, 8); V(P, xa + 0.75, y, z - 0.05, 0.1, 0.13, 0.2, BRASS, 7); row(xa + 1.0, xb, (k) => ({ w: 0.09, draw: (xc) => { V(P, xc, y, z + 0.12, 0.035, 0.04, 0.09, k % 2 ? STEEL : 0xe8e4d8, 6); if (k % 3 === 0) V(P, xc, y, z - 0.1, 0.08, 0.08, 0.2, pal(k, MUTED), 6); } })); return true; } // kettle, pot, tea glasses and biscuit jars
+    case 'nuts': row(xa, xb, (k) => ({ w: 0.2, draw: (xc) => { V(P, xc, y, z - 0.05, 0.08, 0.1, 0.07, 0xb8a078, 6); V(P, xc, y + 0.07, z - 0.05, 0.1, 0.07, 0.05, pal(k, [0xc88a52, 0xe0c890, 0xb8654a]), 6); V(P, xc, y, z + 0.13, 0.05, 0.0, 0.13, 0xe0d4b8, 5); } })); return true; // heaps in trays and paper cones
+    case 'sweet': row(xa, xb, (k) => ({ w: 0.3, draw: (xc) => { B(P, xc, y + 0.02, z, 0.27, 0.035, 0.22, 0xd8d8d4); for (let q = 0; q < 3; q++) B(P, xc - 0.08 + q * 0.08, y + 0.06, z, 0.06, 0.05, 0.1, pal(k + q, [0xe8e0d0, 0xe8c8d8, 0xd8a85a, 0xe8c63a])); } })); return true;
+    case 'milk': row(xa, xb, (k) => ({ w: 0.3, draw: (xc) => { V(P, xc, y, z, 0.11, 0.13, 0.4, STEEL, 8); V(P, xc, y + 0.4, z, 0.08, 0.06, 0.06, STEEL, 8); } })); return true;
     case 'drink': row(xa, xb, (k) => ({ w: 0.2, draw: (xc) => { V(P, xc, y, z, 0.07, 0.08, 0.18, k % 2 ? STEEL : 0xe8e4d8, 9); } })); return true;
     default: return false;
   }
@@ -661,10 +838,26 @@ export function stockStall(P, kind, x0, x1, z, y, seed) {
 export function stallGoodsOf(name) {
   const n = name.toLowerCase();
   if (/fruit/.test(n)) return 'fruit';
+  if (/vegetable|sabzi/.test(n)) return 'veg';
+  if (/sugarcane/.test(n)) return 'cane';
+  if (/newspaper/.test(n)) return 'news';
+  if (/gola/.test(n)) return 'gola';
+  if (/kulfi/.test(n)) return 'kulfi';
+  if (/corn|bhutta/.test(n)) return 'corn';
+  if (/chai/.test(n)) return 'chai';
+  if (/moongphali|chana|namkeen/.test(n)) return 'nuts';
+  if (/rewari|gajak/.test(n)) return 'sweet';
+  if (/milk/.test(n)) return 'milk';
   if (/bangle/.test(n)) return 'bangle';
   if (/toy|balloon/.test(n)) return 'toy';
   if (/mobile/.test(n)) return 'mobile';
-  if (/lassi|juice|gola|kulfi/.test(n)) return 'drink';
-  if (/golgappa|samosa|chai|tikki|bhutta|corn|chana|moongphali|namkeen|rewari|dosa|momos/.test(n)) return 'food';
+  if (/lassi|juice/.test(n)) return 'drink';
+  if (/golgappa|samosa|snack|tikki|dosa|momos|pakora/.test(n)) return 'food';
   return null;
+}
+
+/** Strips of snack packs and sachets hanging from a canopy front (cart / stall), so a small stall reads busy from the street. y = top of the strip. */
+export function hangStrips(P, x0, x1, y, z, seed) {
+  Iron(P, (x0 + x1) / 2, y + 0.02, z, x1 - x0, 0.012, 0.012, 0x6a6a6c);
+  for (let a = x0 + 0.12, k = 0; a < x1 - 0.1; a += 0.2, k++) for (let q = 0; q < 3; q++) B(P, a, y - 0.09 - q * 0.17, z, 0.07, 0.15, 0.014, PK[Math.floor(hash1(seed * 3 + k, q) * 8.9)], { skip: ['ny', 'nz'] });
 }
