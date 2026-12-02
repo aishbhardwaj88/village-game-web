@@ -469,49 +469,44 @@ export function templeTank(P, { outer = 12, inner = 8 } = {}) {
 // ------------------------------------------------------------------------------------------------------ welcome gate
 /** two plastered pillars on plinths with stepped caps, an RCC beam across (the painted board faces are the signs
  *  layer). Local frame: the span runs along z from -span/2 to +span/2, the board faces +-x. */
-export const GATE_WALL_LEN = 5.5;
 export function gate(P, { span = 10.8, beamY0 = 5, beamY1 = 6.5, pillarH = 6 } = {}) {
+  // 2 Dec (her order): the pillars are exposed old brick, bonded courses, broken in several places, no wall, no beds
+  const BRICKS = [0xc27a56, 0xb06a48, 0xc98a62, 0xa65e40, 0xbb7450, 0x9a5a3e];
+  const COURSE = 0.25, W = 1.2, HALF = W / 2;
   for (const s of [-1, 1]) {
-    const z = s * span / 2;
-    P.box('brick', 0, 0.2, z, 1.5, 0.4, 1.5, { color: BRICK });
-    P.box('plaster', 0, 0.4 + (pillarH - 0.4) / 2, z, 1.2, pillarH - 0.4, 1.2, { color: 0xeadcc0 });
-    P.box('plaster', 0, 1.0, z, 1.24, 0.08, 1.24, { color: 0xc88a58 });                   // painted band
-    P.box('concrete', 0, pillarH + 0.08, z, 1.45, 0.16, 1.45, { color: CEMENT });
-    P.box('plaster', 0, pillarH + 0.35, z, 1.0, 0.38, 1.0, { color: 0xe4d4b4 });
-    P.box('concrete', 0, pillarH + 0.6, z, 0.7, 0.12, 0.7, { color: CEMENT });
-    P.box('plaster', 0, pillarH + 0.78, z, 0.36, 0.24, 0.36, { color: 0xe4d4b4 });
-  }
-  // 2 Dec (her order): a low brick wall runs out from each pillar, with flower beds against the pillar bases
-  for (const s of [-1, 1]) {
-    const z0 = s * (span / 2 + 0.75), len = GATE_WALL_LEN;
-    const zc = z0 + s * len / 2;
-    P.box('brick', 0, 0.1, zc, 0.5, 0.2, len, { color: BRICK });                          // plinth course
-    P.box('brick', 0, 0.2 + 0.45, zc, 0.3, 0.9, len, { color: BRICK });                // the wall, 1.1 m with the plinth
-    P.box('concrete', 0, 1.14, zc, 0.42, 0.08, len, { color: CEMENT });                   // coping
-    for (let k = 1; k <= 2; k++) {                                                        // pilasters, a brick thicker
-      const pz = z0 + s * (k * len / 2.5);
-      P.box('brick', 0, 0.7, pz, 0.46, 1.4, 0.46, { color: BRICK });
-      P.box('concrete', 0, 1.44, pz, 0.58, 0.08, 0.58, { color: CEMENT });
+    const z = s * span / 2, sd = s * 7 + 3;
+    P.box('brick', 0, 0.2, z, 1.5, 0.4, 1.5, { color: 0xa89a88 });                         // old stone plinth
+    const n = Math.round((pillarH - 0.4) / COURSE);
+    for (let c = 0; c < n; c++) {
+      const y0 = 0.4 + c * COURSE, y = y0 + COURSE / 2, odd = c % 2;
+      const tone = BRICKS[Math.floor(h01(c, sd) * BRICKS.length)];
+      // core, a little under size so broken faces show a darker inner brick
+      P.box('brick', 0, y, z, W - 0.24, COURSE - 0.01, W - 0.24, { color: 0x8a5238 });
+      // four face slabs per course, bonded (alternate courses shift), each can be missing or chipped
+      for (let f = 0; f < 4; f++) {
+        const r = h01(c * 4 + f, sd + 1);
+        const hi = y0 > 3.4 ? 0.1 : 0;                                                       // upper courses lose more
+        if (r < 0.07 + hi) continue;                                                          // a broken-out patch
+        const lx = f < 2 ? (f ? 1 : -1) * (HALF - 0.06) : 0, lz = f >= 2 ? (f === 3 ? 1 : -1) * (HALF - 0.06) : 0;
+        const len = (f < 2 ? W : W - 0.12) * (r < 0.2 ? 0.55 + r : 1) , off = (h01(c, f + sd) - 0.5) * 0.18 * odd;
+        const hh = COURSE * (r < 0.15 ? 0.6 : 0.98);
+        P.box('brick', lx + (f >= 2 ? off : 0), y0 + hh / 2, z + lz + (f < 2 ? off : 0), f < 2 ? 0.12 : len, hh, f < 2 ? len : 0.12, { color: tone });
+      }
     }
-    P.box('brick', 0, 0.7, z0 + s * len, 0.46, 1.4, 0.46, { color: BRICK });              // end pilaster
-    P.box('concrete', 0, 1.44, z0 + s * len, 0.58, 0.08, 0.58, { color: CEMENT });
-  }
-  // flower beds at each pillar base, either side of the wall (brick kerb, soil, marigold / gulab / jasmine / tulsi-green leaves)
-  const HEADS = [0xf0a020, 0xe88a10, 0xf4d03a, 0xd8508a, 0xf2eee4, 0xe0602a];
-  let fi = 0;
-  for (const s of [-1, 1]) for (const f of [-1, 1]) {
-    const bx = f * 0.8, bz = s * (span / 2 + 0.85 + 1.1), bw = 0.8, bl = 2.1; // flank the wall right at the pillar base (clear of the highway side)
-    for (const e of [-1, 1]) P.box('brick', bx + e * (bw / 2 - 0.05), 0.14, bz, 0.1, 0.28, bl, { color: BRICK });
-    for (const e of [-1, 1]) P.box('brick', bx, 0.14, bz + e * (bl / 2 - 0.05), bw, 0.28, 0.1, { color: BRICK });
-    P.box('terracotta', bx, 0.2, bz, bw - 0.2, 0.2, bl - 0.2, { color: 0x4a3524 });        // soil
-    for (let i = 0; i < 18; i++) {
-      const x = bx + (h01(fi, i) - 0.5) * (bw - 0.3), z = bz + (h01(fi, i + 40) - 0.5) * (bl - 0.3);
-      const h = 0.3 + h01(fi, i + 80) * 0.28, c = HEADS[Math.floor(h01(fi, i + 120) * HEADS.length)];
-      P.box('plaster', x, 0.3 + h / 2, z, 0.035, h, 0.035, { color: 0x4f7a34 });          // stem
-      P.box('plaster', x, 0.34 + h * 0.3, z, 0.2, 0.05, 0.12, { color: 0x3f6a2a, ry: h01(fi, i + 5) * 3 }); // leaf
-      P.cyl('plaster', x, 0.3 + h, z, 0.075, 0.075, 0.05, { seg: 7, color: c });          // flower head
+    // patches of old plaster still clinging, cracked off at the edges
+    for (let k = 0; k < 6; k++) {
+      const f = k % 4, py = 0.7 + h01(k, sd + 9) * (pillarH - 2.2), pw = 0.3 + h01(k, sd + 3) * 0.4, ph = 0.4 + h01(k, sd + 5) * 0.8;
+      const lx = f < 2 ? (f ? 1 : -1) * (HALF + 0.005) : (h01(k, sd + 7) - 0.5) * 0.4, lz = f >= 2 ? (f === 3 ? 1 : -1) * (HALF + 0.005) : (h01(k, sd + 7) - 0.5) * 0.4;
+      P.box('plaster', lx, py, z + lz, f < 2 ? 0.015 : pw, ph, f < 2 ? pw : 0.015, { color: 0xcfc2a6 });
     }
-    fi++;
+    // broken cap: stepped courses with a chunk gone, a loose brick on the plinth and rubble at the foot
+    P.box('concrete', 0, pillarH + 0.08, z, 1.45, 0.16, 1.45, { color: CEMENT_OLD });
+    P.box('brick', 0.12 * s, pillarH + 0.3, z, 0.95, 0.28, 0.95, { color: 0xb06a48 });
+    P.box('brick', -0.18, pillarH + 0.55, z + 0.1, 0.6, 0.22, 0.5, { color: 0xa65e40, ry: 0.35 });
+    for (let k = 0; k < 7; k++) {
+      const a = h01(k, sd + 21) * 6.28, d = 0.95 + h01(k, sd + 22) * 0.9;
+      P.box('brick', Math.cos(a) * d, 0.06 + (k % 2) * 0.04, z + Math.sin(a) * d, 0.22, 0.09 + (k % 3) * 0.03, 0.11, { color: BRICKS[k % BRICKS.length], ry: h01(k, sd) * 3 });
+    }
   }
   P.box('concrete', 0, (beamY0 + beamY1) / 2, 0, 0.6, beamY1 - beamY0, span - 1.0, { color: 0xd8d0c0 });
   P.box('concrete', 0, beamY1 + 0.05, 0, 0.8, 0.1, span - 0.8, { color: CEMENT_OLD });
