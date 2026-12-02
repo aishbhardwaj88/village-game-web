@@ -1,5 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec, run 183 (hourly build loop). Tier 0, no code change.
+Last updated: 2 Dec, run 184 (scheduled head-of-eng list). Tier 0, no code change.
+- 2 Dec run 184: list items all settled earlier (temple/sabzi AS_DRAWN, no hard-coded moved coords, pre-Play 10.7 MB and land slices her call). missions-check 399/0/3 after npm ci. gh denied, Actions unchecked.
 - 2 Dec run 183: no new her-answer, no outside commit since run 182. Repo
   fresh-cloned detached at b99bcbf == origin/main, re-pointed main -B, clean.
 Same 3 blockers, not retested this run (standing note below: don't re-file/
