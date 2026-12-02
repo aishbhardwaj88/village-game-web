@@ -1,4 +1,11 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 2 Dec (scheduled run 172): no code change, same 3 blockers (her taste verdict,
+  CC0/gh network, browser-check limit). No human commits or new NEEDS_YOU replies
+  since 27 Nov map-lock / 2 Dec temple-front decision. BACKLOG.md [ACTIVE] (9
+  items) re-scanned, each still maps to the same 3 blockers, nothing newly
+  unblocked. Not re-testing gh/CC0/browser (same day as run 162 retest, no new
+  elapsed gap per A6). Repo clean on origin/main, no detach. No agents. Not
+  re-sending meta-escalation (sent once run 140, per her "don't re-file" note).
 - 1 Dec (scheduled run 147): no code change, Tier 0 (docs only). Repo already in
   sync (7f66ffa), fresh node_modules installed. Re-read BACKLOG.md + NEEDS_YOU.md
   tail on demand only (no full audit, A6): every ACTIVE item still maps to the

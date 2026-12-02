@@ -1,6 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec (scheduled run 171). No game change, Tier 0 (docs only). npm ci works here; missions 399/0/3.
-Repo clean on origin/main, no detach this run. Did not re-test
+Last updated: 2 Dec (scheduled run 172). No game change, Tier 0 (docs only). Repo
+clean on origin/main, no detach this run. Did not re-test
 gh/CC0/browser (last retest run 162, same day, no new evidence per A6; not
 a real elapsed gap). No human commits or new NEEDS_YOU replies since the
 27 Nov map-lock answer / 2 Dec temple-front decision.
