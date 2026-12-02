@@ -186,6 +186,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     if (inV) {
       vbase = { x: CENTRE.x + ux * VEH_DEPTH, z: CENTRE.z + uz * VEH_DEPTH }; // row centre: VEH_DEPTH m toward the viewer; travel is across the viewing axis
       const T = { x: uz, z: -ux }; updateVehicles(vitems, dt, vbase, T, groundAt, true);
+      const sbk = scene.userData.sbk || (scene.userData.sbk = scene.getObjectByName('speed_breakers')); if (sbk) sbk.visible = false; // 2 Dec (e): the dark flat shapes on the road behind the bike were the village road's speed bumps (cyclist_events 'speed_breakers' mesh), not part of the bike
       for (const it of vitems) {
         const a = actors.find((q) => q.key === it.def.who); if (!a) continue;
         if (!it.lbl) { it.lbl = label(it.def.label); it.lbl.visible = false; scene.add(it.lbl); }
