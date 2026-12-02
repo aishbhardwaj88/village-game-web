@@ -1660,3 +1660,4 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   [ACTIVE] re-scanned, nothing newly unblocked. Not re-testing gh/CC0/
   browser (same day as run 162 retest, no new evidence per A6). Repo clean
   on origin/main. No agents.
+- 2 Dec (scheduled run 171): no code change, missions 399/0/3, npm ci ok, same blockers (browser, network, her OK). gh CLI denied in this run, Actions not checked. No agents.
