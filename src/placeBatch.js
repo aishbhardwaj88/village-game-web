@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { frameBudget } from './frameQueue.js';
 import { setBatchedRefresh } from './standOn.js';
+import { getPlantFocus } from './realPlants.js';
 
 /**
  * Village-wide BatchedMesh per shared place material (spike, 4 Nov). Every staged place model already has one mesh per material;
@@ -136,7 +137,9 @@ function batchOne(o, key, exactCast) {
     b.setVisibleAt(iid, false);
     o.layers.set(HIDDEN_LAYER);
     o.userData.placeBatched = true;
-    entries.add({ src: o, batch: b, gid, iid, ratio });
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    const bs = o.geometry.boundingSphere, wc = bs.center.clone().applyMatrix4(o.matrixWorld), wsx = Math.max(o.matrixWorld.getMaxScaleOnAxis(), 1e-3);
+    entries.add({ src: o, batch: b, gid, iid, ratio, cx: wc.x, cz: wc.z, r: bs.radius * wsx, low: null, far: false });
 }
 /** A batched source whose vertices were edited after batching (src/standOn.js settles static props onto the ground): re-upload its geometry. */
 setBatchedRefresh((o) => {
@@ -383,11 +386,17 @@ export function syncPlaceBatches() {
   syncPeople();
   syncLive();
   liveCount.clear();
+  [lodFx, lodFz] = getPlantFocus();
+  buildLods();
   for (const e of entries) {
     const vis = rooted(e.src);
     if (vis === null) { e.batch.deleteInstance(e.iid); entries.delete(e); continue; }
     e.batch.setVisibleAt(e.iid, vis);
     if (vis) liveCount.set(e.batch, (liveCount.get(e.batch) || 0) + 1);
+    if (vis && e.low >= 0 && e.low !== null) { // far detail level: beyond LOD_FAR m (edge of the model, 10 m hysteresis) the instance draws its simplified copy
+      const far = Math.hypot(lodFx - e.cx, lodFz - e.cz) - e.r > (e.far ? LOD_FAR - 10 : LOD_FAR);
+      if (far !== e.far) { e.batch.setGeometryIdAt(e.iid, far ? e.low : e.gid); e.far = far; }
+    }
   }
   // A batch with no visible instance (its places are zone-hidden or torn down) is not submitted at all: three still counts an empty
   // multi-draw as a call. No place is hidden by this, only batches that currently draw nothing.
@@ -403,4 +412,55 @@ export function placeBatchPending() {
   for (const e of peopleSrc) if (!e.iids && rooted(e.mesh) !== null) n++;
   for (const e of liveSrc) if (!e.iids && rooted(e.mesh) !== null) n++;
   return n;
+}
+
+
+// ------------------------------------------------------------------------------------------------ far detail level (2 Dec speed review)
+// Every big place model (school 137k triangles, gurukul 80k, compound 73k, bazaar row 67k ...) was drawn at full detail out to the 265 m show cap.
+// Each batched mesh now also gets a simplified copy (about 30% of the triangles, 0.2% shape error), made in
+// the background after the first frame, and an instance swaps to it once the whole model is more than LOD_FAR m away. Fog hides 60% of an object
+// at 120 m already. Models under LOD_MIN_TRIS keep one detail level. ?lod=0 turns it off.
+const LOD_FAR = 120, LOD_MIN_TRIS = 800, LOD_RATIO = 0.3, LOD_ON = typeof location === 'undefined' || new URLSearchParams(location.search).get('lod') !== '0';
+let lodFx = 1e9, lodFz = 1e9, simplifier = null, simLoading = false, lodCursor = 0;
+const lodState = new Map(); // batch -> Map(gid -> low gid, or -1 when this mesh keeps one level)
+function buildLods() {
+  if (!LOD_ON || typeof window === 'undefined' || window.__firstFrameDrawn !== true) return;
+  if (!simplifier) {
+    if (!simLoading) { simLoading = true; import('meshoptimizer/simplifier').then(async (m) => { await m.MeshoptSimplifier.ready; if (m.MeshoptSimplifier.supported) simplifier = m.MeshoptSimplifier; }).catch((e) => console.warn('far detail level: simplifier unavailable', e)); }
+    return;
+  }
+  const t0 = performance.now(), list = [...entries];
+  for (let n = 0; n < list.length && performance.now() - t0 < 2; n++) {
+    const e = list[(lodCursor + n) % list.length];
+    if (e.low !== null) continue;
+    let m = lodState.get(e.batch); if (!m) lodState.set(e.batch, m = new Map());
+    if (m.has(e.gid)) { e.low = m.get(e.gid); continue; }
+    m.set(e.gid, e.low = makeLow(e));
+    lodCursor = (lodCursor + n + 1) % list.length;
+    if (e.low >= 0) break; // one real simplification per frame
+  }
+}
+function makeLow(e) {
+  try {
+    const g = e.src.geometry, tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
+    if (tris < LOD_MIN_TRIS) return -1;
+    const geo = flat(g, e.ratio), pos = geo.attributes.position.array, uv = geo.attributes.uv.array, idx = geo.index.array;
+    const target = Math.max(36, Math.floor(idx.length * LOD_RATIO / 3) * 3);
+    // Permissive lets edges collapse across the model's hard-edge / UV seams (plain mode stalls at 95% on these flat-shaded meshes); error 0.002 of the mesh extent is ~6 cm on a 30 m building
+    const [out] = simplifier.simplify(idx, pos, 3, target, 0.002, ['Permissive']);
+    if (!out.length || out.length > idx.length * 0.75) return -1; // not worth a second copy
+    const remap = new Int32Array(geo.attributes.position.count).fill(-1), used = [];
+    const ni = new Uint32Array(out.length);
+    for (let i = 0; i < out.length; i++) { const v = out[i]; if (remap[v] < 0) { remap[v] = used.length; used.push(v); } ni[i] = remap[v]; }
+    const low = new THREE.BufferGeometry();
+    for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) {
+      const src = geo.attributes[name].array, dst = new Float32Array(used.length * size);
+      for (let i = 0; i < used.length; i++) for (let k = 0; k < size; k++) dst[i * size + k] = src[used[i] * size + k];
+      low.setAttribute(name, new THREE.BufferAttribute(dst, size));
+    }
+    low.setIndex(new THREE.BufferAttribute(ni, 1));
+    const b = e.batch, nv = used.length;
+    if (b.unusedVertexCount < nv || b.unusedIndexCount < ni.length) b.setGeometrySize(Math.max(b._maxVertexCount * 2, b._nextVertexStart + nv), Math.max(b._maxIndexCount * 2, b._nextIndexStart + ni.length));
+    return b.addGeometry(low);
+  } catch (err) { console.warn('far detail level failed for one mesh', err); return -1; }
 }
