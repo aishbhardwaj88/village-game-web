@@ -38,8 +38,8 @@ export const RIDER_VARIANTS = [
 ];
 
 // ---- shader patch ----------------------------------------------------------------------------------------------------------------------
-const VERT_DECL = 'attribute vec3 aTint;\nvarying vec3 vTint;';
-const FRAG_DECL = `varying vec3 vTint;
+const VERT_DECL = 'attribute vec3 aTint;\nattribute vec4 aReg;\nvarying vec3 vTint;\nvarying vec4 vReg;';
+const FRAG_DECL = `varying vec3 vTint; varying vec4 vReg;
 uniform vec4 uTop; uniform vec4 uBot; uniform vec2 uHair; uniform float uRef; uniform float uHem; uniform float uBaseId; uniform vec2 uSat; uniform vec2 uBody;`;
 const FRAG_TINT = `
 {
@@ -52,13 +52,22 @@ const FRAG_TINT = `
   float body = 1.0 - smoothstep(uBody.x, uBody.y, y);               // everything above the collar (face, ears, neck, hair) is never cloth
   vec3 outc = c0;
   float light = (1.0 - smoothstep(uSat.x, uSat.y, sat)) * smoothstep(0.50, 0.64, lum) * body * smoothstep(0.03, 0.07, y);
+  // 2 Dec (c): Tripo's cloth texels are patchy (different brightness, some skin-hued). (1) region: inside the shirt / kurta body (rest-pose position +
+  // torso weight, smooth per fragment so the sleeve hem is a clean line) every texel is cloth, whatever the colour test says; (2) the tinted cloth's
+  // luminance is pulled 75% to the reference and clamped to a narrow band, so it reads as one even cloth (folds come from lighting, not paint)
+  float ax = abs(vReg.x), tw = smoothstep(0.45, 0.60, vReg.w);
+  float neck = vTint.y * (1.0 - smoothstep(0.065, 0.085, ax)) * smoothstep(0.70, 0.72, y);   // open collar / V-neck at the front centre stays skin
+  float even = clamp(mix(lum, uRef, 0.75) / uRef, 0.86, 1.06);
   if (uBaseId < 0.5) {                                         // driver: kurta above the hem line, pyjama below it
     float lowR = 1.0 - smoothstep(uHem - 0.02, uHem + 0.02, y);
     vec4 tk = mix(uTop, uBot, lowR);
-    outc = mix(outc, tk.rgb * clamp(lum / uRef, 0.35, 1.35), light * tk.a);
+    float reg = tw * smoothstep(uHem + 0.03, uHem + 0.06, y) * (1.0 - smoothstep(0.78, 0.80, y)) * (1.0 - neck) * body;
+    outc = mix(outc, tk.rgb * even, max(light, reg) * tk.a);
   } else {                                                     // rider: light cloth = shirt, blue cloth = trousers
-    outc = mix(outc, uTop.rgb * clamp(lum / uRef, 0.35, 1.35), light * uTop.a);
-    float blue = smoothstep(0.07, 0.17, s.b - s.r) * (1.0 - smoothstep(0.55, 0.72, lum)) * smoothstep(0.03, 0.06, y) * body;
+    float sleeve = smoothstep(0.650, 0.660, y) * smoothstep(0.05, 0.07, ax);
+    float reg = max(tw * smoothstep(0.50, 0.54, y), sleeve) * (1.0 - neck) * body;
+    outc = mix(outc, uTop.rgb * even, max(light, reg) * uTop.a);
+    float blue = smoothstep(0.07, 0.17, s.b - s.r) * (1.0 - smoothstep(0.55, 0.72, lum)) * smoothstep(0.03, 0.06, y) * body * (1.0 - reg * uTop.a);
     outc = mix(outc, uBot.rgb * clamp(lum / 0.26, 0.35, 1.5), blue * uBot.a);
   }
   // hair: dark low-saturation texels inside the head zone; the front of the face below the hairline (eyes, brows, lashes) is excluded
@@ -100,6 +109,11 @@ function measure(root, base) {
     for (let i = 0; i < n; i++) { const px = Math.abs(pts[i * 3]), pm = 1 - Math.min(1, Math.max(0, (px - 0.10) / 0.025)); if (pm > tint[i * 3 + 2]) tint[i * 3 + 2] = pm; } // plus: anything within the torso's width (|x| < 0.10..0.125)
   }
   mesh.geometry.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
+  { // 2 Dec (c): rest-pose position (x, y 0..1, z) + raw torso weight, for the shader's shirt/kurta region test
+    const reg = new Float32Array(n * 4), sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isT = sk.map((b) => /(^|:)(Hips|Spine|Spine1|Spine2|LeftShoulder|RightShoulder)$/.test(b.name));
+    for (let i = 0; i < n; i++) { let t = 0; if (si && sw) for (let k = 0; k < 4; k++) if (isT[si.getComponent(i, k)]) t += sw.getComponent(i, k); reg[i * 4] = pts[i * 3]; reg[i * 4 + 1] = tint[i * 3]; reg[i * 4 + 2] = pts[i * 3 + 2]; reg[i * 4 + 3] = t; }
+    mesh.geometry.setAttribute('aReg', new THREE.BufferAttribute(reg, 4));
+  }
   const boneRest = {};
   for (const [name, b] of Object.entries(P.bones)) { b.updateWorldMatrix(true, false); boneRest[name] = new THREE.Matrix4().copy(inv).multiply(b.matrixWorld); }
   const r = { parts: P, pts, n, miny, inv, boneRest, H };
@@ -255,10 +269,10 @@ function patchMaterial(mat, base, spec) {
   mat.onBeforeCompile = (sh, rd) => {
     if (prev) prev(sh, rd);
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint; vReg = aReg;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_TINT);
   };
-  mat.customProgramCacheKey = () => prevKey() + 'cvar3';
+  mat.customProgramCacheKey = () => prevKey() + 'cvar4';
   mat.needsUpdate = true;
 }
 
