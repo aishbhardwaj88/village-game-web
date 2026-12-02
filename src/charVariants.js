@@ -14,18 +14,18 @@ import * as THREE from 'three';
 
 // ---- per base constants, measured on the raw files (model units: body height = 1.0, +z forward, +x = the character's left)
 const BASES = {
-  driver: { ref: 0.92, lipY: 0.876, hem: 0.31, head: { cx: 0.0, cz: 0.008, hw: 0.060, hz: 0.070, top: 1.002, base: 0.955 }, waistY: 0.56, waistRx: 0.118, waistRz: 0.098, shoulderX: 0.092 },
-  rider: { ref: 0.82, lipY: 0.880, hem: 0.0, head: { cx: 0.0, cz: -0.010, hw: 0.065, hz: 0.066, top: 1.0, base: 0.953 }, waistY: 0.52, waistRx: 0.112, waistRz: 0.090, shoulderX: 0.090 },
+  driver: { ref: 0.92, lipY: 0.889, hem: 0.31, head: { cx: 0.0, cz: 0.008, hw: 0.060, hz: 0.070, top: 1.002, base: 0.955 }, waistY: 0.56, waistRx: 0.118, waistRz: 0.098, shoulderX: 0.092 },
+  rider: { ref: 0.82, lipY: 0.892, hem: 0.0, head: { cx: 0.0, cz: -0.010, hw: 0.065, hz: 0.066, top: 1.0, base: 0.953 }, waistY: 0.52, waistRx: 0.112, waistRz: 0.090, shoulderX: 0.090 },
 };
 
 export const DRIVER_VARIANTS = [
   { id: 'auto1', label: 'AUTO DRIVER 1', kurta: '#a08a4c', pyjama: '#76683f', moustache: { color: '#17120e', size: 1.0 }, hair: { dark: 0.4 } },
   { id: 'auto2', label: 'AUTO DRIVER 2', kurta: '#8c9468', pyjama: '#6a6a4a', moustache: { color: '#241a14', size: 1.25 } },
-  { id: 'cart', label: 'CART DRIVER', turban: '#b3261e', waist: { color: '#e0a23c', check: false }, moustache: { color: '#1b140f', size: 1.15 } },
+  { id: 'cart', label: 'CART DRIVER', kurta: '#d8d2c2', pyjama: '#e6e0d0', moustache: { color: '#1b140f', size: 1.15 } },
   { id: 'blue', label: 'BLUE KURTA DRIVER', kurta: '#43669d', gamchha: { color: '#b4261f' } },
-  { id: 'tractor', label: 'TRACTOR DRIVER', kurta: '#7a3a36', turban: '#ece5d2', moustache: { color: '#4a443d', size: 1.1 }, hair: { grey: 0.55 } },
-  { id: 'tonga', label: 'TONGA DRIVER', kurta: '#8fae8c', turban: '#e08a1e', gamchha: { color: '#2f5f9e' }, moustache: { color: '#1b140f', size: 0.95 } },
-  { id: 'elder', label: 'ELDER CART DRIVER', turban: '#f1ede2', waist: { color: '#b8483a', check: true }, moustache: { color: '#bdb8ae', size: 1.1 }, hair: { grey: 0.9 } },
+  { id: 'tractor', label: 'TRACTOR DRIVER', kurta: '#7a3a36', moustache: { color: '#4a443d', size: 1.1 }, hair: { grey: 0.55 } },
+  { id: 'tonga', label: 'TONGA DRIVER', kurta: '#8fae8c', gamchha: { color: '#2f5f9e' }, moustache: { color: '#1b140f', size: 0.95 } },
+  { id: 'elder', label: 'ELDER CART DRIVER', kurta: '#c9c2b0', moustache: { color: '#bdb8ae', size: 1.1 }, hair: { grey: 0.9 } },
 ];
 export const RIDER_VARIANTS = [
   { id: 'bike1', label: 'BIKE RIDER 1' },
@@ -181,11 +181,11 @@ function moustache(r, base, spec) {
   // fill gaps, then follow the face: the surface only moves back toward the cheeks
   let last = zs.find((z) => z != null) ?? 0.06; for (let i = 0; i < N; i++) { if (zs[i] == null) zs[i] = last; last = zs[i]; }
   const smooth = zs.map((z, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - 2); j <= Math.min(N - 1, i + 2); j++) { s += zs[j]; c++; } return s / c; });
-  const verts = [], idx = [], uv = [], R = 6, off = 0.0025;
+  const verts = [], idx = [], uv = [], R = 6, off = 0.0004;
   for (let i = 0; i < N; i++) {
     const t = Math.abs(xs[i]) / half, sgn = Math.sign(xs[i]);
     const hgt = (0.0038 + 0.0026 * Math.cos(Math.min(1, t) * Math.PI * 0.5)) * size * (1 - 0.5 * t * t); // taller near the middle, tapering to the ends
-    const thick = (0.0042 + 0.0030 * (1 - t)) * size;
+    const thick = (0.0026 + 0.0018 * (1 - t)) * size;
     const cy = lipY + 0.0020 * (1 - t) - 0.0085 * Math.pow(Math.max(0, t - 0.5) / 0.5, 1.5) * size; // droops at the ends
     const cz = smooth[i] + off;
     for (let k = 0; k < R; k++) { // half-ellipse cross-section, bulging forward, flat toward the lip
