@@ -157,7 +157,7 @@ const SP = (kind, r, o = {}, extra = {}) => ({ kind, o: DES[kind] ? { d: DES[kin
 const V4 = (r) => Math.floor(r(4) * 4);
 const TOOLS = {
   hardware: ['nails', 'hammerL', 'spannerL', 'screwdriverL', 'sawL', 'wireCoil', 'bucket', 'nails'],
-  electrical: ['bulb', 'wireCoil', 'switchPlate', 'cableBundle', 'tubelightL', 'bulb', 'switchPlate', 'cableBundle'],
+  electrical: ['bulb', 'switchPlate', 'tubelightL', 'bulb', 'switchPlate', 'bulb', 'tubelightL', 'switchPlate'], // 2 Dec: cheap recognisable pieces only (coils and cable bundles cost 84 to 120 triangles and starved the shelf)
   cycle: ['bell', 'pumpL', 'tubeRing', 'spannerL', 'hammerL', 'bell', 'nails', 'screwdriverL'],
   tractor: ['spannerL', 'hammerL', 'wireCoil', 'bucket', 'nails', 'screwdriverL', 'spannerL', 'tubeRing'],
   smith: ['hammerL', 'spannerL', 'nails', 'screwdriverL', 'hammerL', 'bucket', 'nails', 'spannerL'],
@@ -192,10 +192,10 @@ function specFor(trade, r, front = false) {
       return { kind: 'bolt', o: { v }, n: 2, dy: 0.1 };
     }
     case 'mobile': case 'cyber': {
-      if (front) return { kind: 'cableBundle', o: { v: 1 } };
-      if (t < 0.45) return SP('phonebox', r);
-      if (t < 0.7) return { kind: 'phoneStand', o: {} };
-      return { kind: t < 0.85 ? 'cableBundle' : 'switchPlate', o: {} };
+      if (front) return { kind: 'phoneStand', o: {} };
+      if (t < 0.5) return SP('phonebox', r);
+      if (t < 0.85) return { kind: 'phoneStand', o: {} };
+      return { kind: 'switchPlate', o: {} };
     }
     case 'utensil': {
       const m = r(8) < 0.3 ? 2 : r(9) < 0.2 ? 3 : 0;

@@ -192,7 +192,8 @@ function getAtlas() {
   // project's own rule elsewhere (src/sharedTextures.js) is "metalness 0 except real metal" -
   // same bug family as the grass roughness fix today, just smaller: a shared scalar applied
   // uniformly across very different surfaces. Zeroed it.
-  const material = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.42, metalness: 0 });
+  // 2 Dec: the stock sits in the shade of the shop opening and read near black from the street; a self-lit share of the painted colour lifts it (no extra draw call).
+  const material = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.55, metalness: 0, emissive: 0xffffff, emissiveMap: texture, emissiveIntensity: 0.38 });
   material.name = 'shop_goods';
   atlas = { texture, material };
   return atlas;

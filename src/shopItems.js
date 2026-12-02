@@ -212,7 +212,7 @@ function phoneStand() { // a keypad phone standing on a small wedge stand, face 
   return join([box(0.07, 0.014, 0.06, 0, 0.007, 0, m_(MINI.plasticSheet), Q(0)), pbox(0.052, 0.105, 0.01, m_(MINI.phone), { front: FULL, back: dark, side: dark, top: dark, bottom: dark }, 0, 0.07, 0.012, [-0.22, 0, 0])]);
 }
 function cableBundle(o) { // coiled white cable, a plug block and a USB end
-  const c = new THREE.TorusGeometry(0.045, 0.004, 3, 10); c.rotateX(Math.PI / 2);
+  const c = new THREE.TorusGeometry(0.045, 0.004, 3, 8); c.rotateX(Math.PI / 2);
   return join([part(c.translate(0, 0.01, 0), m_(MINI.plasticSheet), Q(o.v === 2 ? 0 : 1)), box(0.032, 0.04, 0.022, 0.06, 0.02, 0, m_(MINI.plasticSheet), Q(1)), box(0.012, 0.008, 0.02, -0.06, 0.004, 0.02, m_(MINI.plasticSheet), Q(2))]);
 }
 const bulb = () => join([lathe([[0.0, 0.025], [0.012, 0.025], [0.026, 0.05], [0.03, 0.075], [0.022, 0.1], [0.008, 0.108], [0, 0.108]], 6, m_(MINI.bulbSheet), Q(0)), cylP(0.014, 0.014, 0.025, 6, 0, 0.0125, 0, m_(MINI.bulbSheet), Q(1))]);
@@ -304,10 +304,13 @@ const BUILD = {
 };
 export const ITEM_KINDS = Object.keys(BUILD);
 const cache = new Map();
+// 2 Dec (art director: goods read as tiny dark blocks from 3 to 6 m): small goods are lifted to believable real sizes (a bulb 11 cm, a phone 9 x 17 cm,
+// a switch plate 12 cm, a cloth fold 45 cm). Every size lookup goes through itemGeo, so shelf fitting and bazaar layout see the new size.
+const SIZEUP = { phoneStand: 1.7, cableBundle: 1.6, switchPlate: 1.6, bulb: 1.9, wireCoil: 1.7, tubelightL: 1.15, phonebox: 1.35, strip: 1.4, bottle: 1.15, syrup: 1.05, nails: 1.5, clothStack: 1.15, bolt: 1.2, sachets: 1.3, salt: 1.3, soap: 1.4, medbox: 1.5, hammerL: 1.3, spannerL: 1.3, screwdriverL: 1.4, bell: 1.4, tubeRing: 1.2, chappal: 1.15, mug: 1.2, teaGlass: 1.3, notebook: 1.4, notebooks: 1.3, tomato: 1.3, onion: 1.3, potato: 1.3 };
 export function itemGeo(kind, o = {}) {
   const key = `${kind}|${o.v ?? ''}|${o.d ?? ''}|${o.n ?? ''}|${o.len ?? ''}|${o.style ?? ''}|${o.stand ? 1 : 0}|${o.barfi ? 1 : 0}|${o.cell ?? ''}`;
   let g = cache.get(key);
-  if (g === undefined) { const b = BUILD[kind]; g = b ? flat(b(o)) : null; cache.set(key, g); }
+  if (g === undefined) { const b = BUILD[kind]; g = b ? flat(b(o)) : null; if (g && SIZEUP[kind]) g.scale(SIZEUP[kind], SIZEUP[kind], SIZEUP[kind]); cache.set(key, g); }
   return g;
 }
 const sizes = new Map();
@@ -357,7 +360,7 @@ export function paintItemCells(g) {
   const cell = (design, w, h, draw) => { const p = designPx(design); g.save(); g.translate(p.x, p.y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); draw(); g.restore(); };
   const mini = (id, draw) => cell(m_(id), 128, 128, draw);
   const quads = (id, fns) => mini(id, () => fns.forEach((f, q) => { g.save(); g.translate((q % 2) * 64, Math.floor(q / 2) * 64); g.beginPath(); g.rect(0, 0, 64, 64); g.clip(); f(); g.restore(); }));
-  const pic = (k, draw) => cell(PIC_BASE + k, 256, 128, draw);
+  const pic = (k, draw) => cell(PIC_BASE + k, 256, 128, () => { g.scale(1.3, 1.3); draw(); }); // 1.3x: fewer, bigger goods per picture
   const shade = (x, y, w, h) => { R(x, y, w * 0.18, h, 'rgba(255,255,255,.22)'); R(x + w * 0.82, y, w * 0.18, h, 'rgba(0,0,0,.2)'); };
 
   // ---- footwear
@@ -428,9 +431,9 @@ export function paintItemCells(g) {
   quads(MINI.lamp, [() => R(0, 0, 64, 64, lg(0, 0, 64, 0, [[0, '#8a6a20'], [0.4, '#f0d070'], [1, '#8a6a20']])), () => R(0, 0, 64, 64, '#c8ccd0'), () => R(0, 0, 64, 64, '#222222'), () => R(0, 0, 64, 64, '#888888')]);
 
   // ---- shelf pictures (256 x 128 each): the packed back rows behind the real 3D items. Generic, no lettering that reads as a brand.
-  const shelfBase = () => { R(0, 0, 256, 128, lg(0, 0, 0, 128, [[0, '#5a4636'], [1, '#34281e']])); };
-  const plank = (y) => { R(0, y, 256, 5, '#8a6a4a'); R(0, y + 5, 256, 3, 'rgba(0,0,0,.35)'); };
-  const rows = (n, fn) => { const h = 128 / n; for (let r = 0; r < n; r++) { let x = 3, k = 0; while (x < 250) { const w = fn(x, h * r, h, r, k++); x += w + 2; } plank(h * (r + 1) - 8); } };
+  const shelfBase = () => { R(0, 0, 256, 128, lg(0, 0, 0, 128, [[0, '#f2ead6'], [1, '#d8cbaa']])); };
+  const plank = (y) => { R(0, y, 256, 5, '#b8905c'); R(0, y + 5, 256, 3, 'rgba(0,0,0,.3)'); };
+  const rows = (n, fn) => { n = Math.min(n, 2); const h = 98 / n; for (let r = 0; r < n; r++) { let x = 3, k = 0; while (x < 250) { const w = fn(x, h * r, h, r, k++); x += w + 2; } plank(h * (r + 1) - 8); } };
   const PK = ['#d6382b', '#2e86c1', '#f2b01e', '#2e9e5b', '#dc6f93', '#e0782a', '#7b4fb0', '#2aa0a8'];
   pic(PIC.pack, () => { shelfBase(); rows(3, (x, y, h, r, k) => { const t = (k + r) % 3, w = 20 + (k * 7 % 3) * 5, c = PK[(k * 5 + r * 3) % 8], top = y + 8; if (t === 0) { R(x, top, w, h - 18, c); R(x + 2, top + 14, w - 4, 12, 'rgba(255,255,255,.88)'); shade(x, top, w, h - 18); } else if (t === 1) { R(x + 1, top + 4, w - 2, h - 22, 'rgba(225,238,230,.85)'); R(x + 2, top + 18, w - 4, 10, c); R(x, top, w, 6, '#c0392b'); } else { R(x, top + 10, w, h - 28, '#b9bcc0'); R(x, top + 6, w, 6, c); shade(x, top + 10, w, h - 28); } return w; }); });
   pic(PIC.shoes, () => { shelfBase(); rows(3, (x, y, h, r, k) => { const c = ['#2a2420', '#6a4424', '#1c2a4a', '#a8402a', '#d8d0b8'][(k + r) % 5], w = 38, b = y + h - 12; g.fillStyle = c; g.beginPath(); g.moveTo(x, b); g.lineTo(x, b - 16); g.quadraticCurveTo(x + 10, b - 20, x + 20, b - 14); g.lineTo(x + w - 4, b - 8); g.quadraticCurveTo(x + w, b - 6, x + w, b); g.closePath(); g.fill(); R(x, b, w, 4, '#e8e2d4'); R(x + 14, b - 16, 8, 3, '#f0ecdc'); R(x + 18, b - 12, 8, 2, '#f0ecdc'); return w; }); });
