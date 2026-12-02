@@ -9,13 +9,14 @@
 import * as THREE from 'three';
 import { VEHICLE_FIT, frontFix, footOffsetY } from './vehicleFit.js';
 
-// seat = hips target; grip = where the hands should be (for the log only); H = character height; clip = review clip on the seated character
+// All points are vehicle-local metres (+z nose, +y up, +x = vehicle's left = rider's left), MEASURED from each model's own vertices (tmp/vehpts.mjs, 2 Dec):
+// seat = hips bone target (saddle / cushion top + ~0.08); grip = left grip (right is mirrored in x); foot = left footrest / floor spot (mirrored);
+// lean = extra forward lean of the spine (rad); crank (bicycle) = bottom bracket centre + crank radius + pedal x. Hands and feet are put there by two-bone IK every frame.
 export const VEHICLES = [
-  { id: 'auto', label: 'AUTO', file: 'auto_rickshaw', who: 'drv_auto1', clip: 'drive', H: 1.7, seat: { x: 0, y: 0.68, z: -0.02 } },
-  { id: 'tractor', label: 'TRACTOR', file: 'old_tractor', who: 'drv_tractor', clip: 'drive', H: 1.7, seat: { x: 0, y: 1.05, z: -0.35 } },
-  { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'rdr_bike3', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.80, z: -0.20 } },
-  { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'rdr_cycle', clip: 'pedal', H: 1.75, seat: { x: 0, y: 0.92, z: -0.26 }, pedals: true },
-  { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.08, z: 1.05 }, shift: 3 },
+  { id: 'auto', label: 'AUTO', file: 'auto_rickshaw', who: 'drv_auto1', clip: 'drive', H: 1.7, seat: { x: 0, y: 0.70, z: 0.0 }, grip: { x: 0.27, y: 0.93, z: 0.52 }, foot: { x: 0.14, y: 0.27, z: 0.48 }, lean: 0.05 },
+  { id: 'tractor', label: 'TRACTOR', file: 'old_tractor', who: 'drv_tractor', clip: 'drive', H: 1.7, seat: { x: 0, y: 1.20, z: -0.72 }, grip: { x: 0.21, y: 1.43, z: -0.27 }, foot: { x: 0.2, y: 0.93, z: -0.22 }, lean: 0.1 },
+  { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'rdr_bike3', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.79, z: -0.33 }, grip: { x: 0.31, y: 0.95, z: 0.08 }, foot: { x: 0.2, y: 0.22, z: 0.02 }, lean: 0.08 },
+  { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'rdr_cycle', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.87, z: -0.22 }, grip: { x: 0.22, y: 0.92, z: 0.24 }, crank: { y: 0.31, z: -0.045, r: 0.15, x: 0.11 }, lean: 0.32, pedals: true },
 ];
 export const ROLL = { range: 3.2, speed: 0.8 }; // metres rolled before it wraps, m/s
 export const SPACING = 6.5;
@@ -75,13 +76,59 @@ export function seatActor(it, g, hips, actionTime, actionDur) {
   const seatW = v.localToWorld(new THREE.Vector3(d.seat.x, d.seat.y, d.seat.z));
   const off = hl.applyEuler(new THREE.Euler(0, g.rotation.y, 0)); // group scale is 1: rotate the local offset into world
   g.position.set(seatW.x - off.x, seatW.y - off.y, seatW.z - off.z);
-  if (it.pedals && actionDur > 0) {
-    const ph = (actionTime % actionDur) / actionDur * Math.PI * 2, H = d.H, R = 0.085 * H;
-    const cy = d.seat.y - 0.33 * H, cz = d.seat.z + 0.16 * H;
+  if (it.pedals) { // pedals on the bicycle's own bottom bracket (measured), turning at 1 rev/s; the feet follow them by IK in fitRider()
+    it.crankA = ((performance.now() / 1000) % 1) * Math.PI * 2;
+    const c = d.crank, R = c.r;
     for (const p of it.pedals) {
-      const a = ph + (p.sx > 0 ? 0 : Math.PI), py = cy + Math.sin(a) * R, pz = cz + Math.cos(a) * R, px = p.sx * 0.06 * H + d.seat.x;
-      p.pedal.position.set(px, py, pz);
-      p.arm.position.set(px, (py + cy) / 2, (pz + cz) / 2); p.arm.scale.z = R; p.arm.rotation.set(-Math.atan2(py - cy, pz - cz), 0, 0);
+      const a = it.crankA + (p.sx > 0 ? 0 : Math.PI), py = c.y + Math.sin(a) * R, pz = c.z + Math.cos(a) * R, px = p.sx * c.x;
+      p.pedal.position.set(px, py, pz); p.local = new THREE.Vector3(px, py + 0.02, pz);
+      p.arm.position.set(px * 0.8, (py + c.y) / 2, (pz + c.z) / 2); p.arm.scale.z = R; p.arm.rotation.set(-Math.atan2(py - c.y, pz - c.z), 0, 0);
     }
   }
+}
+
+// ---- runtime fit: two-bone IK for hands on the grips and feet on the footrests / pedals (2 Dec). Runs AFTER the mixer (characterAnim post hook).
+const _v = () => new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+const wp = (o) => o.getWorldPosition(_v());
+function rotWorld(bone, q) { // pre-multiply the bone's world rotation by q
+  const pw = bone.parent.getWorldQuaternion(new THREE.Quaternion()), bw = bone.getWorldQuaternion(new THREE.Quaternion());
+  bone.quaternion.copy(pw.invert().multiply(q.clone().multiply(bw))); bone.updateMatrixWorld(true);
+}
+function aim(bone, child, target) { const a = wp(bone); rotWorld(bone, _q2.setFromUnitVectors(wp(child).sub(a).normalize(), target.clone().sub(a).normalize())); }
+function ik2(A, B, C, T, pole) {
+  const S = wp(A), L1 = wp(B).distanceTo(S), L2 = wp(C).distanceTo(wp(B)), dv = T.clone().sub(S);
+  const D = Math.max(1e-3, Math.min(dv.length(), L1 + L2 - 1e-3)), u = dv.normalize();
+  const a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  const perp = pole.clone().addScaledVector(u, -pole.dot(u)).normalize();
+  const endQ = C.getWorldQuaternion(new THREE.Quaternion());
+  aim(A, B, S.clone().addScaledVector(u, a).addScaledVector(perp, h));
+  aim(B, C, S.clone().addScaledVector(u, D));
+  const cw = C.getWorldQuaternion(new THREE.Quaternion()); rotWorld(C, endQ.multiply(cw.invert())); // keep the hand / foot's own world orientation from the clip
+}
+function bonesOf(g) {
+  if (g.userData.fitBones) return g.userData.fitBones;
+  const B = {}, want = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
+  g.traverse((o) => { if (!o.isBone) return; for (const w of want) if (!B[w] && new RegExp(`(^|rig|:)${w}$`).test(o.name)) B[w] = o; });
+  if (want.every((w) => B[w])) g.userData.fitBones = B; return g.userData.fitBones || null;
+}
+export function fitRider(it, g) {
+  const B = bonesOf(g); if (!B || !it.model) return;
+  if (g.userData.fitQ && B.Spine.quaternion.equals(g.userData.fitQ)) return; // the mixer did not run this frame (LOD step): the pose is still fitted
+  const d = it.def, v = it.root; v.updateMatrixWorld(true); g.updateMatrixWorld(true);
+  const W = (x, y, z) => v.localToWorld(new THREE.Vector3(x, y, z)), dir = (x, y, z) => new THREE.Vector3(x, y, z).transformDirection(v.matrixWorld);
+  const fwd = dir(0, 0, 1), up = new THREE.Vector3(0, 1, 0), left = dir(1, 0, 0);
+  // lean the spine forward over the hips, then level the head again
+  const headQ = B.Head.getWorldQuaternion(new THREE.Quaternion());
+  const lq = new THREE.Quaternion().setFromAxisAngle(left, d.lean || 0); rotWorld(B.Spine, lq);
+  const hq = B.Head.getWorldQuaternion(new THREE.Quaternion()); rotWorld(B.Head, headQ.multiply(hq.invert()));
+  for (const s of [1, -1]) {
+    const L = s > 0 ? 'Left' : 'Right', out = left.clone().multiplyScalar(s);
+    const gr = W(s * d.grip.x, d.grip.y + 0.03, d.grip.z - 0.07); // wrist sits just behind and above the grip
+    ik2(B[`${L}Arm`], B[`${L}ForeArm`], B[`${L}Hand`], gr, up.clone().multiplyScalar(-1).addScaledVector(out, 0.8).addScaledVector(fwd, -0.4));
+    let ft;
+    if (it.pedals) { const p = it.pedals.find((q) => q.sx === s); ft = p && p.local ? W(p.local.x, p.local.y + 0.08, p.local.z - 0.05) : null; }
+    else ft = W(s * d.foot.x, d.foot.y + 0.08, d.foot.z - 0.05); // ankle above and behind the ball of the foot
+    if (ft) ik2(B[`${L}UpLeg`], B[`${L}Leg`], B[`${L}Foot`], ft, fwd.clone().addScaledVector(up, 0.4).addScaledVector(out, 0.15));
+  }
+  g.userData.fitQ = B.Spine.quaternion.clone();
 }

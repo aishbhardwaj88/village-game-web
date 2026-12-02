@@ -198,6 +198,9 @@ function updateGesture(a, dt) {
   a.g.reset(); a.g.setEffectiveWeight(0); a.g.play();
 }
 
+let postAnim = null;
+/** 2 Dec: one hook that runs after every mixer update (compare scene: IK that fits seated riders to their vehicles) */
+export function setPostAnim(fn) { postAnim = fn; }
 export function updateCharacterAnims(dt) {
   if (!(dt > 0)) return;
   for (const a of animators) {
@@ -260,4 +263,5 @@ export function updateCharacterAnims(dt) {
       }
     }
   }
+  if (postAnim) postAnim();
 }
