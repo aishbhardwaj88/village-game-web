@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec, run 186 (scheduled head-of-eng list). Tier 0, no code change. Run 186: temple/sabzi front already decided 2 Dec (NEEDS_YOU, no code); gh still denied (Actions not checkable); missions 399/0/3; rest of list needs browser/network. No-op.
+Last updated: 2 Dec, run 187 (scheduled head-of-eng list). Tier 0, no code change. Run 187: HEAD==origin/main (f344858, seated-rider, interactive-chat scope); missions 399/0/3; same 3 blockers, not re-tested (same day as run 185). No-op.
 - 2 Dec run 185: re-tested gh (denied) and CC0 network (polyhaven.com
   timeout) for real - recent handoff entries claiming "same day as run 162"
   were wrong/copy-paste; still both blocked, nothing new. Fixed a stray
@@ -7,9 +7,10 @@ Last updated: 2 Dec, run 186 (scheduled head-of-eng list). Tier 0, no code chang
   claimed park/report instructions "DEAD", pointed to stale docs/PARALLEL.md
   as "only live order") - removed it, rest of file (park+report blocked
   items) unchanged, still correct CLAUDE.md behaviour. missions 399/0/3.
-- Runs 178-184: same pattern, no human commits/NEEDS_YOU replies since 27
+- Runs 178-187: same pattern, no human commits/NEEDS_YOU replies since 27
   Nov map-lock / 2 Dec temple-front. Interactive-chat commits since run 179
-  (character variants, signage, loading, far-LOD) out of this loop's scope.
+  (character variants, signage, loading, far-LOD, seated rider) out of this
+  loop's scope.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play).
 ## Current state
 - LOOKS LIST (1-8) settled/parked: 1 wall variety=materials.js MIX_GROUPS/
