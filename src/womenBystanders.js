@@ -21,7 +21,7 @@ export const WOMAN_FILES = { w35: { file: 'bys_w35', h: 1.55 }, w50: { file: 'by
 const POOL = 10, SPAWN_MIN = 28, SPAWN_MAX = 75, DESPAWN = 95, KEEP_AWAY = 16, MIN_DIST = 12, FRONT_CLEAR = 35, ACC_FAR = 35, WALK_REF = 1.05;
 
 // realistic village palette (sRGB)
-const SAREE = ['#e0a020', '#33407a', '#7a1f2b', '#4f9a3a', '#d1357a', '#1f6f8b', '#c99a2e', '#6b2f6e', '#2f7d6a', '#b5462c']; // 2 Dec: hue families alternate; picked by index (step 3) so neighbours never repeat a family
+const SAREE = ['#e0a020', '#33407a', '#7a1f2b', '#4f9a3a', '#d1357a', '#1f6f8b', '#9a7ab8', '#6b2f6e', '#2f7d6a', '#b5462c']; // 2 Dec: hue families alternate; picked by index (step 3) so neighbours never repeat a family
 const BORDER = ['#c8a040', '#8c1c1c', '#1e3a7a', '#e6c050', '#2b6b2b', '#5a1e4a'];
 const BLOUSE = ['#8c1c1c', '#1e3a7a', '#2b6b2b', '#d08a20', '#5a1e4a', '#3a3a3a', '#b5462c', '#e0d6c0'];
 const BANGLE = ['#c0262d', '#1f8a3a', '#2a4bb0', '#d4a020', '#a01f6a', '#e8e2d0'];
