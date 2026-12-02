@@ -1,6 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec, run 181 (hourly build loop). Tier 0, no code change.
-- 2 Dec checks: missions-check 399/0/3; build:unchecked ok; before-Play transfer measured 3.62 MB (tools/load-time-test.mjs, gzip), inside the 4-6 MB target, so no cuts needed. Play-ready time is software-GL only. Dirt tracks for mandi/mela already skipped in new layout (MOVED_TRACKS). Temple/sabzi decided (NEEDS_YOU). gh api denied in this container, Actions not checkable.
+Last updated: 2 Dec, run 182 (hourly build loop). Tier 0, no code change.
+- 2 Dec run 182: missions-check 399/0/3; build:unchecked ok. Hard-coded coords for moved places live in mapPlan.js/anchors.js (already map-based); no stale ones found by grep. Land-layer slicing still needs a browser. gh api denied, Actions not checkable.
 Same 3 blockers, not retested this run (standing note below: don't re-file/
 re-test/re-push every hour, nothing here can be fixed by code).
 Since run 179, more commits landed from the interactive chat (not this loop): character
