@@ -17,7 +17,7 @@ export const VEHICLES = [
   { id: 'tractor', label: 'TRACTOR', file: 'old_tractor', who: 'drv_tractor', clip: 'drive', H: 1.7, seat: { x: 0, y: 1.20, z: -0.72 }, grip: { x: 0.21, y: 1.43, z: -0.27 }, foot: { x: 0.2, y: 0.93, z: -0.22 }, lean: 0.1 },
   { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'rdr_bike3', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.79, z: -0.33 }, grip: { x: 0.31, y: 0.95, z: 0.08 }, foot: { x: 0.2, y: 0.22, z: 0.02 }, lean: 0.08 },
   { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'rdr_cycle', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.90, z: -0.22 }, grip: { x: 0.22, y: 0.92, z: 0.24 }, crank: { y: 0.31, z: -0.045, r: 0.15, x: 0.11 }, lean: 0.32, pedals: true },
-  { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.09, z: 0.58 }, grip: { x: 0.2, y: 1.2, z: 0.98 }, foot: { x: 0.16, y: 0.5, z: 1.0 }, lean: 0.04, shift: 0 }, // 2 Dec: on the bed's front edge (model bed top y 1.0, front z 0.72 at scale 0.875), legs over the front, hands on knees
+  { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.01, z: 0.66 }, grip: { x: 0.2, y: 1.12, z: 1.06 }, foot: { x: 0.16, y: 0.42, z: 1.08 }, lean: 0.04, shift: -1.0 }, // 2 Dec: on the bed's front edge (model bed top y 1.0, front z 0.72 at scale 0.875), legs over the front, hands on knees
 ];
 // vertex-exact bottom of each model in the measured frame (tmp/vehpts.mjs); x/z are centred
 const MBOX = { auto_rickshaw: { y: 0 }, old_tractor: { y: 0 }, motorbike: { y: -0.03 }, bicycle: { y: 0 } };
@@ -36,19 +36,29 @@ export function createVehicles(scene) {
           const { fetchModel, getGLTFLoader, assetUrl, exemptModelUrls } = await import('./loaders.js');
           const url = assetUrl('assets/vehicles_free/bullock_cart.glb'); exemptModelUrls.add(url);
           const g = await getGLTFLoader().parseAsync(await fetchModel(url), url.slice(0, url.lastIndexOf('/') + 1));
-          const S = 0.875, fix = new THREE.Group(); g.scene.position.y = 0.155; fix.scale.setScalar(S); fix.add(g.scene); // wheels 1.6 -> 1.4 m
-          { // the GLB pole lies on the ground (bed y 1.0 -> tip y 0.05); tilt it about the bed end so its tip rests on a yoke across the bullocks' necks (vehicle y 1.43)
-            g.scene.updateMatrixWorld(true); let pole = null;
-            g.scene.traverse((o) => { if (o.isMesh && !pole && new THREE.Box3().setFromObject(o).max.z > 3.1) pole = o; });
+          // 2 Dec (b): the GLB cart is tilted 13 deg (pole on the ground). Undo that so the bed is LEVEL (wheel dia 1.36, bed top 0.93 m), then lift only the pole
+          // (and the bars that brace it) so its tip rests under a yoke lying across the necks of the two bulls (yoke y 1.33), as on a real bail-gadi.
+          const S = 1, fix = new THREE.Group(); g.scene.position.y = 0.21; fix.scale.setScalar(S); fix.add(g.scene); // model ground at y -0.21
+          const YOKE_Z = 2.7, YOKE_Y = 1.33;
+          g.scene.traverse((o) => { if (o.name && o.name.startsWith('Bullock Cart _22')) o.quaternion.identity(); });
+          g.scene.updateMatrixWorld(true);
+          { const M = {}, bz = (o) => new THREE.Box3().setFromObject(o);
+            g.scene.traverse((o) => { if (o.isMesh) M[o.name] = o; });
+            const pole = M.Object_13, bars = [M.Object_11, M.Object_17].filter(Boolean);
+            const mat = (pv, ang, sz) => new THREE.Matrix4().makeTranslation(pv.x, pv.y, pv.z).multiply(new THREE.Matrix4().makeRotationX(-ang)).multiply(new THREE.Matrix4().makeScale(1, 1, sz)).multiply(new THREE.Matrix4().makeTranslation(-pv.x, -pv.y, -pv.z));
+            g.scene.traverse((o) => { if (o.isMesh && o !== pole && bz(o).min.z > 2.2 && o.name !== 'Object_46') o.visible = false; }); // the GLB's own crossbar: replaced by the yoke below
             if (pole) {
-              g.scene.attach(pole); const px = 0, py = 1.0, pz = -0.66, tipY = 1.43 / S - 0.155, tipZ = 3.19;
-              const a = -(Math.atan2(py - 0.05, tipZ - pz) + Math.atan2(tipY - py, tipZ - pz));
-              pole.applyMatrix4(new THREE.Matrix4().makeTranslation(px, py, pz).multiply(new THREE.Matrix4().makeRotationX(a)).multiply(new THREE.Matrix4().makeTranslation(-px, -py, -pz)));
+              const pb = bz(pole), py = (pb.min.y + pb.max.y) / 2, pz = 0.75, tipZ = YOKE_Z + 0.05, tipY = YOKE_Y - 0.06; // tip centre just under the yoke; boxes are in vehicle y (g.scene sits 0.21 up), matrices in model y
+              const dy = tipY - py, dz = tipZ - pz, a = Math.atan2(dy, dz), sz = Math.hypot(dy, dz) / (pb.max.z - pz);
+              g.scene.attach(pole); pole.applyMatrix4(mat(new THREE.Vector3(0, py - 0.21, pz), a, sz));
+              const pyAt = (z) => py + (z - pz) * Math.tan(a); // pole height at z: the bracing bars (z 0.06..1.61) must meet it
+              for (const bo of bars) { const bb = bz(bo), by = (bb.min.y + bb.max.y) / 2, pv = new THREE.Vector3(0, by - 0.21, 0.06), b = Math.atan2(pyAt(bb.max.z) - by, bb.max.z - 0.06);
+                g.scene.attach(bo); bo.applyMatrix4(mat(pv, b, 1)); }
             }
           }
-          const tipZv = 3.19 * S; // vehicle-space z of the pole tip
+          const tipZv = YOKE_Z; // vehicle-space z of the yoke
           const yoke = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.09, 0.11), new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.85 }));
-          yoke.position.set(0, 1.33, tipZv); root.add(yoke);
+          yoke.position.set(0, YOKE_Y, tipZv); root.add(yoke);
           // 2 Dec: two animated zebu bulls (src/zebuBull.js), side by side, facing +z, necks under the yoke just ahead of the hump (bull-local yoke point z 0.40)
           const { loadZebu, makeBull, updateBull } = await import('./zebuBull.js'); it.updateBull = updateBull; const zg = await loadZebu(), bulls = [];
           for (const [sx, ph] of [[-1, 0], [1, 0.45]]) { const b = makeBull(zg, ph); b.root.position.set(sx * BULLS.x, 0, tipZv - BULLS.yokeAtBull); root.add(b.root); bulls.push(b); }
