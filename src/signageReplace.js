@@ -167,7 +167,8 @@ async function run() {
     window.__signageReplace.drawCalls = window.__signageReplace.meshes = g.children.length;
   };
   runFallback(false); let ticks = 0;
-  const fbTimer = setInterval(() => { ticks++; try { runFallback(ticks >= 12); } catch (e) { fallback.error = String(e); } if (ticks >= 12) { clearInterval(fbTimer); setInterval(hideTagged, 10000); } }, 5000);
+  // 2 Dec 2: zones stream in as the player walks, so keep retrying every 6 s for as long as boards are pending (never place a board with no old board behind it)
+  const fbTimer = setInterval(() => { ticks++; try { runFallback(false); } catch (e) { fallback.error = String(e); } if (ticks % 5 === 0) hideTagged(); }, 6000);
 }
 let seen = 0;
 const poll = setInterval(() => { const sc = window.__dopaharScene || (window.__dopahar && window.__dopahar.scene); if (!(sc && sc.getObjectByName('s7_shop_signs'))) return; seen++; if (sc.getObjectByName('s7_map_signs_boards') || seen > 25) { clearInterval(poll); run().catch((e) => { window.__signageReplace = { error: String(e) }; }); } }, 1000);
