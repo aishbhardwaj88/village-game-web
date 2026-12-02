@@ -17,7 +17,7 @@ export const VEHICLES = [
   { id: 'tractor', label: 'TRACTOR', file: 'old_tractor', who: 'drv_tractor', clip: 'drive', H: 1.7, seat: { x: 0, y: 1.20, z: -0.72 }, grip: { x: 0.21, y: 1.43, z: -0.27 }, foot: { x: 0.2, y: 0.93, z: -0.22 }, lean: 0.1 },
   { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'rdr_bike3', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.79, z: -0.33 }, grip: { x: 0.31, y: 0.95, z: 0.08 }, foot: { x: 0.2, y: 0.22, z: 0.02 }, lean: 0.08 },
   { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'rdr_cycle', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.87, z: -0.22 }, grip: { x: 0.22, y: 0.92, z: 0.24 }, crank: { y: 0.31, z: -0.045, r: 0.15, x: 0.11 }, lean: 0.32, pedals: true },
-  { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.32, z: 0.5 }, shift: 4 }, // no grip / foot: sits only, no IK
+  { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.32, z: 0.5 }, shift: 0 }, // no grip / foot: sits only, no IK
 ];
 // vertex-exact bottom of each model in the measured frame (tmp/vehpts.mjs); x/z are centred
 const MBOX = { auto_rickshaw: { y: 0 }, old_tractor: { y: 0 }, motorbike: { y: -0.03 }, bicycle: { y: 0 } };

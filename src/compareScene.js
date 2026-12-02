@@ -34,7 +34,7 @@ const CLIPS = [['Idle', 'idle'], ['Walk', 'walk'], ['Walk plain', 'walk_plain'],
 // face view: camera at eye level on his face; A/D or arrows orbit, W/S zoom, Escape (or any other button) leaves
 const BOTH_ORBIT = -0.2; // 26 Nov: the straight-on two-shot of the 13-actor row puts the camera against the Gupta store wall (half the frame black); 0.2 rad round to the other side shows the whole row, Nai beside the store
 const ROW_SHIFT = 6; // 26 Nov: 16-actor row (Bystander, Chowkidar added 27 Nov) slid 6 m toward TV Aunty so Nai and Rascal stand clear of the Gupta store stall (camera aims at the mean head position, so it follows)
-const VALL_DIST = 15, VFACE_START = 3.2, VRANGE = [1.2, 30], VEH_DEPTH = -6; // 2 Dec: vehicles view
+const VALL_DIST = 21, VFACE_START = 3.2, VRANGE = [1.2, 30], VEH_DEPTH = -6; // 2 Dec: vehicles view
 const FACE_DIST = [0.5, 2], FACE_START = 0.9, BOTH_DIST = 7.2, BOTH_GAP = 2, BOTH_RANGE = [0.6, 45], ORBIT_RATE = 0.6, ZOOM_RATE = 0.8;
 
 function label(text) {
