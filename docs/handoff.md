@@ -1718,3 +1718,4 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   LIST 1-8 and BACKLOG [ACTIVE] unchanged, still gated on her taste,
   CC0/gh network, or browser-check limit. Repo clean on origin/main
   (cbc7b18), no detach. No agents.
+- 2 Dec (run 180): list items settled per earlier runs (temple/sabzi AS_DRAWN, no hard-coded moved coords, pre-Play 10.7 MB and land slices her call). missions-check 399/0/3 after npm ci. gh denied, Actions unchecked. No code change.

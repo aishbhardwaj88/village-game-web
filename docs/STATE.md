@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec (scheduled run after 179). No game change from this loop, Tier 0.
+Last updated: 2 Dec (scheduled run after 180). No game change, Tier 0. missions-check 399/0/3.
 Same 3 blockers; gh re-denied this run (`gh run list` -> permission denied).
 Since run 179, 9 commits landed from the interactive chat (not this loop): character
 riderbase/driverbase + variants, signage live, loading fix, far-LOD for batched places.
