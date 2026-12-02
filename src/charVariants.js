@@ -16,7 +16,8 @@ import * as THREE from 'three';
 // 2 Dec (b): driver lipY 0.889 -> 0.8825. Measured face profile (tmp/prof2.mjs): nose base 0.891 (front z 0.078), upper lip 0.880-0.890 (z 0.069); at 0.889 the moustache sat on the nose
 const BASES = {
   driver: { ref: 0.92, lipY: 0.8825, hem: 0.31, head: { cx: 0.0, cz: 0.008, hw: 0.060, hz: 0.070, top: 1.002, base: 0.955 }, waistY: 0.56, waistRx: 0.118, waistRz: 0.098, shoulderX: 0.092 },
-  seat: { ref: 0.77, hem: 0.79, lipY: 0.868, head: { cx: 0.0, cz: -0.06, hw: 0.07, hz: 0.07, top: 1.011, base: 0.95 }, waistY: 0.47, waistRx: 0.11, waistRz: 0.09, shoulderX: 0.09 }, // 2 Dec (f): seatrider.glb, modelled SITTING (bbox 1.0 tall). ref = shirt luminance, hem = trouser luminance (tmp/colors_seat.mjs); lipY from the front profile (nose tip 0.878)
+  seat: { ref: 0.77, hem: 0.79, lipY: 0.861, head: { cx: 0.0, cz: -0.06, hw: 0.07, hz: 0.07, top: 1.011, base: 0.95 }, waistY: 0.47, waistRx: 0.11, waistRz: 0.09, shoulderX: 0.09 }, // 2 Dec (f): seatrider.glb, modelled SITTING (bbox 1.0 tall). ref = shirt luminance, hem = trouser luminance (tmp/colors_seat.mjs); lipY from the front profile (nose tip 0.878)
+  // 2 Dec (g): lipY 0.868 -> 0.861: live posed profile (centre line): nose base 0.875 z -0.003, upper lip 0.857-0.867 z -0.014; at 0.868 surfaceZ caught the nose base and the moustache floated ~2 cm in front of the lip
   rider: { ref: 0.82, lipY: 0.892, hem: 0.0, head: { cx: 0.0, cz: -0.010, hw: 0.065, hz: 0.066, top: 1.0, base: 0.953 }, waistY: 0.52, waistRx: 0.112, waistRz: 0.090, shoulderX: 0.090 },
 };
 
@@ -130,14 +131,14 @@ function measure(root, base) {
   const tint = new Float32Array(n * 3), hz = BASES[base].head.cz;
   for (let i = 0; i < n; i++) { tint[i * 3] = (bp[i * 3 + 1] - bmin) / BH; tint[i * 3 + 1] = bp[i * 3 + 2] > hz ? 1 : 0; }
   { // 2 Dec: z = share of the vertex weight on the torso bones (Hips/Spine*): torso texels that Tripo painted skin-coloured (side/back blotch under the arm) are shirt, never skin
-    const sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isT = sk.map((b) => /(^|:)(Hips|Spine|Spine1|Spine2)$/.test(b.name));
+    const sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isT = sk.map((b) => /(^|:|rig)(Hips|Spine|Spine1|Spine2)$/.test(b.name));
     if (si && sw) for (let i = 0; i < n; i++) { let t = 0; for (let k = 0; k < 4; k++) if (isT[si.getComponent(i, k)]) t += sw.getComponent(i, k); tint[i * 3 + 2] = t; }
-    if (base === 'seat') { const isL = sk.map((b) => /(^|:)(LeftUpLeg|LeftLeg|RightUpLeg|RightLeg)$/.test(b.name)); if (si && sw) for (let i = 0; i < n; i++) { let t = 0; for (let k = 0; k < 4; k++) if (isL[si.getComponent(i, k)]) t += sw.getComponent(i, k); tint[i * 3 + 2] = t; } } // 2 Dec (f): seat base: z = thigh + shin weight (trousers)
+    if (base === 'seat') { const isL = sk.map((b) => /(^|:|rig)(LeftUpLeg|LeftLeg|RightUpLeg|RightLeg)$/.test(b.name)); if (si && sw) for (let i = 0; i < n; i++) { let t = 0; for (let k = 0; k < 4; k++) if (isL[si.getComponent(i, k)]) t += sw.getComponent(i, k); tint[i * 3 + 2] = t; } } // 2 Dec (f): seat base: z = thigh + shin weight (trousers)
     else for (let i = 0; i < n; i++) { const px = Math.abs(bp[i * 3] / BH), pm = 1 - Math.min(1, Math.max(0, (px - 0.10) / 0.025)); if (pm > tint[i * 3 + 2]) tint[i * 3 + 2] = pm; } // plus: anything within the torso's width (|x| < 0.10..0.125)
   }
   mesh.geometry.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
   { // 2 Dec (c): rest-pose position (x, y 0..1, z) + raw torso weight, for the shader's shirt/kurta region test
-    const reg = new Float32Array(n * 4), sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isT = sk.map((b) => (base === 'seat' ? /(^|:)(Hips|Spine|Spine1|Spine2|LeftShoulder|RightShoulder|LeftArm|RightArm)$/ : /(^|:)(Hips|Spine|Spine1|Spine2|LeftShoulder|RightShoulder)$/).test(b.name)); // seat: + upper arm (half sleeve; skin there is cut by the colour test)
+    const reg = new Float32Array(n * 4), sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isT = sk.map((b) => (base === 'seat' ? /(^|:|rig)(Hips|Spine|Spine1|Spine2|LeftShoulder|RightShoulder|LeftArm|RightArm)$/ : /(^|:|rig)(Hips|Spine|Spine1|Spine2|LeftShoulder|RightShoulder)$/).test(b.name)); // seat: + upper arm (half sleeve; skin there is cut by the colour test)
     const isF = sk.map((b) => /(ForeArm|Hand)/.test(b.name)); // 2 Dec (d): z = forearm+hand weight; the sleeve ends where the elbow weight starts (a clean ring, not a height cut)
     for (let i = 0; i < n; i++) { let t = 0, f = 0; if (si && sw) for (let k = 0; k < 4; k++) { const b = si.getComponent(i, k), w = sw.getComponent(i, k); if (isT[b]) t += w; if (isF[b]) f += w; } reg[i * 4] = bp[i * 3] / BH; reg[i * 4 + 1] = tint[i * 3]; reg[i * 4 + 2] = f; reg[i * 4 + 3] = t; }
     mesh.geometry.setAttribute('aReg', new THREE.BufferAttribute(reg, 4));
