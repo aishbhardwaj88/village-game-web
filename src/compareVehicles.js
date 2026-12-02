@@ -14,9 +14,9 @@ import { VEHICLE_FIT, frontFix, footOffsetY } from './vehicleFit.js';
 // lean = extra forward lean of the spine (rad); crank (bicycle) = bottom bracket centre + crank radius + pedal x. Hands and feet are put there by two-bone IK every frame.
 export const VEHICLES = [
   { id: 'auto', label: 'AUTO', file: 'auto_rickshaw', who: 'drv_auto1', clip: 'drive', H: 1.7, seat: { x: 0, y: 0.93, z: 0.0 }, grip: { x: 0.27, y: 0.93, z: 0.52 }, foot: { x: 0.14, y: 0.27, z: 0.48 }, lean: 0.3 }, // 2 Dec owner review (merged into seat): live-measured cushion top 0.77, buttocks 0.20 below the Hips bone -> 0.93 (4 cm cushion give); roof underside 1.63 so he leans 0.3 to keep his head under it
-  { id: 'tractor', label: 'TRACTOR', file: 'old_tractor', who: 'drv_tractor', clip: 'drive', H: 1.7, seat: { x: 0, y: 1.53, z: -0.48 }, grip: { x: 0.18, y: 1.54, z: 0.12 }, foot: { x: 0.25, y: 0.74, z: -0.15 }, lean: 0.15 }, // 2 Dec: new tractor (le0tard, roofless): cushion top 1.33 (+0.20 hips drop), wheel hub (0,1.52,0.105) r 0.215, footplate top 0.65 z -0.25..0.31, measured by tmp/tr/pts.mjs
+  { id: 'tractor', label: 'TRACTOR', file: 'old_tractor', who: 'drv_tractor', clip: 'drive', H: 1.7, seat: { x: 0, y: 1.53, z: -0.48 }, grip: { x: 0.215, y: 1.54, z: 0.12 }, foot: { x: 0.25, y: 0.74, z: -0.15 }, lean: 0.15 }, // 2 Dec: new tractor (le0tard, roofless): cushion top 1.33 (+0.20 hips drop), wheel hub (0,1.52,0.105) r 0.215, footplate top 0.65 z -0.25..0.31, measured by tmp/tr/pts.mjs
   { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'rdr_bike3', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.79, z: -0.33 }, grip: { x: 0.31, y: 0.95, z: 0.08 }, foot: { x: 0.2, y: 0.22, z: 0.02 }, lean: 0.08 },
-  { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'rdr_cycle', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.90, z: -0.22 }, grip: { x: 0.22, y: 0.92, z: 0.24 }, crank: { y: 0.31, z: -0.045, r: 0.15, x: 0.11 }, lean: 0.32, pedals: true },
+  { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'rdr_cycle', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.90, z: -0.22 }, grip: { x: 0.22, y: 0.92, z: 0.24 }, wrist: { y: -0.065, z: -0.02 }, crank: { y: 0.31, z: -0.045, r: 0.15, x: 0.11 }, lean: 0.32, pedals: true },
   { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.22, z: 0.66 }, grip: { x: 0.2, y: 1.33, z: 1.06 }, foot: { x: 0.16, y: 0.42, z: 1.08 }, lean: 0.04, shift: -1.0 }, // 2 Dec: on the bed's front edge (model bed top y 1.0, front z 0.72 at scale 0.875), legs over the front, hands on knees. Seat y live-measured 2 Dec: bed top 0.97 + buttocks 0.25 below Hips in the sit pose = 1.22 (was 1.01: sat inside the bed)
 ];
 // vertex-exact bottom of each model in the measured frame (tmp/vehpts.mjs); x/z are centred
@@ -170,7 +170,7 @@ export function fitRider(it, g) {
   const footDir = fwd.clone().multiplyScalar(Math.cos(FOOT_PITCH)).addScaledVector(up, -Math.sin(FOOT_PITCH));
   for (const s of [1, -1]) {
     const L = s > 0 ? 'Left' : 'Right', out = left.clone().multiplyScalar(s);
-    const gr = W(s * d.grip.x, d.grip.y - 0.02, d.grip.z - 0.05); // wrist sits just behind the grip, at its height (live check 2 Dec: +0.03 floated the hands over the bar)
+    const gr = W(s * d.grip.x, d.grip.y + (d.wrist ? d.wrist.y : -0.02), d.grip.z + (d.wrist ? d.wrist.z : -0.05)); // wrist sits just behind the grip, at its height (live check 2 Dec: +0.03 floated the hands over the bar)
     ik2(B[`${L}Arm`], B[`${L}ForeArm`], B[`${L}Hand`], gr, up.clone().multiplyScalar(-1).addScaledVector(out, 0.8).addScaledVector(fwd, -0.4));
     // the BALL of the foot (ToeBase bone, ~3 cm above the sole) goes on the pedal / footrest top; the ankle target is worked back from it along a near-flat foot
     let ball;

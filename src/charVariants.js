@@ -99,6 +99,7 @@ function measure(root, base) {
   { // 2 Dec: z = share of the vertex weight on the torso bones (Hips/Spine*): torso texels that Tripo painted skin-coloured (side/back blotch under the arm) are shirt, never skin
     const sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isT = sk.map((b) => /(^|:)(Hips|Spine|Spine1|Spine2)$/.test(b.name));
     if (si && sw) for (let i = 0; i < n; i++) { let t = 0; for (let k = 0; k < 4; k++) if (isT[si.getComponent(i, k)]) t += sw.getComponent(i, k); tint[i * 3 + 2] = t; }
+    for (let i = 0; i < n; i++) { const px = Math.abs(pts[i * 3]), pm = 1 - Math.min(1, Math.max(0, (px - 0.10) / 0.025)); if (pm > tint[i * 3 + 2]) tint[i * 3 + 2] = pm; } // plus: anything within the torso's width (|x| < 0.10..0.125)
   }
   mesh.geometry.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
   const boneRest = {};
@@ -259,7 +260,7 @@ function patchMaterial(mat, base, spec) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_TINT);
   };
-  mat.customProgramCacheKey = () => prevKey() + 'cvar2';
+  mat.customProgramCacheKey = () => prevKey() + 'cvar3';
   mat.needsUpdate = true;
 }
 
