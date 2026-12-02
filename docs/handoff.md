@@ -1675,3 +1675,4 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   NEEDS_YOU.md tail unchanged since 27 Nov map-lock / 2 Dec temple-front
   decision. BACKLOG.md [ACTIVE] items unchanged, all still gated. Not
   re-sending meta-escalation (sent once run 140). No agents.
+- Run 175 (2 Dec): no code change. missions-check 399 pass/0 fail/3 warn. Temple front already decided 2 Dec (faces -z, no code). gh Actions query denied in this container, so CI green not confirmed. Moved-place coords, load size, land-layer slicing need MAP.md/WorldData or a real browser, not here. No agents.
