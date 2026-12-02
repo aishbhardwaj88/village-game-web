@@ -19,7 +19,8 @@
  */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { reviewPlay } from './characterAnim.js';
+import { reviewPlay, reviewPlayOne, reviewUnpin } from './characterAnim.js';
+import { createVehicles, updateVehicles, seatActor, VEHICLES } from './compareVehicles.js';
 import { applyVariant, DRIVER_VARIANTS, RIDER_VARIANTS } from './charVariants.js';
 
 const LANE_X = [606, 610], LANE_Z = { sm: -125.5, didi: -121.5, aunty: -119.5, daughter: -117.5, milkman: -115.5, cyber: -113.5, darzi: -111.5, halwai: -109.5, kirana: -107.5, pehelwan: -105.5, kulfiwala: -103.5, sabziwala: -101.5, nai: -99.5, rascal: -97.5, bystander: -95.5, chowkidar: -93.5 }, CENTRE = { x: 608, z: -124.5 }; // 4 m path along the highway, lanes 2 m apart
@@ -29,10 +30,11 @@ const VIEWER = { x: 604.2, z: -120.6 }; // ~5.4 m from the middle, to the side
 // Same idea as walkRef in src/characterAnim.js. Review clips play at 1x, so speed = stride length / cycle time.
 const STRIDE = { aunty: { walk: 0.546, walk_plain: 0.546 }, sm: { walk: 0.914, gesture_swagger: 0.934 } }; // m/s
 const TURN_K = 9; // yaw closes ~96% of a half turn in 0.35 s (smooth ease-out, about 0.4 s for 180 degrees)
-const CLIPS = [['Idle', 'idle'], ['Walk', 'walk'], ['Walk plain', 'walk_plain'], ['Swagger', 'gesture_swagger'], ['Laugh', 'gesture_laugh'], ['Wave', 'gesture_wave'], ['Call', 'gesture_call'], ['Greet', 'gesture_greet'], ['Run', 'run'], ['Cheer', 'gesture_cheer'], ['Jump', 'gesture_jump'], ['Look', 'gesture_lookaround'], ['All', 'both'], ['Face Daughter', 'face_daughter'], ['Face Aunty', 'face_aunty'], ['Face Didi', 'face_didi'], ['Face Uncle', 'face_sm'], ['Face Milkman', 'face_milkman'], ['Face Cyber boy', 'face_cyber'], ['Face Darzi', 'face_darzi'], ['Face Halwai', 'face_halwai'], ['Face Kirana', 'face_kirana'], ['Face Pehelwan', 'face_pehelwan'], ['Face Kulfiwala', 'face_kulfiwala'], ['Face Sabziwala', 'face_sabziwala'], ['Face Nai', 'face_nai'], ['Face Rascal', 'face_rascal'], ['Face Bystander', 'face_bystander'], ['Face Chowkidar', 'face_chowkidar'], ['Drivers', 'view_drivers'], ['Riders', 'view_riders'], ['Sit/Drive', 'sitdrive'], ['Studio light', 'studio']];
+const CLIPS = [['Idle', 'idle'], ['Walk', 'walk'], ['Walk plain', 'walk_plain'], ['Swagger', 'gesture_swagger'], ['Laugh', 'gesture_laugh'], ['Wave', 'gesture_wave'], ['Call', 'gesture_call'], ['Greet', 'gesture_greet'], ['Run', 'run'], ['Cheer', 'gesture_cheer'], ['Jump', 'gesture_jump'], ['Look', 'gesture_lookaround'], ['All', 'both'], ['Face Daughter', 'face_daughter'], ['Face Aunty', 'face_aunty'], ['Face Didi', 'face_didi'], ['Face Uncle', 'face_sm'], ['Face Milkman', 'face_milkman'], ['Face Cyber boy', 'face_cyber'], ['Face Darzi', 'face_darzi'], ['Face Halwai', 'face_halwai'], ['Face Kirana', 'face_kirana'], ['Face Pehelwan', 'face_pehelwan'], ['Face Kulfiwala', 'face_kulfiwala'], ['Face Sabziwala', 'face_sabziwala'], ['Face Nai', 'face_nai'], ['Face Rascal', 'face_rascal'], ['Face Bystander', 'face_bystander'], ['Face Chowkidar', 'face_chowkidar'], ['Drivers', 'view_drivers'], ['Riders', 'view_riders'], ['Sit/Drive', 'sitdrive'], ['Vehicles', 'view_vehicles'], ['Face Auto', 'face_veh_auto'], ['Face Tractor', 'face_veh_tractor'], ['Face Bike', 'face_veh_bike'], ['Face Cycle', 'face_veh_cycle'], ['Studio light', 'studio']];
 // face view: camera at eye level on his face; A/D or arrows orbit, W/S zoom, Escape (or any other button) leaves
 const BOTH_ORBIT = -0.2; // 26 Nov: the straight-on two-shot of the 13-actor row puts the camera against the Gupta store wall (half the frame black); 0.2 rad round to the other side shows the whole row, Nai beside the store
 const ROW_SHIFT = 6; // 26 Nov: 16-actor row (Bystander, Chowkidar added 27 Nov) slid 6 m toward TV Aunty so Nai and Rascal stand clear of the Gupta store stall (camera aims at the mean head position, so it follows)
+const VALL_DIST = 17, VFACE_START = 3.2, VRANGE = [1.2, 30], VEH_DEPTH = 9; // 2 Dec: vehicles view
 const FACE_DIST = [0.5, 2], FACE_START = 0.9, BOTH_DIST = 7.2, BOTH_GAP = 2, BOTH_RANGE = [0.6, 45], ORBIT_RATE = 0.6, ZOOM_RATE = 0.8;
 
 function label(text) {
@@ -88,13 +90,14 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     assetSlots.resolveOne(slot).catch(() => {}); a.spec = spec; a.slot = slot; // the model is picked up by the poll in update() as soon as it exists (the resolve promise is not relied on)
   });
   window.__compare = { get uncles() { return actors.map((a) => a.g); } }; // read-only debug handle (compare mode only): uncle.getObjectByName(...).userData.charLOD.mixer
-  let fitted = false, fitN = 0, clip = 'idle', face = 'both', orbit = BOTH_ORBIT, dist = BOTH_DIST; // starts in the eye-level two-shot
+  let vitems = null, vFace = null, fitted = false, fitN = 0, clip = 'idle', face = 'both', orbit = BOTH_ORBIT, dist = BOTH_DIST; // starts in the eye-level two-shot
   const keys = new Set();
   const origUpdate = camRig.update.bind(camRig);
   camRig.update = () => {}; // the two-shot / face views place the camera themselves
   const U = Math.hypot(VIEWER.x - CENTRE.x, VIEWER.z - CENTRE.z), ux = (VIEWER.x - CENTRE.x) / U, uz = (VIEWER.z - CENTRE.z) / U; // from the pair toward the viewer
   let view = 'all'; // 2 Dec: 'all' = the original 16 (row 1), 'drivers' / 'riders' = that group of variants only (row 2)
-  const shown = (a) => (a.row2 ? (view === 'drivers' ? a.kind === 'driver' : view === 'riders' ? a.kind === 'rider' : false) : view === 'all');
+  const VEH_WHO = new Set(VEHICLES.map((v) => v.who));
+  const shown = (a) => (view === 'vehicles' ? VEH_WHO.has(a.key) : a.row2 ? (view === 'drivers' ? a.kind === 'driver' : view === 'riders' ? a.kind === 'rider' : false) : view === 'all');
   const resetLanes = () => { for (const a of actors) { if (a.row2) continue; a.x = CENTRE.x; a.lane = LANE_Z[a.key]; } };
   const leaveFace = () => { if (!face) return; face = null; keys.clear(); camRig.update = origUpdate; resetLanes(); camRig.update(); };
   let lineup = true; // 25 Nov: actors stand in the line-up until a move button; move buttons never touch the camera
@@ -124,6 +127,13 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
   let mark = () => {};
   mark = bar((id) => {
     if (id === 'studio') return toggleStudio();
+    if (id !== 'sitdrive' && !id.startsWith('face_veh_') && id !== 'view_vehicles') reviewUnpin();
+    if (id === 'view_vehicles' || id.startsWith('face_veh_')) { // 2 Dec: vehicles view: seated drivers / riders on their vehicles, own camera
+      if (!vitems) vitems = createVehicles(scene);
+      view = 'vehicles'; clip = 'idle'; lineup = false; keys.clear(); camRig.update = () => {}; orbit = 0;
+      if (id === 'view_vehicles') { face = 'vall'; dist = VALL_DIST; vFace = null; } else { face = 'veh'; vFace = vitems.find((x) => `face_veh_${x.def.id}` === id); dist = VFACE_START; }
+      mark(id); return;
+    }
     if (id.startsWith('face_')) {
       view = 'all'; clip = 'idle'; reviewPlay('idle'); // everybody stands still
       face = actors.find((a) => `face_${a.key}` === id); orbit = 0; dist = FACE_START;
@@ -135,7 +145,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
       sdI = (sdI + 1) % SD.length; if (view === 'all') { view = 'drivers'; face = 'both'; orbit = BOTH_ORBIT; fitted = false; dist = fitDist(); camRig.update = () => {}; } lineup = true; clip = SD[sdI][0]; reviewPlay(clip); mark(id); return SD[sdI][1];
     } else if (id === 'both') {
       view = 'all'; clip = 'idle'; reviewPlay('idle'); face = 'both'; lineup = true; orbit = BOTH_ORBIT; dist = fitDist(); camRig.update = () => {}; mark(id);
-    } else { lineup = false; clip = id; reviewPlay(id); mark(id); } // animation only: camera untouched
+    } else { if (view === 'vehicles') view = 'all'; lineup = false; clip = id; reviewPlay(id); mark(id); } // animation only: camera untouched
   });
   mark('both');
   const faceKey = (e) => ['a', 'd', 'w', 's', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key.length === 1 ? e.key.toLowerCase() : e.key);
@@ -157,12 +167,37 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     const walking = clip === 'walk' || clip === 'walk_plain' || clip === 'gesture_swagger';
     if (face) {
       const k = (n) => keys.has(n);
-      const range = face === 'both' ? BOTH_RANGE : FACE_DIST;
+      const range = face === 'both' ? BOTH_RANGE : (face === 'veh' || face === 'vall') ? VRANGE : FACE_DIST;
       orbit += ((k('d') || k('ArrowRight') ? 1 : 0) - (k('a') || k('ArrowLeft') ? 1 : 0)) * ORBIT_RATE * dt;
       if (face === 'both' && !fitted) { const sh = actors.filter(shown); dist = fitDist(); if (sh.every((a) => a.head) && ++fitN > 4) fitted = true; } // refit while the variants are still loading
       dist = Math.min(range[1], Math.max(range[0], dist + ((k('s') || k('ArrowDown') ? 1 : 0) - (k('w') || k('ArrowUp') ? 1 : 0)) * ZOOM_RATE * dt));
     }
     const headOf = (a) => { if (!a.head) a.g.traverse((b) => { if (!a.head && b.isBone && /(^|rig|:)head$/i.test(b.name)) a.head = b; }); return a.head; };
+    const inV = view === 'vehicles' && vitems; // 2 Dec: vehicles view
+    let vbase = null;
+    if (inV) {
+      vbase = { x: CENTRE.x + ux * VEH_DEPTH, z: CENTRE.z + uz * VEH_DEPTH }; // row centre: VEH_DEPTH m toward the viewer; travel is across the viewing axis
+      const T = { x: uz, z: -ux }; updateVehicles(vitems, dt, vbase, T, groundAt, true);
+      for (const it of vitems) {
+        const a = actors.find((q) => q.key === it.def.who); if (!a) continue;
+        if (!it.lbl) { it.lbl = label(it.def.label); it.lbl.visible = false; scene.add(it.lbl); }
+        if (!headOf(a) || !it.model) { it.lbl.visible = false; continue; }
+        a.g.visible = true; a.lbl.visible = false;
+        if (!a.vHips) a.g.traverse((b) => { if (!a.vHips && b.isBone && /(^|rig|:)hips$/i.test(b.name)) a.vHips = b; });
+        const act = reviewPlayOne(a.g, it.def.clip);
+        seatActor(it, a.g, a.vHips, act ? act.time : 0, act && act.getClip ? act.getClip().duration : 0);
+        a.g.updateMatrixWorld(true);
+        it.lbl.position.set(it.root.position.x, it.root.position.y + 2.7, it.root.position.z);
+        const dl = camera.position.distanceTo(it.lbl.position); it.lbl.scale.set(dl * 0.12, dl * 0.03, 1); it.lbl.visible = face === 'vall';
+      }
+      if (face === 'vall') {
+        const c = new THREE.Vector3(vbase.x, groundAt(vbase.x, vbase.z, 0) + 1.2, vbase.z), ang = Math.atan2(ux, uz) + orbit;
+        camera.position.set(c.x + Math.sin(ang) * dist, c.y + 1.0, c.z + Math.cos(ang) * dist); camera.lookAt(c);
+      } else if (face === 'veh' && vFace && vFace.model) {
+        const sw = vFace.root.localToWorld(new THREE.Vector3(vFace.def.seat.x, vFace.def.seat.y, vFace.def.seat.z)), ang = Math.atan2(ux, uz) + orbit;
+        camera.position.set(sw.x + Math.sin(ang) * dist, sw.y + 0.25, sw.z + Math.cos(ang) * dist); camera.lookAt(sw.x, sw.y + 0.1, sw.z);
+      }
+    } else if (vitems) updateVehicles(vitems, dt, { x: 0, z: 0 }, { x: 0, z: 1 }, groundAt, false);
     const two = face === 'both' && lineup;
     for (const a of actors) { // 2 Dec: apply each variant once its model is in (one per frame)
       if (!a.row2 || a.acc) continue;
@@ -172,6 +207,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     for (const a of actors) {
       const vis = shown(a); a.g.visible = vis; // 2 Dec: row 1 or one group of row 2 variants at a time
       if (!vis) { a.lbl.visible = false; headOf(a); continue; }
+      if (inV) continue; // seated on a vehicle: placed by seatActor above
       if (a.yaw === null) a.yaw = Math.atan2(VIEWER.x - a.x, VIEWER.z - a.lane);
       if (two) { // side by side, 2 m apart, facing the camera
         const side = (a.row2 ? (a.vi - (a.vn - 1) / 2) * VGAP : (a.order - 7.5) * BOTH_GAP) - ROW_SHIFT; // 7 in a row now: Cyber boy 2 m right of Milkman; // 4 in a row (TV Uncle keeps his spot: +1 m), left to right, 2 m apart (HD and Smart Mesh keep their spots, Didi is 2 m left of HD, Aunty 2 m left of Didi)
@@ -202,7 +238,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
       if (!face && dBody <= 3) a.lbl.visible = false;
       a.lbl.scale.set(dl * 0.12, dl * 0.03, 1); // fixed small size on screen, whatever the distance
     }
-    if (face === 'both') { // 25 Nov: locked eye-level two-shot from the first frame, pitch 0 (never looks down); the normal follow camera is a no-op (camRig.update replaced)
+    if (inV) { /* camera set above */ } else if (face === 'both') { // 25 Nov: locked eye-level two-shot from the first frame, pitch 0 (never looks down); the normal follow camera is a no-op (camRig.update replaced)
       const hs = actors.filter(shown).map(headOf);
       {
         if (hs.every(Boolean)) { tmpV.set(0, 0, 0); for (const h of hs) { h.getWorldPosition(tmp2); tmpV.add(tmp2); } tmpV.multiplyScalar(1 / hs.length); tmpV.y += 0.1; } // eye level, between the two faces

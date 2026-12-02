@@ -52,11 +52,25 @@ const PROFILE = {
 let reviewClip = 'idle';
 const REVIEW_NAMES = [[/^idle/i, 'idle'], [/^walk_phone/i, 'walk_phone'], [/^walk/i, 'walk'], [/^swagger/i, 'gesture_swagger'], [/^laugh/i, 'gesture_laugh'], [/^make_a_call/i, 'gesture_call'], [/^greet/i, 'gesture_greet'], [/^look_?around/i, 'gesture_lookaround'], [/^gesture_lookaround/i, 'gesture_lookaround']];
 const reviewName = (n) => { const h = REVIEW_NAMES.find(([re]) => re.test(n)); return h ? h[1] : n; };
+export function reviewUnpin() { for (const a of animators) if (a.review) a.review.pinned = false; }
 export function reviewPlay(name) {
   reviewClip = name;
   for (const a of animators) if (a.review) applyReview(a);
 }
+/** 2 Dec: play one clip on the review character that lives under `group` only (vehicle seating view); returns the action so the caller can read its time */
+export function reviewPlayOne(group, name) {
+  for (const a of animators) {
+    if (!a.review) continue;
+    let o = a.root, inside = false; while (o) { if (o === group) { inside = true; break; } o = o.parent; }
+    if (!inside) continue;
+    const next = a.review.actions[name] || a.review.actions.idle; if (!next) return null;
+    if (a.review.cur !== next) { next.reset(); next.setEffectiveWeight(1); next.setEffectiveTimeScale(1); next.clampWhenFinished = false; next.setLoop(THREE.LoopRepeat, Infinity); next.play(); if (a.review.cur) next.crossFadeFrom(a.review.cur, 0.25, false); a.review.cur = next; }
+    a.review.pinned = true; return next;
+  }
+  return null;
+}
 function applyReview(a) {
+  if (a.review.pinned) return; // seated on a vehicle: the global buttons leave it alone until the vehicles view is left
   const A = a.review.actions; // 25 Nov: Gossip Aunty has two walks: 'Walk' = on the phone (her default), 'Walk plain' = hands free; others have just 'walk'
   const next = (reviewClip === 'walk' ? (A.walk_phone || A.walk) : reviewClip === 'walk_plain' ? A.walk : A[reviewClip]) || A.idle; // a character without that clip (e.g. Look, Swagger) just stands in idle
   if (!next || a.review.cur === next) return;
