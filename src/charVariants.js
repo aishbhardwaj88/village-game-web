@@ -50,9 +50,6 @@ const FRAG_TINT = `
   float y = vTint.x;
   float body = 1.0 - smoothstep(uBody.x, uBody.y, y);               // everything above the collar (face, ears, neck, hair) is never cloth
   vec3 outc = c0;
-  // torso texels painted skin-coloured (hue orange, mid sat) on a torso-weighted vertex between waist and chest: repaint to the shirt / kurta colour
-  float skinT = smoothstep(0.35, 0.7, vTint.z) * smoothstep(0.46, 0.52, y) * (1.0 - smoothstep(0.80, 0.83, y)) * smoothstep(0.0, 0.05, s.r - s.b) * smoothstep(0.12, 0.2, sat) * smoothstep(0.3, 0.45, lum);
-  if (skinT > 0.0) { vec3 base = mix(uBaseId < 0.5 ? vec3(0.62, 0.58, 0.45) : vec3(0.57, 0.57, 0.6), uTop.rgb, uTop.a); c0 = base * mix(clamp(lum / uRef, 0.35, 1.35), 1.0, 0.6); outc = mix(outc, c0, skinT); }
   float light = (1.0 - smoothstep(uSat.x, uSat.y, sat)) * smoothstep(0.50, 0.64, lum) * body * smoothstep(0.03, 0.07, y);
   if (uBaseId < 0.5) {                                         // driver: kurta above the hem line, pyjama below it
     float lowR = 1.0 - smoothstep(uHem - 0.02, uHem + 0.02, y);
