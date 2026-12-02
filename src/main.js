@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import './signageReplace.js';
 import { nudgeOffRoad } from './kit/mapObjectsPlan.js'; import { getRoads } from './layout/layout.js';
 import { onNewRoad } from './layout/roadClear.js';
 import { registerPilotVehicles } from './pilotVehicles.js';

@@ -1694,3 +1694,10 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   map-lock / 2 Dec temple-front decision. Not re-testing gh/CC0/browser (no
   new elapsed-gap evidence per A6). handoff.md archive still owed, paired with
   next real code commit. No agents.
+
+## 2 Dec signage merge (branch s7-signage-final, NOT pushed, NOT merged)
+- Agents: none this task (all work done in the main chat). Earlier today: signboard inventory Sonnet medium, wall texture search Sonnet low, wall swap Sonnet medium.
+- Added src/signageReplace.js, public/assets/signage-atlas/ (3 pages 4096x2048, +1.7 MB: shipped 149 -> 150.7 MB), one import line in src/main.js. Cloth shop SH-108 raised 15 cm.
+- Checks NOT run: draw-call-audit, signboard-8m, signboard-legibility, screenshots all crash the container browser; lane-clearance-audit has a broken regex on src/freeRoam.js (pre-existing). Budget: atlas pages break the 1K texture rule (new FAIL). Not merged for that reason.
+- Not replaced (builder): 28 PB boards = src/placeBoards.js (yard_*) and src/farmSites.js (farm_*); 8 BZ = src/bazaar.js (bazaar_signboards); 3 SS kiosks = src/smallShops.js (small_shops_signs); gate MO-gate-A/B and MO-notice = src/kit/mapObjects.js + mapObjectsSigns.js (s7_mapobjects_signs); WF-village-notice = src/wayfinding.js; SB general store and tea stall = src/signboards.js (shop_signboards); MC milk centre = src/milkCentre.js; 6 SH (096,030,054,053,008,006) = old board not found by the wipe box (src/kit/shopsPlace.js / mapSigns.js).
+- Known: general-store boards SH-130/131/132 carry a dry-fruit photo baked into the atlas (needs art, not code). Skipped boards (tea stall, dhaba) also lose their glow/round extras. All glow extras share one green emissive tint.
