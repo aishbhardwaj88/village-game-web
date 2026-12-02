@@ -1,5 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec (scheduled run after 181). No game change, Tier 0.
+Last updated: 2 Dec (head-of-eng run, 13:45 UTC deadline 25 Nov already passed). Tier 0.
+- 2 Dec checks: missions-check 399/0/3; build:unchecked ok; before-Play transfer measured 3.62 MB (tools/load-time-test.mjs, gzip), inside the 4-6 MB target, so no cuts needed. Play-ready time is software-GL only. Dirt tracks for mandi/mela already skipped in new layout (MOVED_TRACKS). Temple/sabzi decided (NEEDS_YOU). gh api denied in this container, Actions not checkable.
 Same 3 blockers, not retested this run (standing note below: don't re-file/
 re-test/re-push every hour, nothing here can be fixed by code).
 Since run 179, 9 commits landed from the interactive chat (not this loop): character
