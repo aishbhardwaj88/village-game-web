@@ -24,6 +24,38 @@ function build() {
 }
 function set(m) { m.envMap = env; m.envMapIntensity = CHAR_ENV_INTENSITY * scale; m.needsUpdate = true; }
 
+/**
+ * 2 Dec (Kirana's eyes, found by comparing Tripo viewer / raw GLB / game GLB / live game): the file is NOT broken (raw and game GLB render the same
+ * in a plain viewer, geometry and texture are identical, pose and idle do not tilt the head). Tripo's own viewer shows the painted face nearly
+ * unshaded. Here the same texture is lit by a 3.3 sun from above plus a studio env at exposure 0.55, and that diffuse shading darkens the
+ * carved eyelid flaps and under-brow, so the eyes read half shut and the iris looks covered. Fix (no paint, no texture change): on the HEAD only
+ * (vertices above the neck top, soft blend over the neck) the shaded colour is replaced by the unshaded texture colour, like Tripo's viewer.
+ * The body keeps normal lighting. uFlatGain follows the village light (night.js) so faces still dim at night.
+ */
+const FLAT_FACE = new Set(['milkman', 'cyberboy', 'darzi', 'halwai', 'kirana', 'pehelwan', 'kulfiwala', 'sabziwala', 'nai', 'thief', 'bystander', 'chowkidar']);
+const flatGain = { value: 1 };
+export function flatFaceLight(root, file) {
+  if (!FLAT_FACE.has(String(file).replace(/\.glb$/, ''))) return;
+  let mesh = null, head = null;
+  root.updateMatrixWorld(true);
+  root.traverse((o) => { if (o.isSkinnedMesh && !mesh) mesh = o; if (o.isBone && /Head$/.test(o.name) && !/Top|End/.test(o.name)) head = o; });
+  if (!mesh || !head) return;
+  const hp = head.getWorldPosition(new THREE.Vector3()).applyMatrix4(mesh.matrixWorld.clone().invert()); // neck top, in the mesh's own (possibly quantised) coordinates
+  const faceY = { value: hp.y };
+  for (const m of [].concat(mesh.material)) {
+    if (!m || !m.isMeshStandardMaterial) continue;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uFaceY = faceY; sh.uniforms.uFlatGain = flatGain;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFaceMask;\nuniform float uFaceY;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFaceMask = smoothstep(uFaceY - 0.05, uFaceY + 0.02, position.y);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFaceMask;\nuniform float uFlatGain;')
+        .replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, diffuseColor.rgb * uFlatGain, vFaceMask);\n#include <opaque_fragment>');
+    };
+    m.customProgramCacheKey = () => 'flatface1';
+    m.needsUpdate = true;
+  }
+}
+
 export function setCharLightRenderer(r) { renderer = r; if (mats.size) build(); }
 /** give one character material the shared studio environment (waits for the renderer if it is not there yet) */
 export function applyCharLight(m) {
@@ -35,6 +67,6 @@ export function applyCharLight(m) {
 export function followSceneEnv(sceneEnvIntensity) {
   const k = sceneEnvIntensity / DAY_SCENE_ENV;
   if (Math.abs(k - scale) < 1e-4) return; // night.js may call every frame: nothing to do while the mix is steady
-  scale = k;
+  scale = k; flatGain.value = Math.max(0, Math.min(1, k));
   if (env) for (const m of mats) m.envMapIntensity = CHAR_ENV_INTENSITY * scale;
 }

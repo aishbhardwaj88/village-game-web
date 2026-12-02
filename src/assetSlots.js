@@ -4,7 +4,7 @@ import { applyWallBaseGrime } from './materials.js';
 import { batchPlaceModel } from './placeBatch.js';
 import { useOldHouseMasonry } from './stagingYard.js';
 import { attachCharacterAnim } from './characterAnim.js';
-import { applyCharLight } from './characterLight.js';
+import { applyCharLight, flatFaceLight } from './characterLight.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
@@ -225,6 +225,7 @@ export function createAssetSlotRegistry() {
       }
     });
 
+    if (rigged) flatFaceLight(source, file); // 2 Dec: unshaded face on the 12 new characters (src/characterLight.js)
     for (let i = 0; i < slot.placements.length; i++) {
       const p = slot.placements[i];
       const instance = i === 0 ? source : source.clone(true);
