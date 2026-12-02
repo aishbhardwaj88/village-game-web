@@ -138,7 +138,7 @@ export function fitRider(it, g) {
   const hq = B.Head.getWorldQuaternion(new THREE.Quaternion()); rotWorld(B.Head, headQ.multiply(hq.invert()));
   for (const s of [1, -1]) {
     const L = s > 0 ? 'Left' : 'Right', out = left.clone().multiplyScalar(s);
-    const gr = W(s * d.grip.x, d.grip.y + 0.03, d.grip.z - 0.07); // wrist sits just behind and above the grip
+    const gr = W(s * d.grip.x, d.grip.y - 0.02, d.grip.z - 0.05); // wrist sits just behind the grip, at its height (live check 2 Dec: +0.03 floated the hands over the bar)
     ik2(B[`${L}Arm`], B[`${L}ForeArm`], B[`${L}Hand`], gr, up.clone().multiplyScalar(-1).addScaledVector(out, 0.8).addScaledVector(fwd, -0.4));
     let ft;
     if (it.pedals) { const p = it.pedals.find((q) => q.sx === s); ft = p && p.local ? W(p.local.x, p.local.y + 0.08, p.local.z - 0.05) : null; }
