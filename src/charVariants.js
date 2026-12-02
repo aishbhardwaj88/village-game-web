@@ -13,8 +13,9 @@
 import * as THREE from 'three';
 
 // ---- per base constants, measured on the raw files (model units: body height = 1.0, +z forward, +x = the character's left)
+// 2 Dec (b): driver lipY 0.889 -> 0.8825. Measured face profile (tmp/prof2.mjs): nose base 0.891 (front z 0.078), upper lip 0.880-0.890 (z 0.069); at 0.889 the moustache sat on the nose
 const BASES = {
-  driver: { ref: 0.92, lipY: 0.889, hem: 0.31, head: { cx: 0.0, cz: 0.008, hw: 0.060, hz: 0.070, top: 1.002, base: 0.955 }, waistY: 0.56, waistRx: 0.118, waistRz: 0.098, shoulderX: 0.092 },
+  driver: { ref: 0.92, lipY: 0.8825, hem: 0.31, head: { cx: 0.0, cz: 0.008, hw: 0.060, hz: 0.070, top: 1.002, base: 0.955 }, waistY: 0.56, waistRx: 0.118, waistRz: 0.098, shoulderX: 0.092 },
   rider: { ref: 0.82, lipY: 0.892, hem: 0.0, head: { cx: 0.0, cz: -0.010, hw: 0.065, hz: 0.066, top: 1.0, base: 0.953 }, waistY: 0.52, waistRx: 0.112, waistRz: 0.090, shoulderX: 0.090 },
 };
 
@@ -23,7 +24,7 @@ export const DRIVER_VARIANTS = [
   { id: 'auto2', label: 'AUTO DRIVER 2', kurta: '#8c9468', pyjama: '#6a6a4a', moustache: { color: '#241a14', size: 1.25 } },
   { id: 'cart', label: 'CART DRIVER', kurta: '#d8d2c2', pyjama: '#e6e0d0', moustache: { color: '#1b140f', size: 1.15 } },
   { id: 'blue', label: 'BLUE KURTA DRIVER', kurta: '#43669d', gamchha: { color: '#b4261f' } },
-  { id: 'tractor', label: 'TRACTOR DRIVER', kurta: '#7a3a36', moustache: { color: '#4a443d', size: 1.1 }, hair: { grey: 0.55 } },
+  { id: 'tractor', label: 'TRACTOR DRIVER', kurta: '#7a3a36', moustache: { color: '#2e2925', size: 1.0 } }, // 2 Dec (b): grey hair tint read blotchy, dropped
   { id: 'tonga', label: 'TONGA DRIVER', kurta: '#8fae8c', gamchha: { color: '#2f5f9e' }, moustache: { color: '#1b140f', size: 0.95 } },
   { id: 'elder', label: 'ELDER CART DRIVER', kurta: '#c9c2b0', moustache: { color: '#bdb8ae', size: 1.1 }, hair: { grey: 0.9 } },
 ];
