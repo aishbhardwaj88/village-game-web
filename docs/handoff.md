@@ -1684,3 +1684,13 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   re-sending meta-escalation (sent once run 140). No agents.
 - Run 175 (2 Dec): no code change. missions-check 399 pass/0 fail/3 warn. Temple front already decided 2 Dec (faces -z, no code). gh Actions query denied in this container, so CI green not confirmed. Moved-place coords, load size, land-layer slicing need MAP.md/WorldData or a real browser, not here. No agents.
 - 2 Dec (scheduled run 177): no code change. Temple/sabzi AS_DRAWN, moved-place coords, pre-Play 10.7 MB, land layers all still settled/her call. missions 399/0/3, build:unchecked ok. gh denied (CI unverified). No agents.
+- 2 Dec (scheduled run 178): no code change, same 3 blockers (her taste, CC0/gh
+  network, browser-check limit). Repo clean on origin/main, re-attached detached
+  HEAD to main (was at 981aab1, matched origin). npm ci run (node_modules
+  missing). Re-scanned BACKLOG.md [ACTIVE] in full and landLayout.js reconcile
+  note: all confirmed still gated (real-browser trace, CC0/gh network, or
+  shops-worker/her cross-scope OK for the consumer swap - data-reconcile half
+  already done 24 Nov). No human commits or new NEEDS_YOU replies since 27 Nov
+  map-lock / 2 Dec temple-front decision. Not re-testing gh/CC0/browser (no
+  new elapsed-gap evidence per A6). handoff.md archive still owed, paired with
+  next real code commit. No agents.
