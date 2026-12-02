@@ -49,7 +49,8 @@ const pos = []; { const e = [0, 0, 0]; for (let i = 0; i < N; i++) { P.getElemen
 const ARM = /^(Left|Right)(Shoulder|Arm|ForeArm|Hand)/, LOWER = /^(Hips|(Left|Right)(UpLeg|Leg|Foot|ToeBase|Toe_End))$/;
 const HIP = bp('LeftUpLeg').y, KNEE = bp('LeftLeg').y, ANKLE = bp('LeftFoot').y;
 const RIDER = process.env.KIND === 'rider', HS = +(process.env.HIPSHIFT ?? 0); // HIPSHIFT: how far (m) the Hips weight ramp starts lower, so a shirt tail / kurta back rides the pelvis in sit
-const KL = +(process.env.KURTA_LEG ?? (RIDER ? 1 : 0.55)), CL = +(process.env.CENTRE ?? 0.16), HEM = +(process.env.HEM ?? (RIDER ? 5 : 0.33)), HALF = 0.125; // share of the leg swing the kurta keeps (rest rides the Hips), half width (m) of the left/right blend, kurta hem y, kurta half width
+const KL = +(process.env.KURTA_LEG ?? (RIDER ? 1 : 0.55)), CL = +(process.env.CENTRE ?? 0.16), HEM = +(process.env.HEM ?? (RIDER ? 5 : 0.33)), HALF = 0.125, CM = +(process.env.CMIN ?? 0.01); // share of the leg swing the kurta keeps (rest rides the Hips), half width (m) of the left/right blend, kurta hem y, kurta half width
+const BLEND = !!process.env.BLEND, B0 = +(process.env.BLEND0 ?? 0.30), B1 = +(process.env.BLEND1 ?? 0.64); // BLEND: waist / shirt-hem band y B0..B1 fades smoothly from the by-position leg weights into Tripo's own (arm-stripped) weights, no hard step at y 0.50
 let idx = prim.getIndices().getArray();
 // Everything is ONE shell here (body, kurta, trousers, sandals, vest, sleeves), so the lower body is picked by position: |x| < 0.125 and y < 0.50 (below the vest hem). The two hands are separate shells and are not touched.
 const lower = new Uint8Array(N), upper = new Uint8Array(N), side = new Uint8Array(N); // side = vest side edge / armhole: forearm and hand weights only (Tripo dragged it to the hand in the wave)
@@ -57,7 +58,7 @@ const handDom = new Uint8Array(N), jh = [0, 0, 0, 0], wh = [0, 0, 0, 0];
 for (let i = 0; i < N; i++) {
   J.getElement(i, jh); W.getElement(i, wh); let hw = 0; for (let k = 0; k < 4; k++) if (/^(Left|Right)Hand/.test(jn[jh[k]])) hw += wh[k];
   if (hw > 0.5) { handDom[i] = 1; continue; } // the hands (their thumbs reach x 0.12, the kurta edge) are left exactly as Tripo skinned them
-  const p = pos[i]; if (Math.abs(p.x) < HALF && p.y < 0.50 && p.y >= 0.065) lower[i] = 1; // 2 Dec: below the ankle (shoes, sandals, toes) keep Tripo's own Foot / ToeBase weights
+  const p = pos[i]; if (Math.abs(p.x) < HALF && p.y < (BLEND ? 0.64 : 0.50) && p.y >= 0.065) lower[i] = 1; // 2 Dec: below the ankle (shoes, sandals, toes) keep Tripo's own Foot / ToeBase weights
   else if (p.y < 0.065) continue; else if (process.env.NOUPPER) continue; else if (Math.abs(p.x) < 0.12 && p.y < 0.60) upper[i] = 1; else if (Math.abs(p.x) < 0.145 && p.y >= 0.5 && p.y < 0.72) side[i] = 1;
 }
 // Tripo welded the thumbs to the kurta edge (x 0.12): cut every triangle that joins a hand vertex to a lower-body / vest vertex, or the cloth is dragged to the hand
@@ -70,7 +71,7 @@ for (let i = 0; i < N; i++) {
   const jj = [0, 0, 0, 0], ww = [0, 0, 0, 0];
   const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
   const posW = (p) => { // by-position leg weights. Below the hem the legs are separate (tight left/right split); from the hem up (the kurta) the split blends over the whole centre line so the long kurta cannot tear between the legs
-    const t = smooth((p.y - (HEM - 0.04)) / 0.08), centre = 0.01 + (CL - 0.01) * t, kl = 1 - (1 - KL) * t;
+    const t = smooth((p.y - (HEM - 0.04)) / 0.08), centre = CM + (CL - CM) * t, kl = 1 - (1 - KL) * t;
     const o = {}, side = smooth(0.5 + (p.x * leftSign) / (2 * centre)), L = (b, v) => { o[`Left${b}`] = (o[`Left${b}`] || 0) + v * side; o[`Right${b}`] = (o[`Right${b}`] || 0) + v * (1 - side); };
     const y = p.y, hips = smooth((y - (HIP - 0.04 - HS)) / 0.08), up = (1 - hips) * (1 - smooth((KNEE + 0.07 - y) / 0.14)), leg = (1 - hips) * smooth((KNEE + 0.07 - y) / 0.14) * (1 - smooth((ANKLE + 0.04 - y) / 0.08)), foot = (1 - hips) * smooth((ANKLE + 0.04 - y) / 0.08);
     if (hips > 0) o.Hips = hips;
@@ -84,7 +85,14 @@ for (let i = 0; i < N; i++) {
     J.getElement(i, jj); W.getElement(i, ww); const p = pos[i];
     const cur = {}; for (let k = 0; k < 4; k++) if (ww[k] > 0) cur[jn[jj[k]]] = (cur[jn[jj[k]]] || 0) + ww[k];
     let out;
-    if (lower[i]) { out = posW(p); nL++; if (Object.keys(cur).some((b) => ARM.test(b))) dropped++; }
+    if (lower[i]) {
+      out = posW(p); nL++;
+      if (BLEND && p.y > B0) { // fade: b 0 -> 1 over B0..B1 (smootherstep), result = (1-b) * leg weights + b * Tripo weights without the arm chain
+        const x = Math.min(1, (p.y - B0) / (B1 - B0)), b = x * x * x * (x * (x * 6 - 15) + 10), keep = {}; let s2 = 0;
+        for (const [bn, v] of Object.entries(cur)) { if (ARM.test(bn) || /^(Left|Right)Hand/.test(bn)) continue; keep[bn] = v; s2 += v; }
+        const tw = s2 < 0.3 ? { Spine1: 1 } : Object.fromEntries(Object.entries(keep).map(([k2, v]) => [k2, v / s2]));
+        const mix = {}; for (const [k2, v] of Object.entries(out)) mix[k2] = (mix[k2] || 0) + v * (1 - b); for (const [k2, v] of Object.entries(tw)) mix[k2] = (mix[k2] || 0) + v * b; out = mix;
+      } if (Object.keys(cur).some((b) => ARM.test(b))) dropped++; }
     else { const keep = {}; let s = 0; for (const [b, v] of Object.entries(cur)) { if (side[i] ? /^(Left|Right)(ForeArm|Hand)/.test(b) : ARM.test(b)) continue; keep[b] = v; s += v; } if (s < 0.3) out = { Spine1: 1 }; else out = keep; nU++; }
     const top = Object.entries(out).filter(([, v]) => v > 1e-4).sort((a, b) => b[1] - a[1]).slice(0, 4), s = top.reduce((a, b) => a + b[1], 0);
     while (top.length < 4) top.push(['Hips', 0]);
@@ -155,6 +163,30 @@ for (let i = 0; i < N; i++) {
       for (let e = 0; e < edges.length; e++) { const r = sk(edges[e][0]).distanceTo(sk(edges[e][1])) / edges[e][2]; if (r > worst) { worst = r; wf = fr; wi = edges[e][0]; } }
     }
     console.log(`stretch ${name.padEnd(13)} worst lower-body edge x${worst.toFixed(2)} (frame ${wf}, vertex y ${pos[wi]?.y.toFixed(2)} x ${pos[wi]?.x.toFixed(2)})`);
+  }
+  pose(rig, clipData(doc, 'idle'), 0);
+}
+
+// 2 Dec: ride-pose stretch test. Seated clip frame, then thighs aimed like the game's IK does on a motorbike (astride, legs spread) and a bicycle. Edges: every non-hand edge in the hip / thigh / shirt-hem band.
+{
+  const inv = rig.joints.map((j) => rig.byName[j.getName().replace('mixamorig:', '')].matrixWorld.clone().invert());
+  const jj = [0, 0, 0, 0], ww = [0, 0, 0, 0], tmp = new THREE.Vector3(), edges = [];
+  for (let t = 0; t < idx.length; t += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const u = idx[t + a], v = idx[t + b]; if (!handDom[u] && !handDom[v] && pos[u].y > 0.3 && pos[u].y < 0.72 && Math.abs(pos[u].x) < 0.22 && pos[u].distanceTo(pos[v]) > 0.004) edges.push([u, v, pos[u].distanceTo(pos[v])]); }
+  const skin = (M, i) => { J.getElement(i, jj); W.getElement(i, ww); const o = new THREE.Vector3(); for (let k = 0; k < 4; k++) if (ww[k] > 0) o.addScaledVector(tmp.copy(pos[i]).applyMatrix4(M[jj[k]]), ww[k]); return o; };
+  const cd = clipData(doc, 'sit'), wpv = (n) => rig.byName[n].getWorldPosition(new THREE.Vector3());
+  const aimB = (bone, child, target) => { const a = bone.getWorldPosition(new THREE.Vector3()), d = child.getWorldPosition(new THREE.Vector3()).sub(a).normalize(), w = target.clone().sub(a).normalize(), pw = bone.parent.getWorldQuaternion(new THREE.Quaternion()), bw = bone.getWorldQuaternion(new THREE.Quaternion()); bone.quaternion.copy(pw.invert().multiply(new THREE.Quaternion().setFromUnitVectors(d, w).multiply(bw))); bone.updateMatrixWorld(true); };
+  const POSES = { astride: { thigh: [0.62, -0.30, 0.72], shin: [0.1, -1, -0.25] }, astrideWide: { thigh: [0.8, -0.2, 0.55], shin: [0.15, -1, -0.2] }, bicycle: { thigh: [0.12, -0.45, 0.88], shin: [0, -1, -0.35] } };
+  for (const [pn, pd] of Object.entries(POSES)) {
+    pose(rig, cd, 12); rig.top.updateMatrixWorld(true);
+    for (const [L, sg] of [['Left', leftSign], ['Right', -leftSign]]) {
+      const up = rig.byName[`${L}UpLeg`], kn = rig.byName[`${L}Leg`], ft = rig.byName[`${L}Foot`], S = up.getWorldPosition(new THREE.Vector3()), l1 = S.distanceTo(wpv(`${L}Leg`)), l2 = wpv(`${L}Leg`).distanceTo(wpv(`${L}Foot`));
+      const td = new THREE.Vector3(pd.thigh[0] * sg, pd.thigh[1], pd.thigh[2]).normalize(); aimB(up, kn, S.clone().addScaledVector(td, l1));
+      const K = kn.getWorldPosition(new THREE.Vector3()), sd = new THREE.Vector3(pd.shin[0] * sg, pd.shin[1], pd.shin[2]).normalize(); aimB(kn, ft, K.clone().addScaledVector(sd, l2));
+    }
+    rig.top.updateMatrixWorld(true);
+    const M = rig.joints.map((j, n) => rig.byName[j.getName().replace('mixamorig:', '')].matrixWorld.clone().multiply(inv[n])), cache = new Map(), sk = (i) => cache.get(i) || (cache.set(i, skin(M, i)), cache.get(i));
+    let worst = 0, wv = -1, big = 0; for (const [u, v, r0] of edges) { const r = sk(u).distanceTo(sk(v)) / r0; if (r > 2) big++; if (r > worst) { worst = r; wv = u; } }
+    console.log(`RIDE ${pn.padEnd(12)} worst edge x${worst.toFixed(2)} (vertex y ${pos[wv]?.y.toFixed(2)} x ${pos[wv]?.x.toFixed(2)} z ${pos[wv]?.z.toFixed(2)}), edges > x2: ${big} of ${edges.length}`);
   }
   pose(rig, clipData(doc, 'idle'), 0);
 }

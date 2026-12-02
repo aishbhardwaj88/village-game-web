@@ -1,4 +1,4 @@
 cd /home/claude/village-game-web
-NOUPPER=1 HIPSHIFT=0.08 KURTA_LEG=0.4 KIND=driver node tools/finish-base.mjs tmp/drv_raw.glb tmp/driverbase.glb ${1:-1024} 2>&1 | grep -v "^stretch\|^cut\|prune\|^small"
-NOUPPER=1 HIPSHIFT=0.08 HEM=0.40 KURTA_LEG=0.4 KIND=rider node tools/finish-base.mjs tmp/rdr_raw.glb tmp/riderbase.glb ${1:-1024} 2>&1 | grep -v "^stretch\|^cut\|prune\|^small"
+BLEND=1 CMIN=0.12 NOUPPER=1 HIPSHIFT=0.08 KURTA_LEG=0.4 KIND=driver node tools/finish-base.mjs tmp/drv_raw.glb tmp/driverbase.glb ${1:-1024} 2>&1 | grep -v "^stretch\|^cut\|prune\|^small"
+BLEND=1 CMIN=0.12 NOUPPER=1 HIPSHIFT=0.08 HEM=0.40 KURTA_LEG=0.55 KIND=rider node tools/finish-base.mjs tmp/rdr_raw.glb tmp/riderbase.glb ${1:-1024} 2>&1 | grep -v "^stretch\|^cut\|prune\|^small"
 for f in driverbase riderbase; do node tools/fix-head-weights.mjs --write tmp/$f.glb | tail -1; done
