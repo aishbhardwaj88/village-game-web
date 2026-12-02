@@ -20,7 +20,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { reviewPlay, reviewPlayOne, reviewUnpin, setPostAnim } from './characterAnim.js';
-import { createVehicles, updateVehicles, seatActor, fitRider, VEHICLES } from './compareVehicles.js';
+import { createVehicles, updateVehicles, seatActor, fitRider, measureContact, VEHICLES } from './compareVehicles.js';
 import { applyVariant, DRIVER_VARIANTS, RIDER_VARIANTS, SEAT_VARIANTS } from './charVariants.js';
 
 const LANE_X = [606, 610], LANE_Z = { sm: -125.5, didi: -121.5, aunty: -119.5, daughter: -117.5, milkman: -115.5, cyber: -113.5, darzi: -111.5, halwai: -109.5, kirana: -107.5, pehelwan: -105.5, kulfiwala: -103.5, sabziwala: -101.5, nai: -99.5, rascal: -97.5, bystander: -95.5, chowkidar: -93.5 }, CENTRE = { x: 608, z: -124.5 }; // 4 m path along the highway, lanes 2 m apart
@@ -89,7 +89,8 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     actors.push(a);
     assetSlots.resolveOne(slot).catch(() => {}); a.spec = spec; a.slot = slot; // the model is picked up by the poll in update() as soon as it exists (the resolve promise is not relied on)
   });
-  window.__compare = { get uncles() { return actors.map((a) => a.g); }, get vehicles() { return vitems; }, get vActors() { return actors.filter((a) => a.row2); } }; // read-only debug handle (compare mode only): uncle.getObjectByName(...).userData.charLOD.mixer
+  window.__compare = { get uncles() { return actors.map((a) => a.g); }, get vehicles() { return vitems; }, get vActors() { return actors.filter((a) => a.row2); },
+    contact() { return (vitems || []).map((it) => { const a = actors.find((q) => q.key === it.def.who); return a && a.g.visible ? measureContact(it, a.g) : { id: it.def.id, missing: true }; }); } }; // 2 Dec: contact-rule measurement (cm), read-only // read-only debug handle (compare mode only): uncle.getObjectByName(...).userData.charLOD.mixer
   let vitems = null, vFace = null, fitted = false, fitN = 0, clip = 'idle', face = 'both', orbit = BOTH_ORBIT, dist = BOTH_DIST; // starts in the eye-level two-shot
   setPostAnim(() => { // 2 Dec: after the mixers: IK hands onto the grips, feet onto the footrests / pedals
     if (view !== 'vehicles' || !vitems) return;
