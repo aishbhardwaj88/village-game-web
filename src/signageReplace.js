@@ -135,11 +135,13 @@ async function run() {
   let pass = 0;
   const runFallback = (final) => {
     pass++; const L = lists(); let added = 0;
-    const merged = []; scene.traverse((o) => { if (o.isMesh && MERGED.includes(o.name)) merged.push(o); });
+    const merged = []; scene.traverse((o) => { if (o.isMesh && (MERGED.includes(o.name) || /^(signboard_\d+|shop_signboards\w*|bazaar_signboards\w*|small_shops_signs\w*)$/.test(o.name))) merged.push(o); }); // 2 Dec 2: the build merges these into village_static_merged under the names signboard_N
+    const mfaces = merged.flatMap(oldFaces);
     for (const [id, p] of pending) {
-      const { m, r } = p, x = +r.x, y = +r.y, z = +r.z, ry = p.face ? p.ry : COMPASS[r.facing[0]];
-      const nv = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)), rt = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry));
+      const { m, r } = p, x = +r.x, y = +r.y, z = +r.z; let ry = p.face ? p.ry : COMPASS[r.facing[0]];
+      let nv = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)), rt = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry));
       const tagged = findTagged(id); let c0, sc = 1;
+      if (!tagged.length && !p.face) { const rf = realYaw(mfaces, x, y, z, ry); if (rf.face && Math.abs(rf.ry - ry) > 0.02) { ry = rf.ry; nv = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)); rt = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry)); } } // merged sign meshes (the angled welcome gate): use the real face yaw, not the compass letter
       if (tagged.length) {
         // snap only to tagged objects whose box is local to this row (a holder tagged with many ids spans many boards: hide it, but place at the row)
         const bb = new THREE.Box3(); for (const o of tagged) { o.updateWorldMatrix(true, true); const b1 = new THREE.Box3().setFromObject(o), c1 = b1.getCenter(new THREE.Vector3()), s1 = b1.getSize(new THREE.Vector3());
