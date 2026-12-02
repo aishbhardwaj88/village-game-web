@@ -21,7 +21,7 @@ export const WOMAN_FILES = { w35: { file: 'bys_w35', h: 1.55 }, w50: { file: 'by
 const POOL = 10, SPAWN_MIN = 28, SPAWN_MAX = 75, DESPAWN = 95, KEEP_AWAY = 16, MIN_DIST = 12, FRONT_CLEAR = 35, ACC_FAR = 35, WALK_REF = 1.05;
 
 // realistic village palette (sRGB)
-const SAREE = ['#e0a020', '#7a1f2b', '#4f9a3a', '#1f6f8b', '#d1357a', '#c99a2e', '#33407a', '#b5462c', '#6b2f6e', '#2f7d6a'];
+const SAREE = ['#e0a020', '#33407a', '#7a1f2b', '#4f9a3a', '#d1357a', '#1f6f8b', '#c99a2e', '#6b2f6e', '#2f7d6a', '#b5462c']; // 2 Dec: hue families alternate; picked by index (step 3) so neighbours never repeat a family
 const BORDER = ['#c8a040', '#8c1c1c', '#1e3a7a', '#e6c050', '#2b6b2b', '#5a1e4a'];
 const BLOUSE = ['#8c1c1c', '#1e3a7a', '#2b6b2b', '#d08a20', '#5a1e4a', '#3a3a3a', '#b5462c', '#e0d6c0'];
 const BANGLE = ['#c0262d', '#1f8a3a', '#2a4bb0', '#d4a020', '#a01f6a', '#e8e2d0'];
@@ -33,7 +33,7 @@ const pick = (r, a) => a[Math.floor(r() * a.length) % a.length];
 /** deterministic look for pool slot / review index i on base 'w35' | 'w50' */
 export function womanSpec(i, base) {
   const r = rng(1000 + i * 37 + (base === 'w50' ? 500 : 0));
-  const saree = pick(r, SAREE), pr = r();
+  r(); const saree = SAREE[(i * 3 + (base === 'w50' ? 5 : 0)) % SAREE.length], pr = r(); // 2 Dec: owner review, 3 of 8 came out orange-red
   return {
     base, saree, blouse: pick(r, BLOUSE),
     pattern: pr < 0.4 ? 0 : pr < 0.8 ? 1 : 2, border: pick(r, BORDER),
@@ -72,6 +72,7 @@ const FRAG = `
 
 const C = (hex) => new THREE.Color(hex);
 function patch(mat, spec) {
+  if ('roughness' in mat) { mat.roughness = 0.92; mat.metalness = 0; if (mat.roughnessMap) mat.roughnessMap = null; } // 2 Dec: cotton saree reads matte, not satin
   const U = { uSaree: { value: C(spec.saree) }, uBlouse: { value: C(spec.blouse) }, uBorder: { value: C(spec.border) }, uPat: { value: new THREE.Vector3(spec.pattern, 0, 0) }, uHairW: { value: new THREE.Vector2(spec.hair.grey, spec.hair.dark) } };
   const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey.bind(mat) : () => '';
   mat.onBeforeCompile = (sh, rd) => {
