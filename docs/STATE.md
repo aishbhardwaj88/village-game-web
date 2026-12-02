@@ -1,8 +1,10 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec (scheduled run 163). Temple/sabzi fronts decided (see NEEDS_YOU), no old literal coords found for moved places, missions 399/0/3, build+4 checks green. Run 162 note follows: No game change, Tier 0. Same blockers (gh
-denied, CC0 sites 403, no working browser). Retested gh/CC0 this run (real gap
-since run 158): still denied/403, same as always. HEAD was detached at run start
-(matched origin/main exactly); re-checked out main -B origin/main, clean.
+Last updated: 2 Dec (scheduled run 164). No game change, Tier 0 (docs only).
+Repo was already clean on origin/main (9622881), no detach this run. Did not
+re-test gh/CC0 (last retest run 162, same day, no new evidence per A6). Run
+163 decided temple/sabzi fronts per map-is-law, no code change needed,
+missions 399/0/3, build+4 checks green (that run forgot its own handoff
+entry - added retroactively this run).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play - runs 105/121/135).
 ## Current state

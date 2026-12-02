@@ -1627,3 +1627,13 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   tail and git log unchanged since 27 Nov map-lock answer. BACKLOG.md
   [ACTIVE] items all still need real-browser work, network, or cross-scope
   OK. Not re-sending meta-escalation (sent once at run 140). No agents.
+- (run 163 missed its own entry: temple/sabzi fronts decided per map-is-law,
+  no code change, see commit 9622881.)
+- Scheduled run 2 Dec (164): no code change, same 3 blockers (gh denied,
+  CC0 sites 403, no working browser). Repo clean on origin/main (9622881),
+  no detach this time. Did not re-test gh/CC0 (tested run 162, same day,
+  no new evidence per A6). git log confirms zero human commits since the
+  27 Nov map-lock answer; NEEDS_YOU.md tail unchanged. BACKLOG.md [ACTIVE]
+  items re-scanned, all still need real-browser work, CC0/gh network, or
+  her cross-scope OK (landLayout.js consumer swap). Not re-sending meta-
+  escalation (sent once at run 140). No agents.
