@@ -74,6 +74,7 @@ const FRAG_TINT = `
   } else if (uBaseId > 1.5) {                                  // 2 Dec (f) seated rider: by bone region (bind pose = the seated pose) + one colour test (skin is warm: red well above blue; grey shirt ~0, beige trousers ~0.12)
     float skin = smoothstep(0.17, 0.23, s.r - s.b), hands = 1.0 - smoothstep(0.4, 0.6, vReg.z), legR = smoothstep(0.4, 0.6, vTint.z);
     float belt = 1.0 - smoothstep(0.465, 0.48, y), torso = smoothstep(0.4, 0.6, vReg.w) * hands * body;
+    legR *= 1.0 - (1.0 - vTint.y) * (1.0 - belt); // 2 Dec (h): the pale 'crack' = back shirt-hem texels weighted to the THIGH bones (y up to 0.50, z -0.10..-0.25) got the trouser tint above the belt: behind the body, above the belt is shirt
     float shirt = torso * (1.0 - belt) * (1.0 - skin) * (1.0 - legR);
     float trou = max(legR, torso * belt) * hands * (1.0 - skin) * smoothstep(0.03, 0.05, y);
     float waist = smoothstep(0.37, 0.39, y) * (1.0 - smoothstep(0.55, 0.57, y)) * hands * body; // 2 Dec (g): belt-line texels with mixed hip weights were left untinted (pale patch)
