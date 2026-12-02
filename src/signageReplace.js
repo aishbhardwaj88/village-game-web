@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 const BASE = '/village-game-web/assets/signage-atlas/';
 const COMPASS = { N: Math.PI, S: 0, E: Math.PI / 2, W: -Math.PI / 2 };
+const KEEP_OLD = new Set(['SH-130', 'SH-131', 'SH-132']); // her 2 Dec call: general-store boards keep the old board until the dry-fruit photo is replaced
 const OLD = ['s7_shop_signs', 's7_map_signs_boards', 's7_map_signs_posts'];
 
 function oldFaces(mesh) { // horizontal-normal faces of the old merged boards, in world space
@@ -55,6 +56,7 @@ async function run() {
   const rowById = new Map(rows.map((r) => [r.id, r])); const wipe = []; let n = 0, yawFixed = 0;
   for (const m of man.boards) {
     if (ONLY && !ONLY.has(m.id)) continue;
+    if (KEEP_OLD.has(m.id)) { skipped.push(m.id + ' (kept old board on purpose)'); continue; }
     const r = rowById.get(m.id); if (!r) continue; const x = +r.x, z = +r.z, y = +r.y;
     const ry0 = COMPASS[r.facing[0]]; const found = realYaw(faces, x, y, z, ry0), ry = found.ry;  if (Math.abs(ry - ry0) > 0.02) yawFixed++;
     if (!found.face) { skipped.push(m.id + ' (no old board found here)'); continue; }
