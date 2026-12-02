@@ -17,7 +17,7 @@ export const VEHICLES = [
   { id: 'tractor', label: 'TRACTOR', file: 'old_tractor', who: 'drv_tractor', clip: 'drive', H: 1.7, seat: { x: 0, y: 1.53, z: -0.48 }, grip: { x: 0.215, y: 1.54, z: 0.12 }, foot: { x: 0.25, y: 0.74, z: -0.15 }, lean: 0.15 }, // 2 Dec: new tractor (le0tard, roofless): cushion top 1.33 (+0.20 hips drop), wheel hub (0,1.52,0.105) r 0.215, footplate top 0.65 z -0.25..0.31, measured by tmp/tr/pts.mjs
   { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'rdr_bike3', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.79, z: -0.33 }, grip: { x: 0.31, y: 0.95, z: 0.08 }, foot: { x: 0.2, y: 0.22, z: 0.02 }, lean: 0.08 },
   { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'rdr_cycle', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.90, z: -0.22 }, grip: { x: 0.22, y: 0.92, z: 0.24 }, wrist: { y: 0.0, z: -0.075 }, palm: [0.8, -0.6], crank: { y: 0.31, z: -0.045, r: 0.15, x: 0.11 }, lean: 0.42, pedals: true }, // 2 Dec: wrist behind and level with the grip, hand turned forward-down so the palm lies on the grip end
-  { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.22, z: 0.66 }, grip: { x: 0.2, y: 1.33, z: 1.06 }, foot: { x: 0.16, y: 0.42, z: 1.08 }, lean: 0.04, shift: -1.0 }, // 2 Dec: on the bed's front edge (model bed top y 1.0, front z 0.72 at scale 0.875), legs over the front, hands on knees. Seat y live-measured 2 Dec: bed top 0.97 + buttocks 0.25 below Hips in the sit pose = 1.22 (was 1.01: sat inside the bed)
+  { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.22, z: 0.66 }, grip: { x: 0.13, y: 1.4, z: 1.04 }, foot: { x: 0.16, y: 0.42, z: 1.08 }, lean: 0.04, shift: -1.0 }, // 2 Dec: on the bed's front edge (model bed top y 1.0, front z 0.72 at scale 0.875), legs over the front, hands on knees. Seat y live-measured 2 Dec: bed top 0.97 + buttocks 0.25 below Hips in the sit pose = 1.22 (was 1.01: sat inside the bed)
 ];
 // vertex-exact bottom of each model in the measured frame (tmp/vehpts.mjs); x/z are centred
 const MBOX = { auto_rickshaw: { y: 0 }, old_tractor: { y: 0 }, motorbike: { y: -0.03 }, bicycle: { y: 0 } };
@@ -62,7 +62,7 @@ export function createVehicles(scene) {
           // 2 Dec: two animated zebu bulls (src/zebuBull.js), side by side, facing +z, necks under the yoke just ahead of the hump (bull-local yoke point z 0.40)
           const { loadZebu, makeBull, updateBull } = await import('./zebuBull.js'); it.updateBull = updateBull; const zg = await loadZebu(), bulls = [];
           for (const [sx, ph] of [[-1, 0], [1, 0.45]]) { const b = makeBull(zg, ph); b.root.position.set(sx * BULLS.x, 0, tipZv - BULLS.yokeAtBull); root.add(b.root); bulls.push(b); }
-          it.bulls = bulls; root.add(fix); it.model = fix; return;
+          it.bulls = bulls; it.ropes = makeRopes(root, bulls); root.add(fix); it.model = fix; return;
         }
         const { fetchModel, getGLTFLoader, assetUrl, exemptModelUrls } = await import('./loaders.js');
         const url = assetUrl(`assets/vehicles_free/${def.file}.glb`); exemptModelUrls.add(url);
@@ -187,4 +187,36 @@ export function fitRider(it, g) {
     if (toe) aim(B[`${L}Foot`], toe, ball); // point the foot at the pedal so the sole sits on it, whatever the clip's ankle angle was
   }
   g.userData.fitQ = B.Spine.quaternion.clone();
+  if (it.ropes) updateRopes(it, B);
+}
+
+// ---- 2 Dec: nose ropes (nakel) of the bullock cart. Real carts: each bull has a thin jute rope through the nose, running back to the driver's hands. 
+// Two tubes, rebuilt every frame from the bull's nose (head-end bone + offset, bull-local) to the hand bone, with a gentle sag. Jute texture set, normal + roughness.
+const NOSE = { bone: 'Quadruped_Skeleton_Chest1_end_063', off: new THREE.Vector3(0, -0.12, 0.1), sag: 0.16, r: 0.006 };
+function makeRopes(root, bulls) {
+  const mat = new THREE.MeshStandardMaterial({ color: 0xc9b58a, roughness: 1 });
+  import('./loaders.js').then(({ assetUrl }) => {
+    const L = new THREE.TextureLoader(), set = (t, srgb) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(60, 1); if (srgb) t.colorSpace = THREE.SRGBColorSpace; mat.needsUpdate = true; return t; };
+    mat.map = set(L.load(assetUrl('assets/textures/jute/jute_color.webp')), true); mat.normalMap = set(L.load(assetUrl('assets/textures/jute/jute_normal.webp')));
+    mat.roughnessMap = set(L.load(assetUrl('assets/textures/jute/jute_roughness.webp'))); mat.color.set(0xb0a080);
+  }).catch(() => {});
+  return [1, -1].map((sx) => { // sx +1 = the vehicle's left bull / left hand
+    const bull = bulls.find((b) => Math.sign(b.root.position.x) === sx), mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+    mesh.frustumCulled = false; mesh.castShadow = true; mesh.name = 'nose_rope'; root.add(mesh);
+    return { sx, bull, mesh, bone: bull.model.getObjectByName(NOSE.bone) };
+  });
+}
+function updateRopes(it, B) {
+  const root = it.root; root.updateMatrixWorld(true);
+  for (const r of it.ropes) {
+    if (!r.bone) continue;
+    r.bull.model.updateMatrixWorld(true);
+    const nose = root.worldToLocal(r.bone.getWorldPosition(new THREE.Vector3()).add(NOSE.off.clone().transformDirection(r.bull.root.matrixWorld).multiplyScalar(NOSE.off.length()))); // end-of-head bone + a bull-local offset (metres)
+    const hand = root.worldToLocal(B[r.sx > 0 ? 'LeftHand' : 'RightHand'].getWorldPosition(new THREE.Vector3()));
+    hand.y -= 0.04; // rope held in the palm, just under the wrist line
+    const pts = [], n = 6, span = hand.distanceTo(nose);
+    for (let i = 0; i <= n; i++) { const t = i / n; pts.push(nose.clone().lerp(hand, t).add(new THREE.Vector3(0, -Math.sin(Math.PI * t) * NOSE.sag * Math.min(1, span / 1.6), 0))); }
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, NOSE.r, 5, false);
+    r.mesh.geometry.dispose(); r.mesh.geometry = g;
+  }
 }
