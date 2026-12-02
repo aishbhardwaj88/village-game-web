@@ -12,7 +12,7 @@ import { loadModel } from './villageProps.js';
 
 const CELL = 256;
 const COLS = 4;
-const ROWS = 11;
+const ROWS = 14; // rows 11-13 added 2 Dec for shelf-bay pictures (bays span two cells wide)
 // atlas cell index per design
 export const DESIGN = {
   chipsRed: 0, chipsGreen: 1, chipsBlue: 2, biscuitBlue: 3, biscuitOrange: 4, soapGreen: 5, soapPink: 6, soapBlue: 7,
@@ -21,6 +21,7 @@ export const DESIGN = {
   tomato: 24, onion: 25, potato: 26, greens: 27, brinjal: 28, bangleRed: 29, bangleBlue: 30, bangleGreen: 31,
   laddoo: 32, gulab: 33, barfi: 34, jalebi: 35, samosa: 36, milk: 37, ghee: 38, dahi: 39,
   hairOil: 40, shampoo: 41, towel: 42, tyre: 43,
+  bayKirana: 44, // 44+45: one 2:1 printed shelf-bay picture (kirana sample)
 };
 
 let atlas = null;
@@ -46,6 +47,26 @@ function getAtlas() {
       hindi(hi, CELL / 2, 168, 22, ink);
       chip(60, 205, 26, 0.3); chip(110, 222, 22, -0.4); chip(160, 208, 28, 0.8); chip(205, 225, 21, 0.1);
       text('NET WT 30 g', CELL / 2, 246, 14, 'rgba(255,255,255,.85)', 700);
+    });
+    // shelf-bay picture (cells 44+45, 512x256): four planks of generic packets, jars and tins, no brands. Drawn flat, sits on the back wall.
+    cell(DESIGN.bayKirana, () => {
+      g.fillStyle = '#5a4634'; g.fillRect(0, 0, CELL * 2, CELL);
+      const cols = ['#d6382b', '#2e86c1', '#f2b01e', '#2e9e5b', '#dc6f93', '#e0782a', '#7b4fb0', '#2aa0a8'];
+      const names = [['ATTA', 'आटा'], ['DAL', 'दाल'], ['CHAWAL', 'चावल'], ['CHINI', 'चीनी'], ['TEL', 'तेल'], ['NAMAK', 'नमक'], ['CHAI', 'चाय'], ['SABUN', 'साबुन']];
+      for (let r = 0; r < 4; r++) {
+        const y0 = r * 62 + 6, h = 50;
+        g.fillStyle = '#3a2c20'; g.fillRect(0, y0, CELL * 2, h);
+        let x = 6, k = r * 3;
+        while (x < CELL * 2 - 40) {
+          const t = (k + r) % 3, c = cols[(k * 5 + r * 3) % 8], nm = names[(k * 3 + r) % 8], w = 34 + ((k * 7) % 3) * 6;
+          if (t === 0) { g.fillStyle = c; g.fillRect(x, y0 + 6, w, h - 6); g.fillStyle = 'rgba(255,255,255,.88)'; g.fillRect(x + 3, y0 + 16, w - 6, 20); text(nm[0], x + w / 2, y0 + 22, 8, '#222', 800); hindi(nm[1], x + w / 2, y0 + 31, 8, '#222'); }
+          else if (t === 1) { g.fillStyle = 'rgba(230,240,235,.85)'; g.fillRect(x + 2, y0 + 8, w - 4, h - 8); g.fillStyle = c; g.fillRect(x + 4, y0 + 22, w - 8, 18); g.fillStyle = '#c0392b'; g.fillRect(x, y0 + 2, w, 8); text(nm[0], x + w / 2, y0 + 31, 8, '#fff', 800); }
+          else { g.fillStyle = '#b9bcc0'; g.fillRect(x + 2, y0 + 10, w - 4, h - 10); g.fillStyle = c; g.fillRect(x + 2, y0 + 4, w - 4, 8); hindi(nm[1], x + w / 2, y0 + 30, 9, '#222'); }
+          x += w + 3; k++;
+        }
+        g.fillStyle = '#8a6a4a'; g.fillRect(0, y0 + h, CELL * 2, 6); // the plank
+      }
+      g.fillStyle = '#8a6a4a'; g.fillRect(0, CELL - 14, CELL * 2, 14); // bottom strip: the sample plank is cut from here
     });
     pack(DESIGN.chipsRed, '#d6382b', '#9c1d18', 'CRUNCH', 'MASALA CHIPS', 'मसाला चिप्स', '#8a1410', '#f2c21e');
     pack(DESIGN.chipsGreen, '#2e9e5b', '#17653a', 'CRISPY', 'SALTED CHIPS', 'नमकीन चिप्स', '#145a33', '#e9f5d0');
@@ -290,6 +311,34 @@ export function buildGoodsMesh(items, world, name = 'shop_goods') {
   return mesh;
 }
 
+/**
+ * SAMPLE shelf bay for a kirana (2 Dec, awaiting her approval; not rolled out). One merged mesh, atlas material = no new draw call
+ * beyond the goods mesh: a flat printed-goods picture quad on the back wall (back wall at z=0, shop front = +z, floor y=0) plus a plank
+ * and 12 real 3D items standing on it. Width 2.0 m, picture 1.0 m tall from y=1.0.
+ */
+export function kiranaBayItems() {
+  const D = DESIGN, items = [];
+  const kinds = [['chips', D.chipsRed], ['salt', D.salt], ['tea', D.tea], ['jar', D.toffeeJar], ['biscuit', D.biscuitBlue], ['chips', D.chipsGreen], ['jar', D.toffeeJar], ['soap', D.soapGreen], ['tea', D.tea], ['biscuit', D.biscuitOrange], ['salt', D.salt], ['chips', D.chipsBlue]];
+  kinds.forEach(([kind, design], i) => items.push({ kind, design, x: -0.9 + i * 0.165, y: 1.0, z: 0.2, ry: (i % 3 - 1) * 0.12, s: 0.95 }));
+  return items;
+}
+export function buildKiranaBay(world, name = 'kirana_bay_sample') {
+  const W = 2.0, H = 1.0, y0 = 1.0, z = 0.02;
+  const quad = new THREE.PlaneGeometry(W, H); quad.translate(0, y0 + H / 2, z);
+  const c = DESIGN.bayKirana, col = c % COLS, row = Math.floor(c / COLS), e = 0.002;
+  const rect = (geo, u0, v0, u1, v1) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0)); return geo; };
+  const U0 = col / COLS + e, U1 = (col + 2) / COLS - e, V1 = 1 - row / ROWS - e, V0 = 1 - (row + 1) / ROWS + e;
+  rect(quad, U0, V0, U1, V1);
+  const plank = new THREE.BoxGeometry(W, 0.04, 0.4); plank.translate(0, y0 - 0.02, 0.2);
+  const pv = V0 + (V1 - V0) * 0.02; rect(plank, U0, pv, U0 + 0.05, pv + 0.01); // plank cut from the bottom strip of the picture
+  const goods = buildGoodsMesh(kiranaBayItems(), new THREE.Matrix4(), name);
+  const toNI = (g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); return n; };
+  const mesh = new THREE.Mesh(mergeGeometries([toNI(quad), toNI(plank), goods.geometry]), goods.material);
+  mesh.applyMatrix4(world); mesh.name = name; mesh.receiveShadow = true;
+  return mesh;
+}
+const wantsKiranaSample = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('sample') === 'kirana';
+
 /** The Gupta General Store's stock, local frame: origin = block centre, front (counter window) = +z; shelves in the recess. */
 export function generalStoreGoods(world) {
   const items = [];
@@ -329,6 +378,10 @@ export function generalStoreGoods(world) {
   items.push({ kind: 'sachets', design: D.sachet, x: 1.2, y: 2.05, z: 1.56 });
   // the red crate of soda bottles outside, left of the counter (y:0.3 = standing on the crate's top, see loadSodaCrate below)
   for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) items.push({ kind: 'bottle', design: [D.sodaOrange, D.sodaLime, D.sodaCola][(i + j) % 3], x: -1.5 + i * 0.13, y: 0.3, z: 1.85 + j * 0.15, ry: i * 1.7 + j });
+  if (wantsKiranaSample()) { // ?sample=kirana: the sample bay stands in front of the store, facing the street (merged, no extra draw call)
+    const g = buildKiranaBay(new THREE.Matrix4()).geometry.clone().translate(0, 0, 3.2); const m = buildGoodsMesh(items, world, 'general_store_stock');
+    m.geometry = mergeGeometries([m.geometry, g]); return m;
+  }
   return buildGoodsMesh(items, world, 'general_store_stock');
 }
 

@@ -19,6 +19,8 @@ const SETS = {
   concrete: { base: 'assets/textures/concrete/', maps: ['color', 'normal', 'roughness', 'ao'] },
   wood: { base: 'assets/textures/wood/', maps: ['color', 'normal', 'roughness', 'ao'] },
   metal: { base: 'assets/textures/metal/', maps: ['color', 'normal', 'roughness'] },
+  // painted-steel alias of the shipped metal files (shop shutters, gumti, almirah): same textures, real metalness. Zero new MB.
+  metal_shop: { base: 'assets/textures/metal/', prefix: 'metal', maps: ['color', 'normal', 'roughness'], metalness: 0.55 },
   terracotta: { base: 'assets/textures/terracotta/', maps: ['color', 'normal', 'roughness'] },
   ground: { base: 'assets/textures/ground/', maps: ['color', 'normal', 'roughness', 'ao'] },
   grass: { base: 'assets/textures/grass/', maps: ['color', 'normal', 'roughness'] },
@@ -207,6 +209,7 @@ export function getTiledMaterial(name, { repeatX = 1, repeatY = 1, tint = null, 
 
   mat = new THREE.MeshStandardMaterial(opts);
   mat.name = name;
+  if (set.metalness != null) mat.metalness = set.metalness;
   // src/zoneManager.js's disposeObject() must never call .dispose() on this: it is a cache entry
   // (materialCache above) handed out by reference to every caller that asks for this exact
   // name/repeat/tint/roughness combo across the whole game (CLAUDE.md 5a2 "materials are a shared
@@ -360,7 +363,7 @@ const dpPrevHooks = new WeakMap();   // material -> { hook, key } it had before 
 export function surfaceFamilyFor(set) {
   if (set === 'plaster' || set === 'brick' || set === 'concrete') return 'masonry';
   if (set === 'wood' || set === 'terracotta' || set === 'thatch' || set === 'jute' || set === 'tarpaulin' || set === 'dryearth') return 'matte';
-  if (set === 'tin' || set === 'metal' || set === 'rust') return 'tin';
+  if (set === 'tin' || set === 'metal' || set === 'metal_shop' || set === 'rust') return 'tin';
   if (set === 'lane') return 'earth';
   return null;
 }

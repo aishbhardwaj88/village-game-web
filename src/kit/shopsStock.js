@@ -37,6 +37,7 @@ export function stockTradeOf(name) {
   if (/pooja/.test(n)) return 'pooja';
   if (/gift/.test(n)) return 'gift';
   if (/spice|dry fruit|pickle|papad/.test(n)) return 'spices';
+  if (/kirana|grocery|general store|ration/.test(n)) return 'kirana2'; // was never returned: plain kirana shops got no stock (2 Dec)
   if (/bakery/.test(n)) return 'bakery';
   if (/sweet|mithai|namkeen|biscuit/.test(n) && !/tea/.test(n)) return 'sweets2';
   if (/lassi|milk|dairy/.test(n)) return 'dairy';
@@ -45,6 +46,23 @@ export function stockTradeOf(name) {
   if (/barber/.test(n)) return 'barber';
   if (/photo/.test(n)) return 'photo';
   return null;
+}
+
+/**
+ * LITE (mid-distance) layer: ~10 boxes instead of hundreds. Coloured shelf bands on the back wall + a plank per band, so the
+ * stock still reads from the street. Returns true when handled. The caller (shopsKit LITE branch) draws its own counter.
+ */
+export function stockLite(P, trade, g) {
+  if (!STOCKED.has(trade)) return false;
+  const { x0, x1, zBack, yFloor, yCeil, seed } = g;
+  const w = x1 - x0 - 0.2, cx = (x0 + x1) / 2, bands = 3, top = Math.min(yCeil - yFloor - 0.35, 2.15), sh = (top - 0.3) / bands;
+  for (let l = 0; l < bands; l++) {
+    const y = yFloor + 0.3 + l * sh;
+    W_(P, cx, y, zBack + 0.24, w, 0.03, 0.4);
+    const c = [BRIGHT, MUTED][l % 2][Math.floor(rnd(seed + trade.length * 7, l * 3) * 8)];
+    B(P, cx, y + sh * 0.4, zBack + 0.2, w - 0.1, sh * 0.7, 0.12, c, { skip: ['nz', 'ny'] });
+  }
+  return true;
 }
 
 // ------------------------------------------------------------------------------------------------------ primitives
@@ -398,6 +416,22 @@ export function stockInterior(P, trade, g) {
       counter(0xe0d4b8);
       for (let r = 0; r < 2; r++) row(cxa, cxb, (k) => ({ w: 0.15, draw: (xc) => { if (trade === 'bakery') B(P, xc, cy + 0.04, cz - 0.1 + r * 0.2, 0.12, 0.08, 0.12, pal(k, [0xc89a5a, 0xa8723a, 0xe8d8b8])); else ball(P, xc, cy + 0.05, cz - 0.1 + r * 0.2, 0.05, pal(k + r * 3, [0xe08a1a, 0xe8e0d0, 0x8a5a2a, 0xe8c63a]), 7); } }));
       gl(0.2);
+      return true;
+    }
+    case 'kirana2': {
+      shelves(P, xa, xb, zs, yFloor + 0.3, levels, sh);
+      for (let l = 0; l < levels; l++) {
+        const y = sy(l);
+        row(xa + 0.08, xb - 0.08, (k) => {
+          const t = Math.floor(R(l * 19 + k) * 3);
+          if (t === 0) return { w: 0.17, draw: (xc) => B(P, xc, y + 0.09, zs, 0.14, 0.18, 0.06, pal(l * 9 + k)) }; // packet
+          if (t === 1) return { w: 0.2, draw: (xc) => { V(P, xc, y, zs, 0.075, 0.075, 0.2, pal(l * 5 + k, MUTED), 10); V(P, xc, y + 0.2, zs, 0.08, 0.08, 0.03, 0xd8d0c0, 10); } }; // jar
+          return { w: 0.2, draw: (xc) => { V(P, xc, y, zs, 0.08, 0.08, 0.14, STEEL, 10); V(P, xc, y + 0.14, zs, 0.085, 0.085, 0.02, pal(k + l, MUTED), 10); } }; // tin
+        });
+      }
+      counter(0xd8d0c0);
+      for (let k = 0; k < 4; k++) V(P, cxa + 0.2 + k * 0.4, cTop, cz, 0.08, 0.08, 0.22, pal(k + 11, MUTED), 8); // jar row on the counter
+      for (let k = 0; k < 3; k++) V(P, x0 + 0.4 + k * 0.45, yFloor, zFront - 0.3, 0.2, 0.17, 0.5, 0xc8b48c, 7); // sacks
       return true;
     }
     case 'dairy': {

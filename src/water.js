@@ -9,6 +9,16 @@ import * as THREE from 'three';
  * Cheap: no extra texture, no extra pass; one draw call per water body, same as before.
  */
 const uTime = { value: 0 };
+// small tiling water normal map (procedural, 512 px WebP ~17 KB, public/assets/textures/water/), sampled in world XZ, two drifting layers
+const uWaterN = { value: null };
+function waterNormalTex() {
+  if (!uWaterN.value) {
+    const t = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}assets/textures/water/water_normal.webp`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4;
+    uWaterN.value = t;
+  }
+  return uWaterN.value;
+}
 export function updateWater(t) { uTime.value = t; }
 
 /**
@@ -17,13 +27,14 @@ export function updateWater(t) { uTime.value = t; }
  * @param {number} [o.depth] constant depth 0..1 when the geometry carries no `depth` attribute
  * @param {number} [o.scale] ripple scale (higher = finer)
  */
-export function createWaterMaterial({ shallow = 0x7b7a4a, deep = 0x3e4a32, depth = null, scale = 1.0, opacity = 0.93, roughness = 0.62 } = {}) {
+export function createWaterMaterial({ shallow = 0x7b7a4a, deep = 0x3e4a32, depth = null, scale = 1.0, opacity = 0.93, roughness = 0.25 } = {}) {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness, metalness: 0.0, transparent: true, envMapIntensity: 0.45 }) // tamed specular: the low sun on rippled normals was blowing the canal out to white;
   mat.name = 'village_water';
   mat.polygonOffset = true;
   mat.polygonOffsetFactor = -2;
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uTime;
+    shader.uniforms.uWaterN = uWaterN; waterNormalTex();
     shader.uniforms.uShallow = { value: new THREE.Color(shallow) };
     shader.uniforms.uDeep = { value: new THREE.Color(deep) };
     shader.uniforms.uRippleScale = { value: scale };
@@ -34,7 +45,7 @@ export function createWaterMaterial({ shallow = 0x7b7a4a, deep = 0x3e4a32, depth
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvDepth = depth;\nvWaterXZ = (modelMatrix * vec4(position, 1.0)).xz;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-uniform float uTime; uniform vec3 uShallow; uniform vec3 uDeep; uniform float uRippleScale; uniform float uOpacity; uniform float uConstDepth;
+uniform sampler2D uWaterN; uniform float uTime; uniform vec3 uShallow; uniform vec3 uDeep; uniform float uRippleScale; uniform float uOpacity; uniform float uConstDepth;
 varying float vDepth; varying vec2 vWaterXZ;
 float wHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float wNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -59,7 +70,11 @@ if (uConstDepth < 0.0) {
   float h0 = wHeight(wp);
   float hx = wHeight(wp + vec2(e, 0.0));
   float hz = wHeight(wp + vec2(0.0, e));
-  vec3 rn = normalize(vec3(-(hx - h0) * 1.1, 1.0, -(hz - h0) * 1.1)); // world-space ripple normal (water surface faces +Y)
+  vec3 rn = vec3(-(hx - h0) * 1.1, 1.0, -(hz - h0) * 1.1); // world-space ripple normal (water surface faces +Y)
+  vec2 wn1 = texture2D(uWaterN, vWaterXZ * 0.11 * uRippleScale + vec2(uTime * 0.012, uTime * 0.008)).xy * 2.0 - 1.0;
+  vec2 wn2 = texture2D(uWaterN, vWaterXZ * 0.27 * uRippleScale - vec2(uTime * 0.015, -uTime * 0.01)).xy * 2.0 - 1.0;
+  rn.xz += (wn1 + wn2) * 0.35;
+  rn = normalize(rn);
   normal = normalize(mix(normal, normalize((viewMatrix * vec4(rn, 0.0)).xyz), 0.85));
   // sky reflection: grazing view tints toward hazy afternoon sky, plus a faint broken glitter on the ripple crests
   float fres = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
@@ -68,7 +83,7 @@ if (uConstDepth < 0.0) {
   diffuseColor.rgb += vec3(0.03, 0.028, 0.02) * crest * (0.4 + 0.6 * fres);
 }`);
   };
-  mat.customProgramCacheKey = () => `village_water4_${shallow}_${deep}_${scale}_${opacity}_${depth}`;
+  mat.customProgramCacheKey = () => `village_water5_${shallow}_${deep}_${scale}_${opacity}_${depth}`;
   return mat;
 }
 

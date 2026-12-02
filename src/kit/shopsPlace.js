@@ -243,7 +243,7 @@ function* buildShopsGen(map, { camera = null } = {}) {
   yield;
   const group = new THREE.Group();
   group.name = 's7_shops';
-  const mats = kitMaterials(['plaster', 'plaster_j', 'plaster_m', 'plaster_p', 'brick', 'brick_b', 'concrete', 'concrete_f', 'wood', 'rust']);
+  const mats = kitMaterials(['plaster', 'plaster_j', 'plaster_m', 'plaster_p', 'brick', 'brick_b', 'concrete', 'concrete_f', 'wood', 'rust', 'metal_shop', 'plaster_e', 'concrete_tiles_02']);
   const bodies = kit.finalize(mats);
   group.add(bodies);
 

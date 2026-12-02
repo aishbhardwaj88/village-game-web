@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Parts } from './landInstancing.js';
-import { stockInterior, stockStall } from './shopsStock.js';
+import { stockInterior, stockStall, stockLite } from './shopsStock.js';
 
 /**
  * Shop bodies for ?layout=new, code-built from the approved library materials only (brick, plaster, concrete, wood,
@@ -23,12 +23,11 @@ import { stockInterior, stockStall } from './shopsStock.js';
 
 // brick_b (ambientCG Bricks105, finer yellow-pink brick) and concrete_f (Concrete046, pale stained cast concrete) are per-shop
 // alternatives for exposed side/back brick and the plinth course; they load after Play (landMaterials.js), same tile shift per shop.
-export const TILES = { brick: 1.2, brick_b: 0.7, plaster: 1.5, concrete: 1.0, concrete_f: 1.0, wood: 1.0, rust: 1.0 };
+export const TILES = { brick: 1.2, brick_b: 0.7, plaster: 1.5, concrete: 1.0, concrete_f: 1.0, wood: 1.0, rust: 1.0, metal_shop: 1.0, plaster_e: 1.5, concrete_tiles_02: 1.0 };
 
 // colours baked into vertices (multiplied with the texture; plaster paint comes from the instance colour instead)
 const CEMENT = 0xd7d2c4; // neutral concrete (look-standard law)
 const PLINTH = 0x8f8878; // plinth course (law)
-const SHADE = 0x5c564c; // interior lining, reads as shade inside the shop
 const DEEP = 0x2e2a25; // the back of a deep opening
 const IRON = 0x8a8a8c; // rust texture pulled toward painted/oxidised iron grey
 const SHUTTER = [0xa9aca6, 0x8fa39a, 0x98a6b4, 0xb4aa94]; // painted steel: grey, faded green, faded blue, buff (concrete set = paint over grimy metal)
@@ -109,14 +108,14 @@ function shutterAt(P, x0, x1, y0, y1, zf, down, seed) {
   // guide channels both sides and the roll box at the head
   P.box('rust', x0 + 0.03, (y0 + y1) / 2, zf + 0.02, 0.06, y1 - y0, 0.07, { color: IRON });
   P.box('rust', x1 - 0.03, (y0 + y1) / 2, zf + 0.02, 0.06, y1 - y0, 0.07, { color: IRON });
-  P.box('concrete', cx, y1 + 0.13, zf + 0.1, w + 0.08, 0.3, 0.26, { color: col });
+  P.box('metal_shop', cx, y1 + 0.13, zf + 0.1, w + 0.08, 0.3, 0.26, { color: col });
   const visible = down ? y1 - y0 : 0.35 + rnd(seed, 8) * 0.25; // a rolled-up shutter still shows its bottom slats
   const slat = 0.085, n = Math.max(2, Math.round(visible / slat));
-  if (LITE) P.box('concrete', cx, y1 - (n * slat) / 2, zf + 0.04, w - 0.1, n * slat, 0.03, { color: col, skip: ['nz', 'ny'] });
+  if (LITE) P.box('metal_shop', cx, y1 - (n * slat) / 2, zf + 0.04, w - 0.1, n * slat, 0.03, { color: col, skip: ['nz', 'ny'] });
   else for (let i = 0; i < n; i++) {
     const yy = y1 - (i + 0.5) * slat;
     const oxid = down && i >= n - 2; // the bottom slats, scraped by the ground every day, have rusted through the paint
-    P.box(oxid ? 'rust' : 'concrete', cx, yy, zf + 0.035 + (i % 2) * 0.012, w - 0.1, slat * 0.92, 0.02, { color: oxid ? 0x9a8a80 : new THREE.Color(col).multiplyScalar(0.9 + 0.1 * ((i * 7) % 3) / 2).getHex(), skip: ['nz', 'px', 'nx'] });
+    P.box(oxid ? 'rust' : 'metal_shop', cx, yy, zf + 0.035 + (i % 2) * 0.012, w - 0.1, slat * 0.92, 0.02, { color: oxid ? 0x9a8a80 : new THREE.Color(col).multiplyScalar(0.9 + 0.1 * ((i * 7) % 3) / 2).getHex(), skip: ['nz', 'px', 'nx'] });
   }
   P.box('rust', cx, y1 - n * slat - 0.02, zf + 0.04, w - 0.1, 0.05, 0.05, { color: IRON }); // bottom bar
   if (down) { // two lock hasps at the foot
@@ -128,10 +127,10 @@ function shutterAt(P, x0, x1, y0, y1, zf, down, seed) {
 /** Inside of an open shop: shade lining, floor, shelves with stock, a counter near the front, by trade. */
 function interior(P, x0, x1, zBack, zFront, yFloor, yCeil, trade, seed) {
   const w = x1 - x0, cx = (x0 + x1) / 2, d = zFront - zBack;
-  P.box('concrete', cx, yFloor + 0.01, (zBack + zFront) / 2, w, 0.02, d, { color: 0x9a948a, skip: ['ny'] });
-  P.box('plaster', cx, (yFloor + yCeil) / 2, zBack + 0.02, w, yCeil - yFloor, 0.04, { color: SHADE, skip: ['nz'] });
-  P.box('plaster', x0 + 0.02, (yFloor + yCeil) / 2, (zBack + zFront) / 2, 0.04, yCeil - yFloor, d, { color: SHADE, skip: ['nx'] });
-  P.box('plaster', x1 - 0.02, (yFloor + yCeil) / 2, (zBack + zFront) / 2, 0.04, yCeil - yFloor, d, { color: SHADE, skip: ['px'] });
+  P.box('concrete_tiles_02', cx, yFloor + 0.01, (zBack + zFront) / 2, w, 0.02, d, { color: PLINTH, skip: ['ny'] });
+  P.box('plaster_e', cx, (yFloor + yCeil) / 2, zBack + 0.02, w, yCeil - yFloor, 0.04, { color: PLINTH, skip: ['nz'] });
+  P.box('plaster_e', x0 + 0.02, (yFloor + yCeil) / 2, (zBack + zFront) / 2, 0.04, yCeil - yFloor, d, { color: PLINTH, skip: ['nx'] });
+  P.box('plaster_e', x1 - 0.02, (yFloor + yCeil) / 2, (zBack + zFront) / 2, 0.04, yCeil - yFloor, d, { color: PLINTH, skip: ['px'] });
   P.box('plaster', cx, yCeil - 0.02, (zBack + zFront) / 2, w, 0.04, d, { color: 0x6a645a, skip: ['py'] });
   const g = (k) => new THREE.Color(GOODS[Math.floor(rnd(seed, k) * GOODS.length)]).multiplyScalar(0.62).getHex(); // stock sits in the shop's shade
   if (trade === 'dhaba') {
@@ -156,11 +155,12 @@ function interior(P, x0, x1, zBack, zFront, yFloor, yCeil, trade, seed) {
   if (trade === 'office') {
     P.box('wood', cx, yFloor + 0.4, zBack + d * 0.45, 1.4, 0.05, 0.7, { color: 0x7a5a3a });
     P.box('wood', cx, yFloor + 0.2, zBack + d * 0.45, 1.3, 0.4, 0.6, { color: 0x6a4a30 });
-    P.box('rust', x0 + 0.45, yFloor + 0.9, zBack + 0.3, 0.8, 1.8, 0.45, { color: 0x8a948c }); // steel almirah
+    P.box('metal_shop', x0 + 0.45, yFloor + 0.9, zBack + 0.3, 0.8, 1.8, 0.45, { color: 0x8a948c }); // steel almirah
     return;
   }
   if (LITE) { // mid distance: the shelf block reads as a dark stocked wall, the counter stays
     P.box('wood', cx, (yFloor + yCeil) / 2 - 0.2, zBack + 0.25, w - 0.2, yCeil - yFloor - 0.6, 0.4, { color: 0x6a5240, skip: ['nz', 'ny'] });
+    stockLite(P, trade, { x0, x1, zBack, zFront, yFloor, yCeil, seed });
     P.box('plaster', cx + w * 0.1, yFloor + 0.45, zFront - 0.55, w * 0.6, 0.9, 0.5, { color: 0xd8d0c0, skip: ['ny'] });
     return;
   }
@@ -342,15 +342,15 @@ export function kiosk({ W, D, kind = 'gumti', seed = 1, lite = false, goods = nu
     P.box('concrete', 0, 0.12, 0, w + 0.2, 0.24, d + 0.2, { color: CEMENT });
     const y0 = 0.24, h = 2.0, zf = d / 2;
     // walls of sheet steel with a seam every 0.6 m (real folded seams, not paint)
-    P.box('concrete', 0, y0 + h / 2, -d / 2 + 0.02, w, h, 0.04, { color: col });
-    for (const s of [-1, 1]) P.box('concrete', s * (w / 2 - 0.02), y0 + h / 2, 0, 0.04, h, d, { color: col });
-    P.box('concrete', 0, y0 + 0.45, zf - 0.02, w, 0.9, 0.04, { color: col }); // counter front
-    P.box('concrete', 0, y0 + h - 0.2, zf - 0.02, w, 0.4, 0.04, { color: col }); // header
+    P.box('metal_shop', 0, y0 + h / 2, -d / 2 + 0.02, w, h, 0.04, { color: col });
+    for (const s of [-1, 1]) P.box('metal_shop', s * (w / 2 - 0.02), y0 + h / 2, 0, 0.04, h, d, { color: col });
+    P.box('metal_shop', 0, y0 + 0.45, zf - 0.02, w, 0.9, 0.04, { color: col }); // counter front
+    P.box('metal_shop', 0, y0 + h - 0.2, zf - 0.02, w, 0.4, 0.04, { color: col }); // header
     for (let x = -w / 2 + 0.6; x < w / 2 - 0.1; x += 0.6) P.box('rust', x, y0 + 0.45, zf, 0.025, 0.9, 0.02, { color: IRON });
     P.box('rust', 0, y0 + h + 0.03, 0, w + 0.2, 0.06, d + 0.2, { color: 0xb09a86 }); // roof sheet, weathered to rust
     P.box('wood', 0, y0 + 0.92, zf - 0.15, w - 0.1, 0.04, 0.36, { color: 0x8a6a4a }); // counter board
     // inside: shade lining and a shelf of stock
-    P.box('plaster', 0, y0 + h / 2, -d / 2 + 0.05, w - 0.1, h - 0.1, 0.02, { color: SHADE, skip: ['nz'] });
+    P.box('plaster_e', 0, y0 + h / 2, -d / 2 + 0.05, w - 0.1, h - 0.1, 0.02, { color: PLINTH, skip: ['nz'] });
     for (let l = 0; l < 2; l++) {
       P.box('wood', 0, y0 + 1.25 + l * 0.35, -d / 2 + 0.2, w - 0.16, 0.03, 0.28, { color: 0x8a6a4a });
       for (let k = 0; k < 6; k++) P.box('concrete', -w / 2 + 0.25 + k * (w - 0.4) / 5, y0 + 1.36 + l * 0.35, -d / 2 + 0.2, 0.16, 0.2, 0.2, { color: GOODS[(seed + k + l * 3) % GOODS.length] });
@@ -359,7 +359,7 @@ export function kiosk({ W, D, kind = 'gumti', seed = 1, lite = false, goods = nu
     // the flap awning propped up on two rods
     const fl = 0.7;
     const flap = new THREE.Matrix4().makeTranslation(0, y0 + h - 0.05, zf).multiply(new THREE.Matrix4().makeRotationX(-0.35));
-    P.box('concrete', 0, 0, fl / 2, w, 0.03, fl, { color: col, matrix: flap });
+    P.box('metal_shop', 0, 0, fl / 2, w, 0.03, fl, { color: col, matrix: flap });
     for (const s of [-1, 1]) P.box('rust', s * (w / 2 - 0.1), y0 + h - 0.25, zf + 0.5, 0.02, 0.5, 0.02, { color: IRON });
     return { geo: P.build(), sign: { x: 0, y: y0 + h + 0.06, z: zf - 0.1, w: w * 0.95, h: 0.42 } };
   }
