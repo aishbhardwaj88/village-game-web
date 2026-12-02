@@ -22,6 +22,9 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { reviewPlay, reviewPlayOne, reviewUnpin, setPostAnim } from './characterAnim.js';
 import { createVehicles, updateVehicles, seatActor, fitRider, measureContact, VEHICLES } from './compareVehicles.js';
 import { applyVariant, DRIVER_VARIANTS, RIDER_VARIANTS, SEAT_VARIANTS } from './charVariants.js';
+import { applyWoman, womanSpec, WOMAN_FILES } from './womenBystanders.js';
+// 2 Dec: Women button: the two women bystander bases (bys_w35 / bys_w50) in 8 looks, the same looks the village pool uses (pool slots 0-7)
+const WOMEN_VARIANTS = Array.from({ length: 8 }, (_, i) => { const base = i % 2 ? 'w50' : 'w35'; return { id: `w${i}`, label: `WOMAN ${base === 'w50' ? '50' : '35'} #${i}`, file: WOMAN_FILES[base].file, h: WOMAN_FILES[base].h, woman: womanSpec(i, base) }; });
 
 const LANE_X = [606, 610], LANE_Z = { sm: -125.5, didi: -121.5, aunty: -119.5, daughter: -117.5, milkman: -115.5, cyber: -113.5, darzi: -111.5, halwai: -109.5, kirana: -107.5, pehelwan: -105.5, kulfiwala: -103.5, sabziwala: -101.5, nai: -99.5, rascal: -97.5, bystander: -95.5, chowkidar: -93.5 }, CENTRE = { x: 608, z: -124.5 }; // 4 m path along the highway, lanes 2 m apart
 const VIEWER = { x: 604.2, z: -120.6 }; // ~5.4 m from the middle, to the side
@@ -30,7 +33,7 @@ const VIEWER = { x: 604.2, z: -120.6 }; // ~5.4 m from the middle, to the side
 // Same idea as walkRef in src/characterAnim.js. Review clips play at 1x, so speed = stride length / cycle time.
 const STRIDE = { aunty: { walk: 0.546, walk_plain: 0.546 }, sm: { walk: 0.914, gesture_swagger: 0.934 } }; // m/s
 const TURN_K = 9; // yaw closes ~96% of a half turn in 0.35 s (smooth ease-out, about 0.4 s for 180 degrees)
-const CLIPS = [['Idle', 'idle'], ['Walk', 'walk'], ['Walk plain', 'walk_plain'], ['Swagger', 'gesture_swagger'], ['Laugh', 'gesture_laugh'], ['Wave', 'gesture_wave'], ['Call', 'gesture_call'], ['Greet', 'gesture_greet'], ['Run', 'run'], ['Cheer', 'gesture_cheer'], ['Jump', 'gesture_jump'], ['Look', 'gesture_lookaround'], ['All', 'both'], ['Face Daughter', 'face_daughter'], ['Face Aunty', 'face_aunty'], ['Face Didi', 'face_didi'], ['Face Uncle', 'face_sm'], ['Face Milkman', 'face_milkman'], ['Face Cyber boy', 'face_cyber'], ['Face Darzi', 'face_darzi'], ['Face Halwai', 'face_halwai'], ['Face Kirana', 'face_kirana'], ['Face Pehelwan', 'face_pehelwan'], ['Face Kulfiwala', 'face_kulfiwala'], ['Face Sabziwala', 'face_sabziwala'], ['Face Nai', 'face_nai'], ['Face Rascal', 'face_rascal'], ['Face Bystander', 'face_bystander'], ['Face Chowkidar', 'face_chowkidar'], ['Drivers', 'view_drivers'], ['Riders', 'view_riders'], ['Sit/Drive', 'sitdrive'], ['Vehicles', 'view_vehicles'], ['Face Auto', 'face_veh_auto'], ['Face Tractor', 'face_veh_tractor'], ['Face Bike', 'face_veh_bike'], ['Face Cycle', 'face_veh_cycle'], ['Face Cart', 'face_veh_cart'], ['Studio light', 'studio']];
+const CLIPS = [['Idle', 'idle'], ['Walk', 'walk'], ['Walk plain', 'walk_plain'], ['Swagger', 'gesture_swagger'], ['Laugh', 'gesture_laugh'], ['Wave', 'gesture_wave'], ['Call', 'gesture_call'], ['Greet', 'gesture_greet'], ['Run', 'run'], ['Cheer', 'gesture_cheer'], ['Jump', 'gesture_jump'], ['Look', 'gesture_lookaround'], ['All', 'both'], ['Face Daughter', 'face_daughter'], ['Face Aunty', 'face_aunty'], ['Face Didi', 'face_didi'], ['Face Uncle', 'face_sm'], ['Face Milkman', 'face_milkman'], ['Face Cyber boy', 'face_cyber'], ['Face Darzi', 'face_darzi'], ['Face Halwai', 'face_halwai'], ['Face Kirana', 'face_kirana'], ['Face Pehelwan', 'face_pehelwan'], ['Face Kulfiwala', 'face_kulfiwala'], ['Face Sabziwala', 'face_sabziwala'], ['Face Nai', 'face_nai'], ['Face Rascal', 'face_rascal'], ['Face Bystander', 'face_bystander'], ['Face Chowkidar', 'face_chowkidar'], ['Drivers', 'view_drivers'], ['Women', 'view_women'], ['Riders', 'view_riders'], ['Sit/Drive', 'sitdrive'], ['Vehicles', 'view_vehicles'], ['Face Auto', 'face_veh_auto'], ['Face Tractor', 'face_veh_tractor'], ['Face Bike', 'face_veh_bike'], ['Face Cycle', 'face_veh_cycle'], ['Face Cart', 'face_veh_cart'], ['Studio light', 'studio']];
 // face view: camera at eye level on his face; A/D or arrows orbit, W/S zoom, Escape (or any other button) leaves
 const BOTH_ORBIT = -0.2; // 26 Nov: the straight-on two-shot of the 13-actor row puts the camera against the Gupta store wall (half the frame black); 0.2 rad round to the other side shows the whole row, Nai beside the store
 const ROW_SHIFT = 6; // 26 Nov: 16-actor row (Bystander, Chowkidar added 27 Nov) slid 6 m toward TV Aunty so Nai and Rascal stand clear of the Gupta store stall (camera aims at the mean head position, so it follows)
@@ -80,12 +83,12 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     actors.push({ g, lbl, key, order: ORDER.findIndex((o) => o[0] === key), lane: LANE_Z[key], x: CENTRE.x, dir: 1, yaw: null, head: null });
   }
   // 2 Dec: variants row (loaded one after another so only one 4K texture is decoded at a time; every copy then shares the first one)
-  const VROW = [...DRIVER_VARIANTS.map((v) => ['driver', v]), ...RIDER_VARIANTS.map((v) => ['rider', v]), ...SEAT_VARIANTS.map((v) => ['seat', v])], VGAP = 2.1, VDEPTH = 4;
+  const VROW = [...DRIVER_VARIANTS.map((v) => ['driver', v]), ...RIDER_VARIANTS.map((v) => ['rider', v]), ...SEAT_VARIANTS.map((v) => ['seat', v]), ...WOMEN_VARIANTS.map((v) => ['woman', v])], VGAP = 2.1, VDEPTH = 4;
   VROW.forEach(([kind, spec], i) => {
-    const key = `${kind === 'driver' ? 'drv' : kind === 'seat' ? 'seat' : 'rdr'}_${spec.id}`, slot = `gather_tvuncle_${key}`, g = new THREE.Group(); g.name = slot; g.visible = false;
+    const key = `${kind === 'driver' ? 'drv' : kind === 'seat' ? 'seat' : kind === 'woman' ? 'wom' : 'rdr'}_${spec.id}`, slot = `gather_tvuncle_${key}`, g = new THREE.Group(); g.name = slot; g.visible = false;
     const lbl = label(spec.label); lbl.visible = false; scene.add(lbl); scene.add(g);
     assetSlots.register(slot, { file: spec.file || (kind === 'seat' ? 'seatrider' : `${kind}base`), dimensions: { w: 2.4, h: spec.h || (kind === 'driver' ? 1.7 : 1.75), d: 2.4 }, placements: [{ container: g, position: new THREE.Vector3(0, 0, 0), rotationY: 0 }] });
-    const a = { g, lbl, key, order: 100 + i, lane: CENTRE.z, x: CENTRE.x, dir: 1, yaw: null, head: null, row2: true, kind, vi: i, vn: VROW.length - SEAT_VARIANTS.length };
+    const a = { g, lbl, key, order: 100 + i, lane: CENTRE.z, x: CENTRE.x, dir: 1, yaw: null, head: null, row2: true, kind, vi: kind === 'woman' ? i - (VROW.length - WOMEN_VARIANTS.length) : i, vn: kind === 'woman' ? WOMEN_VARIANTS.length : VROW.length - SEAT_VARIANTS.length - WOMEN_VARIANTS.length };
     actors.push(a);
     assetSlots.resolveOne(slot).catch(() => {}); a.spec = spec; a.slot = slot; // the model is picked up by the poll in update() as soon as it exists (the resolve promise is not relied on)
   });
@@ -102,7 +105,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
   const U = Math.hypot(VIEWER.x - CENTRE.x, VIEWER.z - CENTRE.z), ux = (VIEWER.x - CENTRE.x) / U, uz = (VIEWER.z - CENTRE.z) / U; // from the pair toward the viewer
   let view = 'all'; // 2 Dec: 'all' = the original 16 (row 1), 'drivers' / 'riders' = that group of variants only (row 2)
   const VEH_WHO = new Set(VEHICLES.map((v) => v.who));
-  const shown = (a) => (view === 'vehicles' ? VEH_WHO.has(a.key) : a.row2 ? (view === 'drivers' ? a.kind === 'driver' : view === 'riders' ? a.kind === 'rider' : false) : view === 'all');
+  const shown = (a) => (view === 'vehicles' ? VEH_WHO.has(a.key) : a.row2 ? (view === 'drivers' ? a.kind === 'driver' : view === 'riders' ? a.kind === 'rider' : view === 'women' ? a.kind === 'woman' : false) : view === 'all');
   const vallDist = () => { // 2 Dec: fit all 5 vehicles (row spans about -16 m .. +18 m along travel incl. roll and the bullocks), same idea as fitDist
     const hf = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect);
     return Math.min(VRANGE[1], Math.max(VALL_DIST, (VALL_HALF * 1.12 + 1.8) / Math.tan(hf / 2)));
@@ -148,8 +151,8 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
       face = actors.find((a) => `face_${a.key}` === id); orbit = 0; dist = FACE_START;
       camRig.update = () => {}; // we place the camera ourselves while in face view
       mark(id);
-    } else if (id === 'view_drivers' || id === 'view_riders') { // 2 Dec: only that group of variants, framed by the two-shot camera
-      view = id === 'view_drivers' ? 'drivers' : 'riders'; clip = 'idle'; reviewPlay('idle'); face = 'both'; lineup = true; orbit = BOTH_ORBIT; fitted = false; fitN = 0; dist = fitDist(); camRig.update = () => {}; mark(id);
+    } else if (id === 'view_drivers' || id === 'view_riders' || id === 'view_women') { // 2 Dec: only that group of variants, framed by the two-shot camera
+      view = id === 'view_drivers' ? 'drivers' : id === 'view_women' ? 'women' : 'riders'; clip = 'idle'; reviewPlay('idle'); face = 'both'; lineup = true; orbit = BOTH_ORBIT; fitted = false; fitN = 0; dist = fitDist(); camRig.update = () => {}; mark(id);
     } else if (id === 'sitdrive') { // cycles sit -> drive (hands on a handlebar) -> pedal; shows the drivers first if the original row is on screen
       sdI = (sdI + 1) % SD.length; if (view === 'all') { view = 'drivers'; face = 'both'; orbit = BOTH_ORBIT; fitted = false; dist = fitDist(); camRig.update = () => {}; } lineup = true; clip = SD[sdI][0]; reviewPlay(clip); mark(id); return SD[sdI][1];
     } else if (id === 'both') {
@@ -214,7 +217,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     for (const a of actors) { // 2 Dec: apply each variant once its model is in (one per frame)
       if (!a.row2 || a.acc) continue;
       const root = a.g.getObjectByName(`${a.slot}_model`); let sk = false; if (root) root.traverse((o) => { if (o.isSkinnedMesh) sk = true; });
-      if (sk) { if (a.spec.native) { a.acc = []; continue; } try { a.acc = applyVariant(root, a.kind, a.spec); } catch (e) { a.acc = []; console.error('variant', a.key, e); } break; }
+      if (sk) { if (a.spec.woman) { try { a.acc = applyWoman(root, a.spec.woman); } catch (e) { a.acc = []; console.error('woman', a.key, e); } break; } if (a.spec.native) { a.acc = []; continue; } try { a.acc = applyVariant(root, a.kind, a.spec); } catch (e) { a.acc = []; console.error('variant', a.key, e); } break; }
     }
     for (const a of actors) {
       const vis = shown(a); a.g.visible = vis; // 2 Dec: row 1 or one group of row 2 variants at a time

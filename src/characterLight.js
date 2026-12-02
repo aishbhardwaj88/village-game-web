@@ -32,7 +32,7 @@ function set(m) { m.envMap = env; m.envMapIntensity = CHAR_ENV_INTENSITY * scale
  * (vertices above the neck top, soft blend over the neck) the shaded colour is replaced by the unshaded texture colour, like Tripo's viewer.
  * The body keeps normal lighting. uFlatGain follows the village light (night.js) so faces still dim at night.
  */
-const FLAT_FACE = new Set(['milkman', 'cyberboy', 'darzi', 'halwai', 'kirana', 'pehelwan', 'kulfiwala', 'sabziwala', 'nai', 'thief', 'bystander', 'chowkidar', 'driverbase', 'riderbase', 'seatrider', 'autodriver', 'tractordriver']); // autodriver.glb (2 Dec): z-up in raw space like seatrider, handled by the up-axis test below
+const FLAT_FACE = new Set(['milkman', 'cyberboy', 'darzi', 'halwai', 'kirana', 'pehelwan', 'kulfiwala', 'sabziwala', 'nai', 'thief', 'bystander', 'chowkidar', 'driverbase', 'riderbase', 'seatrider', 'autodriver', 'tractordriver', 'bys_w35', 'bys_w50']); // bys_w35 / bys_w50 (2 Dec): women bystanders, y-up // autodriver.glb (2 Dec): z-up in raw space like seatrider, handled by the up-axis test below
 const flatGain = { value: 1 };
 export function flatFaceLight(root, file) {
   if (!FLAT_FACE.has(String(file).replace(/\.glb$/, ''))) return;

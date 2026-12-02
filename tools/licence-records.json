@@ -5208,6 +5208,21 @@
       "madeFrom": [],
       "licence": "own work",
       "evidence": "procedural noise generated in code, no photo or scan used"
+    },
+    {
+      "match": [
+        "public/assets/models/bys_w35.glb",
+        "public/assets/models/bys_w50.glb"
+      ],
+      "category": "tripo",
+      "title": "Characters: women bystanders (about 35 and about 50)",
+      "source": "Tripo AI H3.1 (single image, owner made)",
+      "licence": "Tripo output: paid plan = private + commercial use; free plan = public, CC BY 4.0",
+      "plan": "UNKNOWN",
+      "builder": [
+        "tools/shrink.js"
+      ],
+      "evidence": "Tripo files tripo_convert_40f60dea / 8278418a from the owner (2 Dec); Mixamo rig; shrunk to 15k triangles, 1K WebP, clips renamed idle/walk"
     }
   ],
   "worthKnowing": [
