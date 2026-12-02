@@ -16,8 +16,8 @@ export const VEHICLES = [
   { id: 'auto', label: 'AUTO', file: 'auto_rickshaw', who: 'drv_auto1', clip: 'drive', H: 1.7, seat: { x: 0, y: 0.70, z: 0.0 }, grip: { x: 0.27, y: 0.93, z: 0.52 }, foot: { x: 0.14, y: 0.27, z: 0.48 }, lean: 0.05 },
   { id: 'tractor', label: 'TRACTOR', file: 'old_tractor', who: 'drv_tractor', clip: 'drive', H: 1.7, seat: { x: 0, y: 1.20, z: -0.72 }, grip: { x: 0.21, y: 1.43, z: -0.27 }, foot: { x: 0.2, y: 0.93, z: -0.22 }, lean: 0.1 },
   { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'rdr_bike3', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.79, z: -0.33 }, grip: { x: 0.31, y: 0.95, z: 0.08 }, foot: { x: 0.2, y: 0.22, z: 0.02 }, lean: 0.08 },
-  { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'rdr_cycle', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.87, z: -0.22 }, grip: { x: 0.22, y: 0.92, z: 0.24 }, crank: { y: 0.31, z: -0.045, r: 0.15, x: 0.11 }, lean: 0.32, pedals: true },
-  { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.32, z: 0.5 }, shift: 0 }, // no grip / foot: sits only, no IK
+  { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'rdr_cycle', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.90, z: -0.22 }, grip: { x: 0.22, y: 0.92, z: 0.24 }, crank: { y: 0.31, z: -0.045, r: 0.15, x: 0.11 }, lean: 0.32, pedals: true },
+  { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.09, z: 0.58 }, grip: { x: 0.2, y: 1.2, z: 0.98 }, foot: { x: 0.16, y: 0.5, z: 1.0 }, lean: 0.04, shift: 0 }, // 2 Dec: on the bed's front edge (model bed top y 1.0, front z 0.72 at scale 0.875), legs over the front, hands on knees
 ];
 // vertex-exact bottom of each model in the measured frame (tmp/vehpts.mjs); x/z are centred
 const MBOX = { auto_rickshaw: { y: 0 }, old_tractor: { y: 0 }, motorbike: { y: -0.03 }, bicycle: { y: 0 } };
@@ -34,11 +34,23 @@ export function createVehicles(scene) {
           const { fetchModel, getGLTFLoader, assetUrl, exemptModelUrls } = await import('./loaders.js');
           const url = assetUrl('assets/vehicles_free/bullock_cart.glb'); exemptModelUrls.add(url);
           const g = await getGLTFLoader().parseAsync(await fetchModel(url), url.slice(0, url.lastIndexOf('/') + 1));
-          const fix = new THREE.Group(); g.scene.position.y = 0.155; fix.add(g.scene);
+          const S = 0.875, fix = new THREE.Group(); g.scene.position.y = 0.155; fix.scale.setScalar(S); fix.add(g.scene); // wheels 1.6 -> 1.4 m
+          { // the GLB pole lies on the ground (bed y 1.0 -> tip y 0.05); tilt it about the bed end so its tip rests on a yoke across the bullocks' necks (vehicle y 1.43)
+            g.scene.updateMatrixWorld(true); let pole = null;
+            g.scene.traverse((o) => { if (o.isMesh && !pole && new THREE.Box3().setFromObject(o).max.z > 3.1) pole = o; });
+            if (pole) {
+              g.scene.attach(pole); const px = 0, py = 1.0, pz = -0.66, tipY = 1.43 / S - 0.155, tipZ = 3.19;
+              const a = -(Math.atan2(py - 0.05, tipZ - pz) + Math.atan2(tipY - py, tipZ - pz));
+              pole.applyMatrix4(new THREE.Matrix4().makeTranslation(px, py, pz).multiply(new THREE.Matrix4().makeRotationX(a)).multiply(new THREE.Matrix4().makeTranslation(-px, -py, -pz)));
+            }
+          }
+          const tipZv = 3.19 * S; // vehicle-space z of the pole tip
+          const yoke = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.09, 0.11), new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.85 }));
+          yoke.position.set(0, 1.33, tipZv); root.add(yoke);
           const { buildCartGroup } = await import('./vehicles.js'); const old = buildCartGroup().group;
           for (const c of old.children) if (c.name !== 'bullock_legs' && !c.children.some((k) => k.name === 'bullock_bodies')) c.visible = false; // keep only the bullocks
-          old.rotation.y = Math.PI; old.position.z = 3.2 + 4.3 - 0.4 - 0.4; // their shoulders at the pole tip, facing +z (code cart faces -z)
-          fix.add(old); root.add(fix); it.model = fix; return;
+          old.rotation.y = Math.PI; old.position.z = tipZv - 4.3; // shoulders (code frame z -4.3) under the yoke, side by side, facing +z (code cart faces -z)
+          root.add(old); root.add(fix); it.model = fix; return;
         }
         const { fetchModel, getGLTFLoader, assetUrl, exemptModelUrls } = await import('./loaders.js');
         const url = assetUrl(`assets/vehicles_free/${def.file}.glb`); exemptModelUrls.add(url);

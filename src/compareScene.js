@@ -34,7 +34,7 @@ const CLIPS = [['Idle', 'idle'], ['Walk', 'walk'], ['Walk plain', 'walk_plain'],
 // face view: camera at eye level on his face; A/D or arrows orbit, W/S zoom, Escape (or any other button) leaves
 const BOTH_ORBIT = -0.2; // 26 Nov: the straight-on two-shot of the 13-actor row puts the camera against the Gupta store wall (half the frame black); 0.2 rad round to the other side shows the whole row, Nai beside the store
 const ROW_SHIFT = 6; // 26 Nov: 16-actor row (Bystander, Chowkidar added 27 Nov) slid 6 m toward TV Aunty so Nai and Rascal stand clear of the Gupta store stall (camera aims at the mean head position, so it follows)
-const VALL_DIST = 15, VFACE_START = 3.2, VRANGE = [1.2, 30], VEH_DEPTH = -6; // 2 Dec: vehicles view
+const VALL_HALF = 17.3, VALL_SHIFT = 1.1, VALL_DIST = 15, VFACE_START = 3.2, VRANGE = [1.2, 60], VEH_DEPTH = -6; // 2 Dec: vehicles view
 const FACE_DIST = [0.5, 2], FACE_START = 0.9, BOTH_DIST = 7.2, BOTH_GAP = 2, BOTH_RANGE = [0.6, 45], ORBIT_RATE = 0.6, ZOOM_RATE = 0.8;
 
 function label(text) {
@@ -102,6 +102,10 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
   let view = 'all'; // 2 Dec: 'all' = the original 16 (row 1), 'drivers' / 'riders' = that group of variants only (row 2)
   const VEH_WHO = new Set(VEHICLES.map((v) => v.who));
   const shown = (a) => (view === 'vehicles' ? VEH_WHO.has(a.key) : a.row2 ? (view === 'drivers' ? a.kind === 'driver' : view === 'riders' ? a.kind === 'rider' : false) : view === 'all');
+  const vallDist = () => { // 2 Dec: fit all 5 vehicles (row spans about -16 m .. +18 m along travel incl. roll and the bullocks), same idea as fitDist
+    const hf = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect);
+    return Math.min(VRANGE[1], Math.max(VALL_DIST, (VALL_HALF * 1.12 + 1.8) / Math.tan(hf / 2)));
+  };
   const resetLanes = () => { for (const a of actors) { if (a.row2) continue; a.x = CENTRE.x; a.lane = LANE_Z[a.key]; } };
   const leaveFace = () => { if (!face) return; face = null; keys.clear(); camRig.update = origUpdate; resetLanes(); camRig.update(); };
   let lineup = true; // 25 Nov: actors stand in the line-up until a move button; move buttons never touch the camera
@@ -135,7 +139,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     if (id === 'view_vehicles' || id.startsWith('face_veh_')) { // 2 Dec: vehicles view: seated drivers / riders on their vehicles, own camera
       if (!vitems) vitems = createVehicles(scene);
       view = 'vehicles'; clip = 'idle'; lineup = false; keys.clear(); camRig.update = () => {}; orbit = 0;
-      if (id === 'view_vehicles') { face = 'vall'; dist = VALL_DIST; vFace = null; } else { face = 'veh'; vFace = vitems.find((x) => `face_veh_${x.def.id}` === id); dist = VFACE_START; }
+      if (id === 'view_vehicles') { face = 'vall'; dist = vallDist(); vFace = null; } else { face = 'veh'; vFace = vitems.find((x) => `face_veh_${x.def.id}` === id); dist = VFACE_START; }
       mark(id); return;
     }
     if (id.startsWith('face_')) {
@@ -197,7 +201,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
       }
       if (face === 'vall') {
         const c = new THREE.Vector3(vbase.x, groundAt(vbase.x, vbase.z, 0) + 1.2, vbase.z), ang = Math.atan2(ux, uz) + orbit;
-        camera.position.set(c.x + Math.sin(ang) * dist, c.y + 1.0, c.z + Math.cos(ang) * dist); camera.lookAt(c);
+        c.x += T.x * VALL_SHIFT; c.z += T.z * VALL_SHIFT; camera.position.set(c.x + Math.sin(ang) * dist, c.y + 1.0 + dist * 0.12, c.z + Math.cos(ang) * dist); camera.lookAt(c);
       } else if (face === 'veh' && vFace && vFace.model) {
         const sw = vFace.root.localToWorld(new THREE.Vector3(vFace.def.seat.x, vFace.def.seat.y, vFace.def.seat.z)), ang = Math.atan2(ux, uz) + orbit;
         camera.position.set(sw.x + Math.sin(ang) * dist, sw.y + 0.25, sw.z + Math.cos(ang) * dist); camera.lookAt(sw.x, sw.y + 0.1, sw.z);
