@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 2 Dec (run 200): no-op. HEAD detached on stale local main again (fresh
+  container), synced clean to origin/main (379e1ed, run 199's log commit) -
+  no new commits since run 199, no new her-replies in NEEDS_YOU.md. npm ci
+  rerun, build:unchecked EXIT:0 (same budget-cap advisories, not
+  regressions), missions-check 399/0/3 unchanged. gh/CC0 network not
+  re-tested (same-day rule, last real test run 185 today). LOOKS LIST 1-8
+  and BACKLOG [ACTIVE] all still gated on her taste call (material board),
+  CC0/gh network, or browser-check container limit - same as runs 179-199.
 - 2 Dec (run 198): no-op. No new commits landed since run 197 (still
   2d24c1c), no new her-replies in NEEDS_YOU.md. npm ci rerun (fresh
   container), build:unchecked EXIT:0 (same budget-cap advisories as every
