@@ -79,14 +79,13 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
   }
   // 2 Dec: variants row (loaded one after another so only one 4K texture is decoded at a time; every copy then shares the first one)
   const VROW = [...DRIVER_VARIANTS.map((v) => ['driver', v]), ...RIDER_VARIANTS.map((v) => ['rider', v])], VGAP = 2.1, VDEPTH = 4;
-  let vq = Promise.resolve();
   VROW.forEach(([kind, spec], i) => {
     const key = `${kind === 'driver' ? 'drv' : 'rdr'}_${spec.id}`, slot = `gather_tvuncle_${key}`, g = new THREE.Group(); g.name = slot; g.visible = false;
     const lbl = label(spec.label); lbl.visible = false; scene.add(lbl); scene.add(g);
     assetSlots.register(slot, { file: `${kind}base`, dimensions: { w: 2.4, h: kind === 'driver' ? 1.7 : 1.75, d: 2.4 }, placements: [{ container: g, position: new THREE.Vector3(0, 0, 0), rotationY: 0 }] });
     const a = { g, lbl, key, order: 100 + i, lane: CENTRE.z, x: CENTRE.x, dir: 1, yaw: null, head: null, row2: true, kind, vi: i, vn: VROW.length };
     actors.push(a);
-    vq = vq.then(() => assetSlots.resolveOne(slot)).then(() => { const root = g.getObjectByName(`${slot}_model`); if (root) a.acc = applyVariant(root, kind, spec); }).catch((e) => console.error('variant', key, e));
+    assetSlots.resolveOne(slot).catch(() => {}); a.spec = spec; a.slot = slot; // the model is picked up by the poll in update() as soon as it exists (the resolve promise is not relied on)
   });
   window.__compare = { get uncles() { return actors.map((a) => a.g); } }; // read-only debug handle (compare mode only): uncle.getObjectByName(...).userData.charLOD.mixer
   let fitted = false, clip = 'idle', face = 'both', orbit = BOTH_ORBIT, dist = BOTH_DIST; // starts in the eye-level two-shot
@@ -165,6 +164,11 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     }
     const headOf = (a) => { if (!a.head) a.g.traverse((b) => { if (!a.head && b.isBone && /(^|rig|:)head$/i.test(b.name)) a.head = b; }); return a.head; };
     const two = face === 'both' && lineup;
+    for (const a of actors) { // 2 Dec: apply each variant once its model is in (one per frame)
+      if (!a.row2 || a.acc) continue;
+      const root = a.g.getObjectByName(`${a.slot}_model`); let sk = false; if (root) root.traverse((o) => { if (o.isSkinnedMesh) sk = true; });
+      if (sk) { try { a.acc = applyVariant(root, a.kind, a.spec); } catch (e) { a.acc = []; console.error('variant', a.key, e); } break; }
+    }
     for (const a of actors) {
       const vis = shown(a); a.g.visible = vis; // 2 Dec: row 1 or one group of row 2 variants at a time
       if (!vis) { a.lbl.visible = false; headOf(a); continue; }
