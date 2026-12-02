@@ -17,6 +17,7 @@ export const VEHICLES = [
   { id: 'tractor', label: 'TRACTOR', file: 'old_tractor', who: 'drv_tractor', clip: 'drive', H: 1.7, seat: { x: 0, y: 1.20, z: -0.72 }, grip: { x: 0.21, y: 1.43, z: -0.27 }, foot: { x: 0.2, y: 0.93, z: -0.22 }, lean: 0.1 },
   { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'rdr_bike3', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.79, z: -0.33 }, grip: { x: 0.31, y: 0.95, z: 0.08 }, foot: { x: 0.2, y: 0.22, z: 0.02 }, lean: 0.08 },
   { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'rdr_cycle', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.87, z: -0.22 }, grip: { x: 0.22, y: 0.92, z: 0.24 }, crank: { y: 0.31, z: -0.045, r: 0.15, x: 0.11 }, lean: 0.32, pedals: true },
+  { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.08, z: 1.05 }, shift: 3 }, // no grip / foot: sits only, no IK
 ];
 export const ROLL = { range: 3.2, speed: 0.8 }; // metres rolled before it wraps, m/s
 export const SPACING = 6.5;
@@ -112,6 +113,7 @@ function bonesOf(g) {
   if (want.every((w) => B[w])) g.userData.fitBones = B; return g.userData.fitBones || null;
 }
 export function fitRider(it, g) {
+  if (!it.def.grip) return;
   const B = bonesOf(g); if (!B || !it.model) return;
   if (g.userData.fitQ && B.Spine.quaternion.equals(g.userData.fitQ)) return; // the mixer did not run this frame (LOD step): the pose is still fitted
   const d = it.def, v = it.root; v.updateMatrixWorld(true); g.updateMatrixWorld(true);
