@@ -316,28 +316,48 @@ export function buildGoodsMesh(items, world, name = 'shop_goods') {
  * beyond the goods mesh: a flat printed-goods picture quad on the back wall (back wall at z=0, shop front = +z, floor y=0) plus a plank
  * and 12 real 3D items standing on it. Width 2.0 m, picture 1.0 m tall from y=1.0.
  */
-export function kiranaBayItems() {
+export function kiranaBayItems(W = 2.0) {
   const D = DESIGN, items = [];
-  const kinds = [['chips', D.chipsRed], ['salt', D.salt], ['tea', D.tea], ['jar', D.toffeeJar], ['biscuit', D.biscuitBlue], ['chips', D.chipsGreen], ['jar', D.toffeeJar], ['soap', D.soapGreen], ['tea', D.tea], ['biscuit', D.biscuitOrange], ['salt', D.salt], ['chips', D.chipsBlue]];
-  kinds.forEach(([kind, design], i) => items.push({ kind, design, x: -0.9 + i * 0.165, y: 1.0, z: 0.2, ry: (i % 3 - 1) * 0.12, s: 0.95 }));
+  let n = 0;
+  const rnd = () => { n++; return ((Math.sin(n * 83.3) + 1) * 0.5 * 9973) % 1; };
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  // real planks sit on the picture's own shelves (picture is 1.0 m tall from y 1.0): tops at 1.0 / 1.297 / 1.539 / 1.781
+  const planks = [[1.0, 0.29], [1.297, 0.24], [1.539, 0.24], [1.781, 0.22]];
+  const kinds = [
+    { kind: 'chips', w: 0.14, h: 0.22, d: () => pick([D.chipsRed, D.chipsGreen, D.chipsBlue]) }, { kind: 'namkeen', w: 0.14, h: 0.22, d: () => D.namkeen },
+    { kind: 'tea', w: 0.105, h: 0.17, d: () => D.tea }, { kind: 'salt', w: 0.095, h: 0.17, d: () => D.salt },
+    { kind: 'biscuit', w: 0.125, h: 0.2, d: () => pick([D.biscuitBlue, D.biscuitOrange]) }, { kind: 'jar', w: 0.15, h: 0.26, d: () => D.toffeeJar },
+    { kind: 'soap', w: 0.09, h: 0.1, d: () => pick([D.soapGreen, D.soapPink, D.soapBlue]), stack: 3 },
+  ];
+  for (const [py, room] of planks) for (const [z, small] of [[0.1, false], [0.3, true]]) {
+    let x = -W / 2 + 0.06;
+    for (let guard = 0; guard < 60; guard++) {
+      const k = pick(small ? kinds.filter((q) => q.h <= 0.2) : kinds);
+      const s = Math.min(0.85 + rnd() * 0.2, room / k.h) * (small ? 0.82 : 1);
+      if (x + k.w * s > W / 2 - 0.04) break;
+      const cx = x + (k.w * s) / 2;
+      for (let st = 0; st < (k.stack || 1); st++) items.push({ kind: k.kind, design: k.d(), x: cx, y: py + st * 0.052 * s, z: z + (rnd() - 0.5) * 0.04, ry: (rnd() - 0.5) * 0.3, rx: k.kind === 'biscuit' && rnd() < 0.3 ? -0.1 : 0, s });
+      x += k.w * s + 0.004 + rnd() * 0.012;
+    }
+  }
   return items;
 }
-export function buildKiranaBay(world, name = 'kirana_bay_sample') {
-  const W = 2.0, H = 1.0, y0 = 1.0, z = 0.02;
+export function buildKiranaBay(world, name = 'kirana_bay_sample', W = 2.0) {
+  const H = 1.0, y0 = 1.0, z = 0.02;
   const quad = new THREE.PlaneGeometry(W, H); quad.translate(0, y0 + H / 2, z);
   const c = DESIGN.bayKirana, col = c % COLS, row = Math.floor(c / COLS), e = 0.002;
   const rect = (geo, u0, v0, u1, v1) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0)); return geo; };
   const U0 = col / COLS + e, U1 = (col + 2) / COLS - e, V1 = 1 - row / ROWS - e, V0 = 1 - (row + 1) / ROWS + e;
   rect(quad, U0, V0, U1, V1);
-  const plank = new THREE.BoxGeometry(W, 0.04, 0.4); plank.translate(0, y0 - 0.02, 0.2);
-  const pv = V0 + (V1 - V0) * 0.02; rect(plank, U0, pv, U0 + 0.05, pv + 0.01); // plank cut from the bottom strip of the picture
-  const goods = buildGoodsMesh(kiranaBayItems(), new THREE.Matrix4(), name);
+  const pv = V0 + (V1 - V0) * 0.02;
+  const planks = [1.0, 1.297, 1.539, 1.781].map((py) => { const p = new THREE.BoxGeometry(W, 0.03, 0.4); p.translate(0, py - 0.015, 0.2); return rect(p, U0, pv, U0 + 0.05, pv + 0.01); }); // planks cut from the picture's bottom strip
+  const goods = buildGoodsMesh(kiranaBayItems(W), new THREE.Matrix4(), name);
   const toNI = (g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(k)) n.deleteAttribute(k); return n; };
-  const mesh = new THREE.Mesh(mergeGeometries([toNI(quad), toNI(plank), goods.geometry]), goods.material);
+  const mesh = new THREE.Mesh(mergeGeometries([toNI(quad), ...planks.map(toNI), goods.geometry]), goods.material);
   mesh.applyMatrix4(world); mesh.name = name; mesh.receiveShadow = true;
   return mesh;
 }
-const wantsKiranaSample = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('sample') === 'kirana';
+/** ?sample=kirana is retired (2 Dec): the bay is always on. The flag is read nowhere and harmless. */
 
 /** The Gupta General Store's stock, local frame: origin = block centre, front (counter window) = +z; shelves in the recess. */
 export function generalStoreGoods(world) {
@@ -345,30 +365,38 @@ export function generalStoreGoods(world) {
   let n = 0;
   const rnd = () => { n++; return ((Math.sin(n * 91.7) + 1) * 0.5 * 9973) % 1; };
   const D = DESIGN;
-  // back-wall shelves: tops at y 1.23 / 1.58 / 1.93, shelf depth z 0.65-1.0
-  const shelf = (y, row) => {
+  // back-wall shelves: tops at y 1.23 / 1.58 / 1.93, shelf depth z 0.65-1.0. Two depth lines per level, edge to edge, varied scale/tint/rotation
+  const shelf = (y, row, zBase, small) => {
     let x = -1.08;
     while (x < 1.08) {
       const roll = rnd();
-      const z = 0.78 + rnd() * 0.14;
+      const z = zBase + rnd() * 0.06;
       const ry = (rnd() - 0.5) * 0.35;
+      const sc = (small ? 0.8 : 0.92) + rnd() * 0.16;
       if (row === 0) { // bottom shelf: soda bottles, soap, salt
-        if (roll < 0.45) { items.push({ kind: 'bottle', design: [D.sodaOrange, D.sodaLime, D.sodaCola][Math.floor(rnd() * 3)], x, y, z, ry: rnd() * 6, s: 1.05 }); x += 0.085; }
-        else if (roll < 0.8) { for (let k = 0; k < 3; k++) items.push({ kind: 'soap', design: [D.soapGreen, D.soapPink, D.soapBlue][Math.floor(rnd() * 3)], x: x + 0.05, y: y + k * 0.052, z, ry: (rnd() - 0.5) * 0.3 }); x += 0.15; }
-        else { items.push({ kind: 'salt', design: D.salt, x, y, z, ry }); x += 0.13; }
+        if (roll < 0.45) { items.push({ kind: 'bottle', design: [D.sodaOrange, D.sodaLime, D.sodaCola][Math.floor(rnd() * 3)], x, y, z, ry: rnd() * 6, s: small ? 0.85 : 1.05 }); x += 0.085; }
+        else if (roll < 0.8) { for (let k = 0; k < (small ? 2 : 3); k++) items.push({ kind: 'soap', design: [D.soapGreen, D.soapPink, D.soapBlue][Math.floor(rnd() * 3)], x: x + 0.05, y: y + k * 0.052, z, ry: (rnd() - 0.5) * 0.3 }); x += 0.1; }
+        else { items.push({ kind: 'salt', design: D.salt, x, y, z, ry, s: sc }); x += 0.105 * sc; }
       } else if (row === 1) { // middle: biscuit packs leaning, tea, toffee jars
-        if (roll < 0.5) { items.push({ kind: 'biscuit', design: rnd() < 0.5 ? D.biscuitBlue : D.biscuitOrange, x, y, z: z + 0.04, ry, rx: -0.12 }); x += 0.145; }
-        else if (roll < 0.78) { items.push({ kind: 'tea', design: D.tea, x, y, z, ry }); x += 0.125; }
-        else { items.push({ kind: 'jar', design: D.toffeeJar, x: x + 0.05, y, z: z - 0.02, ry: rnd() * 6, s: 0.95 }); x += 0.19; }
+        if (roll < 0.5) { items.push({ kind: 'biscuit', design: rnd() < 0.5 ? D.biscuitBlue : D.biscuitOrange, x, y, z: z + 0.02, ry, rx: -0.1, s: sc }); x += 0.13 * sc; }
+        else if (roll < 0.78) { items.push({ kind: 'tea', design: D.tea, x, y, z, ry, s: sc }); x += 0.11 * sc; }
+        else { items.push({ kind: 'jar', design: D.toffeeJar, x: x + 0.05, y, z: z - 0.02, ry: rnd() * 6, s: small ? 0.8 : 0.9 }); x += 0.16; }
       } else { // top shelf: chips and namkeen stacked upright
-        items.push({ kind: rnd() < 0.7 ? 'chips' : 'namkeen', design: rnd() < 0.7 ? [D.chipsRed, D.chipsGreen, D.chipsBlue][Math.floor(rnd() * 3)] : D.namkeen, x, y, z, ry, s: 0.9 + rnd() * 0.15 }); x += 0.145;
+        const nk = rnd() >= 0.7;
+        items.push({ kind: nk ? 'namkeen' : 'chips', design: nk ? D.namkeen : [D.chipsRed, D.chipsGreen, D.chipsBlue][Math.floor(rnd() * 3)], x, y, z, ry, s: sc }); x += 0.145 * sc;
       }
     }
   };
-  shelf(1.23, 0); shelf(1.58, 1); shelf(1.93, 2);
+  for (const [y, row] of [[1.23, 0], [1.58, 1], [1.93, 2]]) { shelf(y, row, 0.7, false); shelf(y, row, 0.9, true); }
+  // hanging sachet strips under the two upper planks, along the front edge
+  for (const y of [1.56, 1.91]) for (let x = -0.95; x < 1.0; x += 0.32) items.push({ kind: 'sachets', design: D.sachet, x, y, z: 1.0, s: 0.45 });
   // counter top (y 0.96): toffee jars at the front corners, a tray of soap and sodas
   for (const [x, z] of [[-1.05, 1.72], [-0.55, 1.78], [1.05, 1.72]]) items.push({ kind: 'jar', design: D.toffeeJar, x, y: 0.96, z, ry: x * 5, s: 1.1 });
   for (let k = 0; k < 5; k++) items.push({ kind: 'chips', design: [D.chipsRed, D.chipsGreen, D.chipsBlue][k % 3], x: 0.05 + k * 0.17, y: 0.96, z: 1.7, ry: 0.15 * (k % 2 ? 1 : -1), rx: -0.25, s: 0.95 });
+  // counter: a row of jars at the back, a tray of soaps and biscuits in front
+  for (let k = 0; k < 5; k++) items.push({ kind: 'jar', design: D.toffeeJar, x: -0.35 + k * 0.17, y: 0.96, z: 1.62, ry: k * 2.1, s: 0.8 + (k % 3) * 0.06 });
+  for (let k = 0; k < 6; k++) items.push({ kind: 'soap', design: [D.soapGreen, D.soapPink, D.soapBlue][k % 3], x: -0.35 + k * 0.1, y: 0.96, z: 1.88, ry: (k % 2 ? 0.2 : -0.2) });
+  for (let k = 0; k < 4; k++) items.push({ kind: 'biscuit', design: k % 2 ? D.biscuitBlue : D.biscuitOrange, x: 0.45 + k * 0.14, y: 0.96, z: 1.88, ry: 0.1 * (k % 2 ? 1 : -1), rx: -0.35, s: 0.9 });
   // strings of snack packs and sachet strips down both sides of the window (the string itself is in the Blender model)
   for (const side of [-1, 1]) for (let col = 0; col < 2; col++) {
     const x = side * (1.45 + col * 0.18);
@@ -378,11 +406,13 @@ export function generalStoreGoods(world) {
   items.push({ kind: 'sachets', design: D.sachet, x: 1.2, y: 2.05, z: 1.56 });
   // the red crate of soda bottles outside, left of the counter (y:0.3 = standing on the crate's top, see loadSodaCrate below)
   for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) items.push({ kind: 'bottle', design: [D.sodaOrange, D.sodaLime, D.sodaCola][(i + j) % 3], x: -1.5 + i * 0.13, y: 0.3, z: 1.85 + j * 0.15, ry: i * 1.7 + j });
-  if (wantsKiranaSample()) { // ?sample=kirana: the sample bay stands in front of the store, facing the street (merged, no extra draw call)
-    const g = buildKiranaBay(new THREE.Matrix4()).geometry.clone().translate(0, 0, 3.2); const m = buildGoodsMesh(items, world, 'general_store_stock');
-    m.geometry = mergeGeometries([m.geometry, g]); return m;
-  }
-  return buildGoodsMesh(items, world, 'general_store_stock');
+  // the approved sample bay is always on (2 Dec): one bay in front of the store facing the street, a narrower second bay on the left side wall
+  // (x -1.62, facing +x, z 0.7..1.45: clear of the back shelf at x >= -1.08 and the window strings at z 1.56). Merged: no extra draw call.
+  const m = buildGoodsMesh(items, world, 'general_store_stock');
+  const front = buildKiranaBay(new THREE.Matrix4()).geometry.clone().translate(0, 0, 3.2);
+  const side = buildKiranaBay(new THREE.Matrix4(), 'kirana_bay_side', 0.75).geometry.clone().rotateY(Math.PI / 2).translate(-1.62, 0, 1.075);
+  m.geometry = mergeGeometries([m.geometry, front, side]);
+  return m;
 }
 
 /**
@@ -434,13 +464,16 @@ export function teaStallGoods(world) {
   const rnd = () => { n++; return ((Math.sin(n * 61.7) + 1) * 0.5 * 9973) % 1; };
   const D = DESIGN;
   const kinds = [['biscuit', D.biscuitBlue], ['tea', D.tea], ['chips', D.chipsRed], ['biscuit', D.biscuitOrange], ['namkeen', D.namkeen], ['salt', D.salt], ['chips', D.chipsGreen]];
-  for (let row = 0; row < 2; row++) for (let i = 0; i < 6; i++) {
+  for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) { // back shelf, three depth lines at a tighter pitch (2 Dec: was 2 x 6)
     const [kind, design] = kinds[(i + row * 3) % kinds.length];
-    items.push({ kind, design, x: 0.35 + i * 0.18 + (rnd() - 0.5) * 0.02, y: 1.55, z: -0.97 + row * 0.14, ry: (rnd() - 0.5) * 0.3, rx: row ? -0.2 : -0.1, s: 0.9 + rnd() * 0.15 });
+    const sc = 0.82 + rnd() * 0.16;
+    items.push({ kind, design, x: 0.38 + i * 0.115 + (rnd() - 0.5) * 0.01, y: 1.55, z: -1.01 + row * 0.12, ry: (rnd() - 0.5) * 0.3, rx: row === 1 ? -0.2 : row === 2 ? -0.1 : 0, s: sc * (row === 2 ? 0.85 : 1) });
   }
-  for (const [x0, designs] of [[-1.7, [D.chipsRed, D.chipsBlue, D.namkeen, D.chipsGreen]], [0.9, [D.chipsGreen, D.chipsRed, D.chipsBlue, D.namkeen]]]) {
-    designs.forEach((design, k) => items.push({ kind: 'chips', design, x: x0 + k * 0.2, y: 2.12 - (k % 2) * 0.05, z: 1.14, ry: (rnd() - 0.5) * 0.3, s: 0.8 }));
+  for (const [x0, designs] of [[-1.7, [D.chipsRed, D.chipsBlue, D.namkeen, D.chipsGreen, D.chipsRed, D.namkeen, D.chipsBlue]], [0.9, [D.chipsGreen, D.chipsRed, D.chipsBlue, D.namkeen, D.chipsGreen, D.chipsRed, D.namkeen]]]) {
+    designs.forEach((design, k) => items.push({ kind: 'chips', design, x: x0 + k * 0.115, y: 2.12 - (k % 2) * 0.07, z: 1.14, ry: (rnd() - 0.5) * 0.3, s: 0.72 + rnd() * 0.1 }));
   }
+  for (let k = 0; k < 5; k++) items.push({ kind: 'sachets', design: D.sachet, x: -1.65 + k * 0.17, y: 2.36, z: 1.14, s: 0.8 }); // sachet strips along the front beam
+  for (let k = 0; k < 4; k++) items.push({ kind: 'jar', design: D.toffeeJar, x: 0.55 + k * 0.17, y: 0.99, z: 0.5, ry: k * 2, s: 0.75 }); // biscuit jars on the counter
   items.push({ kind: 'sachets', design: D.sachet, x: 0.2, y: 2.36, z: 1.14 });
   items.push({ kind: 'sachets', design: D.sachet, x: -0.5, y: 2.36, z: 1.14 });
   // a few packs lying on the counter beside the tray

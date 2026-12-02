@@ -14,10 +14,19 @@ const STEEL = 0xc2c4c6, BRASS = 0xc4993a, COPPER = 0xb4683c, WHITE = 0xe8e4d8, P
 
 /** Trades this module stocks (kiosk/cart kinds are in stockStall). */
 export const STOCKED = new Set(['bangle', 'watch', 'toy', 'cloth', 'utensil', 'electrical', 'medical', 'stationery', 'footwear', 'bag', 'cosmetics',
-  'jeweller', 'optician', 'mobile', 'plastic', 'pooja', 'gift', 'spices', 'sweets2', 'bakery', 'dairy', 'hardware', 'tailor', 'barber', 'photo', 'cyber', 'kirana2']);
+  'jeweller', 'optician', 'mobile', 'plastic', 'pooja', 'gift', 'spices', 'sweets2', 'bakery', 'dairy', 'hardware', 'tailor', 'barber', 'photo', 'cyber', 'kirana2',
+  'dhaba2', 'seeds2', 'chakki', 'ration', 'cycle', 'tractor', 'smith', 'carpenter']); // 2 Dec: dense trades (tea/dhaba, seeds, atta chakki, ration, workshops)
 
 export function stockTradeOf(name) {
   const n = name.toLowerCase();
+  if (/dhaba|tea stall|tea and/.test(n)) return 'dhaba2';
+  if (/cycle|puncture/.test(n) && !/stand/.test(n)) return 'cycle';
+  if (/tractor (repair|workshop)/.test(n)) return 'tractor';
+  if (/blacksmith/.test(n)) return 'smith';
+  if (/carpenter/.test(n)) return 'carpenter';
+  if (/atta|chakki|flour/.test(n)) return 'chakki';
+  if (/fertili[sz]er|seed/.test(n)) return 'seeds2';
+  if (/ration/.test(n)) return 'ration';
   if (/bangle|manihari/.test(n)) return 'bangle';
   if (/watch|clock/.test(n)) return 'watch';
   if (/toy|kite/.test(n)) return 'toy';
@@ -100,7 +109,7 @@ function row(xa, xb, pick, maxN = 60) {
 /**
  * Draws the stock. Returns true when the trade is handled (the caller then skips its generic shelves).
  */
-export function stockInterior(P, trade, g) {
+function stockBase(P, trade, g) {
   const { x0, x1, zBack, zFront, yFloor, yCeil, seed } = g;
   if (!STOCKED.has(trade)) return false;
   const w = x1 - x0, cx = (x0 + x1) / 2, d = zFront - zBack;
@@ -420,19 +429,10 @@ export function stockInterior(P, trade, g) {
     }
     case 'kirana2': {
       shelves(P, xa, xb, zs, yFloor + 0.3, levels, sh);
-      for (let l = 0; l < levels; l++) {
-        const y = sy(l);
-        row(xa + 0.08, xb - 0.08, (k) => {
-          const t = Math.floor(R(l * 19 + k) * 3);
-          if (t === 0) return { w: 0.17, draw: (xc) => B(P, xc, y + 0.09, zs, 0.14, 0.18, 0.06, pal(l * 9 + k)) }; // packet
-          if (t === 1) return { w: 0.2, draw: (xc) => { V(P, xc, y, zs, 0.075, 0.075, 0.2, pal(l * 5 + k, MUTED), 10); V(P, xc, y + 0.2, zs, 0.08, 0.08, 0.03, 0xd8d0c0, 10); } }; // jar
-          return { w: 0.2, draw: (xc) => { V(P, xc, y, zs, 0.08, 0.08, 0.14, STEEL, 10); V(P, xc, y + 0.14, zs, 0.085, 0.085, 0.02, pal(k + l, MUTED), 10); } }; // tin
-        });
-      }
       counter(0xd8d0c0);
-      for (let k = 0; k < 4; k++) V(P, cxa + 0.2 + k * 0.4, cTop, cz, 0.08, 0.08, 0.22, pal(k + 11, MUTED), 8); // jar row on the counter
+      for (let k = 0; k < 6; k++) V(P, cxa + 0.15 + k * ((cxb - cxa - 0.3) / 5), cTop, cz - 0.12, 0.075, 0.075, 0.22 + (k % 3) * 0.02, pal(k + 11, MUTED), 8); // jar row on the counter
       for (let k = 0; k < 3; k++) V(P, x0 + 0.4 + k * 0.45, yFloor, zFront - 0.3, 0.2, 0.17, 0.5, 0xc8b48c, 7); // sacks
-      return true;
+      return true; // shelf fill, side bay and counter stock: densify()
     }
     case 'dairy': {
       shelves(P, xa, xb, zs, yFloor + 0.3, 3, sh * 1.1);
@@ -478,6 +478,37 @@ export function stockInterior(P, trade, g) {
       counter(0xd0c8b8);
       return true;
     }
+    case 'dhaba2': { // tables, benches and a chulha (the dhaba/tea-stall shell), plus a stocked back shelf
+      for (let i = 0; i < 2; i++) {
+        const tz = zBack + d * (0.34 + i * 0.3), tw = Math.min(2.0, w - 0.9);
+        W_(P, cx, yFloor + 0.74, tz, tw, 0.05, 0.62, 0x9a7a52);
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) W_(P, cx + sx * (tw / 2 - 0.08), yFloor + 0.36, tz + sz * 0.24, 0.06, 0.72, 0.06, 0x7a5a3a);
+        for (const sz of [-1, 1]) W_(P, cx, yFloor + 0.43, tz + sz * 0.56, tw, 0.05, 0.28, 0x8a6a4a);
+        for (let k = 0; k < 4; k++) V(P, cx - tw / 2 + 0.3 + k * ((tw - 0.6) / 3), yFloor + 0.765, tz + (k % 2 ? 0.1 : -0.1), 0.04, 0.035, 0.085, k % 2 ? STEEL : 0xe8e4d8, 8); // glasses on the table
+      }
+      B(P, x1 - 0.6, yFloor + 0.35, zFront - 0.45, 0.8, 0.7, 0.6, 0xd8c8b8); V(P, x1 - 0.6, yFloor + 0.7, zFront - 0.45, 0.34, 0.3, 0.06, 0x2a2826, 12); // chulha
+      V(P, x1 - 0.7, yFloor + 0.76, zFront - 0.45, 0.14, 0.16, 0.2, STEEL, 9); V(P, x1 - 0.5, yFloor + 0.76, zFront - 0.45, 0.1, 0.12, 0.2, BRASS, 9); // kettle and pot on the fire
+      shelves(P, xa, xb, zs, yFloor + 0.3, levels, sh);
+      counter(0xd8d0c0);
+      return true;
+    }
+    case 'seeds2': case 'ration': case 'chakki': {
+      shelves(P, xa, xb, zs, yFloor + 0.3, trade === 'chakki' ? 2 : levels, trade === 'chakki' ? (sh * levels) / 2 : sh);
+      counter(0xd0c8b8);
+      for (let k = 0; k < 4; k++) for (let s2 = 0; s2 < 3; s2++) V(P, x0 + 0.4 + k * 0.46 + (s2 % 2) * 0.03, yFloor + s2 * 0.34, zFront - 0.42 - (k % 2) * 0.05, 0.2, 0.17, 0.34, k % 2 ? 0xc8b48c : 0xb8a078, 8); // stacked sacks by the door
+      V(P, cxC + cw / 2 - 0.3, cTop, cz, 0.16, 0.1, 0.06, STEEL, 10); B(P, cxC + cw / 2 - 0.3, cTop + 0.16, cz, 0.02, 0.2, 0.02, 0x4a4a4c); X(P, cxC + cw / 2 - 0.3, cTop + 0.27, cz, 0.008, 0.5, 0x4a4a4c, 5, 'rust'); // weighing scale
+      if (trade === 'chakki') { B(P, x1 - 0.75, yFloor + 0.55, zBack + 1.3, 0.9, 1.1, 0.9, 0x6a6e70); V(P, x1 - 0.75, yFloor + 1.1, zBack + 1.3, 0.34, 0.12, 0.5, 0x8a8e90, 10); V(P, x1 - 0.75, yFloor + 0.1, zBack + 2.1, 0.22, 0.2, 0.22, 0xe8e0cc, 9); } // the mill, its hopper and a heap of flour
+      return true;
+    }
+    case 'cycle': case 'tractor': case 'smith': case 'carpenter': {
+      const big = trade === 'tractor';
+      // densify() adds the rows: 3 levels here, so it must use the same level count
+      W_(P, cx - 0.2, yFloor + 0.45, zBack + 1.25, w * 0.5, 0.9, 0.6, 0x6a5a48); // workbench
+      shelves(P, xa, xb, zs, yFloor + 0.3, 3, (top - 0.3) / 3);
+      Iron(P, x1 - 0.5, yFloor + 0.3, zBack + 1.1, 0.4, 0.6, 0.3, 0x4a4a4c);
+      for (let k = 0; k < 4; k++) V(P, x0 + 0.5 + k * 0.3, yFloor + (big ? 0 : 0.01), zFront - 0.5, big ? 0.38 : 0.3, big ? 0.38 : 0.3, 0.12 + (k % 2) * 0.03, 0x2c2a28, 12); // tyres
+      return true;
+    }
     case 'photo': {
       for (let k = 0; k < 8; k++) { const fx = x0 + 0.45 + (k % 4) * 0.8, fy = yFloor + 1.9 - Math.floor(k / 4) * 0.7; B(P, fx, fy, zBack + 0.05, 0.5, 0.6, 0.03, 0x5a3a24, { skip: null }); B(P, fx, fy, zBack + 0.07, 0.4, 0.5, 0.006, pal(k, MUTED), { skip: null }); }
       for (const s of [-1, 0, 1]) Iron(P, x1 - 0.5 + s * 0.12, yFloor + 0.55, zBack + 1.5 + s * 0.1, 0.02, 1.1, 0.02, 0x2a2a2c); B(P, x1 - 0.5, yFloor + 1.18, zBack + 1.5, 0.18, 0.14, 0.14, 0x1a1a1a);
@@ -488,6 +519,127 @@ export function stockInterior(P, trade, g) {
     }
     default: return false;
   }
+}
+
+// ------------------------------------------------------------------------------------------------ dense stock (2 Dec)
+/** Trades that get the dense layer: back row, filled front row, a side-wall bay, hanging strips and more on the counter. */
+const DENSE = new Set(['kirana2', 'dhaba2', 'cloth', 'tailor', 'mobile', 'cyber', 'utensil', 'hardware', 'electrical', 'seeds2', 'cycle', 'tractor', 'chakki', 'ration', 'smith', 'carpenter']);
+const tint = (c, f) => new THREE.Color(c).multiplyScalar(f).getHex();
+const PK = [0xc8402f, 0x2f6fb0, 0xe0a82a, 0x3a9a58, 0xd86aa0, 0xe07a2a, 0x7a4aa8, 0x2aa0a8, 0xe8e4d8];
+const SACK = [0xc8b48c, 0xb8a078, 0xd8c8a0, 0xa8946a];
+const TOOLC = [0x5a5a5c, 0x7a7a7c, 0x9a9a9c, 0x4a3a2a];
+
+/**
+ * Item vocabulary per trade. pick(k, r, u, hmax) -> { w, draw(a, y) } where a runs along the shelf and u draws in shelf space
+ * (bx box, cy cylinder, dz depth offset). r(i) is a seeded 0..1; every item varies in size and tint.
+ */
+function itemFor(trade, k, r, u, hmax, front) {
+  const sc = 0.85 + r(1) * 0.3, f = 0.86 + r(2) * 0.26, t = r(3), c = (set = PK) => tint(set[Math.floor(r(4) * set.length)], f);
+  const hm = (h) => Math.min(h * sc, hmax);
+  switch (trade) {
+    case 'kirana2': case 'ration': case 'chakki': case 'seeds2': {
+      if (front) return { w: 0.075, draw: (a, y) => u.bx(a, y, 0, 0.065 * sc, hm(0.1), 0.03, c()) }; // small sachet packets along the front lip
+      if (t < 0.4) return { w: 0.12 * sc + 0.02, draw: (a, y) => u.bx(a, y, 0, 0.11 * sc, hm(0.2 + r(5) * 0.07), 0.05 + r(6) * 0.02, c(), r(7) * 0.25 - 0.12) }; // packet
+      if (t < 0.62) return { w: 0.15 * sc, draw: (a, y) => { u.cy(a, y, 0, 0.065 * sc, 0.065 * sc, hm(0.2), c(MUTED), 7); u.cy(a, y + hm(0.2), 0, 0.07 * sc, 0.07 * sc, 0.025, 0xd8d0c0, 7); } }; // jar
+      if (t < 0.8) return { w: 0.15 * sc, draw: (a, y) => { u.cy(a, y, 0, 0.065 * sc, 0.065 * sc, hm(0.15), STEEL, 7); u.cy(a, y + hm(0.15), 0, 0.068 * sc, 0.068 * sc, 0.02, c(MUTED), 7); } }; // tin
+      if (t < 0.92 && trade !== 'kirana2') return { w: 0.3, draw: (a, y) => u.cy(a, y, 0, 0.13, 0.11, hm(0.32), c(SACK), 7) }; // grain sack
+      return { w: 0.1 * sc, draw: (a, y) => u.bx(a, y, 0, 0.085 * sc, hm(0.15), 0.04, c(), 0) }; // small box
+    }
+    case 'dhaba2': {
+      if (front) return { w: 0.07, draw: (a, y) => u.cy(a, y, 0, 0.032, 0.036, 0.085 * sc, k % 2 ? STEEL : 0xe8e4d8, 6) }; // tea glasses
+      if (t < 0.35) return { w: 0.2 * sc, draw: (a, y) => { u.cy(a, y, 0, 0.085 * sc, 0.085 * sc, hm(0.2), c(MUTED), 7); u.cy(a, y + hm(0.2), 0, 0.09 * sc, 0.09 * sc, 0.025, 0xc4993a, 7); } }; // biscuit / pickle jar
+      if (t < 0.65) return { w: 0.13 * sc, draw: (a, y) => u.bx(a, y, 0, 0.11 * sc, hm(0.2), 0.05, c(), r(7) * 0.2 - 0.1) }; // tea / biscuit packet
+      return { w: 0.17, draw: (a, y) => { u.cy(a, y, 0, 0.08 * sc, 0.065 * sc, 0.09 * sc, k % 3 ? STEEL : BRASS, 8); u.cy(a, y + 0.09 * sc, 0, 0.06 * sc, 0.05 * sc, 0.06, k % 3 ? STEEL : BRASS, 8); } }; // kettle / dabba
+    }
+    case 'cloth': case 'tailor': {
+      if (front) return { w: 0.07, draw: (a, y) => u.cy(a, y, 0, 0.026, 0.026, 0.07, c(), 6) }; // thread spools
+      if (t < 0.55) { const n = 3 + Math.floor(r(5) * 4); return { w: 0.3, draw: (a, y) => { for (let s2 = 0; s2 < n; s2++) u.bx(a, y + s2 * 0.045, 0, 0.27 * sc, 0.042, 0.2, c(s2 % 2 ? MUTED : PK)); } }; } // folded stack
+      return { w: 0.13, draw: (a, y) => u.cy(a, y, 0, 0.05 * sc, 0.05 * sc, hm(0.34), c(), 7) }; // cloth bolt
+    }
+    case 'mobile': case 'cyber': {
+      if (front) return { w: 0.065, draw: (a, y) => u.bx(a, y, 0, 0.055, 0.1 * sc, 0.012, c([0x2a2a38, 0xe8e4d8, 0xc8402f, 0x2f6fb0]), 0) }; // cover cards
+      if (t < 0.5) return { w: 0.11, draw: (a, y) => u.bx(a, y, 0, 0.09, hm(0.17), 0.05, c([0x2a2a38, 0xe8e4d8, 0x2f6fb0, 0xc8402f]), r(7) * 0.2 - 0.1) }; // phone box
+      if (t < 0.8) return { w: 0.1, draw: (a, y) => u.bx(a, y, 0, 0.085, hm(0.12), 0.06, c([0xe8e4d8, 0x3a9a58, 0x2a2a38]), 0) }; // charger / earphone box
+      return { w: 0.14, draw: (a, y) => u.bx(a, y, 0, 0.12, hm(0.09), 0.1, c([0x6a6a6c, 0x2a2a38]), 0) }; // power bank / speaker
+    }
+    case 'utensil': {
+      if (front) return { w: 0.09, draw: (a, y) => u.cy(a, y, 0, 0.04, 0.04, 0.1, STEEL, 6) };
+      const m = r(8) < 0.3 ? BRASS : r(9) < 0.2 ? COPPER : STEEL;
+      if (t < 0.4) return { w: 0.22 * sc, draw: (a, y) => { for (let s2 = 0; s2 < 3; s2++) u.cy(a, y + s2 * 0.075, 0, (0.1 - s2 * 0.012) * sc, (0.11 - s2 * 0.012) * sc, 0.07, m, 6); } }; // pot stack
+      if (t < 0.7) return { w: 0.22, draw: (a, y) => { u.cy(a, y, 0, 0.1, 0.105, 0.13, m, 6); } }; // thali stack (one tapered drum)
+      return { w: 0.2 * sc, draw: (a, y) => { u.cy(a, y, 0, 0.07 * sc, 0.09 * sc, hm(0.15), m, 6); u.cy(a, y + hm(0.15), 0, 0.09 * sc, 0.04, 0.025, m, 6); } }; // lota / handi
+    }
+    case 'hardware': case 'electrical': case 'cycle': case 'tractor': case 'smith': case 'carpenter': {
+      if (front) return { w: 0.06, draw: (a, y) => u.bx(a, y, 0, 0.035, 0.12 * sc, 0.02, c(TOOLC), 0) }; // spanners / chisels standing
+      if (t < 0.35) return { w: 0.2 * sc, draw: (a, y) => { u.cy(a, y, 0, 0.085 * sc, 0.085 * sc, hm(0.17), c(trade === 'hardware' ? PK : [0xb83a2a, 0x2a2a2a, 0xd8b42a, 0x2a7a3a, 0x7a8a9a]), 8); } }; // tin / drum / coil
+      if (t < 0.7) return { w: 0.16 * sc, draw: (a, y) => u.bx(a, y, 0, 0.14 * sc, hm(0.1 + r(5) * 0.06), 0.1, c([0xb8a888, 0x8a7a5a, 0xd8d0b8]), r(7) * 0.2 - 0.1) }; // box of fittings
+      return { w: 0.19 * sc, draw: (a, y) => { u.cy(a, y, 0, 0.09 * sc, 0.09 * sc, 0.05, c(SACK), 8); u.cy(a, y + 0.05, 0, 0.075 * sc, 0.075 * sc, 0.05, c(SACK), 8); } }; // rope / wire coil
+    }
+    default: return { w: 0.12, draw: (a, y) => u.bx(a, y, 0, 0.1, hm(0.15), 0.05, c(), 0) };
+  }
+}
+
+function densify(P, trade, g) {
+  const { x0, x1, zBack, zFront, yFloor, yCeil, seed } = g;
+  const w = x1 - x0, cx = (x0 + x1) / 2, d = zFront - zBack, zs = zBack + 0.24;
+  const top = Math.min(yCeil - yFloor - 0.35, 2.15), levels = trade === 'chakki' ? 2 : ['cycle', 'tractor', 'smith', 'carpenter'].includes(trade) ? 3 : Math.max(3, Math.floor((top - 0.3) / 0.42)), sh = (top - 0.3) / levels;
+  const cz = zFront - 0.55, cxC = cx + w * 0.1, cw = w * 0.6, cy = yFloor + 0.95 + 0.025;
+  const mk = (sideBase, sideWall) => ({
+    bx: (a, y, dz, bw, bh, bd, col, ry = 0) => P.box('concrete', sideWall ? sideBase + dz : a, y + bh / 2, sideWall ? a : sideBase + dz, sideWall ? bd : bw, bh, sideWall ? bw : bd, { color: col, ry, skip: sideWall ? ['ny', 'nx'] : ['ny', 'nz'] }),
+    cy: (a, y, dz, r0, r1, h, col, seg = 7) => V(P, sideWall ? sideBase + dz : a, y, sideWall ? a : sideBase + dz, r0, r1, h, col, seg),
+  });
+  const tag = trade.length * 7 + seed;
+  // fill one shelf run: levels x depth lines; `lines` = [dz, front?]
+  const fill = (u, a0, a1, yBase, lv, lsh, lines, salt) => {
+    for (let l = 0; l < lv; l++) {
+      const y = yBase + l * lsh + 0.015;
+      lines.forEach(([dz, front], li) => {
+        let a = a0, k = 0;
+        while (k < 80) {
+          const r = (i) => rnd(tag + salt + li * 131 + l * 17, k * 9 + i);
+          const it = itemFor(trade, k, r, { bx: (aa, yy, ddz, ...rest) => u.bx(aa, yy, dz + ddz, ...rest), cy: (aa, yy, ddz, ...rest) => u.cy(aa, yy, dz + ddz, ...rest) }, lsh - 0.05, front);
+          if (a + it.w > a1) break;
+          if (r(11) > 0.04) it.draw(a + it.w / 2, y);
+          a += it.w; k++;
+        }
+      });
+    }
+  };
+  const back = mk(zs, false);
+  const lines = DENSE_LINES[trade] || [[-0.13, false], [0.0, false], [0.15, true]];
+  if (trade === 'kirana2') fill(back, x0 + 0.18, x1 - 0.18, yFloor + 0.3, levels, sh, lines, 1);
+  else fill(back, x0 + 0.18, x1 - 0.18, yFloor + 0.3, levels, sh, [[-0.14, false], [0.17, true]], 1); // existing front row stays; back row + front lip added
+  // hanging strips (sachets, bindis, threads) under every plank above the first, front edge
+  if (['kirana2', 'dhaba2', 'mobile', 'cyber', 'cloth', 'tailor'].includes(trade)) for (let l = 1; l <= levels; l++) for (let a = x0 + 0.3; a < x1 - 0.3; a += 0.26) {
+    const rr = rnd(tag + l * 5, a * 13);
+    P.box('concrete', a, yFloor + 0.3 + l * sh - 0.11 * (0.7 + rr * 0.6), zs + 0.2, 0.05, 0.2 * (0.7 + rr * 0.6), 0.012, { color: tint(PK[Math.floor(rr * 8.9)], 0.9 + rr * 0.2), skip: ['ny', 'nz'] });
+  }
+  // a second bay on the side (left) wall: planks along z with their own rows, clear of the front sacks and the back shelf
+  const zA = zBack + 0.6, zB = zFront - 1.2;
+  if (zB - zA > 0.7) {
+    const sbx = x0 + 0.22, slv = Math.max(3, levels - 1), ssh = (top - 0.3) / slv, u = mk(sbx, true);
+    for (let l = 0; l <= slv; l++) W_(P, sbx, yFloor + 0.3 + l * ssh, (zA + zB) / 2, 0.36, 0.03, zB - zA);
+    for (const zz of [zA + 0.025, zB - 0.025]) W_(P, sbx, yFloor + 0.3 + (slv * ssh) / 2, zz, 0.36, slv * ssh, 0.05, 0x6a4e34);
+    fill(u, zA + 0.08, zB - 0.08, yFloor + 0.3, slv, ssh, [[-0.07, false], [0.08, true]], 2);
+  }
+  // counter: a second row of stock behind and in front of the existing one
+  const cl = { bx: (a, y, dz, bw, bh, bd, col, ry = 0) => P.box('concrete', a, y + bh / 2, cz + dz, bw, bh, bd, { color: col, ry, skip: ['ny'] }), cy: (a, y, dz, r0, r1, h, col, seg = 7) => V(P, a, y, cz + dz, r0, r1, h, col, seg) };
+  let a = cxC - cw / 2 + 0.1; const a1 = cxC + cw / 2 - 0.1;
+  for (let k = 0; k < 40; k++) {
+    const r = (i) => rnd(tag + 77, k * 9 + i);
+    const it = itemFor(trade, k, r, { bx: (aa, yy, dz, ...rest) => cl.bx(aa, yy, dz + 0.17, ...rest), cy: (aa, yy, dz, ...rest) => cl.cy(aa, yy, dz + 0.17, ...rest) }, 0.2, k % 3 === 0);
+    if (a + it.w > a1) break;
+    it.draw(a + it.w / 2, cy); a += it.w;
+  }
+}
+const DENSE_LINES = { kirana2: [[-0.13, false], [0.0, false], [0.15, true]] };
+
+/** Draws the stock. Returns true when the trade is handled (the caller then skips its generic shelves). */
+export function stockInterior(P, trade, g) {
+  if (!STOCKED.has(trade)) return false;
+  const done = stockBase(P, trade, g);
+  if (done && DENSE.has(trade)) densify(P, trade, g);
+  return done;
 }
 
 /** Stock for kiosks and carts by what they sell. Returns true if handled. y is the top of the board / counter. */

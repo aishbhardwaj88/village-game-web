@@ -31,7 +31,7 @@ const SHEDS = new Set(['Bus shelter', 'Cycle stand', 'Jaggery making unit', 'Mil
 
 export function tradeOf(name) {
   const n = name.toLowerCase();
-  if (!/chemist \(health|repair|workshop|tractor|tent|puncture/.test(n) || /watch|electrical/.test(n)) { const st = stockTradeOf(name); if (st) return st; }
+  if (!/chemist \(health|repair|workshop|tractor|tent|puncture/.test(n) || /watch|electrical|cycle|puncture|tractor repair|blacksmith|carpenter/.test(n)) { const st = stockTradeOf(name); if (st) return st; }
   if (/bank|library|clinic|hospital|cooperative|community hall|collection point|chemist \(health/.test(n)) return 'office';
   if (/dhaba|tea stall|samosa|snacks|lassi|tea and/.test(n)) return 'dhaba';
   if (/repair|workshop|blacksmith|carpenter|tractor|tent/.test(n)) return 'workshop';
@@ -232,7 +232,7 @@ function* buildShopsGen(map, { camera = null } = {}) {
       report.carts++;
     } else {
       const trade = tradeOf(name);
-      const front = trade === 'office' ? 'office' : trade === 'dhaba' ? 'open' : 'shutter';
+      const front = trade === 'office' ? 'office' : (trade === 'dhaba' || trade === 'dhaba2') ? 'open' : 'shutter';
       const shutterDown = front === 'shutter' && (/godown/i.test(name) || hash01(i, 5) < 0.12);
       const H = o.y1 || 3.6;
       put('shop', `shop|${W}|${D}|${H}|${front}|${shutterDown ? 1 : 0}|${trade}|${v}`, (lite) => shop({ W, D, H, front, shutterDown, trade, seed: v * 5 + 1, lite }), rect, { H, signName: name }, i);
