@@ -66,8 +66,8 @@ const FRAG_TINT = `
   } else {                                                     // rider: light cloth = shirt, blue cloth = trousers
     float sleeve = smoothstep(0.650, 0.660, y) * smoothstep(0.05, 0.07, ax);
     float notSkin = 1.0 - smoothstep(0.07, 0.13, s.r - s.b);         // pale / grey leftover texels (skin is warm: red well above blue)
-    float band = smoothstep(0.52, 0.55, y) * smoothstep(0.05, 0.07, ax) * notSkin;   // arms + torso sides between waist and collar
-    float reg = max(max(tw * smoothstep(0.50, 0.54, y), sleeve), band) * (1.0 - neck) * body;
+    float band = smoothstep(0.47, 0.50, y) * smoothstep(0.05, 0.07, ax) * notSkin;   // arms + torso sides between waist and collar
+    float reg = max(max(tw * smoothstep(0.47, 0.50, y), sleeve), band) * (1.0 - neck) * body;
     outc = mix(outc, uTop.rgb * even, max(light, reg) * uTop.a);
     float blue = smoothstep(0.07, 0.17, s.b - s.r) * (1.0 - smoothstep(0.55, 0.72, lum)) * smoothstep(0.03, 0.06, y) * body * (1.0 - reg * uTop.a);
     outc = mix(outc, uBot.rgb * clamp(lum / 0.26, 0.35, 1.5), blue * uBot.a);
