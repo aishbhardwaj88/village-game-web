@@ -1,0 +1,264 @@
+/**
+ * 2 Dec: CHARACTER VARIANTS, runtime and cheap. Two Tripo base characters (driverbase.glb: thin man ~45, cream kurta-pyjama; riderbase.glb: man ~28,
+ * grey half-sleeve shirt, navy trousers) become many people WITHOUT extra GLBs:
+ *   (a) clothes recolour: a small shader patch on the base material tints the CLOTH texels only (colour test: low-saturation light cloth, navy trousers),
+ *       never skin or face (a height mask also keeps everything above the collar untouched). Shading in the texture is kept (target x texel luminance).
+ *   (b) accessories built in code and parented to bones: turban (Head), moustache (Head, follows the lip surface), gamchha on the left shoulder (Spine2),
+ *       cloth tied at the waist (Hips). Never parented to arm bones.
+ *   (c) hair: darker or greyer, by a dark-texel test inside a head zone that excludes the front of the face (eyes, brows).
+ * Every variant shares ONE texture per base (the first loaded one; later copies are dropped before they reach the GPU).
+ * Call applyVariant(root, 'driver' | 'rider', spec) on a freshly loaded character (rest pose, before the first animation update).
+ * Specs: DRIVER_VARIANTS / RIDER_VARIANTS below. Colours are sRGB hex.
+ */
+import * as THREE from 'three';
+
+// ---- per base constants, measured on the raw files (model units: body height = 1.0, +z forward, +x = the character's left)
+const BASES = {
+  driver: { ref: 0.92, lipY: 0.876, hem: 0.31, head: { cx: 0.0, cz: 0.008, hw: 0.060, hz: 0.070, top: 1.002, base: 0.955 }, waistY: 0.56, waistRx: 0.118, waistRz: 0.098, shoulderX: 0.092 },
+  rider: { ref: 0.82, lipY: 0.880, hem: 0.0, head: { cx: 0.0, cz: -0.010, hw: 0.065, hz: 0.066, top: 1.0, base: 0.953 }, waistY: 0.52, waistRx: 0.112, waistRz: 0.090, shoulderX: 0.090 },
+};
+
+export const DRIVER_VARIANTS = [
+  { id: 'auto1', label: 'AUTO DRIVER 1', kurta: '#b9a778', pyjama: '#8e8363', moustache: { color: '#17120e', size: 1.0 }, hair: { dark: 0.4 } },
+  { id: 'auto2', label: 'AUTO DRIVER 2', kurta: '#a4ad8c', pyjama: '#7d7a64', moustache: { color: '#241a14', size: 1.25 } },
+  { id: 'cart', label: 'CART DRIVER', turban: '#b3261e', waist: { color: '#e0a23c', check: false }, moustache: { color: '#1b140f', size: 1.15 } },
+  { id: 'blue', label: 'BLUE KURTA DRIVER', kurta: '#43669d', gamchha: { color: '#b4261f' } },
+  { id: 'tractor', label: 'TRACTOR DRIVER', kurta: '#7a3a36', turban: '#ece5d2', moustache: { color: '#4a443d', size: 1.1 }, hair: { grey: 0.55 } },
+  { id: 'tonga', label: 'TONGA DRIVER', kurta: '#8fae8c', turban: '#e08a1e', gamchha: { color: '#2f5f9e' }, moustache: { color: '#1b140f', size: 0.95 } },
+  { id: 'elder', label: 'ELDER CART DRIVER', turban: '#f1ede2', waist: { color: '#b8483a', check: true }, moustache: { color: '#bdb8ae', size: 1.1 }, hair: { grey: 0.9 } },
+];
+export const RIDER_VARIANTS = [
+  { id: 'bike1', label: 'BIKE RIDER 1' },
+  { id: 'bike2', label: 'BIKE RIDER 2', shirt: '#6f9fd6', trousers: '#3b3e47' },
+  { id: 'bike3', label: 'BIKE RIDER 3', shirt: '#8f3540', trousers: '#9b8b6b', moustache: { color: '#17120e', size: 1.0 } },
+  { id: 'bike4', label: 'BIKE RIDER 4', shirt: '#6e7d48', hair: { grey: 0.5 }, moustache: { color: '#6a655d', size: 1.0 } },
+  { id: 'cycle', label: 'CYCLE RIDER', shirt: '#d9c58a', trousers: '#4a5a73', gamchha: { color: '#c0452f' } },
+];
+
+// ---- shader patch ----------------------------------------------------------------------------------------------------------------------
+const VERT_DECL = 'attribute vec3 aTint;\nvarying vec3 vTint;';
+const FRAG_DECL = `varying vec3 vTint;
+uniform vec4 uTop; uniform vec4 uBot; uniform vec2 uHair; uniform float uRef; uniform float uHem; uniform float uBaseId; uniform vec2 uSat; uniform vec2 uBody;`;
+const FRAG_TINT = `
+{
+  vec3 c0 = max(diffuseColor.rgb, vec3(0.0));
+  vec3 s = pow(c0, vec3(0.4545));
+  float mx = max(s.r, max(s.g, s.b)), mn = min(s.r, min(s.g, s.b));
+  float sat = (mx - mn) / max(mx, 0.001);
+  float lum = dot(s, vec3(0.299, 0.587, 0.114));
+  float y = vTint.x;
+  float body = 1.0 - smoothstep(uBody.x, uBody.y, y);               // everything above the collar (face, ears, neck, hair) is never cloth
+  vec3 outc = c0;
+  float light = (1.0 - smoothstep(uSat.x, uSat.y, sat)) * smoothstep(0.50, 0.64, lum) * body * smoothstep(0.03, 0.07, y);
+  if (uBaseId < 0.5) {                                         // driver: kurta above the hem line, pyjama below it
+    float lowR = 1.0 - smoothstep(uHem - 0.02, uHem + 0.02, y);
+    vec4 tk = mix(uTop, uBot, lowR);
+    outc = mix(outc, tk.rgb * clamp(lum / uRef, 0.35, 1.35), light * tk.a);
+  } else {                                                     // rider: light cloth = shirt, blue cloth = trousers
+    outc = mix(outc, uTop.rgb * clamp(lum / uRef, 0.35, 1.35), light * uTop.a);
+    float blue = smoothstep(0.07, 0.17, s.b - s.r) * (1.0 - smoothstep(0.55, 0.72, lum)) * smoothstep(0.03, 0.06, y) * body;
+    outc = mix(outc, uBot.rgb * clamp(lum / 0.26, 0.35, 1.5), blue * uBot.a);
+  }
+  // hair: dark low-saturation texels inside the head zone; the front of the face below the hairline (eyes, brows, lashes) is excluded
+  float zone = smoothstep(0.872, 0.885, y) * (1.0 - vTint.y * (1.0 - smoothstep(0.962, 0.972, y)));
+  float dark = (1.0 - smoothstep(0.16, 0.34, lum)) * (1.0 - smoothstep(0.30, 0.45, sat));
+  float hm = zone * dark;
+  outc = mix(outc, outc * 0.38, hm * uHair.y);
+  outc = mix(outc, vec3(min(0.22 + 2.0 * lum, 0.62)), hm * uHair.x * 0.8);
+  diffuseColor.rgb = outc;
+}`;
+
+const lin = (hex) => { const c = new THREE.Color(hex); return c; };
+const sharedMaps = {};
+const rest = new WeakMap();
+
+function findParts(root) {
+  const p = { mesh: null, bones: {} };
+  root.traverse((o) => {
+    if (o.isSkinnedMesh && !p.mesh) p.mesh = o;
+    if (o.isBone) { const n = o.name.replace(/^mixamorig:?/, ''); if (/^(Head|Spine2|LeftShoulder|Hips|Spine1)$/.test(n)) p.bones[n] = o; }
+  });
+  return p;
+}
+
+/** rest-pose vertex positions in the character's own model space (body height 1.0) + the per-vertex tint attribute */
+function measure(root, base) {
+  if (rest.has(root)) return rest.get(root);
+  const P = findParts(root), mesh = P.mesh; if (!mesh) return null;
+  root.updateWorldMatrix(true, true); mesh.skeleton.update();
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), V = new THREE.Vector3(), n = mesh.geometry.attributes.position.count;
+  const pts = new Float32Array(n * 3); let miny = 1e9, maxy = -1e9;
+  for (let i = 0; i < n; i++) { mesh.getVertexPosition(i, V).applyMatrix4(mesh.matrixWorld).applyMatrix4(inv); pts[i * 3] = V.x; pts[i * 3 + 1] = V.y; pts[i * 3 + 2] = V.z; if (V.y < miny) miny = V.y; if (V.y > maxy) maxy = V.y; }
+  const H = maxy - miny; // the file is authored 1.0 tall and grounded at y = 0, and model space (inverse of the root's matrix) removes the slot's own scale
+  const tint = new Float32Array(n * 3), hz = BASES[base].head.cz;
+  for (let i = 0; i < n; i++) { tint[i * 3] = (pts[i * 3 + 1] - miny) / H; tint[i * 3 + 1] = pts[i * 3 + 2] > hz ? 1 : 0; }
+  mesh.geometry.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
+  const boneRest = {};
+  for (const [name, b] of Object.entries(P.bones)) { b.updateWorldMatrix(true, false); boneRest[name] = new THREE.Matrix4().copy(inv).multiply(b.matrixWorld); }
+  const r = { parts: P, pts, n, miny, inv, boneRest, H };
+  rest.set(root, r); return r;
+}
+
+/** highest / front-most surface lookups in the rest cloud */
+function surfaceZ(r, x, y, dx, dy, front) {
+  let best = front ? -9 : 9;
+  for (let i = 0; i < r.n; i++) {
+    const px = r.pts[i * 3]; if (Math.abs(px - x) > dx) continue;
+    const py = r.pts[i * 3 + 1]; if (Math.abs(py - y) > dy) continue;
+    const pz = r.pts[i * 3 + 2]; if (front ? pz > best : pz < best) best = pz;
+  }
+  return Math.abs(best) > 5 ? null : best;
+}
+function topY(r, x, z, dx, dz, ymax = 0.85) {
+  let best = -9;
+  for (let i = 0; i < r.n; i++) { if (Math.abs(r.pts[i * 3] - x) > dx || Math.abs(r.pts[i * 3 + 2] - z) > dz || r.pts[i * 3 + 1] > ymax) continue; if (r.pts[i * 3 + 1] > best) best = r.pts[i * 3 + 1]; }
+  return best < -5 ? null : best;
+}
+
+// ---- procedural cloth textures (one canvas each, shared) ---------------------------------------------------------------------------------
+const texCache = {};
+function canvasTex(key, w, h, draw, repeat) {
+  if (texCache[key]) return texCache[key];
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; if (repeat) t.repeat.set(repeat[0], repeat[1]); t.anisotropy = 4;
+  return (texCache[key] = t);
+}
+function rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+const windTex = () => canvasTex('wind', 256, 256, (g, w, h) => { // wound pagdi cloth: diagonal folds, light and dark
+  g.fillStyle = '#c9c9c9'; g.fillRect(0, 0, w, h); const R = rnd(7);
+  for (let i = -8; i < 24; i++) { const x = i * 16, v = 150 + Math.floor(R() * 90); g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 20, 0); g.lineTo(x + 20 + h * 0.5, h); g.lineTo(x + h * 0.5, h); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + h * 0.5, h); g.stroke(); }
+  for (let i = 0; i < 1800; i++) { g.fillStyle = `rgba(${R() < 0.5 ? 0 : 255},${R() < 0.5 ? 0 : 255},${R() < 0.5 ? 0 : 255},.05)`; g.fillRect(R() * w, R() * h, 2, 1); }
+}, [2, 1.4]);
+const checkTex = (hex) => canvasTex('check' + hex, 128, 128, (g, w, h) => { // gamchha: a checked cotton towel in a single colour on white
+  g.fillStyle = '#f2eee4'; g.fillRect(0, 0, w, h); g.fillStyle = hex; g.globalAlpha = 0.8; for (let i = 0; i < 4; i++) { g.fillRect(i * 32, 0, 14, h); g.fillRect(0, i * 32, w, 14); } g.globalAlpha = 1; g.fillStyle = hex; g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10);
+  const R = rnd(11); for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(0,0,0,${R() * 0.07})`; g.fillRect(R() * w, R() * h, 1, 2); }
+}, [1, 2.5]);
+const weaveTex = () => canvasTex('weave', 64, 64, (g, w, h) => { g.fillStyle = '#d4d4d4'; g.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 2) { g.fillStyle = i % 4 ? '#bdbdbd' : '#e6e6e6'; g.fillRect(i, 0, 1, h); } }, [4, 1]);
+const hairTex = () => canvasTex('hair', 64, 64, (g, w, h) => { g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, w, h); const R = rnd(5); for (let i = 0; i < 260; i++) { const v = 40 + Math.floor(R() * 215); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(R() * w, R() * h * 0.2, 1, 12 + R() * 20); } }, [3, 1]);
+
+const cloth = (hex, map, extra = {}) => new THREE.MeshStandardMaterial({ color: lin(hex), map, bumpMap: map, bumpScale: 1.1, roughness: 0.92, metalness: 0, side: THREE.DoubleSide, ...extra });
+
+// ---- accessory builders (geometry in model space; attach() moves it under the bone) ------------------------------------------------------
+function attach(root, r, boneName, mesh, userKey) {
+  const bone = r.parts.bones[boneName]; if (!bone) return null;
+  mesh.matrixAutoUpdate = false; mesh.matrix.copy(r.boneRest[boneName]).invert(); // bone-local = inverse(bone in model space) x model-space geometry
+  mesh.userData.variantPart = userKey; mesh.frustumCulled = false; mesh.castShadow = true;
+  bone.add(mesh); return mesh;
+}
+// model space -> world scale: geometry authored in model units; the root scale (slot fit) is already above the bone
+
+function turban(r, base, hex) {
+  const h = BASES[base].head, A = h.hw + 0.014, B = h.hz + 0.014, top = h.top + 0.034, yb = h.base, C = top - yb;
+  const geo = new THREE.SphereGeometry(1, 36, 20, 0, Math.PI * 2, 0, Math.PI * 0.56);
+  const p = geo.attributes.position, V = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i); const ang = Math.atan2(V.x, V.z), bump = 1 + 0.035 * Math.sin(ang * 7 + V.y * 9) + 0.02 * Math.sin(ang * 3 - V.y * 5); const tilt = -0.012 * (1 - V.z); p.setXYZ(i, h.cx + V.x * A * bump, yb + V.y * C + tilt, h.cz + V.z * B * bump * (V.y < 0.4 ? 1.03 : 1)); }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, cloth(hex, windTex(), { bumpScale: 2.2 }));
+  const g = new THREE.Group(); g.add(m);
+  // brow roll: an elliptic rolled band at the base
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.11, 8, 40), cloth(hex, windTex(), { bumpScale: 1.5 }));
+  ring.rotation.x = Math.PI / 2; ring.position.set(h.cx, yb - 0.004, h.cz); ring.scale.set(A, B, 0.026 / 0.11); // flattened torus: ~2.6 cm tall roll
+  g.add(ring);
+  // loose tail tucked at the back
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.075, 0.016, 1, 3, 1), cloth(hex, windTex(), { bumpScale: 1.2 })); tail.position.set(h.cx + 0.012, yb + 0.005, h.cz - B * 0.97); tail.rotation.set(0.25, 0.1, 0.1); g.add(tail);
+  return g;
+}
+
+function moustache(r, base, spec) {
+  const lipY = BASES[base].lipY, size = spec.size || 1;
+  const N = 17, half = 0.027 * size, xs = [], zs = [];
+  for (let i = 0; i < N; i++) { const x = -half + (2 * half * i) / (N - 1); xs.push(x); zs.push(surfaceZ(r, x * 0.9, lipY + 0.002, 0.0045, 0.005, true)); }
+  // fill gaps, then follow the face: the surface only moves back toward the cheeks
+  let last = zs.find((z) => z != null) ?? 0.06; for (let i = 0; i < N; i++) { if (zs[i] == null) zs[i] = last; last = zs[i]; }
+  const smooth = zs.map((z, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - 2); j <= Math.min(N - 1, i + 2); j++) { s += zs[j]; c++; } return s / c; });
+  const verts = [], idx = [], uv = [], R = 6, off = 0.0025;
+  for (let i = 0; i < N; i++) {
+    const t = Math.abs(xs[i]) / half, sgn = Math.sign(xs[i]);
+    const hgt = (0.0038 + 0.0026 * Math.cos(Math.min(1, t) * Math.PI * 0.5)) * size * (1 - 0.5 * t * t); // taller near the middle, tapering to the ends
+    const thick = (0.0042 + 0.0030 * (1 - t)) * size;
+    const cy = lipY + 0.0020 * (1 - t) - 0.0085 * Math.pow(Math.max(0, t - 0.5) / 0.5, 1.5) * size; // droops at the ends
+    const cz = smooth[i] + off;
+    for (let k = 0; k < R; k++) { // half-ellipse cross-section, bulging forward, flat toward the lip
+      const a = Math.PI * (k / (R - 1)); const ox = 0, oy = Math.cos(a) * hgt, oz = Math.sin(a) * thick;
+      verts.push(xs[i] + sgn * 0.0, cy + oy, cz + oz); uv.push(i / (N - 1), k / (R - 1));
+    }
+  }
+  for (let i = 0; i < N - 1; i++) for (let k = 0; k < R - 1; k++) { const a = i * R + k, b = a + 1, c = a + R, d = c + 1; idx.push(a, c, b, b, c, d); }
+  // pinch the middle: a small notch so it reads as two lobes
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ color: lin(spec.color), map: hairTex(), bumpMap: hairTex(), bumpScale: 1.6, roughness: 0.88, metalness: 0, side: THREE.DoubleSide });
+  return new THREE.Mesh(geo, mat);
+}
+
+function gamchha(r, base, spec) {
+  const B = BASES[base], xs = B.shoulderX, W = 0.05, rows = 22, verts = [], uv = [], idx = [];
+  const top = (topY(r, xs, 0.0, 0.012, 0.05) ?? 0.80) + 0.012;
+  const LF = 0.27, LB = 0.21;
+  const at = (s) => { // s in [-1 (back end), 1 (front end)]: the towel hangs over the left shoulder, down the back and down the chest
+    const a = Math.abs(s), front = s >= 0, y = Math.max(0.44, top - a * (front ? LF : LB));
+    const sz = surfaceZ(r, xs - 0.012 * a, y, 0.02, 0.012, front), zb = sz ?? (front ? 0.085 : -0.09), lift = 0.007 + 0.004 * a;
+    return { x: xs - 0.014 * a, y: y + 0.004 * (1 - a), z: front ? zb + lift : zb - lift };
+  };
+  for (let i = 0; i <= rows; i++) {
+    const s = -1 + (2 * i) / rows, p = at(s);
+    for (const side of [-1, 1]) {
+      const vx = p.x + side * W * (0.5 - 0.06 * Math.abs(s)), a = Math.abs(s), k = THREE.MathUtils.smoothstep(a, 0.10, 0.38);
+      const slope = topY(r, vx, 0, 0.008, 0.05); // over the shoulder the two edges follow the slope of the shoulder (the middle of the strip is the highest point)
+      const vy = slope != null ? p.y + (slope + 0.010 - top) * (1 - k) : p.y;
+      verts.push(vx, vy, p.z); uv.push(side < 0 ? 0 : 1, i / rows);
+    }
+  }
+  for (let i = 0; i < rows; i++) { const a = i * 2, b = a + 1, c = a + 2, d = a + 3; idx.push(a, c, b, b, c, d); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  return new THREE.Mesh(geo, cloth(spec.color || '#b4261f', checkTex(spec.color || '#b4261f'), { bumpScale: 0.6 }));
+}
+
+function waistCloth(r, base, spec) {
+  const B = BASES[base], y = B.waistY, rx = B.waistRx, rz = B.waistRz, cz = -0.004, g = new THREE.Group();
+  const tex = spec.check ? checkTex(spec.color) : weaveTex();
+  for (let layer = 0; layer < 2; layer++) { // two turns, slightly different height and radius, like a wound cloth
+    const geo = new THREE.CylinderGeometry(1, 1, 1, 40, 4, true), p = geo.attributes.position, V = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i); const ang = Math.atan2(V.x, V.z), w = 1 + 0.025 * Math.sin(ang * 5 + layer * 2) + (V.y > 0 ? 0.01 : 0) * layer; p.setXYZ(i, V.x * (rx + 0.006 * layer) * w, y + V.y * 0.052 + layer * 0.034 - 0.017 + V.x * 0.0, cz + V.z * (rz + 0.006 * layer) * w); }
+    geo.computeVertexNormals(); const m = new THREE.Mesh(geo, cloth(spec.color, tex, { bumpScale: 1.0 })); g.add(m);
+  }
+  // knot at the front-left and two short tails
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), cloth(spec.color, tex)); knot.scale.set(1.2, 0.9, 0.8); knot.position.set(0.045, y + 0.004, cz + rz + 0.016); g.add(knot);
+  for (const [dx, rot] of [[0.04, -0.12], [0.062, 0.12]]) { const t = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.10, 1, 3), cloth(spec.color, tex)); t.position.set(0.045 + (dx - 0.05), y - 0.055, cz + rz + 0.022); t.rotation.set(0.12, 0, rot); g.add(t); }
+  return g;
+}
+
+// ---- public ---------------------------------------------------------------------------------------------------------------------------
+function patchMaterial(mat, base, spec) {
+  const B = BASES[base];
+  const top = new THREE.Vector4(0, 0, 0, 0), bot = new THREE.Vector4(0, 0, 0, 0);
+  const setC = (v, hex) => { if (!hex) { v.set(0, 0, 0, 0); return; } const c = lin(hex); v.set(c.r, c.g, c.b, 1); };
+  setC(top, base === 'driver' ? spec.kurta : spec.shirt); setC(bot, base === 'driver' ? spec.pyjama : spec.trousers);
+  const U = { uTop: { value: top }, uBot: { value: bot }, uHair: { value: new THREE.Vector2((spec.hair && spec.hair.grey) || 0, (spec.hair && spec.hair.dark) || 0) }, uRef: { value: B.ref }, uHem: { value: B.hem }, uBaseId: { value: base === 'driver' ? 0 : 1 }, uSat: { value: base === 'driver' ? new THREE.Vector2(0.17, 0.30) : new THREE.Vector2(0.085, 0.16) }, uBody: { value: base === 'driver' ? new THREE.Vector2(0.832, 0.852) : new THREE.Vector2(0.858, 0.878) } };
+  const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey.bind(mat) : () => '';
+  mat.onBeforeCompile = (sh, rd) => {
+    if (prev) prev(sh, rd);
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_TINT);
+  };
+  mat.customProgramCacheKey = () => prevKey() + 'cvar1';
+  mat.needsUpdate = true;
+}
+
+/** apply one variant spec to a freshly loaded base character. Returns the accessory meshes (for tests). */
+export function applyVariant(root, base, spec = {}) {
+  const r = measure(root, base); if (!r) return [];
+  const mesh = r.parts.mesh, mats = [].concat(mesh.material);
+  for (const m of mats) {
+    if (!m || !m.isMeshStandardMaterial) continue;
+    if (m.map) { const sh = sharedMaps[base]; if (!sh) sharedMaps[base] = m.map; else if (sh !== m.map) { const old = m.map; m.map = sh; try { old.dispose(); if (old.image && old.image.close) old.image.close(); } catch (e) { /* not uploaded yet: nothing to free */ } } }
+    patchMaterial(m, base, spec);
+  }
+  const out = [];
+  const add = (name, obj) => { if (!obj) return; const m = attach(root, r, name, obj, name); if (m) out.push(m); };
+  if (spec.turban) add('Head', turban(r, base, spec.turban));
+  if (spec.moustache) add('Head', moustache(r, base, spec.moustache));
+  if (spec.gamchha) add('Spine2', gamchha(r, base, spec.gamchha));
+  if (spec.waist) add('Hips', waistCloth(r, base, spec.waist));
+  return out;
+}

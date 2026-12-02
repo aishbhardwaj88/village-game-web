@@ -32,7 +32,7 @@ function set(m) { m.envMap = env; m.envMapIntensity = CHAR_ENV_INTENSITY * scale
  * (vertices above the neck top, soft blend over the neck) the shaded colour is replaced by the unshaded texture colour, like Tripo's viewer.
  * The body keeps normal lighting. uFlatGain follows the village light (night.js) so faces still dim at night.
  */
-const FLAT_FACE = new Set(['milkman', 'cyberboy', 'darzi', 'halwai', 'kirana', 'pehelwan', 'kulfiwala', 'sabziwala', 'nai', 'thief', 'bystander', 'chowkidar']);
+const FLAT_FACE = new Set(['milkman', 'cyberboy', 'darzi', 'halwai', 'kirana', 'pehelwan', 'kulfiwala', 'sabziwala', 'nai', 'thief', 'bystander', 'chowkidar', 'driverbase', 'riderbase']);
 const flatGain = { value: 1 };
 export function flatFaceLight(root, file) {
   if (!FLAT_FACE.has(String(file).replace(/\.glb$/, ''))) return;

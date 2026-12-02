@@ -75,6 +75,7 @@ const GESTURE_FADE = 0.4;
 
 function profileFor(slotName) {
   const key = String(slotName || '').replace(/^(npc|gather)_/, '').replace(/_\d+$/, '');
+  if (/^tvuncle_(drv|rdr)_/.test(key)) return { review: true }; // 2 Dec: driver / rider variants (src/charVariants.js) in the compare scene
   return PROFILE[key] || {};
 }
 
