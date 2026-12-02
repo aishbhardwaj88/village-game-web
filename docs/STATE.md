@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec (scheduled run 176). No game change, Tier 0 (docs only). Did not
+Last updated: 2 Dec (scheduled run 177). No game change, Tier 0 (docs only). Same 3 blockers.
 re-test gh/CC0/browser (last retest run 162, same day, no new evidence per A6; not
 a real elapsed gap). No human commits or new NEEDS_YOU replies since the
 27 Nov map-lock answer / 2 Dec temple-front decision. Repo was detached HEAD this
