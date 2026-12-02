@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec, scheduled run (after 190). Tier 0, no code change; missions 399/0/3, temple+sabzi already decided 2 Dec, rest needs browser/network. No-op.
+Last updated: 2 Dec, scheduled run (after 190). HEAD==origin/main 283ead5; missions 399/0/3; gh denied so Actions unchecked; temple+sabzi decided 2 Dec; rest needs browser/network/her call. No-op.
 HEAD==origin/main (a889798, shop stock + vehicle-rider contact work from the
 interactive chat, out of this loop's scope); missions re-run 399/0/3,
 unchanged; same 3 blockers, not re-tested (already tested today, run
