@@ -19,8 +19,8 @@ const BASES = {
 };
 
 export const DRIVER_VARIANTS = [
-  { id: 'auto1', label: 'AUTO DRIVER 1', kurta: '#b9a778', pyjama: '#8e8363', moustache: { color: '#17120e', size: 1.0 }, hair: { dark: 0.4 } },
-  { id: 'auto2', label: 'AUTO DRIVER 2', kurta: '#a4ad8c', pyjama: '#7d7a64', moustache: { color: '#241a14', size: 1.25 } },
+  { id: 'auto1', label: 'AUTO DRIVER 1', kurta: '#a08a4c', pyjama: '#76683f', moustache: { color: '#17120e', size: 1.0 }, hair: { dark: 0.4 } },
+  { id: 'auto2', label: 'AUTO DRIVER 2', kurta: '#8c9468', pyjama: '#6a6a4a', moustache: { color: '#241a14', size: 1.25 } },
   { id: 'cart', label: 'CART DRIVER', turban: '#b3261e', waist: { color: '#e0a23c', check: false }, moustache: { color: '#1b140f', size: 1.15 } },
   { id: 'blue', label: 'BLUE KURTA DRIVER', kurta: '#43669d', gamchha: { color: '#b4261f' } },
   { id: 'tractor', label: 'TRACTOR DRIVER', kurta: '#7a3a36', turban: '#ece5d2', moustache: { color: '#4a443d', size: 1.1 }, hair: { grey: 0.55 } },
@@ -147,20 +147,30 @@ function attach(root, r, boneName, mesh, userKey) {
 }
 // model space -> world scale: geometry authored in model units; the root scale (slot fit) is already above the bone
 
-function turban(r, base, hex) {
-  const h = BASES[base].head, A = h.hw + 0.014, B = h.hz + 0.014, top = h.top + 0.034, yb = h.base, C = top - yb;
-  const geo = new THREE.SphereGeometry(1, 36, 20, 0, Math.PI * 2, 0, Math.PI * 0.56);
-  const p = geo.attributes.position, V = new THREE.Vector3();
-  for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i); const ang = Math.atan2(V.x, V.z), bump = 1 + 0.035 * Math.sin(ang * 7 + V.y * 9) + 0.02 * Math.sin(ang * 3 - V.y * 5); const tilt = -0.012 * (1 - V.z); p.setXYZ(i, h.cx + V.x * A * bump, yb + V.y * C + tilt, h.cz + V.z * B * bump * (V.y < 0.4 ? 1.03 : 1)); }
-  geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, cloth(hex, windTex(), { bumpScale: 2.2 }));
-  const g = new THREE.Group(); g.add(m);
-  // brow roll: an elliptic rolled band at the base
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.11, 8, 40), cloth(hex, windTex(), { bumpScale: 1.5 }));
-  ring.rotation.x = Math.PI / 2; ring.position.set(h.cx, yb - 0.004, h.cz); ring.scale.set(A, B, 0.026 / 0.11); // flattened torus: ~2.6 cm tall roll
-  g.add(ring);
+function turban(r, base, hex) { // soft wrapped cloth: rounded dome + 5 overlapping tilted wrap rolls (real geometry), one solid colour, sits low above the brows
+  const h = BASES[base].head, A = h.hw + 0.016, B = h.hz + 0.016, yb = h.base - 0.004, top = h.top + 0.030, C = top - yb;
+  const mat = () => new THREE.MeshStandardMaterial({ color: lin(hex), roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
+  const g = new THREE.Group();
+  const geo = new THREE.SphereGeometry(1, 36, 20, 0, Math.PI * 2, 0, Math.PI * 0.5), p = geo.attributes.position, V = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { V.fromBufferAttribute(p, i); p.setXYZ(i, h.cx + V.x * A * 1.03, yb + V.y * C, h.cz + V.z * B * 1.03); }
+  geo.computeVertexNormals(); g.add(new THREE.Mesh(geo, mat()));
+  const rolls = [[0.0, 1.0, 0.020, 0.00, 0.0], [0.30, 0.97, 0.021, 0.10, 0.5], [0.58, 0.88, 0.021, -0.12, 1.4], [0.80, 0.74, 0.020, 0.14, 2.3], [0.95, 0.52, 0.019, -0.10, 3.1]]; // [height share, radius share, tube, tilt, phase]
+  for (const [hy, rs, tube, tilt, ph] of rolls) {
+    // build the roll by hand: elliptic centre line, round soft tube, slight tilt so successive wraps cross each other
+    const R = 48, S = 10, vs = [], ix = [];
+    const dome = Math.sqrt(Math.max(0.05, 1 - Math.pow(hy, 2) * 0.9));
+    for (let i = 0; i <= R; i++) {
+      const a = (i / R) * Math.PI * 2, wob = 1 + 0.035 * Math.sin(a * 3 + ph) + 0.02 * Math.sin(a * 5 + ph * 2);
+      const cx = Math.sin(a) * A * rs * dome * 1.03 * wob, cz = Math.cos(a) * B * rs * dome * 1.03 * wob, cy = yb + hy * C * 0.82 + tilt * Math.cos(a) * 0.05 + (hy === 0 ? 0.004 : 0);
+      const nx = Math.sin(a), nz = Math.cos(a);
+      for (let k = 0; k <= S; k++) { const b = (k / S) * Math.PI * 2, rr = tube * (1 + 0.15 * Math.sin(a * 4 + ph)); vs.push(cx + nx * Math.cos(b) * rr, cy + Math.sin(b) * rr * 1.1, cz + nz * Math.cos(b) * rr); }
+    }
+    for (let i = 0; i < R; i++) for (let k = 0; k < S; k++) { const a = i * (S + 1) + k, b2 = a + 1, c = a + S + 1, d = c + 1; ix.push(a, c, b2, b2, c, d); }
+    const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(vs, 3)); rg.setIndex(ix); rg.computeVertexNormals();
+    g.add(new THREE.Mesh(rg, mat()));
+  }
   // loose tail tucked at the back
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.075, 0.016, 1, 3, 1), cloth(hex, windTex(), { bumpScale: 1.2 })); tail.position.set(h.cx + 0.012, yb + 0.005, h.cz - B * 0.97); tail.rotation.set(0.25, 0.1, 0.1); g.add(tail);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.016, 1, 3, 1), mat()); tail.position.set(h.cx + 0.012, yb + 0.018, h.cz - B * 0.95); tail.rotation.set(0.25, 0.1, 0.1); g.add(tail);
   return g;
 }
 
@@ -190,25 +200,25 @@ function moustache(r, base, spec) {
   return new THREE.Mesh(geo, mat);
 }
 
-function gamchha(r, base, spec) {
-  const B = BASES[base], xs = B.shoulderX, W = 0.05, rows = 22, verts = [], uv = [], idx = [];
-  const top = (topY(r, xs, 0.0, 0.012, 0.05) ?? 0.80) + 0.012;
-  const LF = 0.27, LB = 0.21;
-  const at = (s) => { // s in [-1 (back end), 1 (front end)]: the towel hangs over the left shoulder, down the back and down the chest
-    const a = Math.abs(s), front = s >= 0, y = Math.max(0.44, top - a * (front ? LF : LB));
-    const sz = surfaceZ(r, xs - 0.012 * a, y, 0.02, 0.012, front), zb = sz ?? (front ? 0.085 : -0.09), lift = 0.007 + 0.004 * a;
-    return { x: xs - 0.014 * a, y: y + 0.004 * (1 - a), z: front ? zb + lift : zb - lift };
-  };
+function gamchha(r, base, spec) { // thick soft cotton towel over the LEFT shoulder, hanging down the chest and the back; a tube-ish folded strip with real thickness
+  const B = BASES[base], xs = B.shoulderX, W = 0.055, T = 0.010, rows = 26, verts = [], uv = [], idx = [];
+  const top = (topY(r, xs, 0.0, 0.012, 0.05) ?? 0.80) + 0.014;
+  const LF = 0.28, LB = 0.22;
+  const at = (s) => { const a = Math.abs(s), front = s >= 0, y = Math.max(0.43, top - a * (front ? LF : LB));
+    const sz = surfaceZ(r, xs - 0.012 * a, y, 0.02, 0.012, front), zb = sz ?? (front ? 0.085 : -0.09), lift = 0.010 + 0.006 * a;
+    return { x: xs - 0.014 * a + 0.004 * Math.sin(a * 9), y: y + 0.006 * (1 - a), z: front ? zb + lift : zb - lift }; };
+  const cols = [-1, -0.33, 0.33, 1]; // 4 columns across the width, rounded cross-section
   for (let i = 0; i <= rows; i++) {
-    const s = -1 + (2 * i) / rows, p = at(s);
-    for (const side of [-1, 1]) {
-      const vx = p.x + side * W * (0.5 - 0.06 * Math.abs(s)), a = Math.abs(s), k = THREE.MathUtils.smoothstep(a, 0.10, 0.38);
-      const slope = topY(r, vx, 0, 0.008, 0.05); // over the shoulder the two edges follow the slope of the shoulder (the middle of the strip is the highest point)
-      const vy = slope != null ? p.y + (slope + 0.010 - top) * (1 - k) : p.y;
-      verts.push(vx, vy, p.z); uv.push(side < 0 ? 0 : 1, i / rows);
+    const s = -1 + (2 * i) / rows, p = at(s), a = Math.abs(s), k = THREE.MathUtils.smoothstep(a, 0.10, 0.38);
+    for (const side of [1, -1]) for (const c of cols) { // top face then bottom face
+      const vx = p.x + c * W * (0.5 - 0.05 * a), slope = topY(r, vx, 0, 0.008, 0.05), vy = slope != null ? p.y + (slope + 0.012 - top) * (1 - k) : p.y;
+      const bulge = (1 - c * c) * T * 0.5 + T * 0.5, dz = (s >= 0 ? 1 : -1) * side * bulge * (a < 0.12 ? 0 : 1), dy = a < 0.12 ? side * bulge : 0;
+      verts.push(vx, vy + dy, p.z + dz + 0.003 * Math.sin(i * 1.3 + c)); uv.push((c + 1) / 2, i / rows);
     }
   }
-  for (let i = 0; i < rows; i++) { const a = i * 2, b = a + 1, c = a + 2, d = a + 3; idx.push(a, c, b, b, c, d); }
+  const per = cols.length * 2, face = (o) => { for (let i = 0; i < rows; i++) for (let c = 0; c < cols.length - 1; c++) { const a = i * per + o + c, b = a + 1, d = a + per, e = d + 1; idx.push(a, d, b, b, d, e); } };
+  face(0); face(cols.length);
+  for (let i = 0; i < rows; i++) for (const [a0, b0] of [[0, cols.length], [cols.length - 1, 2 * cols.length - 1]]) { const a = i * per + a0, b = i * per + b0, c = a + per, d = b + per; idx.push(a, c, b, b, c, d); } // edges close the strip
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   return new THREE.Mesh(geo, cloth(spec.color || '#b4261f', checkTex(spec.color || '#b4261f'), { bumpScale: 0.6 }));
 }

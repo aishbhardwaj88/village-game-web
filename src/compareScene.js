@@ -88,7 +88,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     assetSlots.resolveOne(slot).catch(() => {}); a.spec = spec; a.slot = slot; // the model is picked up by the poll in update() as soon as it exists (the resolve promise is not relied on)
   });
   window.__compare = { get uncles() { return actors.map((a) => a.g); } }; // read-only debug handle (compare mode only): uncle.getObjectByName(...).userData.charLOD.mixer
-  let fitted = false, clip = 'idle', face = 'both', orbit = BOTH_ORBIT, dist = BOTH_DIST; // starts in the eye-level two-shot
+  let fitted = false, fitN = 0, clip = 'idle', face = 'both', orbit = BOTH_ORBIT, dist = BOTH_DIST; // starts in the eye-level two-shot
   const keys = new Set();
   const origUpdate = camRig.update.bind(camRig);
   camRig.update = () => {}; // the two-shot / face views place the camera themselves
@@ -120,7 +120,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     studio.fill.visible = studioOn;
     return studioOn;
   };
-  const SD = [['sit', 'Sit'], ['drive', 'Drive'], ['pedal', 'Pedal']]; let sdI = -1;
+  const SD = [['sit', 'Sit'], ['drive', 'Drive']]; // 2 Dec: Pedal clip hidden from the cycle (kept in the GLB) let sdI = -1;
   let mark = () => {};
   mark = bar((id) => {
     if (id === 'studio') return toggleStudio();
@@ -130,7 +130,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
       camRig.update = () => {}; // we place the camera ourselves while in face view
       mark(id);
     } else if (id === 'view_drivers' || id === 'view_riders') { // 2 Dec: only that group of variants, framed by the two-shot camera
-      view = id === 'view_drivers' ? 'drivers' : 'riders'; clip = 'idle'; reviewPlay('idle'); face = 'both'; lineup = true; orbit = BOTH_ORBIT; fitted = false; dist = fitDist(); camRig.update = () => {}; mark(id);
+      view = id === 'view_drivers' ? 'drivers' : 'riders'; clip = 'idle'; reviewPlay('idle'); face = 'both'; lineup = true; orbit = BOTH_ORBIT; fitted = false; fitN = 0; dist = fitDist(); camRig.update = () => {}; mark(id);
     } else if (id === 'sitdrive') { // cycles sit -> drive (hands on a handlebar) -> pedal; shows the drivers first if the original row is on screen
       sdI = (sdI + 1) % SD.length; if (view === 'all') { view = 'drivers'; face = 'both'; orbit = BOTH_ORBIT; fitted = false; dist = fitDist(); camRig.update = () => {}; } lineup = true; clip = SD[sdI][0]; reviewPlay(clip); mark(id); return SD[sdI][1];
     } else if (id === 'both') {
@@ -159,7 +159,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
       const k = (n) => keys.has(n);
       const range = face === 'both' ? BOTH_RANGE : FACE_DIST;
       orbit += ((k('d') || k('ArrowRight') ? 1 : 0) - (k('a') || k('ArrowLeft') ? 1 : 0)) * ORBIT_RATE * dt;
-      if (face === 'both' && !fitted) { const sh = actors.filter(shown); dist = fitDist(); if (sh.every((a) => a.head)) fitted = true; } // refit while the variants are still loading
+      if (face === 'both' && !fitted) { const sh = actors.filter(shown); dist = fitDist(); if (sh.every((a) => a.head) && ++fitN > 4) fitted = true; } // refit while the variants are still loading
       dist = Math.min(range[1], Math.max(range[0], dist + ((k('s') || k('ArrowDown') ? 1 : 0) - (k('w') || k('ArrowUp') ? 1 : 0)) * ZOOM_RATE * dt));
     }
     const headOf = (a) => { if (!a.head) a.g.traverse((b) => { if (!a.head && b.isBone && /(^|rig|:)head$/i.test(b.name)) a.head = b; }); return a.head; };
