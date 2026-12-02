@@ -8,7 +8,6 @@ import * as THREE from 'three';
 
 const TRACTOR = [0xb3261e, 0x1f3a6e, 0x2d5a34, 0xc2561a];
 export const VEHICLE_PAINT = {
-  'old_tractor.glb':  { material: 'old_tractor_body', mode: 'paint', hueMin: 340, hueMax: 30, satMin: 0.28, palette: TRACTOR },
   'bicycle.glb':      { material: 'frame', mode: 'grey', palette: [0x2f4a6b, 0x3d5a40, 0x6b2a26, 0x2b2b2e] },
   'moped.glb':        { material: 'moped_body', mode: 'grey', palette: [0x8a2c2a, 0x2e4a66, 0xb8b2a0, 0x3a5a48] },
   // atlas is rust/olive/grey with no clear paint island: no clean recolour

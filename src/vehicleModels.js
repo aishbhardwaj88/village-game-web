@@ -125,12 +125,12 @@ function addGroundShadow(group, len, wid) {
 
 export function registerVehicleModels({ tractor, trolley, bike }) {
   register({
-    name: 'veh_tractor', file: 'old_tractor', size: 3.5, center: { x: tractor.group.position.x, z: tractor.group.position.z },
-    spec: { axis: 'z', length: 3.5, yaw: Math.PI, centre: 'box' }, // file's nose is +Z, the game's is -Z
+    name: 'veh_tractor', file: 'old_tractor', size: 3.2, center: { x: tractor.group.position.x, z: tractor.group.position.z },
+    spec: { axis: 'z', length: 3.2, yaw: Math.PI, centre: 'box' }, // file's nose is +Z, the game's is -Z
     attach: ({ holder }) => {
       hideAll([...tractor.bodyPivot.children, ...tractor.rearWheels, ...tractor.frontWheels]);
       tractor.bodyPivot.add(holder);
-      addGroundShadow(tractor.group, 3.5, 1.9);
+      addGroundShadow(tractor.group, 3.2, 2.2);
     },
   });
   register({

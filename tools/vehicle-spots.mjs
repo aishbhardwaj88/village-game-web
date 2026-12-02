@@ -15,7 +15,7 @@ const MARGIN = 0.6, BUILD_MIN = 0.4;
 const AMP = { highway: 0.2, road: 0.32, lane: 0.3, back: 0.2, track: 0.45, path: 0.2 };
 const APRON = { highway: 0.58, road: 0.42, lane: 0.31, back: 0.19, track: 0.46, path: 0.17 };
 // vehicle footprint (length along heading, width) and which model axis is long (z: nose +z; x: nose +x, needs the -90 deg fix in villageVehicles.js)
-export const DIM = { old_tractor: [3.5, 1.9], trailer_pack: [3.4, 1.9], auto_rickshaw: [2.65, 1.4], tuk_tuk: [2.65, 1.4], bicycle: [1.75, 0.6], motorbike: [2.0, 0.8], moped: [1.8, 0.7], thela_gadi: [2.4, 1.3], mini_truck: [3.4, 1.8], water_tanker: [5.0, 2.2], thela_b: [2.4, 1.3], willys_jeep: [3.7, 1.7] };
+export const DIM = { old_tractor: [3.2, 2.2], trailer_pack: [3.4, 1.9], auto_rickshaw: [2.65, 1.4], tuk_tuk: [2.65, 1.4], bicycle: [1.75, 0.6], motorbike: [2.0, 0.8], moped: [1.8, 0.7], thela_gadi: [2.4, 1.3], mini_truck: [3.4, 1.8], water_tanker: [5.0, 2.2], thela_b: [2.4, 1.3], willys_jeep: [3.7, 1.7] };
 
 const segs = [];
 for (const r of mapData.roads) { const k = r.kind || 'lane'; for (let i = 0; i + 1 < r.pts.length; i++) segs.push({ a: r.pts[i], b: r.pts[i + 1], e: (r.width || 4) / 2 + Math.max((AMP[k] ?? 0.3) * 1.4, APRON[k] ?? 0.31), id: r.id }); }

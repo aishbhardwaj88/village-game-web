@@ -2238,13 +2238,13 @@
       ],
       "category": "credited",
       "title": "Old farm tractor (model)",
-      "originalTitle": "David Brown 25D tractor",
+      "originalTitle": "Tractor",
       "source": "Sketchfab",
-      "url": "https://sketchfab.com/3d-models/david-brown-25d-tractor-85720bad20b341ec8508ddbc84f11795",
-      "author": "Lassi Kaukonen (thesidekick)",
+      "url": "https://sketchfab.com/3d-models/tractor-278fc1e0516c401eba358d3aa2e55635",
+      "author": "le0tard",
       "licence": "CC BY 4.0",
       "creditsKey": "Old farm tractor",
-      "evidence": "Sketchfab download dialog shows CC Attribution, commercial use allowed; slimmed (meshopt, WebP, 136k to 59k triangles) in this repo. 25 Nov: brand removed. Material renamed from the real maker and model name to old_tractor_body; no legible badge or lettering left on the 512 px atlas (hood strips were already painted over); body red shifted slightly (hue +8 deg, brightness -10 percent). Mesh shape of the real model is unchanged."
+      "evidence": "GLB asset.extras: author le0tard, licence CC-BY-4.0, source sketchfab tractor-278fc1e0516c401eba358d3aa2e55635. 2 Dec: replaces the rejected David Brown 25D model. Slimmed (meshopt, WebP 1K, 20k triangles), canopy removed, scaled to 3.2 m. No brand, badge or lettering on any texture (checked all 8 base colour maps)."
     },
     {
       "match": [

@@ -75,7 +75,7 @@ export function test(x, z, yaw, w, d) {
   return { road, rid, bd, bn };
 }
 // parked vehicles: footprint sample points (length x width along the heading) for the overlap test
-const VDIM = { old_tractor: [3.5, 1.9], trailer_pack: [3.4, 1.9], auto_rickshaw: [2.65, 1.4], tuk_tuk: [2.65, 1.4], bicycle: [1.75, 0.6], motorbike: [2.0, 0.8], moped: [1.8, 0.7], thela_gadi: [2.4, 1.3], mini_truck: [3.4, 1.8], water_tanker: [5.0, 2.2], thela_b: [2.4, 1.3], willys_jeep: [3.7, 1.7] };
+const VDIM = { old_tractor: [3.2, 2.2], trailer_pack: [3.4, 1.9], auto_rickshaw: [2.65, 1.4], tuk_tuk: [2.65, 1.4], bicycle: [1.75, 0.6], motorbike: [2.0, 0.8], moped: [1.8, 0.7], thela_gadi: [2.4, 1.3], mini_truck: [3.4, 1.8], water_tanker: [5.0, 2.2], thela_b: [2.4, 1.3], willys_jeep: [3.7, 1.7] };
 export function vehiclePts() {
   const src = fs.readFileSync(new URL('../src/villageVehicles.js', import.meta.url), 'utf8');
   const list = (0, eval)(src.match(/VILLAGE_VEHICLES = (\[[\s\S]*?\n\]);/)[1].replace(/\/\/.*$/gm, ''));
