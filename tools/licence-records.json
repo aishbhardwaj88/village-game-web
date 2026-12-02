@@ -5203,14 +5203,10 @@
       "category": "self-made",
       "title": "Water ripple normal map",
       "builder": [
-        "generated procedurally (2 Dec 2026), no third-party source"
-      ],
-      "family": [
-        "water_normal"
+        "tools/build-water-normal.py"
       ],
       "madeFrom": [],
       "licence": "own work",
-      "creditsKey": "water_normal",
       "evidence": "procedural noise generated in code, no photo or scan used"
     }
   ],
