@@ -4203,10 +4203,10 @@
    "plane_width_m": 7.44,
    "plane_height_m": 1.64,
    "pixels": [
-    1116,
-    246
+    2232,
+    492
    ],
-   "bytes": 19966,
+   "bytes": 40388,
    "extras": []
   },
   {
@@ -4216,16 +4216,16 @@
    "hindi": "धन्यवाद, फिर पधारें",
    "category": "civic",
    "layout": "band",
-   "material": "plastic",
+   "material": "vinyl",
    "csv_width_m": 7.2,
    "csv_height_m": 1.4,
    "plane_width_m": 7.44,
    "plane_height_m": 1.64,
    "pixels": [
-    1116,
-    246
+    2232,
+    492
    ],
-   "bytes": 13076,
+   "bytes": 35440,
    "extras": []
   },
   {

@@ -38,3 +38,10 @@ SH-130 573.78,-33.42 N | SH-131 709.99,-78.68 W | SH-132 508.39,50.4 E. Plane is
 - check-budget: only old advisories plus the existing "Play ready 7.2 s" note.
 - NOT done: screenshots of every new board and draw-call count (the container browser crashes and the built-in browser cannot reach a local build; not pushed per order). Expected extra draw calls: about 8 (merged per material batch), unmeasured.
 - Risk: PB-N03, PB-N04, PB-N05, PB-N06 positions are estimates. SH-N and PB-N01/02 positions come from the live village.
+
+## Update: gate boards redesigned (22 boards in this drop)
+- MO-gate-A (front, Welcome to Amrai Khera) and MO-gate-B (back, Thank you, visit again): new art, plane 7.44 x 1.64 m from manifest.json, slab and frame sized to the 7.2 x 1.4 m beam.
+- Spot: the arch beam faces (beam is 0.6 m thick, faces at +/-0.302 from the arch centre line; pillars 10.8 m apart, 1.2 m wide, so 9.6 m clear; board plus frame is 7.34 m, so 1.1 m clear of each pillar). The yaw comes from the old board's real faces (the arch is turned about 20 degrees from the compass), slab back sits 0.04 m inside the beam, front 0.06 m proud, frame 0.07 m beyond the beam top and bottom.
+- Front faces the highway side (the code picks the face by the nearest highway), back faces the village.
+- NOT verified in the game: the build is not pushed, so no spawn-view screenshot of the new art. Last live check (old art, same mount) read clearly from the spawn view.
+- Atlas: 207 boards, pages resized 4096x2048 to 3072x1536 q80. Other spots unchanged from the previous drop.
