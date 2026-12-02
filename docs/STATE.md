@@ -1,6 +1,7 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec (scheduled run after 180). No game change, Tier 0. missions-check 399/0/3.
-Same 3 blockers; gh re-denied this run (`gh run list` -> permission denied).
+Last updated: 2 Dec (scheduled run after 181). No game change, Tier 0.
+Same 3 blockers, not retested this run (standing note below: don't re-file/
+re-test/re-push every hour, nothing here can be fixed by code).
 Since run 179, 9 commits landed from the interactive chat (not this loop): character
 riderbase/driverbase + variants, signage live, loading fix, far-LOD for batched places.
 HEAD cbc7b18 = origin/main, clean. Out of this loop's scope (no characters, shops-
