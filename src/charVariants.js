@@ -32,7 +32,8 @@ export const RIDER_VARIANTS = [
   { id: 'bike2', label: 'BIKE RIDER 2', shirt: '#6f9fd6', trousers: '#3b3e47' },
   { id: 'bike3', label: 'BIKE RIDER 3', shirt: '#8f3540', trousers: '#9b8b6b', moustache: { color: '#17120e', size: 1.0 } },
   { id: 'bike4', label: 'BIKE RIDER 4', shirt: '#6e7d48', hair: { grey: 0.5 }, moustache: { color: '#6a655d', size: 1.0 } },
-  { id: 'cycle', label: 'CYCLE RIDER', shirt: '#d9c58a', trousers: '#4a5a73', gamchha: { color: '#c0452f' } },
+  { id: 'cycle', label: 'CYCLE RIDER', shirt: '#d9c58a', trousers: '#4a5a73' }, // 2 Dec: gamchha removed (it stuck out behind the shoulder like a cape on the leaning cyclist)
+
 ];
 
 // ---- shader patch ----------------------------------------------------------------------------------------------------------------------
@@ -49,6 +50,9 @@ const FRAG_TINT = `
   float y = vTint.x;
   float body = 1.0 - smoothstep(uBody.x, uBody.y, y);               // everything above the collar (face, ears, neck, hair) is never cloth
   vec3 outc = c0;
+  // torso texels painted skin-coloured (hue orange, mid sat) on a torso-weighted vertex between waist and chest: repaint to the shirt / kurta colour
+  float skinT = smoothstep(0.35, 0.7, vTint.z) * smoothstep(0.46, 0.52, y) * (1.0 - smoothstep(0.80, 0.83, y)) * smoothstep(0.0, 0.05, s.r - s.b) * smoothstep(0.12, 0.2, sat) * smoothstep(0.3, 0.45, lum);
+  if (skinT > 0.0) { vec3 base = mix(uBaseId < 0.5 ? vec3(0.62, 0.58, 0.45) : vec3(0.57, 0.57, 0.6), uTop.rgb, uTop.a); c0 = base * mix(clamp(lum / uRef, 0.35, 1.35), 1.0, 0.6); outc = mix(outc, c0, skinT); }
   float light = (1.0 - smoothstep(uSat.x, uSat.y, sat)) * smoothstep(0.50, 0.64, lum) * body * smoothstep(0.03, 0.07, y);
   if (uBaseId < 0.5) {                                         // driver: kurta above the hem line, pyjama below it
     float lowR = 1.0 - smoothstep(uHem - 0.02, uHem + 0.02, y);
@@ -92,6 +96,10 @@ function measure(root, base) {
   const H = maxy - miny; // the file is authored 1.0 tall and grounded at y = 0, and model space (inverse of the root's matrix) removes the slot's own scale
   const tint = new Float32Array(n * 3), hz = BASES[base].head.cz;
   for (let i = 0; i < n; i++) { tint[i * 3] = (pts[i * 3 + 1] - miny) / H; tint[i * 3 + 1] = pts[i * 3 + 2] > hz ? 1 : 0; }
+  { // 2 Dec: z = share of the vertex weight on the torso bones (Hips/Spine*): torso texels that Tripo painted skin-coloured (side/back blotch under the arm) are shirt, never skin
+    const sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isT = sk.map((b) => /(^|:)(Hips|Spine|Spine1|Spine2)$/.test(b.name));
+    if (si && sw) for (let i = 0; i < n; i++) { let t = 0; for (let k = 0; k < 4; k++) if (isT[si.getComponent(i, k)]) t += sw.getComponent(i, k); tint[i * 3 + 2] = t; }
+  }
   mesh.geometry.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
   const boneRest = {};
   for (const [name, b] of Object.entries(P.bones)) { b.updateWorldMatrix(true, false); boneRest[name] = new THREE.Matrix4().copy(inv).multiply(b.matrixWorld); }
@@ -251,7 +259,7 @@ function patchMaterial(mat, base, spec) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_TINT);
   };
-  mat.customProgramCacheKey = () => prevKey() + 'cvar1';
+  mat.customProgramCacheKey = () => prevKey() + 'cvar2';
   mat.needsUpdate = true;
 }
 
