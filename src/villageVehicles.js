@@ -27,8 +27,8 @@ export const VILLAGE_VEHICLES = [
   { file: 'old_tractor', x: 826.6, z: 90, yaw: 0, hex: 0xc2561a, length: 3.2 }, // east canal bank road edge
   { file: 'old_tractor', x: 676.1, z: -311.9, yaw: -1.571, hex: 0xb3261e, length: 3.2 }, // Clay pit pond, farm loop edge
   { file: 'old_tractor', x: 289.3, z: 30.4, yaw: 0.099, hex: 0x1f3a6e, length: 3.2 }, // sugarcane edge, farm loop
-  { file: 'auto_rickshaw', x: 534.33, z: -113.5, yaw: 4.696, length: 2.6 }, // new_tempo road 2.57
-  { file: 'auto_rickshaw', x: 535.19, z: -109.45, yaw: 1.481, length: 2.6 }, // yard_bus_adda road 2.96
+  { file: 'auto_rickshaw', x: 534.33, z: -113.5, yaw: 4.696, length: 2.86 }, // new_tempo road 2.57
+  { file: 'auto_rickshaw', x: 535.19, z: -109.45, yaw: 1.481, length: 2.86 }, // yard_bus_adda road 2.96
   { file: 'tuk_tuk', x: 538.73, z: -109.38, yaw: 1.55, length: 2.7 }, // new_tempo road 1.19
   { file: 'tuk_tuk', x: 519.56, z: -92.55, yaw: 4.63, length: 2.7 }, // yard_bus_adda road 0.86
   { file: 'bicycle', x: 589.32, z: 1.93, yaw: 0.662, hex: 0x2f4a6b, length: 1.7 }, // teastall road 3.35
@@ -52,14 +52,14 @@ export const VILLAGE_VEHICLES = [
   { file: 'bicycle', x: 577.65, z: 120.55, yaw: 2.753, hex: 0x3d5a40, length: 1.7 }, // at road 3.55
   { file: 'bicycle', x: 528.65, z: 53.6, yaw: 0.129, hex: 0x2f4a6b, length: 1.7 }, // at road 0.79
   { file: 'bicycle', x: 617.41, z: 35.68, yaw: 3.073, hex: 0x6b2a26, length: 1.7 }, // at road 4.06
-  { file: 'auto_rickshaw', x: 543.14, z: -106.81, yaw: 4.846, length: 2.6 }, // at road 3.54
+  { file: 'auto_rickshaw', x: 543.14, z: -106.81, yaw: 4.846, length: 2.86 }, // at road 3.54
   { file: 'tuk_tuk', x: 589.43, z: -92.09, yaw: 2.764, length: 2.7 }, // at road 2.28
   { file: 'thela_gadi', x: 603.72, z: -90.33, yaw: 1.335, length: 2.4 }, // at road 0.85
   { file: 'thela_b', x: 577.93, z: -91.93, yaw: 4.717, length: 2.2 }, // at road 1.64
 ];
 
 const L = (v) => fitLen(v.file, v.length);
-const WIDTH = { old_tractor: 2.2, trailer_pack: 1.9, auto_rickshaw: 1.4, tuk_tuk: 1.4, bicycle: 0.6, motorbike: 0.8, moped: 0.7, thela_gadi: 1.3, thela_b: 1.3, mini_truck: 1.8, water_tanker: 2.2, willys_jeep: 1.7 };
+const WIDTH = { old_tractor: 2.2, trailer_pack: 1.9, auto_rickshaw: 1.54, tuk_tuk: 1.4, bicycle: 0.6, motorbike: 0.8, moped: 0.7, thela_gadi: 1.3, thela_b: 1.3, mini_truck: 1.8, water_tanker: 2.2, willys_jeep: 1.7 };
 const CLUSTER_M = 60; // vehicles within this distance of a cluster's first member share one propGate site
 
 function clusters() {

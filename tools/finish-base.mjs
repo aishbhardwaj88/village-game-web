@@ -197,6 +197,21 @@ for (let i = 0; i < N; i++) {
   pose(rig, clipData(doc, 'idle'), 0);
 }
 
+// 2 Dec (c): DRIVE side test. 'drive' clip (arms forward on a wheel), edges of the torso side / armpit band (y 0.45-0.80, |x| 0.08-0.26), per side. Owner: tractor driver's kurta split on his LEFT side.
+{
+  const inv = rig.joints.map((j) => rig.byName[j.getName().replace('mixamorig:', '')].matrixWorld.clone().invert());
+  const jj = [0, 0, 0, 0], ww = [0, 0, 0, 0], tmp = new THREE.Vector3(), E = { Left: [], Right: [] };
+  for (let t = 0; t < idx.length; t += 3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const u = idx[t + a], v = idx[t + b], p = pos[u]; if (!handDom[u] && !handDom[v] && p.y > 0.45 && p.y < 0.80 && Math.abs(p.x) > 0.08 && Math.abs(p.x) < 0.26 && p.distanceTo(pos[v]) > 0.004) E[p.x * leftSign > 0 ? 'Left' : 'Right'].push([u, v, p.distanceTo(pos[v])]); }
+  const skin = (M, i) => { J.getElement(i, jj); W.getElement(i, ww); const o = new THREE.Vector3(); for (let k = 0; k < 4; k++) if (ww[k] > 0) o.addScaledVector(tmp.copy(pos[i]).applyMatrix4(M[jj[k]]), ww[k]); return o; };
+  for (const cn of ['drive', 'sit']) { let cd; try { cd = clipData(doc, cn); } catch { continue; } if (!cd) continue;
+    const R = { Left: [], Right: [] }, wv = { Left: [0, -1], Right: [0, -1] };
+    for (let fr = 0; fr < cd.times.length; fr += 4) { pose(rig, cd, fr); rig.top.updateMatrixWorld(true); const M = rig.joints.map((j, n) => rig.byName[j.getName().replace('mixamorig:', '')].matrixWorld.clone().multiply(inv[n])), cache = new Map(), sk = (i) => cache.get(i) || (cache.set(i, skin(M, i)), cache.get(i));
+      for (const sd of ['Left', 'Right']) for (const [u, v, r0] of E[sd]) { const r = sk(u).distanceTo(sk(v)) / r0; R[sd].push(r); if (r > wv[sd][0]) wv[sd] = [r, u]; } }
+    for (const sd of ['Left', 'Right']) { const rs = R[sd].sort((a, b) => a - b), u = wv[sd][1]; console.log(`SIDE ${cn.padEnd(6)} ${sd.padEnd(5)} worst x${rs[rs.length - 1].toFixed(2)} p99 x${rs[Math.floor(rs.length * 0.99)].toFixed(2)} >x2: ${rs.filter((r) => r > 2).length} (vertex y ${pos[u]?.y.toFixed(2)} x ${pos[u]?.x.toFixed(2)} z ${pos[u]?.z.toFixed(2)})`); }
+  }
+  pose(rig, clipData(doc, 'idle'), 0);
+}
+
 // 3. matte
 for (const m of root.listMaterials()) m.setMetallicFactor(0).setRoughnessFactor(0.85).setMetallicRoughnessTexture(null);
 
