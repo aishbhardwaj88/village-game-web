@@ -1654,3 +1654,9 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   CC0/gh network, her taste verdict, or cross-scope OK - same 3 blockers.
   Not re-testing gh/CC0/browser this run (last retest run 162, no new
   evidence per A6). Repo clean on origin/main, no detach. No agents.
+- 2 Dec (scheduled run 170): no code change, same 3 blockers (her taste,
+  CC0/gh network, browser-check limit). No human commits or new NEEDS_YOU
+  replies since 27 Nov map-lock / 2 Dec temple-front decision. BACKLOG.md
+  [ACTIVE] re-scanned, nothing newly unblocked. Not re-testing gh/CC0/
+  browser (same day as run 162 retest, no new evidence per A6). Repo clean
+  on origin/main. No agents.
