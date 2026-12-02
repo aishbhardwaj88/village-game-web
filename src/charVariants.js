@@ -34,7 +34,7 @@ export const DRIVER_VARIANTS = [
 export const SEAT_VARIANTS = [
   { id: 'bike', label: 'BIKE RIDER', h: 1.55, shirt: '#8f3540', trousers: '#b5a27e', moustache: { color: '#17120e', size: 1.0 } },
   { id: 'cycle', label: 'CYCLE RIDER', h: 1.55, shirt: '#e3d6b4', trousers: '#41536f' },
-  { id: 'auto', label: 'AUTO DRIVER', h: 1.35, shirt: '#a08a4c', trousers: '#5b5036' },
+  { id: 'auto', label: 'AUTO DRIVER', h: 1.30, file: 'autodriver', native: true }, // 2 Dec (i): owner: own seated auto driver (autodriver.glb, khaki uniform + moustache modelled): native colours, no recolour, no code moustache. h 1.30 = seated soles-to-head-top of a ~1.70 m man
 ];
 export const RIDER_VARIANTS = [
   { id: 'bike1', label: 'BIKE RIDER 1' },
