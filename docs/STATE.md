@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec, scheduled build-loop run 196. HEAD==origin/main after this run's
+Last updated: 2 Dec, scheduled build-loop run 197 (after 196: no-op; temple/sabzi fronts already decided in NEEDS_YOU lines 121-122; load size line 93 and land-layer/hard-coded items still need her call or a real browser). HEAD==origin/main after this run's
 log commit (was 75ccded, run 195's). Fresh container again (node_modules missing,
 HEAD detached) - npm ci rerun, missions-check 399/0/3 and build:unchecked both pass,
 same budget-cap advisories as always, no regression. gh/CC0 network not re-tested
