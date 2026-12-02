@@ -89,7 +89,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     actors.push(a);
     assetSlots.resolveOne(slot).catch(() => {}); a.spec = spec; a.slot = slot; // the model is picked up by the poll in update() as soon as it exists (the resolve promise is not relied on)
   });
-  window.__compare = { get uncles() { return actors.map((a) => a.g); } }; // read-only debug handle (compare mode only): uncle.getObjectByName(...).userData.charLOD.mixer
+  window.__compare = { get uncles() { return actors.map((a) => a.g); }, get vehicles() { return vitems; }, get vActors() { return actors.filter((a) => a.row2); } }; // read-only debug handle (compare mode only): uncle.getObjectByName(...).userData.charLOD.mixer
   let vitems = null, vFace = null, fitted = false, fitN = 0, clip = 'idle', face = 'both', orbit = BOTH_ORBIT, dist = BOTH_DIST; // starts in the eye-level two-shot
   setPostAnim(() => { // 2 Dec: after the mixers: IK hands onto the grips, feet onto the footrests / pedals
     if (view !== 'vehicles' || !vitems) return;
@@ -196,6 +196,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
         const act = reviewPlayOne(a.g, it.def.clip);
         seatActor(it, a.g, a.vHips, act ? act.time : 0, act && act.getClip ? act.getClip().duration : 0);
         a.g.updateMatrixWorld(true);
+        try { fitRider(it, a.g); } catch (e) { /* bones not in yet */ } // 2 Dec: re-fit after the rider + pedals moved this frame (fitRider is idempotent), so the feet never lag the cranks
         it.lbl.position.set(it.root.position.x, it.root.position.y + 2.7, it.root.position.z);
         const dl = camera.position.distanceTo(it.lbl.position); it.lbl.scale.set(dl * 0.12, dl * 0.03, 1); it.lbl.visible = face === 'vall';
       }

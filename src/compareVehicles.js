@@ -147,13 +147,19 @@ function ik2(A, B, C, T, pole) {
 function bonesOf(g) {
   if (g.userData.fitBones) return g.userData.fitBones;
   const B = {}, want = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
-  g.traverse((o) => { if (!o.isBone) return; for (const w of want) if (!B[w] && new RegExp(`(^|rig|:)${w}$`).test(o.name)) B[w] = o; });
+  g.traverse((o) => { if (!o.isBone) return; for (const w of [...want, 'LeftToeBase', 'RightToeBase']) if (!B[w] && new RegExp(`(^|rig|:)${w}$`).test(o.name)) B[w] = o; });
   if (want.every((w) => B[w])) g.userData.fitBones = B; return g.userData.fitBones || null;
 }
+const FIT = ['Spine', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
+const FOOT_PITCH = 0.6; // rad: ankle -> ball-of-foot line points this far below horizontal, which leaves the sole about flat (slight toe-down) on the pedal / footrest
+/** 2 Dec (owner review): idempotent. The clip pose is saved right after the mixer and restored before every fit, so this may run more than once a frame
+ *  (post-mixer hook AND after seatActor moved the rider + pedals); the last call always uses this frame's pedal angle and seat position, so the feet stay on the turning pedals. */
 export function fitRider(it, g) {
   if (!it.def.grip) return;
   const B = bonesOf(g); if (!B || !it.model) return;
-  if (g.userData.fitQ && B.Spine.quaternion.equals(g.userData.fitQ)) return; // the mixer did not run this frame (LOD step): the pose is still fitted
+  const fresh = !g.userData.fitQ || !B.Spine.quaternion.equals(g.userData.fitQ); // the mixer wrote a new pose since the last fit
+  if (fresh) g.userData.baseQ = FIT.map((n) => B[n].quaternion.clone());
+  else if (g.userData.baseQ) FIT.forEach((n, i) => B[n].quaternion.copy(g.userData.baseQ[i]));
   const d = it.def, v = it.root; v.updateMatrixWorld(true); g.updateMatrixWorld(true);
   const W = (x, y, z) => v.localToWorld(new THREE.Vector3(x, y, z)), dir = (x, y, z) => new THREE.Vector3(x, y, z).transformDirection(v.matrixWorld);
   const fwd = dir(0, 0, 1), up = new THREE.Vector3(0, 1, 0), left = dir(1, 0, 0);
@@ -161,14 +167,20 @@ export function fitRider(it, g) {
   const headQ = B.Head.getWorldQuaternion(new THREE.Quaternion());
   const lq = new THREE.Quaternion().setFromAxisAngle(left, d.lean || 0); rotWorld(B.Spine, lq);
   const hq = B.Head.getWorldQuaternion(new THREE.Quaternion()); rotWorld(B.Head, headQ.multiply(hq.invert()));
+  const footDir = fwd.clone().multiplyScalar(Math.cos(FOOT_PITCH)).addScaledVector(up, -Math.sin(FOOT_PITCH));
   for (const s of [1, -1]) {
     const L = s > 0 ? 'Left' : 'Right', out = left.clone().multiplyScalar(s);
     const gr = W(s * d.grip.x, d.grip.y - 0.02, d.grip.z - 0.05); // wrist sits just behind the grip, at its height (live check 2 Dec: +0.03 floated the hands over the bar)
     ik2(B[`${L}Arm`], B[`${L}ForeArm`], B[`${L}Hand`], gr, up.clone().multiplyScalar(-1).addScaledVector(out, 0.8).addScaledVector(fwd, -0.4));
-    let ft;
-    if (it.pedals) { const p = it.pedals.find((q) => q.sx === s); ft = p && p.local ? W(p.local.x, p.local.y + 0.08, p.local.z - 0.05) : null; }
-    else ft = W(s * d.foot.x, d.foot.y + 0.08, d.foot.z - 0.05); // ankle above and behind the ball of the foot
-    if (ft) ik2(B[`${L}UpLeg`], B[`${L}Leg`], B[`${L}Foot`], ft, fwd.clone().addScaledVector(up, 0.4).addScaledVector(out, 0.15));
+    // the BALL of the foot (ToeBase bone, ~3 cm above the sole) goes on the pedal / footrest top; the ankle target is worked back from it along a near-flat foot
+    let ball;
+    if (it.pedals) { const p = it.pedals.find((q) => q.sx === s); ball = p && p.local ? W(p.local.x, p.local.y + 0.01, p.local.z) : null; } // p.local = pedal centre + 0.02 (its top face)
+    else ball = W(s * d.foot.x, d.foot.y + 0.03, d.foot.z);
+    if (!ball) continue;
+    const toe = B[`${L}ToeBase`], fl = toe ? wp(toe).distanceTo(wp(B[`${L}Foot`])) : 0.14;
+    const ankle = ball.clone().addScaledVector(footDir, -fl);
+    ik2(B[`${L}UpLeg`], B[`${L}Leg`], B[`${L}Foot`], ankle, fwd.clone().addScaledVector(up, 0.4).addScaledVector(out, 0.15));
+    if (toe) aim(B[`${L}Foot`], toe, ball); // point the foot at the pedal so the sole sits on it, whatever the clip's ankle angle was
   }
   g.userData.fitQ = B.Spine.quaternion.clone();
 }
