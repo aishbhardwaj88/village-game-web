@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec, run 201: no-op, HEAD 17d8526 builds clean, missions 399/0/3;
+Last updated: 2 Dec, run 202: no-op, build clean, missions 399/0/3, same blockers.
 blockers unchanged (gh denied, no browser, load size her call). No new commits since
 run 200 - nothing to re-check. Fresh container again (node_modules missing, HEAD
 detached but == origin/main) - npm ci rerun, build:unchecked EXIT:0 and missions-check
