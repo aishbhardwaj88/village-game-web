@@ -181,6 +181,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
       for (const it of vitems) {
         const a = actors.find((q) => q.key === it.def.who); if (!a) continue;
         if (!it.lbl) { it.lbl = label(it.def.label); it.lbl.visible = false; scene.add(it.lbl); }
+        if (!a.head) { a.g.position.copy(it.root.position); a.g.visible = true; } // 2 Dec: slots load by distance, so park the character at its vehicle until the model is in
         if (!headOf(a) || !it.model) { it.lbl.visible = false; continue; }
         a.g.visible = true; a.lbl.visible = false;
         if (!a.vHips) a.g.traverse((b) => { if (!a.vHips && b.isBone && /(^|rig|:)hips$/i.test(b.name)) a.vHips = b; });
