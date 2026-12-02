@@ -107,18 +107,23 @@ function measure(root, base) {
   const pts = new Float32Array(n * 3); let miny = 1e9, maxy = -1e9;
   for (let i = 0; i < n; i++) { mesh.getVertexPosition(i, V).applyMatrix4(mesh.matrixWorld).applyMatrix4(inv); pts[i * 3] = V.x; pts[i * 3 + 1] = V.y; pts[i * 3 + 2] = V.z; if (V.y < miny) miny = V.y; if (V.y > maxy) maxy = V.y; }
   const H = maxy - miny; // the file is authored 1.0 tall and grounded at y = 0, and model space (inverse of the root's matrix) removes the slot's own scale
+  // 2 Dec (d): the shader's region attributes come from the BIND pose (raw positions), not the current skinned pose: compareScene applies a variant
+  // a few frames after load, when the idle / drive clip has already moved the arms, and region cuts measured on a posed body land in the wrong place
+  const bp = new Float32Array(n * 3), P0 = mesh.geometry.attributes.position, M0 = new THREE.Matrix4().copy(inv).multiply(mesh.matrixWorld); let bmin = 1e9, bmax = -1e9;
+  for (let i = 0; i < n; i++) { V.fromBufferAttribute(P0, i).applyMatrix4(M0); bp[i * 3] = V.x; bp[i * 3 + 1] = V.y; bp[i * 3 + 2] = V.z; if (V.y < bmin) bmin = V.y; if (V.y > bmax) bmax = V.y; }
+  const BH = bmax - bmin;
   const tint = new Float32Array(n * 3), hz = BASES[base].head.cz;
-  for (let i = 0; i < n; i++) { tint[i * 3] = (pts[i * 3 + 1] - miny) / H; tint[i * 3 + 1] = pts[i * 3 + 2] > hz ? 1 : 0; }
+  for (let i = 0; i < n; i++) { tint[i * 3] = (bp[i * 3 + 1] - bmin) / BH; tint[i * 3 + 1] = bp[i * 3 + 2] > hz ? 1 : 0; }
   { // 2 Dec: z = share of the vertex weight on the torso bones (Hips/Spine*): torso texels that Tripo painted skin-coloured (side/back blotch under the arm) are shirt, never skin
     const sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isT = sk.map((b) => /(^|:)(Hips|Spine|Spine1|Spine2)$/.test(b.name));
     if (si && sw) for (let i = 0; i < n; i++) { let t = 0; for (let k = 0; k < 4; k++) if (isT[si.getComponent(i, k)]) t += sw.getComponent(i, k); tint[i * 3 + 2] = t; }
-    for (let i = 0; i < n; i++) { const px = Math.abs(pts[i * 3]), pm = 1 - Math.min(1, Math.max(0, (px - 0.10) / 0.025)); if (pm > tint[i * 3 + 2]) tint[i * 3 + 2] = pm; } // plus: anything within the torso's width (|x| < 0.10..0.125)
+    for (let i = 0; i < n; i++) { const px = Math.abs(bp[i * 3] / BH), pm = 1 - Math.min(1, Math.max(0, (px - 0.10) / 0.025)); if (pm > tint[i * 3 + 2]) tint[i * 3 + 2] = pm; } // plus: anything within the torso's width (|x| < 0.10..0.125)
   }
   mesh.geometry.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
   { // 2 Dec (c): rest-pose position (x, y 0..1, z) + raw torso weight, for the shader's shirt/kurta region test
     const reg = new Float32Array(n * 4), sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isT = sk.map((b) => /(^|:)(Hips|Spine|Spine1|Spine2|LeftShoulder|RightShoulder)$/.test(b.name));
     const isF = sk.map((b) => /(ForeArm|Hand)/.test(b.name)); // 2 Dec (d): z = forearm+hand weight; the sleeve ends where the elbow weight starts (a clean ring, not a height cut)
-    for (let i = 0; i < n; i++) { let t = 0, f = 0; if (si && sw) for (let k = 0; k < 4; k++) { const b = si.getComponent(i, k), w = sw.getComponent(i, k); if (isT[b]) t += w; if (isF[b]) f += w; } reg[i * 4] = pts[i * 3]; reg[i * 4 + 1] = tint[i * 3]; reg[i * 4 + 2] = f; reg[i * 4 + 3] = t; }
+    for (let i = 0; i < n; i++) { let t = 0, f = 0; if (si && sw) for (let k = 0; k < 4; k++) { const b = si.getComponent(i, k), w = sw.getComponent(i, k); if (isT[b]) t += w; if (isF[b]) f += w; } reg[i * 4] = bp[i * 3] / BH; reg[i * 4 + 1] = tint[i * 3]; reg[i * 4 + 2] = f; reg[i * 4 + 3] = t; }
     mesh.geometry.setAttribute('aReg', new THREE.BufferAttribute(reg, 4));
   }
   const boneRest = {};
@@ -279,7 +284,7 @@ function patchMaterial(mat, base, spec) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint; vReg = aReg;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_TINT);
   };
-  mat.customProgramCacheKey = () => prevKey() + 'cvar6';
+  mat.customProgramCacheKey = () => prevKey() + 'cvar7';
   mat.needsUpdate = true;
 }
 
