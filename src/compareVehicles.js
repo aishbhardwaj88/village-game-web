@@ -15,7 +15,7 @@ import { VEHICLE_FIT, frontFix, footOffsetY } from './vehicleFit.js';
 export const VEHICLES = [
   { id: 'auto', label: 'AUTO', file: 'auto_rickshaw', who: 'drv_auto1', clip: 'sit', H: 1.7, seat: { x: 0, y: 0.93, z: 0.0 }, grip: { x: 0.27, y: 0.93, z: 0.52 }, palm: [0.8, -0.6], foot: { x: 0.15, y: 0.27, z: 0.52 }, lean: 0.5 }, // 2 Dec (b) owner: head hit the roof, legs not seated -> real bent-knee 'sit' clip, more forward lean (head ~8 cm lower), feet further forward on the floor, palms on the grips // 2 Dec owner review (merged into seat): live-measured cushion top 0.77, buttocks 0.20 below the Hips bone -> 0.93 (4 cm cushion give); roof underside 1.63 so he leans 0.3 to keep his head under it
   { id: 'tractor', label: 'TRACTOR', file: 'old_tractor', who: 'drv_tractor', clip: 'drive', H: 1.7, seat: { x: 0, y: 1.53, z: -0.48 }, grip: { x: 0.215, y: 1.54, z: 0.12 }, palm: [0.75, -0.65], foot: { x: 0.25, y: 0.74, z: -0.15 }, lean: 0.15 }, // 2 Dec: new tractor (le0tard, roofless): cushion top 1.33 (+0.20 hips drop), wheel hub (0,1.52,0.105) r 0.215, footplate top 0.65 z -0.25..0.31, measured by tmp/tr/pts.mjs
-  { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'rdr_bike3', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.79, z: -0.33 }, grip: { x: 0.31, y: 0.95, z: 0.08 }, foot: { x: 0.2, y: 0.22, z: 0.02 }, lean: 0.08 },
+  { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'rdr_bike3', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.79, z: -0.33 }, grip: { x: 0.31, y: 0.95, z: 0.08 }, wrist: { y: 0.0, z: -0.07 }, palm: [0.8, -0.6], foot: { x: 0.2, y: 0.24, z: 0.0 }, lean: 0.12 }, // 2 Dec: hands closed palm-down on the grips like the cycle; knee pole forward-out so knees bend at the tank
   { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'rdr_cycle', clip: 'drive', H: 1.75, seat: { x: 0, y: 0.90, z: -0.22 }, grip: { x: 0.22, y: 0.92, z: 0.24 }, wrist: { y: 0.0, z: -0.075 }, palm: [0.8, -0.6], crank: { y: 0.31, z: -0.045, r: 0.15, x: 0.11 }, lean: 0.42, pedals: true }, // 2 Dec: wrist behind and level with the grip, hand turned forward-down so the palm lies on the grip end
   { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.22, z: 0.66 }, grip: { x: 0.13, y: 1.4, z: 1.04 }, foot: { x: 0.16, y: 0.42, z: 1.08 }, lean: 0.04, shift: -1.0 }, // 2 Dec: on the bed's front edge (model bed top y 1.0, front z 0.72 at scale 0.875), legs over the front, hands on knees. Seat y live-measured 2 Dec: bed top 0.97 + buttocks 0.25 below Hips in the sit pose = 1.22 (was 1.01: sat inside the bed)
 ];
@@ -115,11 +115,11 @@ export function seatActor(it, g, hips, actionTime, actionDur) {
   const seatW = v.localToWorld(new THREE.Vector3(d.seat.x, d.seat.y, d.seat.z));
   const off = hl.applyEuler(new THREE.Euler(0, g.rotation.y, 0)); // group scale is 1: rotate the local offset into world
   g.position.set(seatW.x - off.x, seatW.y - off.y, seatW.z - off.z);
-  if (it.pedals) { // pedals on the bicycle's own bottom bracket (measured), turning at 1 rev/s; the feet follow them by IK in fitRider()
+  if (it.pedals) { // pedals on the bicycle's own bottom bracket (measured), turning FORWARD at 1 rev/s (front pedal moves down; owner 2 Dec: it pedalled backwards); the feet follow them by IK in fitRider()
     it.crankA = ((performance.now() / 1000) % 1) * Math.PI * 2;
     const c = d.crank, R = c.r;
     for (const p of it.pedals) {
-      const a = it.crankA + (p.sx > 0 ? 0 : Math.PI), py = c.y + Math.sin(a) * R, pz = c.z + Math.cos(a) * R, px = p.sx * c.x;
+      const a = it.crankA + (p.sx > 0 ? 0 : Math.PI), py = c.y - Math.sin(a) * R, pz = c.z + Math.cos(a) * R, px = p.sx * c.x;
       p.pedal.position.set(px, py, pz); p.local = new THREE.Vector3(px, py + 0.02, pz);
       p.arm.position.set(px * 0.8, (py + c.y) / 2, (pz + c.z) / 2); p.arm.scale.z = R; p.arm.rotation.set(-Math.atan2(py - c.y, pz - c.z), 0, 0);
     }
