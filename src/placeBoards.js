@@ -116,7 +116,7 @@ export function placeBoardsMesh(boards, name = 'place_boards') {
 const YARD_ROW_IDS = {
   chakki_v2: 'PB-yard_chakki-chakki_v2', bus_adda: ['PB-yard_bus_adda-bus_adda-A', 'PB-yard_bus_adda-bus_adda-B'], dairy: 'PB-yard_dairy-dairy',
   dairy_slogan: 'PB-yard_dairy-dairy_slogan', gurukul_v2: 'PB-yard_gurukul-gurukul_v2', halwai: 'PB-halwai-hero', panchayat_v2: 'PB-yard_panchayat-panchayat_v2',
-  petrol_v2: 'PB-yard_petrol-petrol_v2', post_v2: 'PB-yard_post-post_v2', school: 'PB-school-hero-gate', puncture: 'PB-yard_puncture-puncture', ration_v2: 'PB-yard_ration-ration_v2',
+  petrol_v2: 'PB-yard_petrol-petrol_v2', chemist: 'PB-N01', manihari: 'PB-N02', maidan: 'PB-N05', school_v2: 'PB-N06', post_v2: 'PB-yard_post-post_v2', school: 'PB-school-hero-gate', puncture: 'PB-yard_puncture-puncture', ration_v2: 'PB-yard_ration-ration_v2',
 };
 
 function rooted(o) {

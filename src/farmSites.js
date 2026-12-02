@@ -13,7 +13,8 @@ const OLD_SIGN_IDS = {
 function placeBoardsMesh(boards, name, tag = true) {
   const holder = rawPlaceBoardsMesh(boards, name);
   const ids = tag ? [...new Set(boards.map((b) => OLD_SIGN_IDS[b.id]).filter(Boolean))] : [];
-  if (ids.length) holder.userData.oldSignId = ids.join(','); else delete holder.userData.oldSignId; // farm sites own only their own rows (the yard dairy owns PB-yard_dairy)
+  if (!tag) delete holder.userData.oldSignId; // farm sites own only their own rows (the yard dairy owns PB-yard_dairy)
+  else if (ids.length) holder.userData.oldSignId = [...new Set([...(holder.userData.oldSignId ? String(holder.userData.oldSignId).split(',') : []), ...ids])].join(',');
   return holder;
 }
 import { batchPlaceModelWhenRooted } from './placeBatch.js';

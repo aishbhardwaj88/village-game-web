@@ -1541,63 +1541,6 @@
    "extras": []
   },
   {
-   "id": "SH-130",
-   "file": "signs/SH-130.webp",
-   "english": "General store",
-   "hindi": "जनरल स्टोर",
-   "category": "grocery",
-   "layout": "photoBoth",
-   "material": "paper",
-   "csv_width_m": 4.2,
-   "csv_height_m": 1.31,
-   "plane_width_m": 4.44,
-   "plane_height_m": 1.553,
-   "pixels": [
-    666,
-    233
-   ],
-   "bytes": 27774,
-   "extras": []
-  },
-  {
-   "id": "SH-131",
-   "file": "signs/SH-131.webp",
-   "english": "General store",
-   "hindi": "जनरल स्टोर",
-   "category": "grocery",
-   "layout": "photoBoth",
-   "material": "wall",
-   "csv_width_m": 4.2,
-   "csv_height_m": 1.31,
-   "plane_width_m": 4.44,
-   "plane_height_m": 1.553,
-   "pixels": [
-    666,
-    233
-   ],
-   "bytes": 19534,
-   "extras": []
-  },
-  {
-   "id": "SH-132",
-   "file": "signs/SH-132.webp",
-   "english": "General store",
-   "hindi": "जनरल स्टोर",
-   "category": "grocery",
-   "layout": "photoBoth",
-   "material": "vinyl",
-   "csv_width_m": 4.3,
-   "csv_height_m": 1.34,
-   "plane_width_m": 4.54,
-   "plane_height_m": 1.58,
-   "pixels": [
-    681,
-    237
-   ],
-   "bytes": 14482,
-   "extras": []
-  },
-  {
    "id": "SB-general-store",
    "file": "signs/SB-general-store.webp",
    "english": "Gupta General Store",
@@ -4321,6 +4264,475 @@
     219
    ],
    "bytes": 13524,
+   "extras": []
+  },
+  {
+   "id": "SH-130",
+   "file": "signs/SH-130.webp",
+   "english": "General store",
+   "hindi": "जनरल स्टोर",
+   "category": "grocery",
+   "layout": "band",
+   "material": "wall",
+   "csv_width_m": 4.2,
+   "csv_height_m": 1.31,
+   "plane_width_m": 4.44,
+   "plane_height_m": 1.553,
+   "pixels": [
+    666,
+    233
+   ],
+   "bytes": 13460,
+   "extras": []
+  },
+  {
+   "id": "SH-131",
+   "file": "signs/SH-131.webp",
+   "english": "General store",
+   "hindi": "जनरल स्टोर",
+   "category": "grocery",
+   "layout": "band",
+   "material": "vinyl",
+   "csv_width_m": 4.2,
+   "csv_height_m": 1.31,
+   "plane_width_m": 4.44,
+   "plane_height_m": 1.553,
+   "pixels": [
+    666,
+    233
+   ],
+   "bytes": 8622,
+   "extras": []
+  },
+  {
+   "id": "SH-132",
+   "file": "signs/SH-132.webp",
+   "english": "General store",
+   "hindi": "जनरल स्टोर",
+   "category": "grocery",
+   "layout": "band",
+   "material": "vinyl",
+   "csv_width_m": 4.2,
+   "csv_height_m": 1.31,
+   "plane_width_m": 4.44,
+   "plane_height_m": 1.553,
+   "pixels": [
+    666,
+    233
+   ],
+   "bytes": 9338,
+   "extras": []
+  },
+  {
+   "id": "SH-N01",
+   "file": "signs/SH-N01.webp",
+   "english": "Bangles and cosmetics",
+   "hindi": "चूड़ी और सिंगार",
+   "category": "bangle",
+   "layout": "photoL",
+   "material": "tin",
+   "csv_width_m": 3.51,
+   "csv_height_m": 1,
+   "plane_width_m": 3.753,
+   "plane_height_m": 1.24,
+   "pixels": [
+    563,
+    186
+   ],
+   "bytes": 13186,
+   "extras": [
+    {
+     "file": "signs/SH-N01_x1_side-board-left.webp",
+     "kind": "side-board-left",
+     "width_m": 0.5,
+     "height_m": 1.6,
+     "emissive": false,
+     "placement": "tall narrow board hung flush on the wall at the left end of the top board, top edges level, 0.15 m gap",
+     "pixels": [
+      111,
+      276
+     ]
+    },
+    {
+     "file": "signs/SH-N01_x2_side-board-right.webp",
+     "kind": "side-board-right",
+     "width_m": 0.5,
+     "height_m": 1.6,
+     "emissive": false,
+     "placement": "tall narrow board hung flush on the wall at the right end of the top board, top edges level, 0.15 m gap",
+     "pixels": [
+      111,
+      276
+     ]
+    }
+   ]
+  },
+  {
+   "id": "SH-N02",
+   "file": "signs/SH-N02.webp",
+   "english": "Beauty parlour",
+   "hindi": "ब्यूटी पार्लर",
+   "category": "misc",
+   "layout": "photoBoth",
+   "material": "vinyl",
+   "csv_width_m": 3.55,
+   "csv_height_m": 1,
+   "plane_width_m": 3.793,
+   "plane_height_m": 1.24,
+   "pixels": [
+    1138,
+    372
+   ],
+   "bytes": 19290,
+   "extras": []
+  },
+  {
+   "id": "SH-N03",
+   "file": "signs/SH-N03.webp",
+   "english": "Kirana",
+   "hindi": "किराना",
+   "category": "grocery",
+   "layout": "type",
+   "material": "vinyl",
+   "csv_width_m": 3.51,
+   "csv_height_m": 1,
+   "plane_width_m": 3.753,
+   "plane_height_m": 1.24,
+   "pixels": [
+    563,
+    186
+   ],
+   "bytes": 5476,
+   "extras": []
+  },
+  {
+   "id": "SH-N04",
+   "file": "signs/SH-N04.webp",
+   "english": "Chemist and health centre",
+   "hindi": "दवाखाना और स्वास्थ्य केंद्र",
+   "category": "chemist",
+   "layout": "band",
+   "material": "vinyl",
+   "csv_width_m": 3.5,
+   "csv_height_m": 1,
+   "plane_width_m": 3.74,
+   "plane_height_m": 1.24,
+   "pixels": [
+    1122,
+    372
+   ],
+   "bytes": 15962,
+   "extras": [
+    {
+     "file": "signs/SH-N04_x1_projecting.webp",
+     "kind": "projecting",
+     "width_m": 0.9,
+     "height_m": 0.9,
+     "emissive": true,
+     "placement": "glowing cross sticking out perpendicular from the wall at the shop end of the board, about 0.3 m from the board edge, centred near board height; double-sided; faint green glow",
+     "pixels": [
+      186,
+      186
+     ]
+    }
+   ]
+  },
+  {
+   "id": "SH-N05",
+   "file": "signs/SH-N05.webp",
+   "english": "Wedding and community hall",
+   "hindi": "विवाह और सामुदायिक भवन",
+   "category": "misc",
+   "layout": "type",
+   "material": "wall",
+   "csv_width_m": 15.4,
+   "csv_height_m": 1.25,
+   "plane_width_m": 15.64,
+   "plane_height_m": 1.493,
+   "pixels": [
+    2346,
+    224
+   ],
+   "bytes": 23660,
+   "extras": []
+  },
+  {
+   "id": "SH-N06",
+   "file": "signs/SH-N06.webp",
+   "english": "Samosa and snacks",
+   "hindi": "समोसा और नाश्ता",
+   "category": "snack",
+   "layout": "band",
+   "material": "plastic",
+   "csv_width_m": 3.16,
+   "csv_height_m": 0.88,
+   "plane_width_m": 3.4,
+   "plane_height_m": 1.12,
+   "pixels": [
+    510,
+    168
+   ],
+   "bytes": 6494,
+   "extras": []
+  },
+  {
+   "id": "SH-N07",
+   "file": "signs/SH-N07.webp",
+   "english": "Jaggery making unit",
+   "hindi": "गुड़ बनाने की इकाई",
+   "category": "misc",
+   "layout": "band",
+   "material": "vinyl",
+   "csv_width_m": 11.2,
+   "csv_height_m": 1.25,
+   "plane_width_m": 11.44,
+   "plane_height_m": 1.493,
+   "pixels": [
+    1716,
+    224
+   ],
+   "bytes": 15392,
+   "extras": []
+  },
+  {
+   "id": "SH-N08",
+   "file": "signs/SH-N08.webp",
+   "english": "Tailor",
+   "hindi": "दर्ज़ी",
+   "category": "tailor",
+   "layout": "photoBoth",
+   "material": "vinyl",
+   "csv_width_m": 3.54,
+   "csv_height_m": 1,
+   "plane_width_m": 3.78,
+   "plane_height_m": 1.24,
+   "pixels": [
+    567,
+    186
+   ],
+   "bytes": 6374,
+   "extras": []
+  },
+  {
+   "id": "SH-N09",
+   "file": "signs/SH-N09.webp",
+   "english": "Utensils",
+   "hindi": "बर्तन भंडार",
+   "category": "utensil",
+   "layout": "photoL",
+   "material": "tin",
+   "csv_width_m": 3.54,
+   "csv_height_m": 1,
+   "plane_width_m": 3.78,
+   "plane_height_m": 1.24,
+   "pixels": [
+    567,
+    186
+   ],
+   "bytes": 9304,
+   "extras": []
+  },
+  {
+   "id": "SH-N10",
+   "file": "signs/SH-N10.webp",
+   "english": "Cycle repair",
+   "hindi": "साइकिल मरम्मत",
+   "category": "cycle",
+   "layout": "photoL",
+   "material": "vinyl",
+   "csv_width_m": 2.84,
+   "csv_height_m": 0.8,
+   "plane_width_m": 3.08,
+   "plane_height_m": 1.04,
+   "pixels": [
+    462,
+    156
+   ],
+   "bytes": 7190,
+   "extras": [
+    {
+     "file": "signs/SH-N10_x1_hanging.webp",
+     "kind": "hanging",
+     "width_m": 1,
+     "height_m": 1,
+     "emissive": false,
+     "placement": "round tyre sign hanging at the shop end of the board, projecting about 0.4 m, double-sided",
+     "pixels": [
+      196,
+      196
+     ]
+    }
+   ]
+  },
+  {
+   "id": "SH-N11",
+   "file": "signs/SH-N11.webp",
+   "english": "Amrai Khera railway station",
+   "hindi": "अमराई खेड़ा रेलवे स्टेशन",
+   "category": "misc",
+   "layout": "type",
+   "material": "vinyl",
+   "csv_width_m": 6,
+   "csv_height_m": 1.25,
+   "plane_width_m": 6.24,
+   "plane_height_m": 1.493,
+   "pixels": [
+    936,
+    224
+   ],
+   "bytes": 13206,
+   "extras": []
+  },
+  {
+   "id": "PB-N01",
+   "file": "signs/PB-N01.webp",
+   "english": "Chemist",
+   "hindi": "दवाई की दुकान",
+   "category": "chemist",
+   "layout": "photoBoth",
+   "material": "tin",
+   "csv_width_m": 3.6,
+   "csv_height_m": 0.82,
+   "plane_width_m": 3.84,
+   "plane_height_m": 1.06,
+   "pixels": [
+    576,
+    159
+   ],
+   "bytes": 9182,
+   "extras": [
+    {
+     "file": "signs/PB-N01_x1_projecting.webp",
+     "kind": "projecting",
+     "width_m": 0.9,
+     "height_m": 0.9,
+     "emissive": true,
+     "placement": "glowing cross sticking out perpendicular from the wall at the shop end of the board, about 0.3 m from the board edge, centred near board height; double-sided; faint green glow",
+     "pixels": [
+      186,
+      186
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PB-N02",
+   "file": "signs/PB-N02.webp",
+   "english": "Manihari - Bangles",
+   "hindi": "मनिहारी - चूड़ियाँ",
+   "category": "bangle",
+   "layout": "type",
+   "material": "vinyl",
+   "csv_width_m": 3.6,
+   "csv_height_m": 0.82,
+   "plane_width_m": 3.84,
+   "plane_height_m": 1.06,
+   "pixels": [
+    576,
+    159
+   ],
+   "bytes": 6878,
+   "extras": [
+    {
+     "file": "signs/PB-N02_x1_side-board-left.webp",
+     "kind": "side-board-left",
+     "width_m": 0.5,
+     "height_m": 1.6,
+     "emissive": false,
+     "placement": "tall narrow board hung flush on the wall at the left end of the top board, top edges level, 0.15 m gap",
+     "pixels": [
+      111,
+      276
+     ]
+    },
+    {
+     "file": "signs/PB-N02_x2_side-board-right.webp",
+     "kind": "side-board-right",
+     "width_m": 0.5,
+     "height_m": 1.6,
+     "emissive": false,
+     "placement": "tall narrow board hung flush on the wall at the right end of the top board, top edges level, 0.15 m gap",
+     "pixels": [
+      111,
+      276
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PB-N03",
+   "file": "signs/PB-N03.webp",
+   "english": "Dharam Kanta",
+   "hindi": "धर्म काँटा",
+   "category": "misc",
+   "layout": "type",
+   "material": "vinyl",
+   "csv_width_m": 3.6,
+   "csv_height_m": 0.82,
+   "plane_width_m": 3.84,
+   "plane_height_m": 1.06,
+   "pixels": [
+    1152,
+    318
+   ],
+   "bytes": 11780,
+   "extras": []
+  },
+  {
+   "id": "PB-N04",
+   "file": "signs/PB-N04.webp",
+   "english": "Amrai Khera Halt",
+   "hindi": "अमराई खेड़ा हॉल्ट",
+   "category": "misc",
+   "layout": "type",
+   "material": "plastic",
+   "csv_width_m": 3.6,
+   "csv_height_m": 0.82,
+   "plane_width_m": 3.84,
+   "plane_height_m": 1.06,
+   "pixels": [
+    576,
+    159
+   ],
+   "bytes": 6608,
+   "extras": []
+  },
+  {
+   "id": "PB-N05",
+   "file": "signs/PB-N05.webp",
+   "english": "Khel Maidan",
+   "hindi": "खेल मैदान",
+   "category": "misc",
+   "layout": "type",
+   "material": "paper",
+   "csv_width_m": 3.6,
+   "csv_height_m": 0.82,
+   "plane_width_m": 3.84,
+   "plane_height_m": 1.06,
+   "pixels": [
+    576,
+    159
+   ],
+   "bytes": 15216,
+   "extras": []
+  },
+  {
+   "id": "PB-N06",
+   "file": "signs/PB-N06.webp",
+   "english": "Government Primary School",
+   "hindi": "राजकीय प्राथमिक पाठशाला",
+   "category": "civic",
+   "layout": "band",
+   "material": "plastic",
+   "csv_width_m": 4.2,
+   "csv_height_m": 0.95,
+   "plane_width_m": 4.44,
+   "plane_height_m": 1.193,
+   "pixels": [
+    666,
+    179
+   ],
+   "bytes": 8456,
    "extras": []
   }
  ]

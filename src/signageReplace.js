@@ -5,7 +5,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 const BASE = '/village-game-web/assets/signage-atlas/';
 const COMPASS = { N: Math.PI, S: 0, E: Math.PI / 2, W: -Math.PI / 2 };
-const KEEP_OLD = new Set(['SH-130', 'SH-131', 'SH-132']); // her 2 Dec call: general-store boards keep the old board until the dry-fruit photo is replaced
+const KEEP_OLD = new Set([]); // 2 Dec 2: SH-130/131/132 were redone without the dry-fruit photo, so nothing is kept any more
+// Boards with no old board to replace: mounted flush on a free facade at the row position once the player is near enough for that area to exist.
+const MOUNT = new Set(['PB-N03', 'PB-N04']); // her 2 Dec call: general-store boards keep the old board until the dry-fruit photo is replaced
 const OLD = ['s7_shop_signs', 's7_map_signs_boards', 's7_map_signs_posts'];
 
 function oldFaces(mesh) { // horizontal-normal faces of the old merged boards, in world space
@@ -153,7 +155,8 @@ async function run() {
         fallback.tagged.push(id);
       } else {
         const wiped = merged.reduce((t, o) => t + wipeTight(o, x, y, z, ry, m.csv_width_m / 2 + 0.15, m.csv_height_m / 2 + 0.25), 0);
-        if (!wiped && !final) continue; // wait: a tag or a streamed-in merged mesh may still appear
+        const cam = window.__dopaharCamera, near = cam && Math.hypot(cam.position.x - x, cam.position.z - z) < 70;
+        if (!wiped && !(MOUNT.has(id) && near)) continue; // wait: a tag or a streamed-in merged mesh may still appear (MOUNT boards wait until the area is near)
         if (wiped) fallback.wiped.push(id); else fallback.untagged.push(id);
         c0 = new THREE.Vector3(x, y, z);
         if (p.face) { const f = p.face, l = Math.hypot(f.nx, f.nz); c0.addScaledVector(nv, (f.x * f.nx + f.z * f.nz) / l - (x * nv.x + z * nv.z)); } // straggler: the old face plane is known
