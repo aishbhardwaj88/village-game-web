@@ -34,7 +34,8 @@ export const DRIVER_VARIANTS = [
 export const SEAT_VARIANTS = [
   { id: 'bike', label: 'BIKE RIDER', h: 1.28, shirt: '#8f3540', trousers: '#b5a27e', moustache: { color: '#17120e', size: 1.0 } },
   { id: 'cycle', label: 'CYCLE RIDER', h: 1.28, shirt: '#e3d6b4', trousers: '#41536f' },
-  { id: 'auto', label: 'AUTO DRIVER', h: 1.30, file: 'autodriver', native: true }, // 2 Dec (i): owner: own seated auto driver (autodriver.glb, khaki uniform + moustache modelled): native colours, no recolour, no code moustache. h 1.30 = seated soles-to-head-top of a ~1.70 m man
+  { id: 'auto', label: 'AUTO DRIVER', h: 1.30, file: 'autodriver', native: true },
+  { id: 'tractor', label: 'TRACTOR DRIVER', h: 1.205, file: 'tractordriver', native: true }, // 2 Dec (l): owner: own seated TRACTOR DRIVER (tractordriver.glb, Tripo 03f9b032: olive kurta, off-white pyjama, grey stubble modelled): native colours, no recolour, no code moustache. h 1.205 = seated soles-to-head-top so seat-to-head = 0.87 (a ~1.70 m man) // 2 Dec (i): owner: own seated auto driver (autodriver.glb, khaki uniform + moustache modelled): native colours, no recolour, no code moustache. h 1.30 = seated soles-to-head-top of a ~1.70 m man
 ];
 export const RIDER_VARIANTS = [
   { id: 'bike1', label: 'BIKE RIDER 1' },
