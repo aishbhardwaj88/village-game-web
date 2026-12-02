@@ -16,6 +16,7 @@ import * as THREE from 'three';
 // 2 Dec (b): driver lipY 0.889 -> 0.8825. Measured face profile (tmp/prof2.mjs): nose base 0.891 (front z 0.078), upper lip 0.880-0.890 (z 0.069); at 0.889 the moustache sat on the nose
 const BASES = {
   driver: { ref: 0.92, lipY: 0.8825, hem: 0.31, head: { cx: 0.0, cz: 0.008, hw: 0.060, hz: 0.070, top: 1.002, base: 0.955 }, waistY: 0.56, waistRx: 0.118, waistRz: 0.098, shoulderX: 0.092 },
+  seat: { ref: 0.77, hem: 0.79, lipY: 0.868, head: { cx: 0.0, cz: -0.06, hw: 0.07, hz: 0.07, top: 1.011, base: 0.95 }, waistY: 0.47, waistRx: 0.11, waistRz: 0.09, shoulderX: 0.09 }, // 2 Dec (f): seatrider.glb, modelled SITTING (bbox 1.0 tall). ref = shirt luminance, hem = trouser luminance (tmp/colors_seat.mjs); lipY from the front profile (nose tip 0.878)
   rider: { ref: 0.82, lipY: 0.892, hem: 0.0, head: { cx: 0.0, cz: -0.010, hw: 0.065, hz: 0.066, top: 1.0, base: 0.953 }, waistY: 0.52, waistRx: 0.112, waistRz: 0.090, shoulderX: 0.090 },
 };
 
@@ -27,6 +28,12 @@ export const DRIVER_VARIANTS = [
   { id: 'tractor', label: 'TRACTOR DRIVER', kurta: '#7a3a36', moustache: { color: '#2e2925', size: 1.0 } }, // 2 Dec (b): grey hair tint read blotchy, dropped
   { id: 'tonga', label: 'TONGA DRIVER', kurta: '#8fae8c', gamchha: { color: '#2f5f9e' }, moustache: { color: '#1b140f', size: 0.95 } },
   { id: 'elder', label: 'ELDER CART DRIVER', kurta: '#c9c2b0', moustache: { color: '#bdb8ae', size: 1.1 }, hair: { grey: 0.9 } },
+];
+// 2 Dec (f): the seated rider (owner: "change colour of his clothes and use him for bike, bicycle and autos"). h = his seated bbox height in metres (the slot scale)
+export const SEAT_VARIANTS = [
+  { id: 'bike', label: 'BIKE RIDER', h: 1.55, shirt: '#8f3540', trousers: '#b5a27e', moustache: { color: '#17120e', size: 1.0 } },
+  { id: 'cycle', label: 'CYCLE RIDER', h: 1.55, shirt: '#e3d6b4', trousers: '#41536f' },
+  { id: 'auto', label: 'AUTO DRIVER', h: 1.35, shirt: '#a08a4c', trousers: '#5b5036' },
 ];
 export const RIDER_VARIANTS = [
   { id: 'bike1', label: 'BIKE RIDER 1' },
@@ -63,6 +70,14 @@ const FRAG_TINT = `
     vec4 tk = mix(uTop, uBot, lowR);
     float reg = tw * smoothstep(uHem + 0.03, uHem + 0.06, y) * (1.0 - smoothstep(0.78, 0.80, y)) * (1.0 - neck) * body;
     outc = mix(outc, tk.rgb * even, max(light, reg) * tk.a);
+  } else if (uBaseId > 1.5) {                                  // 2 Dec (f) seated rider: by bone region (bind pose = the seated pose) + one colour test (skin is warm: red well above blue; grey shirt ~0, beige trousers ~0.12)
+    float skin = smoothstep(0.17, 0.23, s.r - s.b), hands = 1.0 - smoothstep(0.4, 0.6, vReg.z), legR = smoothstep(0.4, 0.6, vTint.z);
+    float belt = 1.0 - smoothstep(0.465, 0.48, y), torso = smoothstep(0.4, 0.6, vReg.w) * hands * body;
+    float shirt = torso * (1.0 - belt) * (1.0 - skin) * (1.0 - legR);
+    float trou = max(legR, torso * belt) * hands * (1.0 - skin) * smoothstep(0.03, 0.05, y);
+    float evenB = clamp(mix(lum, uHem, 0.75) / uHem, 0.86, 1.06);
+    outc = mix(outc, uTop.rgb * even, shirt * uTop.a);
+    outc = mix(outc, uBot.rgb * evenB, trou * uBot.a);
   } else {                                                     // rider: light cloth = shirt, blue cloth = trousers
     // 2 Dec (d): by region, not colour. arm = forearm/hand weight (measured on riderbase: < 0.2 is 98% shirt texels, > 0.8 is 100% skin, pale cuff texels reach 0.67), so the
     // sleeve hem is the elbow weight ring: one clean line. Torso side under the armpit (|x| < 0.125, y 0.50 up) is shirt whatever its paint.
@@ -117,11 +132,12 @@ function measure(root, base) {
   { // 2 Dec: z = share of the vertex weight on the torso bones (Hips/Spine*): torso texels that Tripo painted skin-coloured (side/back blotch under the arm) are shirt, never skin
     const sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isT = sk.map((b) => /(^|:)(Hips|Spine|Spine1|Spine2)$/.test(b.name));
     if (si && sw) for (let i = 0; i < n; i++) { let t = 0; for (let k = 0; k < 4; k++) if (isT[si.getComponent(i, k)]) t += sw.getComponent(i, k); tint[i * 3 + 2] = t; }
-    for (let i = 0; i < n; i++) { const px = Math.abs(bp[i * 3] / BH), pm = 1 - Math.min(1, Math.max(0, (px - 0.10) / 0.025)); if (pm > tint[i * 3 + 2]) tint[i * 3 + 2] = pm; } // plus: anything within the torso's width (|x| < 0.10..0.125)
+    if (base === 'seat') { const isL = sk.map((b) => /(^|:)(LeftUpLeg|LeftLeg|RightUpLeg|RightLeg)$/.test(b.name)); if (si && sw) for (let i = 0; i < n; i++) { let t = 0; for (let k = 0; k < 4; k++) if (isL[si.getComponent(i, k)]) t += sw.getComponent(i, k); tint[i * 3 + 2] = t; } } // 2 Dec (f): seat base: z = thigh + shin weight (trousers)
+    else for (let i = 0; i < n; i++) { const px = Math.abs(bp[i * 3] / BH), pm = 1 - Math.min(1, Math.max(0, (px - 0.10) / 0.025)); if (pm > tint[i * 3 + 2]) tint[i * 3 + 2] = pm; } // plus: anything within the torso's width (|x| < 0.10..0.125)
   }
   mesh.geometry.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
   { // 2 Dec (c): rest-pose position (x, y 0..1, z) + raw torso weight, for the shader's shirt/kurta region test
-    const reg = new Float32Array(n * 4), sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isT = sk.map((b) => /(^|:)(Hips|Spine|Spine1|Spine2|LeftShoulder|RightShoulder)$/.test(b.name));
+    const reg = new Float32Array(n * 4), sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isT = sk.map((b) => (base === 'seat' ? /(^|:)(Hips|Spine|Spine1|Spine2|LeftShoulder|RightShoulder|LeftArm|RightArm)$/ : /(^|:)(Hips|Spine|Spine1|Spine2|LeftShoulder|RightShoulder)$/).test(b.name)); // seat: + upper arm (half sleeve; skin there is cut by the colour test)
     const isF = sk.map((b) => /(ForeArm|Hand)/.test(b.name)); // 2 Dec (d): z = forearm+hand weight; the sleeve ends where the elbow weight starts (a clean ring, not a height cut)
     for (let i = 0; i < n; i++) { let t = 0, f = 0; if (si && sw) for (let k = 0; k < 4; k++) { const b = si.getComponent(i, k), w = sw.getComponent(i, k); if (isT[b]) t += w; if (isF[b]) f += w; } reg[i * 4] = bp[i * 3] / BH; reg[i * 4 + 1] = tint[i * 3]; reg[i * 4 + 2] = f; reg[i * 4 + 3] = t; }
     mesh.geometry.setAttribute('aReg', new THREE.BufferAttribute(reg, 4));
@@ -276,7 +292,7 @@ function patchMaterial(mat, base, spec) {
   const top = new THREE.Vector4(0, 0, 0, 0), bot = new THREE.Vector4(0, 0, 0, 0);
   const setC = (v, hex) => { if (!hex) { v.set(0, 0, 0, 0); return; } const c = lin(hex); v.set(c.r, c.g, c.b, 1); };
   setC(top, base === 'driver' ? spec.kurta : spec.shirt); setC(bot, base === 'driver' ? spec.pyjama : spec.trousers);
-  const U = { uTop: { value: top }, uBot: { value: bot }, uHair: { value: new THREE.Vector2((spec.hair && spec.hair.grey) || 0, (spec.hair && spec.hair.dark) || 0) }, uRef: { value: B.ref }, uHem: { value: B.hem }, uBaseId: { value: base === 'driver' ? 0 : 1 }, uSat: { value: base === 'driver' ? new THREE.Vector2(0.17, 0.30) : new THREE.Vector2(0.085, 0.16) }, uBody: { value: base === 'driver' ? new THREE.Vector2(0.832, 0.852) : new THREE.Vector2(0.858, 0.878) } };
+  const U = { uTop: { value: top }, uBot: { value: bot }, uHair: { value: new THREE.Vector2((spec.hair && spec.hair.grey) || 0, (spec.hair && spec.hair.dark) || 0) }, uRef: { value: B.ref }, uHem: { value: B.hem }, uBaseId: { value: base === 'driver' ? 0 : base === 'seat' ? 2 : 1 }, uSat: { value: base === 'driver' ? new THREE.Vector2(0.17, 0.30) : new THREE.Vector2(0.085, 0.16) }, uBody: { value: base === 'driver' ? new THREE.Vector2(0.832, 0.852) : base === 'seat' ? new THREE.Vector2(0.80, 0.82) : new THREE.Vector2(0.858, 0.878) } };
   const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey.bind(mat) : () => '';
   mat.onBeforeCompile = (sh, rd) => {
     if (prev) prev(sh, rd);
@@ -284,7 +300,7 @@ function patchMaterial(mat, base, spec) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint; vReg = aReg;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_TINT);
   };
-  mat.customProgramCacheKey = () => prevKey() + 'cvar7';
+  mat.customProgramCacheKey = () => prevKey() + 'cvar8';
   mat.needsUpdate = true;
 }
 

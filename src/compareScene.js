@@ -21,7 +21,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { reviewPlay, reviewPlayOne, reviewUnpin, setPostAnim } from './characterAnim.js';
 import { createVehicles, updateVehicles, seatActor, fitRider, VEHICLES } from './compareVehicles.js';
-import { applyVariant, DRIVER_VARIANTS, RIDER_VARIANTS } from './charVariants.js';
+import { applyVariant, DRIVER_VARIANTS, RIDER_VARIANTS, SEAT_VARIANTS } from './charVariants.js';
 
 const LANE_X = [606, 610], LANE_Z = { sm: -125.5, didi: -121.5, aunty: -119.5, daughter: -117.5, milkman: -115.5, cyber: -113.5, darzi: -111.5, halwai: -109.5, kirana: -107.5, pehelwan: -105.5, kulfiwala: -103.5, sabziwala: -101.5, nai: -99.5, rascal: -97.5, bystander: -95.5, chowkidar: -93.5 }, CENTRE = { x: 608, z: -124.5 }; // 4 m path along the highway, lanes 2 m apart
 const VIEWER = { x: 604.2, z: -120.6 }; // ~5.4 m from the middle, to the side
@@ -80,12 +80,12 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     actors.push({ g, lbl, key, order: ORDER.findIndex((o) => o[0] === key), lane: LANE_Z[key], x: CENTRE.x, dir: 1, yaw: null, head: null });
   }
   // 2 Dec: variants row (loaded one after another so only one 4K texture is decoded at a time; every copy then shares the first one)
-  const VROW = [...DRIVER_VARIANTS.map((v) => ['driver', v]), ...RIDER_VARIANTS.map((v) => ['rider', v])], VGAP = 2.1, VDEPTH = 4;
+  const VROW = [...DRIVER_VARIANTS.map((v) => ['driver', v]), ...RIDER_VARIANTS.map((v) => ['rider', v]), ...SEAT_VARIANTS.map((v) => ['seat', v])], VGAP = 2.1, VDEPTH = 4;
   VROW.forEach(([kind, spec], i) => {
-    const key = `${kind === 'driver' ? 'drv' : 'rdr'}_${spec.id}`, slot = `gather_tvuncle_${key}`, g = new THREE.Group(); g.name = slot; g.visible = false;
+    const key = `${kind === 'driver' ? 'drv' : kind === 'seat' ? 'seat' : 'rdr'}_${spec.id}`, slot = `gather_tvuncle_${key}`, g = new THREE.Group(); g.name = slot; g.visible = false;
     const lbl = label(spec.label); lbl.visible = false; scene.add(lbl); scene.add(g);
-    assetSlots.register(slot, { file: `${kind}base`, dimensions: { w: 2.4, h: kind === 'driver' ? 1.7 : 1.75, d: 2.4 }, placements: [{ container: g, position: new THREE.Vector3(0, 0, 0), rotationY: 0 }] });
-    const a = { g, lbl, key, order: 100 + i, lane: CENTRE.z, x: CENTRE.x, dir: 1, yaw: null, head: null, row2: true, kind, vi: i, vn: VROW.length };
+    assetSlots.register(slot, { file: kind === 'seat' ? 'seatrider' : `${kind}base`, dimensions: { w: 2.4, h: spec.h || (kind === 'driver' ? 1.7 : 1.75), d: 2.4 }, placements: [{ container: g, position: new THREE.Vector3(0, 0, 0), rotationY: 0 }] });
+    const a = { g, lbl, key, order: 100 + i, lane: CENTRE.z, x: CENTRE.x, dir: 1, yaw: null, head: null, row2: true, kind, vi: i, vn: VROW.length - SEAT_VARIANTS.length };
     actors.push(a);
     assetSlots.resolveOne(slot).catch(() => {}); a.spec = spec; a.slot = slot; // the model is picked up by the poll in update() as soon as it exists (the resolve promise is not relied on)
   });
