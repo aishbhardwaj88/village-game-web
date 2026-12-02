@@ -1719,3 +1719,4 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   CC0/gh network, or browser-check limit. Repo clean on origin/main
   (cbc7b18), no detach. No agents.
 - 2 Dec (run 180): list items settled per earlier runs (temple/sabzi AS_DRAWN, no hard-coded moved coords, pre-Play 10.7 MB and land slices her call). missions-check 399/0/3 after npm ci. gh denied, Actions unchecked. No code change.
+- 2 Dec (night) signage live on main (313a216): 207-board atlas, redone general stores, SH-N01..11 and PB-N01..06 placed by spot (docs/s7/signage-replace-report.md). Live check at spawn: 47 fallback boards + 152 main placed. Still waiting for the player to be near (far zones not built yet): SH-096, SH-030, PB-farm-highway-busadda, PB-farm-masjid-masjid, SH-N05 (751,-116), PB-N04, PB-N05, PB-N06. Not screenshotted close up. Agents: none this step.
