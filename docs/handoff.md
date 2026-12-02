@@ -1804,3 +1804,10 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   requires the map to be final, which 5a-MAP says it is not). gh/CC0 network not
   re-tested (same-day rule, last real test run 185). No code change, no agents.
 - 2 Dec (run 195): no-op. Temple/sabzi settled 2 Dec, rest needs MAP.md/browser/her call. missions 399/0/3, build:unchecked ok after npm ci. gh denied, CI unverified. No agents.
+- 2 Dec (run 196): no-op, same 3 blockers (gh/CC0/browser), no new her-replies. Fresh
+  container again (node_modules missing) - npm ci rerun. build:unchecked and
+  missions-check both pass (399/0/3), same budget-cap advisories as every prior run,
+  no regression. LOOKS LIST 1-8 re-checked against STATE.md, all still settled/parked
+  as logged (1/3/4/5/8 done, 6 her verdict, 7 rest [PAUSED-MAP], 2 waiting on her
+  building names). BACKLOG [ACTIVE] all still need real-browser/CC0-network/her-OK.
+  gh/CC0 not re-tested (same-day rule). No code change, no agents.

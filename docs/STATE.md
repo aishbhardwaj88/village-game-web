@@ -1,10 +1,9 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec, scheduled build-loop run (after 193). HEAD==origin/main ba05a81
-(2 more no-op log commits from earlier runs today, already pushed - this run just
-fast-forwarded local main, no new push needed). Fresh container this run
-(node_modules missing, HEAD detached 2 commits ahead of stale local main) - npm ci
-rerun, missions-check 399/0/3 and build:unchecked both pass. gh/CC0 network not
-re-tested (already tested today, run 185 - no same-day retest). No code change, no-op.
+Last updated: 2 Dec, scheduled build-loop run 196. HEAD==origin/main after this run's
+log commit (was 75ccded, run 195's). Fresh container again (node_modules missing,
+HEAD detached) - npm ci rerun, missions-check 399/0/3 and build:unchecked both pass,
+same budget-cap advisories as always, no regression. gh/CC0 network not re-tested
+(already tested today, run 185 - no same-day retest). No code change, no-op.
 - Run 185 was the last real retest of gh (denied) and CC0 network (polyhaven.com
   timeout) - both still blocked as of today. Don't retest again same day.
 - Runs 178-192: same pattern every hour - no human commits/NEEDS_YOU replies since 27
