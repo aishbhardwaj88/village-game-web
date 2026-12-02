@@ -1780,3 +1780,4 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   an earlier no-op log, out of scope, checked, no regressions). missions
   399/0/3, unchanged. gh/CC0 not re-tested (same-day rule, last real test
   run 185). No new her-replies in NEEDS_YOU.md. No code change, no agents.
+- 2 Dec scheduled list run: temple/sabzi/moved coords/land layers all already settled (NEEDS_YOU 122, handoff 599); missions 399/0/3, build:unchecked ok after npm ci. No code change.
