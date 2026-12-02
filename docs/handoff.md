@@ -1,4 +1,11 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 2 Dec (scheduled run 176): no code change, same 3 blockers (her taste, CC0/gh
+  network, browser-check limit). Repo was detached HEAD at 914b093 matching
+  origin/main; re-checked out main -B, clean. npm ci run (node_modules was
+  missing). Not re-testing gh/CC0/browser (same-day as run 162 retest, no new
+  evidence per A6). Other lanes active meanwhile (highway, MSAA, Nai rig, TV
+  Aunty, welcome gate) - this loop's own lane (looks list + BACKLOG) still
+  fully gated. No agents.
 - 2 Dec (scheduled run 172): no code change, same 3 blockers (her taste verdict,
   CC0/gh network, browser-check limit). No human commits or new NEEDS_YOU replies
   since 27 Nov map-lock / 2 Dec temple-front decision. BACKLOG.md [ACTIVE] (9
