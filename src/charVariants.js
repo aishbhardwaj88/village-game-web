@@ -64,11 +64,15 @@ const FRAG_TINT = `
     float reg = tw * smoothstep(uHem + 0.03, uHem + 0.06, y) * (1.0 - smoothstep(0.78, 0.80, y)) * (1.0 - neck) * body;
     outc = mix(outc, tk.rgb * even, max(light, reg) * tk.a);
   } else {                                                     // rider: light cloth = shirt, blue cloth = trousers
-    float sleeve = smoothstep(0.650, 0.660, y) * smoothstep(0.05, 0.07, ax);
+    // 2 Dec (d): by region, not colour. arm = forearm/hand weight (measured on riderbase: < 0.2 is 98% shirt texels, > 0.8 is 100% skin, pale cuff texels reach 0.67), so the
+    // sleeve hem is the elbow weight ring: one clean line. Torso side under the armpit (|x| < 0.125, y 0.50 up) is shirt whatever its paint.
+    float arm = 1.0 - smoothstep(0.66, 0.74, vReg.z);
+    float sleeve = smoothstep(0.60, 0.62, y) * smoothstep(0.05, 0.07, ax) * arm;
+    float side = (1.0 - smoothstep(0.118, 0.128, ax)) * smoothstep(0.50, 0.53, y) * arm;
     float notSkin = 1.0 - smoothstep(0.07, 0.13, s.r - s.b);         // pale / grey leftover texels (skin is warm: red well above blue)
-    float band = smoothstep(0.47, 0.50, y) * smoothstep(0.05, 0.07, ax) * notSkin;   // arms + torso sides between waist and collar
-    float reg = max(max(tw * smoothstep(0.47, 0.50, y), sleeve), band) * (1.0 - neck) * body;
-    outc = mix(outc, uTop.rgb * even, max(light, reg) * uTop.a);
+    float band = smoothstep(0.47, 0.50, y) * smoothstep(0.05, 0.07, ax) * notSkin * arm;   // torso sides between waist and collar, never the forearm
+    float reg = max(max(max(tw * smoothstep(0.47, 0.50, y), sleeve), band), side) * (1.0 - neck) * body;
+    outc = mix(outc, uTop.rgb * even, max(light * arm, reg) * uTop.a);
     float blue = smoothstep(0.07, 0.17, s.b - s.r) * (1.0 - smoothstep(0.55, 0.72, lum)) * smoothstep(0.03, 0.06, y) * body * (1.0 - reg * uTop.a);
     outc = mix(outc, uBot.rgb * clamp(lum / 0.26, 0.35, 1.5), blue * uBot.a);
   }
@@ -113,7 +117,8 @@ function measure(root, base) {
   mesh.geometry.setAttribute('aTint', new THREE.BufferAttribute(tint, 3));
   { // 2 Dec (c): rest-pose position (x, y 0..1, z) + raw torso weight, for the shader's shirt/kurta region test
     const reg = new Float32Array(n * 4), sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isT = sk.map((b) => /(^|:)(Hips|Spine|Spine1|Spine2|LeftShoulder|RightShoulder)$/.test(b.name));
-    for (let i = 0; i < n; i++) { let t = 0; if (si && sw) for (let k = 0; k < 4; k++) if (isT[si.getComponent(i, k)]) t += sw.getComponent(i, k); reg[i * 4] = pts[i * 3]; reg[i * 4 + 1] = tint[i * 3]; reg[i * 4 + 2] = pts[i * 3 + 2]; reg[i * 4 + 3] = t; }
+    const isF = sk.map((b) => /(ForeArm|Hand)/.test(b.name)); // 2 Dec (d): z = forearm+hand weight; the sleeve ends where the elbow weight starts (a clean ring, not a height cut)
+    for (let i = 0; i < n; i++) { let t = 0, f = 0; if (si && sw) for (let k = 0; k < 4; k++) { const b = si.getComponent(i, k), w = sw.getComponent(i, k); if (isT[b]) t += w; if (isF[b]) f += w; } reg[i * 4] = pts[i * 3]; reg[i * 4 + 1] = tint[i * 3]; reg[i * 4 + 2] = f; reg[i * 4 + 3] = t; }
     mesh.geometry.setAttribute('aReg', new THREE.BufferAttribute(reg, 4));
   }
   const boneRest = {};
@@ -274,7 +279,7 @@ function patchMaterial(mat, base, spec) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint; vReg = aReg;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_TINT);
   };
-  mat.customProgramCacheKey = () => prevKey() + 'cvar5';
+  mat.customProgramCacheKey = () => prevKey() + 'cvar6';
   mat.needsUpdate = true;
 }
 
