@@ -1819,3 +1819,4 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   building names). BACKLOG [ACTIVE] all still need real-browser/CC0-network/her-OK.
   gh/CC0 not re-tested (same-day rule). No code change, no agents.
 - 2 Dec run 197: no-op, missions 399/0/3, build:unchecked ok, same blockers (gh denied, no browser, load-size is her call)
+- 2 Dec run 199: no-op, missions 399/0/3, build:unchecked ok; new commit ff28456 (shop goods) landed, clean build; temple/sabzi already decided 2 Dec; gh denied again, rest still her call

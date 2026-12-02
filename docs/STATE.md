@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec, scheduled build-loop run 198 (after 197: no-op; temple/sabzi
+Last updated: 2 Dec, run 199: no-op, HEAD ff28456 builds clean, missions 399/0/3; blockers unchanged (gh denied, no browser, load size her call).
 fronts already decided in NEEDS_YOU lines 121-122; load size line 93 and
 land-layer/hard-coded items still need her call or a real browser). HEAD==origin/main
 this run (2d24c1c, run 197's log commit) - no new commits landed since then. Fresh
