@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 2 Dec (scheduled run 183): no code change, same 3 blockers (her taste, CC0/gh
+  network, browser-check limit). Fresh checkout: working tree clean, detached
+  HEAD at b99bcbf matching origin/main, re-checked out main -B (no lost work).
+  node_modules missing, npm ci run. NEEDS_YOU tail + BACKLOG [ACTIVE] re-read
+  (not re-derived, A6): LOOKS LIST 1-8 and every open item still map to the
+  same 3 blockers; no new her-answer or outside commit since run 182. Not
+  re-testing gh/CC0/browser (no elapsed-gap trigger per standing note). No
+  agents.
 - 2 Dec (scheduled run 176): no code change, same 3 blockers (her taste, CC0/gh
   network, browser-check limit). Repo was detached HEAD at 914b093 matching
   origin/main; re-checked out main -B, clean. npm ci run (node_modules was
