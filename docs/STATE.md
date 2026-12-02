@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec (scheduled run 162). No game change, Tier 0. Same blockers (gh
+Last updated: 2 Dec (scheduled run 163). Temple/sabzi fronts decided (see NEEDS_YOU), no old literal coords found for moved places, missions 399/0/3, build+4 checks green. Run 162 note follows: No game change, Tier 0. Same blockers (gh
 denied, CC0 sites 403, no working browser). Retested gh/CC0 this run (real gap
 since run 158): still denied/403, same as always. HEAD was detached at run start
 (matched origin/main exactly); re-checked out main -B origin/main, clean.
