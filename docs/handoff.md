@@ -1645,3 +1645,5 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   27 Nov map-lock / 2 Dec temple-front decision. BACKLOG.md [ACTIVE] items
   re-scanned, all still need real-browser work, CC0/gh network, or her
   cross-scope OK. Not re-sending meta-escalation (sent once run 140). No agents.
+
+**2 Dec (scheduled run 167, no code change):** temple/sabzi AS_DRAWN, no hard-coded moved-place coords left, pre-Play 10.7 MB and land layers her call (NEEDS_YOU l.93). missions-check 399/0/3 after npm ci. gh Actions query denied in this container.
