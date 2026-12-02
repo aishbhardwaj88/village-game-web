@@ -1,18 +1,17 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec, run 200: no-op, HEAD 379e1ed builds clean, missions 399/0/3; blockers unchanged (gh denied, no browser, load size her call).
-fronts already decided in NEEDS_YOU lines 121-122; load size line 93 and
-land-layer/hard-coded items still need her call or a real browser). HEAD==origin/main
-this run (379e1ed, run 199's log commit) - no new commits landed since then. Fresh
-container again (node_modules missing, HEAD detached) - npm ci rerun, build:unchecked
-EXIT:0 and missions-check 399/0/3 both pass, same budget-cap advisories as always,
-no regression. gh/CC0 network not re-tested (already tested today, run 185 - no
-same-day retest). No code change, no-op.
+Last updated: 2 Dec, run 201: no-op, HEAD 17d8526 builds clean, missions 399/0/3;
+blockers unchanged (gh denied, no browser, load size her call). No new commits since
+run 200 - nothing to re-check. Fresh container again (node_modules missing, HEAD
+detached but == origin/main) - npm ci rerun, build:unchecked EXIT:0 and missions-check
+399/0/3 both pass, same budget-cap advisories as always, no regression. gh/CC0 network
+not re-tested (already tested today, run 185 - no same-day retest). No code change,
+no-op.
 - Run 185 was the last real retest of gh (denied) and CC0 network (polyhaven.com
   timeout) - both still blocked as of today. Don't retest again same day.
-- Runs 178-200: same pattern every hour - no human commits/NEEDS_YOU replies since 27
+- Runs 178-201: same pattern every hour - no human commits/NEEDS_YOU replies since 27
   Nov map-lock / 2 Dec temple-front decision. Interactive-chat/other-worker commits
   landing on main each hour are out of this loop's scope, not re-reviewed beyond a
-  clean-build sanity check (none landed between run 199 and 200).
+  clean-build sanity check (none landed between run 200 and 201).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play).
 ## Current state
 - LOOKS LIST (1-8) settled/parked: 1 wall variety=materials.js MIX_GROUPS/
@@ -30,7 +29,7 @@ LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after
 - Perf-ride JSON stale 21 Nov (7.1-7.2s, over budget) - re-measure dies here
   (software GL); tmp/check404b.mjs (run 135) covers error/404 instead.
 - public/assets 187MB+ vs 56MB cap - all characters (134MB), parked. handoff.md
-  over 1750 lines, overdue archive (next real code commit only).
+  over 1830 lines, overdue archive (next real code commit only).
 ## Next items
 1. handoff.md archive pass - inside the next real code commit, not alone.
 2. Watch for her reply (phone notification sent once, run 140); gh/CC0
@@ -43,5 +42,5 @@ LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after
   on software-GL CPU - short script covers error/404 instead.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed at 140): same
   3 blockers every run - don't re-file, don't re-push. This hourly loop has
-  now logged ~21+ consecutive no-op runs on the same 3 blockers; she already
+  now logged ~22+ consecutive no-op runs on the same 3 blockers; she already
   has that escalation open in NEEDS_YOU.md, no new one needed.
