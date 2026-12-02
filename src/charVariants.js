@@ -130,6 +130,13 @@ function measure(root, base) {
   const bp = new Float32Array(n * 3), P0 = mesh.geometry.attributes.position, M0 = new THREE.Matrix4().copy(inv).multiply(mesh.matrixWorld); let bmin = 1e9, bmax = -1e9;
   for (let i = 0; i < n; i++) { V.fromBufferAttribute(P0, i).applyMatrix4(M0); bp[i * 3] = V.x; bp[i * 3 + 1] = V.y; bp[i * 3 + 2] = V.z; if (V.y < bmin) bmin = V.y; if (V.y > bmax) bmax = V.y; }
   const BH = bmax - bmin;
+  if (base === 'seat') { // 2 Dec (h): the "crack" at the back of the waist is a real HOLE in seatrider.glb (Tripo mirror seam): a 0.8 x 4 cm (model units) open slit at
+    // x -0.008..0, y 0.453..0.494, z ~-0.22 (tmp/sr/waist.mjs, boundary-loop scan). Close it: the left column of the slit is moved onto the centre line (x 0).
+    const Mi = M0.clone().invert(); let moved = 0;
+    for (let i = 0; i < n; i++) { const x = bp[i * 3] / BH, y = (bp[i * 3 + 1] - bmin) / BH, z = bp[i * 3 + 2] / BH;
+      if (x < -0.0003 && x > -0.0105 && y > 0.449 && y < 0.498 && z < -0.20) { V.set(0, bp[i * 3 + 1], bp[i * 3 + 2]); bp[i * 3] = 0; V.applyMatrix4(Mi); P0.setXYZ(i, V.x, V.y, V.z); moved++; } }
+    if (moved) { P0.needsUpdate = true; mesh.userData.slitClosed = moved; }
+  }
   const tint = new Float32Array(n * 3), hz = BASES[base].head.cz;
   for (let i = 0; i < n; i++) { tint[i * 3] = (bp[i * 3 + 1] - bmin) / BH; tint[i * 3 + 1] = bp[i * 3 + 2] > hz ? 1 : 0; }
   { // 2 Dec: z = share of the vertex weight on the torso bones (Hips/Spine*): torso texels that Tripo painted skin-coloured (side/back blotch under the arm) are shirt, never skin

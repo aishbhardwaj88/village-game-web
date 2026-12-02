@@ -15,8 +15,8 @@ import { VEHICLE_FIT, frontFix, footOffsetY } from './vehicleFit.js';
 export const VEHICLES = [
   { id: 'auto', label: 'AUTO', file: 'auto_rickshaw', who: 'seat_auto', seated: true, H: 1.35, seat: { x: 0, y: 0.97, z: 0.12 }, grip: { x: 0.30, y: 1.02, z: 0.57 }, wrist: { y: 0.0, z: -0.06 }, elbow: [0.6, 0.3], pitch: 0.2 }, // 2 Dec (g): hips 3.4 cm into the cushion + pitch 0.1 -> 0.2 (feet ahead of the hips drop ~3 cm more): soles down onto the floor. // 2 Dec (f): SEATED Tripo rider (seatrider.glb, modelled sitting: legs + torso never bent). Scale 1.35 m (bbox) so the head clears the roof (head top ~1.75, roof underside 1.79); hips = cushion top 0.85 + 0.154 buttocks drop, no give; whole body pitched 0.1 rad forward (also lowers the head). Feet hang ~8 cm over the floor (his seat height 0.46 m vs the auto's 0.55 m): legs are not bent to reach
   { id: 'tractor', label: 'TRACTOR', file: 'old_tractor', who: 'drv_tractor', clip: 'drive', H: 1.7, seat: { x: 0, y: 1.53, z: -0.48 }, grip: { x: 0.20, y: 1.45, z: 0.12 }, palm: [0.75, -0.65], elbow: [0.3, 0.4], upright: 0.08, foot: { x: 0.25, y: 0.74, z: -0.15 }, lean: 0.15 }, // 2 Dec (d): kurta tear under the armpit: hands lower on the rim (~4 / 8 o'clock, was 3 / 9) and elbow pole tucked in (out 0.3, was 0.8) = less upper-arm lift // 2 Dec: new tractor (le0tard, roofless): cushion top 1.33 (+0.20 hips drop), wheel hub (0,1.52,0.105) r 0.215, footplate top 0.65 z -0.25..0.31, measured by tmp/tr/pts.mjs
-  { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'seat_bike', seated: true, H: 1.55, seat: { x: 0, y: 0.767, z: -0.33 }, grip: { x: 0.31, y: 0.95, z: 0.08 }, wrist: { y: 0.0, z: -0.07 }, elbow: [1.0, 0.3], pitch: 0.2 }, // 2 Dec (g): whole body pitched ~11 deg forward about the hips: feet swing back toward the pegs, torso leans to the bars. 2 Dec (f): SEATED rider, scale 1.55: hips = cushion 0.59 + 0.177 buttocks drop. His fists already sit ~at the grips; only the arms are fitted. Legs as modelled: feet sit forward of / below the pegs
-  { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'seat_cycle', seated: true, H: 1.55, seat: { x: 0, y: 0.877, z: -0.22 }, grip: { x: 0.22, y: 0.92, z: 0.24 }, wrist: { y: 0.0, z: -0.075 }, elbow: [1.0, 0.3], crank: { y: 0.31, z: -0.045, r: 0.15, x: 0.11 }, pitch: 0.2, pedals: true }, // 2 Dec (g): pitch ~11 deg forward: feet ~12 cm back onto the pedals // 2 Dec (f): SEATED rider, scale 1.55, hips = saddle top 0.70 + 0.177. Legs cannot move: the pedals stand still with the crank level (no fake spin)
+  { id: 'bike', label: 'MOTORBIKE', file: 'motorbike', who: 'seat_bike', seated: true, H: 1.55, seat: { x: 0, y: 0.767, z: -0.33 }, grip: { x: 0.31, y: 0.95, z: 0.08 }, wrist: { y: 0.0, z: -0.07 }, elbow: [1.0, 0.3], pitch: 0.05, foot: { x: 0.16, y: 0.26, z: -0.19 }, knee: [0.2, 0.3] }, // 2 Dec (h): owner: feet were on the road -> leg IK onto the foot-pegs (previous peg fit), 11-deg pitch hack dropped (0.05 = slight lean). Knee ~54 deg (bind 93): bike is small for him. 2 Dec (g): whole body pitched ~11 deg forward about the hips: feet swing back toward the pegs, torso leans to the bars. 2 Dec (f): SEATED rider, scale 1.55: hips = cushion 0.59 + 0.177 buttocks drop. His fists already sit ~at the grips; only the arms are fitted. Legs as modelled: feet sit forward of / below the pegs
+  { id: 'cycle', label: 'BICYCLE', file: 'bicycle', who: 'seat_cycle', seated: true, H: 1.55, seat: { x: 0, y: 0.877, z: -0.22 }, grip: { x: 0.22, y: 0.92, z: 0.24 }, wrist: { y: 0.0, z: -0.075 }, elbow: [1.0, 0.3], crank: { y: 0.31, z: -0.045, r: 0.15, x: 0.11 }, pitch: 0.05, knee: [0.2, 0.2], pedals: true }, // 2 Dec (h): owner: feet on the pedals and MOVING -> crank spins again, leg IK keeps the ball of each foot on its pedal (knee 41-92 deg over the turn, bind 93). // 2 Dec (g): pitch ~11 deg forward: feet ~12 cm back onto the pedals // 2 Dec (f): SEATED rider, scale 1.55, hips = saddle top 0.70 + 0.177. Legs cannot move: the pedals stand still with the crank level (no fake spin)
   { id: 'cart', label: 'BULLOCK CART', build: 'cart', who: 'drv_cart', clip: 'sit', H: 1.7, seat: { x: 0, y: 1.22, z: 0.66 }, grip: { x: 0.13, y: 1.4, z: 1.04 }, foot: { x: 0.16, y: 0.42, z: 1.08 }, lean: 0.04, shift: -1.0 }, // 2 Dec: on the bed's front edge (model bed top y 1.0, front z 0.72 at scale 0.875), legs over the front, hands on knees. Seat y live-measured 2 Dec: bed top 0.97 + buttocks 0.25 below Hips in the sit pose = 1.22 (was 1.01: sat inside the bed)
 ];
 // vertex-exact bottom of each model in the measured frame (tmp/vehpts.mjs); x/z are centred
@@ -116,7 +116,7 @@ export function seatActor(it, g, hips, actionTime, actionDur) {
   const off = hl.applyEuler(new THREE.Euler(d.pitch || 0, g.rotation.y, 0, 'YXZ')); // group scale is 1: rotate the local offset into world
   g.position.set(seatW.x - off.x, seatW.y - off.y, seatW.z - off.z);
   if (it.pedals) { // pedals on the bicycle's own bottom bracket (measured), turning FORWARD at 1 rev/s (front pedal moves down; owner 2 Dec: it pedalled backwards); the feet follow them by IK in fitRider()
-    it.crankA = d.seated ? 0 : ((performance.now() / 1000) % 1) * Math.PI * 2; // 2 Dec (f): seated rider's legs cannot move -> crank stands still, level
+    it.crankA = (d.seated && !d.foot && !d.knee) ? 0 : ((performance.now() / 1000) % 1) * Math.PI * 2; // 2 Dec (f): seated rider's legs cannot move -> crank stands still, level
     const c = d.crank, R = c.r;
     for (const p of it.pedals) {
       const a = it.crankA + (p.sx > 0 ? 0 : Math.PI), py = c.y - Math.sin(a) * R, pz = c.z + Math.cos(a) * R, px = p.sx * c.x;
@@ -152,6 +152,18 @@ function bonesOf(g) {
 }
 const FIT = ['Spine', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
 const FOOT_PITCH = 0.6; // rad: ankle -> ball-of-foot line points this far below horizontal, which leaves the sole about flat (slight toe-down) on the pedal / footrest
+function fitFoot(it, B, s, L, out, W, fwd, up, footDir) {
+  const d = it.def;
+    // the BALL of the foot (ToeBase bone, ~3 cm above the sole) goes on the pedal / footrest top; the ankle target is worked back from it along a near-flat foot
+    let ball;
+    if (it.pedals) { const p = it.pedals.find((q) => q.sx === s); ball = p && p.local ? W(p.local.x, p.local.y + 0.01, p.local.z) : null; } // p.local = pedal centre + 0.02 (its top face)
+    else ball = W(s * d.foot.x, d.foot.y + 0.03, d.foot.z);
+    if (!ball) return;
+    const toe = B[`${L}ToeBase`], fl = toe ? wp(toe).distanceTo(wp(B[`${L}Foot`])) : 0.14;
+    const ankle = ball.clone().addScaledVector(footDir, -fl);
+    ik2(B[`${L}UpLeg`], B[`${L}Leg`], B[`${L}Foot`], ankle, fwd.clone().addScaledVector(up, d.knee ? d.knee[0] : 0.4).addScaledVector(out, d.knee ? d.knee[1] : 0.15));
+    if (toe) aim(B[`${L}Foot`], toe, ball); // point the foot at the pedal so the sole sits on it, whatever the clip's ankle angle was
+}
 /** 2 Dec (owner review): idempotent. The clip pose is saved right after the mixer and restored before every fit, so this may run more than once a frame
  *  (post-mixer hook AND after seatActor moved the rider + pedals); the last call always uses this frame's pedal angle and seat position, so the feet stay on the turning pedals. */
 export function fitRider(it, g) {
@@ -164,11 +176,13 @@ export function fitRider(it, g) {
   const W = (x, y, z) => v.localToWorld(new THREE.Vector3(x, y, z)), dir = (x, y, z) => new THREE.Vector3(x, y, z).transformDirection(v.matrixWorld);
   const fwd = dir(0, 0, 1), up = new THREE.Vector3(0, 1, 0), left = dir(1, 0, 0);
   // lean the spine forward over the hips, then level the head again
+  const footDir = fwd.clone().multiplyScalar(Math.cos(FOOT_PITCH)).addScaledVector(up, -Math.sin(FOOT_PITCH));
   if (d.seated) { // 2 Dec (f): owner: legs and torso EXACTLY as modelled (leg IK / spine bending = rubber legs + cracked shirt). Only the arms are fitted to the grips.
     for (const s of [1, -1]) {
       const L = s > 0 ? 'Left' : 'Right', out = left.clone().multiplyScalar(s);
       const gr = W(s * d.grip.x, d.grip.y + d.wrist.y, d.grip.z + d.wrist.z);
       ik2(B[`${L}Arm`], B[`${L}ForeArm`], B[`${L}Hand`], gr, up.clone().multiplyScalar(-1).addScaledVector(out, d.elbow[0]).addScaledVector(fwd, -d.elbow[1]));
+      if (d.foot || it.pedals) fitFoot(it, B, s, L, out, W, fwd, up, footDir); // 2 Dec (h): seated-bind mesh: knee/hip moves near the 90 deg bind bend deform cleanly -> feet on pegs / turning pedals
     }
     g.userData.fitQ = B.Spine.quaternion.clone(); return;
   }
@@ -179,7 +193,6 @@ export function fitRider(it, g) {
     for (const [b, c] of [['Spine', 'Spine1'], ['Spine1', 'Spine2'], ['Spine2', 'Neck']]) aim(B[b], B[c], wp(B[b]).add(tdir));
   }
   const hq = B.Head.getWorldQuaternion(new THREE.Quaternion()); rotWorld(B.Head, headQ.multiply(hq.invert()));
-  const footDir = fwd.clone().multiplyScalar(Math.cos(FOOT_PITCH)).addScaledVector(up, -Math.sin(FOOT_PITCH));
   for (const s of [1, -1]) {
     const L = s > 0 ? 'Left' : 'Right', out = left.clone().multiplyScalar(s);
     const gr = W(s * d.grip.x, d.grip.y + (d.wrist ? d.wrist.y : -0.02), d.grip.z + (d.wrist ? d.wrist.z : -0.05)); // wrist sits just behind the grip, at its height (live check 2 Dec: +0.03 floated the hands over the bar)
@@ -188,15 +201,7 @@ export function fitRider(it, g) {
       const H = B[`${L}Hand`], cur = new THREE.Vector3(0, 1, 0).applyQuaternion(H.getWorldQuaternion(new THREE.Quaternion())).normalize();
       rotWorld(H, new THREE.Quaternion().setFromUnitVectors(cur, fwd.clone().multiplyScalar(d.palm[0]).addScaledVector(up, d.palm[1]).addScaledVector(out, d.palm[2] || 0).normalize()));
     }
-    // the BALL of the foot (ToeBase bone, ~3 cm above the sole) goes on the pedal / footrest top; the ankle target is worked back from it along a near-flat foot
-    let ball;
-    if (it.pedals) { const p = it.pedals.find((q) => q.sx === s); ball = p && p.local ? W(p.local.x, p.local.y + 0.01, p.local.z) : null; } // p.local = pedal centre + 0.02 (its top face)
-    else ball = W(s * d.foot.x, d.foot.y + 0.03, d.foot.z);
-    if (!ball) continue;
-    const toe = B[`${L}ToeBase`], fl = toe ? wp(toe).distanceTo(wp(B[`${L}Foot`])) : 0.14;
-    const ankle = ball.clone().addScaledVector(footDir, -fl);
-    ik2(B[`${L}UpLeg`], B[`${L}Leg`], B[`${L}Foot`], ankle, fwd.clone().addScaledVector(up, d.knee ? d.knee[0] : 0.4).addScaledVector(out, d.knee ? d.knee[1] : 0.15));
-    if (toe) aim(B[`${L}Foot`], toe, ball); // point the foot at the pedal so the sole sits on it, whatever the clip's ankle angle was
+    fitFoot(it, B, s, L, out, W, fwd, up, footDir);
   }
   g.userData.fitQ = B.Spine.quaternion.clone();
   if (it.ropes) updateRopes(it, B);
