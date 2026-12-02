@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec (scheduled run 164). No game change, Tier 0 (docs only).
+Last updated: 2 Dec (scheduled run 165). No game change, Tier 0 (docs only), checks green.
 Repo was already clean on origin/main (9622881), no detach this run. Did not
 re-test gh/CC0 (last retest run 162, same day, no new evidence per A6). Run
 163 decided temple/sabzi fronts per map-is-law, no code change needed,
