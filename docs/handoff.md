@@ -911,3 +911,4 @@ No code change, no agents used (nothing to delegate).
 **3 Dec (scheduled run 240, no code change):** temple/sabzi as drawn (decided 2 Dec), no hard-coded moved-place coords left; pre-Play 10.7 MB and land layers remain her call (NEEDS_YOU). missions-check 399/0/3, build:unchecked pass. gh denied, Actions not checkable.
 
 **3 Dec (scheduled run 241, no code change):** all BACKLOG [ACTIVE] items re-checked against today's state, same 3 blockers (gh denied, CC0 403, no real browser) plus her taste verdict and shops-worker cross-scope, all already escalated - not re-tested per STATE.md (same day as run 239's check). No retest, no re-audit, per the attached Project instruction not to repeat audits: wrote this line only, ended inside 2 min.
+- Run 242 (3 Dec): no-op. missions 399/0/3, build:unchecked pass. Temple/sabzi decided 2 Dec (NEEDS_YOU), no unblocked list item; gh denied, Actions unconfirmed.
