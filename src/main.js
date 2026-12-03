@@ -2071,7 +2071,8 @@ async function main() {
       });
     }
     // Street life on the east road: villagers (capsule placeholders until the 29 Oct models) walking its south edge, each pacing one stretch.
-    for (const [id, s0, s1, tint, speed] of [['east_road_walkers_a', 18, 95, 0x8a5a44, 1.1], ['east_road_walkers_b', 105, 175, 0x5f7f6a, 1.3]]) {
+    // 4 Dec: retired. Real bystanders (women/men/kids) and lane traffic with seated riders replace these capsules; owner asked who the blue capsule riding beside the bicycle was.
+    if (false) for (const [id, s0, s1, tint, speed] of [['east_road_walkers_a', 18, 95, 0x8a5a44, 1.1], ['east_road_walkers_b', 105, 175, 0x5f7f6a, 1.3]]) {
       const p0 = roadAt((s0 + s1) / 2);
       zoneManager.register(id, {
         detail: true, x: p0.x, z: p0.z, buildRadius: 55, teardownRadius: 70,
@@ -2088,7 +2089,7 @@ async function main() {
       });
     }
     // A cyclist (placeholder rider on a real bicycle model) rides the north edge of the east road, end to end and back.
-    {
+    if (false) { // 4 Dec: retired, see above (this was the blue capsule on a bicycle)
       const s0 = 30, s1 = 170, p0 = roadAt((s0 + s1) / 2);
       zoneManager.register('east_road_cyclist', {
         detail: true, x: p0.x, z: p0.z, buildRadius: 75, teardownRadius: 90,
