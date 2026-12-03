@@ -1,4 +1,13 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 221 (3 Dec): no-op, 31st straight. Fresh container, HEAD detached,
+  reset clean to origin/main, npm ci rerun. missions-check re-run: 399/0/3,
+  same as run 220, no regression. NEEDS_YOU.md/BACKLOG.md [ACTIVE] re-scanned:
+  no new her-replies, nothing newly unblocked (landLayout.js reconciliation
+  is Tier-2/loader-category and this container's browser-based checks are
+  known unreliable for exactly that kind of diff, so it can't be verified
+  blind here either - same root cause as the other 3 blockers). Same-day
+  rule: did not re-test gh/CC0/browser (confirmed blocked run 203+, no
+  notification this run, one already sent run 220). No code change.
 - Run 220 (3 Dec): no-op, 30th straight. missions-check 399/0/3. gh still denied
   by permission layer (CI unconfirmable). Temple/sabzi/moved coords already done;
   load-size and land-layer slicing need browser/CC0 network. No code change.
