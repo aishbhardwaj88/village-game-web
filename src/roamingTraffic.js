@@ -74,7 +74,7 @@ export function laneAt(path, s, dir, offset = LANE_OFFSET) {
 // Vehicles drive the lane graph (src/laneGraph.js): lane + s, a short route plan (lane chain with random connectors), car-following on the
 // plan, one claim token per junction node (first come first served, small priority to the wider road, exit lane must have room for the
 // whole vehicle), overtaking of a long-stopped vehicle only when the opposite lane is clear, and a watchdog against deadlock.
-const TC = { GAP: 2, HEAD: 1, DECEL: 3.5, MAXDEC: 7, ACC: 2, LOOK: 50, REQ: 14, GRANT: 10, WD: 10, EDGE: 0.4, LAT_SPEED: 1.6, OT_CLEAR: 20, MAIN_BONUS: 2 };
+const TC = { GAP: 2, HEAD: 1, DECEL: 3.5, MAXDEC: 7, ACC: 2, LOOK: 50, REQ: 14, GRANT: 10, WD: 10, EDGE: 0.4, LAT_SPEED: 1.6, OT_CLEAR: 20, MAIN_BONUS: 2, OBS_SIDE: 0.35, OBS_LOOK: 8, OBS_GAP: 0.6, OBS_WAIT: 3 };
 export function createTrafficCore(graph, rnd) {
   const vehicles = [], ns = new Map(); let clock = 0, uid = 0;
   const stats = { watchdog: 0, grants: 0, overtakes: 0 };
@@ -101,8 +101,9 @@ export function createTrafficCore(graph, rnd) {
     if (lane.kind !== 'road' || lane.len < spec.len + 3 || s < spec.len / 2 + 0.5 || s > lane.len - spec.len / 2 - 0.5) return null;
     const q = sampleLane(lane, s);
     for (const o of vehicles) { if (Math.hypot(o.x - q.x, o.z - q.z) < 9) return null; }
+    for (const o of obs) { if (Math.hypot(o.x - q.x, o.z - q.z) < spec.len + 2) return null; }
     const v = { id: uid++, spec, lane, s, plan: [lane], speed: Math.min(2, spec.cruise), cruise: spec.cruise, hl: spec.len / 2, hw: spec.wid / 2, lat: 0, latTarget: 0, overtake: null,
-      holds: null, qnode: null, stopT: 0, x: 0, z: 0, yaw: 0, tyaw: 0, dyaw: 0 };
+      holds: null, qnode: null, stopT: 0, obsT: 0, pass: null, x: 0, z: 0, yaw: 0, tyaw: 0, dyaw: 0 };
     extend(v); place(v, true); vehicles.push(v); return v;
   }
   function release(v) { if (v.holds) { const s = st(v.holds); if (s.holder === v) s.holder = null; v.holds = null; } }
@@ -151,8 +152,30 @@ export function createTrafficCore(graph, rnd) {
     }
     v.overtake = o; v.latTarget = L.width / 2; stats.overtakes++;
   }
-  function step(dt, playerPos) {
+  let obs = [];
+  /** Pass round a stopped obstacle o: shift sideways (lat > 0 = right, towards the road centre / oncoming half) to the nearest lateral position that clears
+   * o by hw + r + OBS_SIDE, keeping the vehicle centre on the road. Into the oncoming half only when it is clear for OT_CLEAR m. Never passes if neither fits. */
+  function planPass(v, o) {
+    const L = v.lane, fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), dx = o.x - v.x, dz = o.z - v.z, oR = v.lat + (dx * -fz + dz * fx); // obstacle's lateral in the lane frame
+    const need = v.hw + o.r + TC.OBS_SIDE + 0.1, w = L.width, lo = -(w / 4) + 0.15, own = w / 4 - v.hw - 0.05, hiOpp = (3 * w) / 4 - 0.15;
+    const cands = [oR - need, oR + need].filter((l) => l >= lo && l <= hiOpp).sort((p, q) => Math.abs(p - v.lat) - Math.abs(q - v.lat));
+    for (const l of cands) {
+      if (l > own && !oppClear(v, o)) continue;
+      v.pass = { id: o.id, x: o.x, z: o.z }; v.latTarget = l; stats.passes = (stats.passes || 0) + 1; return;
+    }
+  }
+  function oppClear(v, o) { // nothing oncoming (or in our way) within OT_CLEAR m past the obstacle
+    const ax = Math.sin(v.yaw), az = Math.cos(v.yaw);
+    for (const w of vehicles) {
+      if (w === v) continue; const dx = w.x - v.x, dz = w.z - v.z, a = dx * ax + dz * az;
+      if (a > -8 && a < Math.hypot(o.x - v.x, o.z - v.z) + TC.OT_CLEAR && Math.abs(dx * az - dz * ax) < 4) return false;
+    }
+    return true;
+  }
+  /** obstacles: [{ id, x, z, r }] (player + people). Vehicles brake for them and pass round a stopped one. */
+  function step(dt, playerPos, obstacles) {
     clock += dt;
+    obs = obstacles ? obstacles.slice() : []; if (playerPos) obs.push({ id: 'player', x: playerPos.x, z: playerPos.z, r: 0.45 });
     // 1. queue up at the junction ahead
     for (const v of vehicles) {
       const L = v.lane;
@@ -187,9 +210,20 @@ export function createTrafficCore(graph, rnd) {
         if (v.holds !== L.to) target = Math.min(target, dEdge - TC.EDGE < 0.15 ? 0 : cap(dEdge, 0, TC.EDGE));
         else if (vt < 99) target = Math.min(target, Math.sqrt(vt * vt + 2 * TC.DECEL * Math.max(0, dEdge)));
       } else if (L.kind === 'connector') target = Math.min(target, L.turn === 'straight' ? target : L.turn === 'uturn' ? 1.8 : 2.6);
-      if (playerPos) { // never ram the player
-        const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), dx = playerPos.x - v.x, dz = playerPos.z - v.z, a = dx * fx + dz * fz;
-        if (a > 0 && a < 7 + v.hl && Math.abs(dx * fz - dz * fx) < 1.5) target = Math.min(target, a < 3 + v.hl ? 0 : cap(a - v.hl, 0, 2));
+      { // never touch the player or a person: brake for anything in the swept corridor ahead; stopped behind it for OBS_WAIT s -> pass round it
+        const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw); let blocked = null;
+        for (const o of obs) {
+          const dx = o.x - v.x, dz = o.z - v.z; if (dx * dx + dz * dz > 400) continue;
+          const a = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx), clr = v.hw + o.r + TC.OBS_SIDE;
+          if (a < -v.hl - o.r || a > TC.OBS_LOOK + v.hl || side >= clr) continue;
+          const free = a - v.hl - o.r; target = Math.min(target, free < TC.OBS_GAP ? 0 : cap(free, 0, TC.OBS_GAP));
+          if (!blocked || a < blocked.a) blocked = { o, a };
+        }
+        if (blocked && v.speed < 0.1) { v.obsT += dt; if (v.obsT > TC.OBS_WAIT) { planPass(v, blocked.o); v.obsT = TC.OBS_WAIT - 0.7; } } // re-plans while still blocked (a turn swings the nose back towards it) else if (!blocked) v.obsT = 0;
+        if (v.pass) { // done once the obstacle is behind the tail (or gone), then pull back into the lane
+          const o = obs.find((q) => q.id === v.pass.id), a = o ? (o.x - v.x) * fx + (o.z - v.z) * fz : -99;
+          if (!o || a < -v.hl - o.r - 1 || Math.hypot(o.x - v.pass.x, o.z - v.pass.z) > 0.8) { v.pass = null; if (!v.overtake) v.latTarget = 0; v.obsT = 0; }
+        }
       }
       if (v.overtake) { // keep going past the stopped one, then pull back in
         const o = v.overtake;
@@ -203,7 +237,7 @@ export function createTrafficCore(graph, rnd) {
       if (L.kind === 'road' && v.plan[1] && v.holds !== L.to) { const lim = Math.max(s0, L.len - v.hl - 0.05); if (v.s > lim) { v.s = lim; v.speed = 0; } } // hard gate: never into a junction without its token
       while (v.s >= v.lane.len && v.plan.length > 1) {
         v.s -= v.lane.len; v.plan.shift(); v.lane = v.plan[0];
-        if (v.lane.kind === 'connector') { v.lat = 0; v.latTarget = 0; v.overtake = null; }
+        if (v.lane.kind === 'connector' && !v.pass) { v.lat = 0; v.latTarget = 0; v.overtake = null; }
       }
       if (v.s > v.lane.len) v.s = v.lane.len;
       place(v, false);
@@ -235,7 +269,7 @@ const RIDERS = [ // buildVillager options (existing figure builder), cycled
   { skin: 0xb98a62, shirt: 0x5a7a4a, lower: 'trousers', lowerColor: 0x3a3a4a, hair: 0x1c1712 },
 ];
 
-export function createRoamingTraffic(scene, { getPlayer, groundAt }) {
+export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople }) {
   const graph = buildLaneGraph(), core = createTrafficCore(graph, (() => { let sd = 90210; return () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }; })());
   const tr = { vehicles: [], core }; if (typeof window !== 'undefined') window.__traffic = tr;
   const root = new THREE.Group(); root.name = 'roaming_traffic'; scene.add(root);
@@ -339,7 +373,8 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt }) {
     if (!pp) return;
     spawnT -= dt;
     if (spawnT <= 0) { spawnT = active.length < MAX_ACTIVE ? 0.35 : 0.7; if (active.length < MAX_ACTIVE) spawn(pp); }
-    core.step(dt, pp);
+    let people = null; try { people = getPeople ? getPeople() : null; } catch (e) { people = null; }
+    core.step(dt, pp, people);
     for (let i = active.length - 1; i >= 0; i--) {
       const v = active[i], c = v.cv, dp = Math.hypot(c.x - pp.x, c.z - pp.z);
       if (dp > DESPAWN && canSwap({ x: c.x, y: v.holder.position.y, z: c.z }, 5)) { notePop('vehicle', { x: c.x, y: v.holder.position.y, z: c.z }, 5); remove(i); continue; } // never deleted for being stuck or while anyone can see it

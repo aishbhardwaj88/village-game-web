@@ -10,7 +10,7 @@
  * - Vehicles within VEH_NEAR m: people stay off the carriageway (|offset| >= half road width + 0.2) and never overlap a vehicle box.
  * - window.__crowdCheck = { insideCollider, pairsUnder05, vehicleOverlaps, frames, avgMs, maxMs, people }, accumulated per frame over all people.
  */
-import { STATIC_COLLIDERS, staticBoxesNear, circleHitsAnyBox, colliderStats } from './collision.js';
+import { staticBoxesNear, circleHitsAnyBox, resolveCollisions, colliderStats } from './collision.js';
 
 const CELL = 4, R = 0.35, MIN_GAP = 0.6, VEH_NEAR = 15, STATIC_R = 0.4;
 const LAT = [0, 0.3, 0.6, 0.9, 1.3, 1.8, 2.5, 3.5];
@@ -43,13 +43,16 @@ export function query(x, z, r) {
 const plH = { id: 0, group: -1, x: 0, z: 0, hx: 0, hz: 0, on: true };
 export function setPlayer(x, z) { if (x === undefined) { pl = null; return; } plH.x = x; plH.z = z; pl = plH; }
 
-// ---- static clearness, cached per 0.25 m cell until the collider list is rebuilt -------------------------------------------------------------
-let cacheVer = -1; const cache = new Map();
-function staticClear(x, z) {
-  const tn = performance.now(); if (colliderStats.builds !== cacheVer || STATIC_COLLIDERS.length !== cache._n || tn - (cache._t || 0) > 500) { cache.clear(); cacheVer = colliderStats.builds; cache._n = STATIC_COLLIDERS.length; cache._t = tn; } // 500 ms TTL: zone streaming adds colliders without bumping the build counter
-  const k = Math.round(x * 4) * 100003 + Math.round(z * 4); let v = cache.get(k);
-  if (v === undefined) { v = !circleHitsAnyBox({ x, z }, STATIC_R, staticBoxesNear(x, z, STATIC_R + 1)); if (cache.size > 40000) cache.clear(); cache.set(k, v); }
-  return v;
+// ---- static clearness: EXACT, at the exact spot, against the live collider grid (3 Dec fix). The old 0.25 m-cell cache answered for a whole cell from
+// whichever point asked first, so a spot up to 0.25 m (0.35 m diagonal) closer to a wall inherited a 'clear': people stood 0.19 m from a box (insideCollider).
+// A few hundred exact tests per frame cost well under 0.1 ms, and there is no cache to go stale when zone streaming swaps colliders in.
+function staticClear(x, z) { _pt.x = x; _pt.z = z; return !circleHitsAnyBox(_pt, STATIC_R, staticBoxesNear(x, z, STATIC_R + 0.5)); }
+const _pt = { x: 0, z: 0 };
+/** last line of defence on the FINAL drawn spot: still inside a box (a collider streamed in under a standing person) -> push out along the box normal */
+const _res = { x: 0, y: 0, z: 0 };
+function pushOut(o) {
+  _pt.x = o.x; _pt.z = o.z; if (!circleHitsAnyBox(_pt, 0.3, staticBoxesNear(o.x, o.z, 0.8))) return;
+  _res.x = o.x; _res.z = o.z; resolveCollisions(_res, 0.32); o.x = _res.x; o.z = _res.z; chk.pushOuts = (chk.pushOuts || 0) + 1;
 }
 
 // ---- vehicles ---------------------------------------------------------------------------------------------------------------------------------
@@ -117,7 +120,8 @@ function step0(p, tx, tz, nx, nz, pathOff, roadHalf, hx, hz, dt, snap) {
   // yaw: path direction blended with the sideways movement
   const lv = dt > 0 ? Math.max(-1.2, Math.min(1.2, (ox - p.x) * nx + (oz - p.z) * nz) / dt) : 0;
   out.yaw = Math.atan2(hx + nx * lv * 0.6, hz + nz * lv * 0.6);
-  p.hx = hx; p.hz = hz; out.x = ox; out.z = oz;
+  out.x = ox; out.z = oz; pushOut(out); if (out.x !== ox || out.z !== oz) { p.dl = (out.x - tx) * nx + (out.z - tz) * nz; }
+  p.hx = hx; p.hz = hz;
   return out;
 }
 
@@ -131,4 +135,14 @@ export function endFrame() {
     for (const q of query(p.x, p.z, 0.5)) if (q !== p && q !== pl && q.id > p.id && Math.hypot(q.x - p.x, q.z - p.z) < 0.5) chk.pairsUnder05++;
   }
   const ms = stepMs + performance.now() - t0; stepMs = 0; msSum += ms; chk.avgMs = +(msSum / frame).toFixed(3); if (ms > chk.maxMs) chk.maxMs = +ms.toFixed(3);
+}
+
+// ---- for other systems ------------------------------------------------------------------------------------------------------------------------------
+const _obs = [];
+/** every registered person as a traffic obstacle { id, x, z, r } (reused array): roaming vehicles brake for and pass round them */
+export function obstacles() { _obs.length = 0; for (const p of people) _obs.push({ id: p.id, x: p.x, z: p.z, r: 0.3 }); return _obs; }
+/** small solid boxes round every OTHER person near (x, z) (and the player), for the scripted NPC walkers' collision resolver (src/npcRoutines.js) */
+export function personBoxes(self, x, z, r = 3) {
+  const res = []; for (const q of query(x, z, r)) if (q !== self) res.push({ minX: q.x - 0.22, maxX: q.x + 0.22, minZ: q.z - 0.22, maxZ: q.z + 0.22, crowd: true });
+  return res;
 }

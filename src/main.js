@@ -945,10 +945,13 @@ async function main() {
   // child's middle waypoint is offset west of the halwai's own footprint on purpose —
   // a straight house-to-school line would clip straight through that building (see
   // docs/parked.md).
+  // 3 Dec: the scripted walkers join the crowd registry (src/crowd.js): bystanders avoid them, and they avoid bystanders (small boxes in their resolver)
+  const cwMaa = crowdMod.person(3), cwChild = crowdMod.person(3), cwPostman = crowdMod.person(3), cwSister = crowdMod.person(3);
+  const npcBoxes = (cw, g) => { const b = otherVehicleBoxes(null); try { return b.concat(crowdMod.personBoxes(cw, g.position.x, g.position.z)); } catch (e) { return b; } };
   const maaWalk = createWaypointLoop(maaNpc, [
     { x: MAA_POSITION.x, z: MAA_POSITION.z },
     { ...houseAt(-3, 5) }, // square-frame offset from her spot, turned with the house
-  ], { speed: 0.63, getExtraBoxes: () => otherVehicleBoxes(null) }); // 21 Nov: her graceful walk's natural pace (straightened walk, shorter steps)
+  ], { speed: 0.63, getExtraBoxes: () => npcBoxes(cwMaa, maaNpc) }); // 21 Nov: her graceful walk's natural pace (straightened walk, shorter steps)
   const halwaiStir = createStirLoop(halwaiNpc.userData.mesh);
 
   const childNpc = createNPC(0x6d8a9c, { ...houseAt(0, 9) }, 0, 'npc_child');
@@ -980,7 +983,7 @@ async function main() {
       { x: HOUSE_CENTER.x - 40, z: 55.3 },
       { x: HOUSE_CENTER.x - 20, z: 55.3 },
     ]),
-    { speed: 1.6, pauseSeconds: 3, getExtraBoxes: () => otherVehicleBoxes(null) }
+    { speed: 1.6, pauseSeconds: 3, getExtraBoxes: () => npcBoxes(cwChild, childNpc) }
   );
 
   // Optional interaction props (item 5) — not part of the errand.
@@ -1008,8 +1011,8 @@ async function main() {
   let sisterFollowing = false;
   // Side job 9 (ration run): Maa walks with the player instead of her usual loop while this flag is set (src/jobs/ration.js).
   let maaFollowing = false;
-  const maaFollow = createFollowRoutine(maaNpc, () => (mountedVehicle ? mountedVehicle.group.position : player.position), { stopDistance: 2.4, speed: 0.85, getExtraBoxes: () => otherVehicleBoxes(null), buildings: BUILDING_ROUTES }); // 21 Nov: her graceful walk (natural 0.63 m/s) stays within 1.35x
-  const sisterFollow = createFollowRoutine(sisterNpc, () => (mountedVehicle ? mountedVehicle.group.position : player.position), { stopDistance: 2, getExtraBoxes: () => otherVehicleBoxes(null), buildings: BUILDING_ROUTES });
+  const maaFollow = createFollowRoutine(maaNpc, () => (mountedVehicle ? mountedVehicle.group.position : player.position), { stopDistance: 2.4, speed: 0.85, getExtraBoxes: () => npcBoxes(cwMaa, maaNpc), buildings: BUILDING_ROUTES }); // 21 Nov: her graceful walk (natural 0.63 m/s) stays within 1.35x
+  const sisterFollow = createFollowRoutine(sisterNpc, () => (mountedVehicle ? mountedVehicle.group.position : player.position), { stopDistance: 2, getExtraBoxes: () => npcBoxes(cwSister, sisterNpc), buildings: BUILDING_ROUTES });
 
   // M4 (docs/STORY.md) — the postman, cycling the same proven-clear hero-zone lane
   // corridor the child already walks (HOUSE_CENTER's courtyard out to the point just
@@ -1027,7 +1030,7 @@ async function main() {
       { ...houseAt(0, 9) },
       { ...houseAt(-6, 13) },
     ]),
-    { speed: 1.8, pauseSeconds: 2, getExtraBoxes: () => otherVehicleBoxes(null) } // 21 Nov: always in a hurry
+    { speed: 1.8, pauseSeconds: 2, getExtraBoxes: () => npcBoxes(cwPostman, postmanNpc) } // 21 Nov: always in a hurry
   );
   linkPostmanPosition(postmanNpc.position);
 
@@ -2293,7 +2296,7 @@ if (!DBG_OFF.has('props3d')) {
     onStart: (isContinue) => {
       started = true;
       try { startWallPosters(scene).catch((e) => console.warn('[wall_posters]', e)); } catch (e) { console.warn('[wall_posters]', e); }
-      try { roaming = createRoamingTraffic(scene, { getPlayer: () => player.position, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[roaming_traffic]', e); }
+      try { roaming = createRoamingTraffic(scene, { getPlayer: () => player.position, groundAt: (x, z) => groundHeightAt(x, z, 0), getPeople: () => crowdMod.obstacles() }); } catch (e) { console.warn('[roaming_traffic]', e); }
       try { women = createWomenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[women]', e); }
       try { men = createMenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[men]', e); }
       try { kids = createKidsBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[kids]', e); }
@@ -3289,6 +3292,7 @@ if (!DBG_OFF.has('props3d')) {
       { const _q = performance.now(); bazaarLife.update(dt); pAdd('bazaarLife', performance.now() - _q); }
       if (roaming) { try { roaming.update(dt); } catch (e) { roaming = null; console.warn('[roaming_traffic]', e); } }
       try { crowdMod.setPlayer(player.position.x, player.position.z); } catch (e) { /* crowd is optional */ }
+      try { for (const [cw, g] of [[cwMaa, maaNpc], [cwChild, childNpc], [cwPostman, postmanNpc], [cwSister, sisterNpc]]) { const on = g.visible !== false && g.position.y < 1.5; if (on && !cw.on) crowdMod.register(cw, g.position.x, g.position.z); else if (on) crowdMod.update(cw, g.position.x, g.position.z); else crowdMod.remove(cw); } } catch (e) { /* crowd is optional */ }
       if (women) { try { women.update(dt); } catch (e) { women = null; console.warn('[women]', e); } }
       if (men) { try { men.update(dt); } catch (e) { men = null; console.warn('[men]', e); } }
       if (kids) { try { kids.update(dt); } catch (e) { kids = null; console.warn('[kids]', e); } }
