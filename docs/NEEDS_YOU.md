@@ -124,3 +124,4 @@ item as a single line (do not wrap it across lines), ending in `- status: open` 
 - Posters and wall paintings are now about 3.6 times more (4,799 vs 1,340), 4 to 8 per wall run. Tell me if that is too busy, and whether you want new poster designs (polio, crop adverts, wedding, mehndi, cloth shop). - status: open
 - Decide: use the generic Indian bus, a static train at the station, and real mango/neem/peepal trees (adds download weight). Also keep or repaint the brand-risk vehicles. - status: open
 - Where to use your 2D character sheets (people, shops, both) and whether to spend Tripo credits on new 3D models per character. - status: open
+- Animals: look verdict needed on the MAYBE models in docs/ANIMAL_MODELS_SHORTLIST.md (cow, dog, cat, duck, camel, peacock) before anything is downloaded. - status: open
