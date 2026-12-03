@@ -32,6 +32,8 @@ export function housePotLocal(h, i) {
 }
 /** Height of the otla platform the pots stand on (housesKit PL 0.45, earthen otla 0.32: a middle value, pots are 0.55-0.9 m tall). */
 export const OTLA_Y = 0.4;
+/** Height (m) of the small brick tulsi chabutra base the tulsi pot stands on. */
+export const TULSI_BASE_H = 0.34;
 export const POT_KEYS = ['pot_urn', 'pot_pothos', 'pot_one', 'pot_plain', 'pot_med', 'snail_vine'];
 
 /** Species mixes: key, weight, scale range [lo, hi]. Models reused: wheat = grass tuft, jalapeno/cabbage/radish = low weed, zinnias = flowers. */
@@ -195,6 +197,33 @@ export function planScatter(env) {
         const side = r() < 0.5 ? -1 : 1, off = rd.width / 2 + 1.3 + r() * 1.2;
         add('verge', 'verge', ax + ux * t - uz * off * side, az + uz * t + ux * off * side, r, 1 + Math.floor(r() * 2), 0.5);
       }
+    }
+  });
+
+  // ---- her 4 Dec additions: marigold (genda), rose, tulsi. No marigold/rose/tulsi model exists in her downloads, so they reuse existing models
+  // (zinnia_a = marigold, zinnia_b dark ruby = rose, pot_pothos on a brick base = tulsi); same keys, so ZERO extra draw calls from these species.
+  const sp2 = { marigold: 0, rose: 0, tulsi: 0 }; stats.species = sp2; const tulsi = []; stats.tulsiSites = tulsi;
+  const seen = []; const put = (name, key, x, z, r, sc) => { if (!ok(x, z) || seen.some((q) => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 0.09)) return false; seen.push([x, z]); (byKey[key] || (byKey[key] = [])).push({ x, z, yaw: r() * 6.2832, scale: sc, sp: name }); sp2[name]++; return true; };
+  const clump = (name, key, x, z, r, n, spread, lo, hi) => { for (let k = 0; k < n; k++) { const a = r() * 6.2832, d = Math.sqrt(r()) * spread; put(name, key, x + Math.cos(a) * d, z + Math.sin(a) * d, r, lo + r() * (hi - lo)); } };
+  env.houses.forEach((h, i) => {
+    const r = rngFor(9, i), c = Math.cos(h.ry), s = Math.sin(h.ry), at = (lx, lz) => [h.x + lx * c + lz * s, h.z - lx * s + lz * c];
+    const fz = h.fz ?? h.d / 2, dx1 = h.dx1 ?? 0.5;
+    const pots = housePotLocal(h, i);
+    if (pots.length && hash01(i, 91) < 0.6) { const side = pots[0].lx > 0 ? 1 : -1, [x, z] = at(pots[0].lx + side * (pots.length > 1 ? 1.3 : 0.8), fz + 0.45); clump('marigold', 'zinnia_a', x, z, r, 2 + Math.floor(r() * 2), 0.35, 0.5, 0.85); }
+    else if (!pots.length && hash01(i, 92) < 0.07) { const [x, z] = at((r() < 0.5 ? -1 : 1) * (h.w / 2 + 0.5), h.d / 2 + 0.35); clump('marigold', 'zinnia_a', x, z, r, 3, 0.4, 0.5, 0.85); }
+    if (hash01(i, 93) < 0.07) { const sx = r() < 0.5 ? -1 : 1, [x, z] = at(sx * (h.w / 2 + 0.55), -h.d / 2 - 0.5 + r() * (h.d + 1)); clump('rose', 'zinnia_b', x, z, r, 1 + Math.floor(r() * 2), 0.3, 0.55, 0.85); }
+    if (hash01(i, 97) < 0.06) { // tulsi chabutra in the front courtyard, on the side away from the door
+      const sx = -Math.sign(dx1 || 1) * Math.min(h.w / 2 - 0.5, 1.2);
+      for (const [lx, lz] of [[sx, fz + 0.9], [sx, fz + 1.6], [-sx, fz + 0.9], [Math.sign(sx || 1) * (h.w / 2 + 1.1), fz - 1.2], [-Math.sign(sx || 1) * (h.w / 2 + 1.1), fz - 1.2]]) { const [x, z] = at(lx, lz); if (ok(x, z, 1.1) && tulsi.every((t) => Math.hypot(t.x - x, t.z - z) > 4)) { const yaw = r() * 6.2832, sc = 0.48 + r() * 0.14; tulsi.push({ x, z, yaw, scale: sc }); (byKey.pot_pothos || (byKey.pot_pothos = [])).push({ x, z, yaw, scale: sc, dy: TULSI_BASE_H, sp: 'tulsi' }); sp2.tulsi++; break; } }
+    }
+  });
+  env.wells.forEach((w, i) => { const r = rngFor(10, w.x, w.z); if (r() < 0.6) { const a = r() * 6.2832; clump('marigold', 'zinnia_a', w.x + Math.cos(a) * 1.6, w.z + Math.sin(a) * 1.6, r, 3, 0.5, 0.5, 0.85); } if (r() < 0.12) { const a = r() * 6.2832; clump('rose', 'zinnia_b', w.x + Math.cos(a) * 2.2, w.z + Math.sin(a) * 2.2, r, 2, 0.4, 0.55, 0.85); } });
+  env.walls.forEach((wl, wi) => {
+    const r = rngFor(11, wi);
+    for (const line of wl.lines) for (let i = 0; i + 1 < line.length; i++) {
+      const [ax, az] = line[i], [bx, bz] = line[i + 1], len = Math.hypot(bx - ax, bz - az); if (len < 1) continue;
+      const ux = (bx - ax) / len, uz = (bz - az) / len;
+      for (let t = r() * 3; t < len; t += 3) { if (r() > 0.1) continue; const side = r() < 0.5 ? -1 : 1, off = 0.55 + r() * 0.4, rose = r() < 0.4; clump(rose ? 'rose' : 'marigold', rose ? 'zinnia_b' : 'zinnia_a', ax + 600 + ux * t - uz * off * side, az + uz * t + ux * off * side, r, 2, 0.4, 0.5, 0.85); }
     }
   });
   stats.counts = Object.fromEntries(Object.entries(byKey).map(([k, v]) => [k, v.length]));

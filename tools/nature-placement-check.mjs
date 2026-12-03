@@ -44,6 +44,18 @@ for (const { h, i, sites } of potHouses) for (const s of sites) {
 if (potFar) fails.push(`${potFar} pot sites not at a threshold`);
 // 4. counts
 for (const k of ['wheat', 'jalapeno', 'cabbage', 'radish', 'zinnia_a', 'zinnia_b', 'zinnia_d', 'cattail', 'snail_vine']) if (!(byKey[k] || []).length) fails.push(`species ${k} has zero placements`);
+// 5. new species (marigold, rose, tulsi): present, small counts, never on a road, spaced, tulsi few and at house fronts only
+const sp = stats.species || {};
+for (const [k, lo, hi] of [['marigold', 20, 400], ['rose', 5, 200], ['tulsi', 3, 40]]) if (!(sp[k] >= lo && sp[k] <= hi)) fails.push(`species ${k} count ${sp[k]} outside ${lo}..${hi}`);
+const newPts = all.filter((p) => p.sp);
+const newRoad = newPts.filter((p) => M.drawnRoadClearance(p.x, p.z) < 0.9);
+if (newRoad.length) fails.push(`${newRoad.length} marigold/rose/tulsi within 0.9 m of a road edge`);
+const tul = stats.tulsiSites || [];
+for (let a = 0; a < tul.length; a++) for (let b = a + 1; b < tul.length; b++) if (Math.hypot(tul[a].x - tul[b].x, tul[a].z - tul[b].z) < 4) fails.push('two tulsi chabutras closer than 4 m');
+if (tul.length / houses.length > 0.08) fails.push(`tulsi on ${(tul.length / houses.length * 100).toFixed(1)}% of houses > 8%`);
+let tooClose = 0; const rs = newPts.filter((p) => p.sp !== 'tulsi'); for (let a = 0; a < rs.length; a++) for (let b = a + 1; b < rs.length; b++) if ((rs[a].x - rs[b].x) ** 2 + (rs[a].z - rs[b].z) ** 2 < 0.0225) tooClose++;
+if (tooClose > rs.length * 0.05) fails.push(`${tooClose} marigold/rose pairs closer than 0.15 m (overlap)`);
+console.log('new species', sp, 'tulsi houses', tul.length, 'overlap pairs', tooClose);
 if (stats.total < 800 || stats.total > 9000) fails.push(`total ${stats.total} outside 800..9000`);
 console.log('houses', houses.length, 'pot houses', potHouses.length, `(${(share * 100).toFixed(1)}%)`, 'pot sites', potSites, '(of which on a road edge, skipped in game:', potOnRoad + ')', 'corner-weed houses', stats.houseCornerHouses);
 console.log('counts', stats.counts, 'total', stats.total);

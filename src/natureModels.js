@@ -12,7 +12,8 @@
  */
 import * as THREE from 'three';
 import { addPlantInstances } from './realPlants.js';
-import { planScatter, envFromWorld, housePotLocal, POT_KEYS, OTLA_Y } from './natureScatter.js';
+import { texturedBox } from './materials.js';
+import { planScatter, envFromWorld, housePotLocal, POT_KEYS, OTLA_Y, TULSI_BASE_H } from './natureScatter.js';
 
 /** key -> { f: file in models_nature, h: real height in metres of an unscaled copy, r: draw radius in metres }. */
 export const NATURE = {
@@ -226,8 +227,15 @@ export async function initNature(scene) {
     const houses = plan0.rows.map((r) => ({ x: r[1], z: r[2], ry: r[3], w: r[4], d: r[5] }));
     const { byKey, stats } = planScatter(mkEnv(houses));
     const g = new THREE.Group(); g.name = 'nature_scatter'; root.add(g);
-    for (const k of Object.keys(byKey)) { for (const it of byKey[k]) it.y = D.dipHeightRaw(it.x, it.z); addNature(g, k, byKey[k], { tint: 0.25 }); }
-    report.scatter = stats.counts; report.scatterTotal = stats.total;
+    for (const k of Object.keys(byKey)) { for (const it of byKey[k]) it.y = D.dipHeightRaw(it.x, it.z) + (it.dy || 0); addNature(g, k, byKey[k], { tint: 0.25 }); }
+    // tulsi chabutra: one small textured brick base per tulsi pot (ONE InstancedMesh = one draw call, the only draw call these species add)
+    if (stats.tulsiSites && stats.tulsiSites.length && !OFF) {
+      const proto = texturedBox(0.5, TULSI_BASE_H, 0.5, 'brown_brick_02', { tileSize: 1.0 }), n = stats.tulsiSites.length;
+      const im = new THREE.InstancedMesh(proto.geometry, proto.material, n), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+      stats.tulsiSites.forEach((t, k) => { const sc = 0.9 + hash01(k, 5) * 0.25; e.set(0, t.yaw, 0); q.setFromEuler(e); im.setMatrixAt(k, m4.compose(new THREE.Vector3(t.x, D.dipHeightRaw(t.x, t.z) + TULSI_BASE_H / 2, t.z), q, new THREE.Vector3(sc, 1, sc))); });
+      im.name = 'tulsi_chabutra'; im.castShadow = false; im.receiveShadow = true; g.add(im);
+    }
+    report.scatter = stats.counts; report.species = stats.species; report.scatterTotal = stats.total;
   } catch (e) { console.warn('ground life did not build', e); }
 
   // ---- temple: zinnia beds and tubs just outside the compound wall, on its entrance side
