@@ -355,7 +355,7 @@ export function measureContact(it, g) {
 }
 
 /**
- * 3 Dec (traffic task 5): BAKE a posed rider to plain static geometry (vehicle-local metres), read by tools/vehicle-bake.mjs.
+ * 3 Dec (traffic task 5): BAKE a posed rider to plain static geometry (vehicle-local metres), read by tools/rider-bake.mjs.
  * `frame` = the object whose local frame the points are expressed in (the vehicle root for seated riders, the actor group for standing ones).
  * Every visible mesh under `g` (skinned meshes are evaluated with the CURRENT bone pose, i.e. exactly what fitRider left on screen; accessories included).
  * Per primitive: positions, uvs, indices, per-vertex class (0 skin/other, 1 shirt = torso + arm bones, 2 trousers = leg bones, used for the colour variants),
