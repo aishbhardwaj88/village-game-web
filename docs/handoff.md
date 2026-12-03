@@ -712,3 +712,6 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   loads the game and handles pre-Play checks fine, but Tier-2 post-Play
   checks (screenshot.js, validator 5/6/9) still don't finish in-budget on
   SwiftShader. BACKLOG [ACTIVE] all still gated the same way. No agents used.
+
+## Run 228 (3 Dec)
+- No-op: missions 399/0/3, build:unchecked ok. Pre-Play load not re-measurable (boot-profile page crash; budget figure is stale 21 Nov JSON). gh denied. No agents used.

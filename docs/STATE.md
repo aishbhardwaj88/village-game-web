@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 227: no-op, missions 399/0/3, 37th straight. Re-tested
+Last updated: 3 Dec, run 228: no-op, missions 399/0/3, 38th straight. Build:unchecked passes; boot-profile crashes the page here; check-budget's 13 MB pre-Play figure is the stale 21 Nov perf-ride JSON (not re-measurable), so load cuts stay blocked. Run 227 notes follow: Re-tested
 gh and CC0 network this run (not same-day-skipped) - both still blocked, no
 new her-reply. Also re-confirmed (not new; already known since run 121 per
 BACKLOG.md line 36) that the full-chromium Playwright browser launches and
