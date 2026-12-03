@@ -926,3 +926,10 @@ No code change, no agents used (nothing to delegate).
 - Done in code: shirt stains and seated woman (people-atlas-clean), shops sell what their name says (161 shops, 0 mismatches, dhaba furniture), sparse plants (natureScatter.js, 2744 plants, pots at about 31% of houses, none on roads), stalls spread (15 merges to 0, MAX_VIS 30 to 64), posters 1340 to 4799 and one flag only, vehicle shadow seat fix plus passengers, 10 keeper outfits from her 2D sheets, 6 of 29 unused props placed, panchayat roof pole hidden, docs/MISSING_ASSETS.md.
 - NOT verified: nothing seen live. tools/regression-check.js timed out waiting for the start overlay in the container (environment, headless boot), so it did not run to the end.
 - Agents (all Sonnet unless noted): shirt stains medium; shops trade medium; posters and flag medium; plants medium; vehicles medium; shop people and stalls medium; keeper outfits medium; missing assets low; unwired props medium; animal shortlist medium. No Haiku, Opus or Fable tonight (Fable was used once on 3 Dec on her explicit order).
+- Run 245 (3 Dec): no-op. Picked up 2 commits landed since run 244 (overnight batch +
+  animal shortlist, not made by this loop). build:unchecked pass + Tier1 (dup-models/
+  material-clone/place-vis PASS; licence-audit fails only on pre-existing/already-closed
+  items - Tripo plan, other-worker vehicles, signage-atlas origin - not re-escalated).
+  gh denied, CC0 sites still blocked at proxy (Bash permission denied), same 3 blockers
+  as runs 109-244, already escalated (NEEDS_YOU.md:120). No code touched; ended inside
+  2 min per Project instruction against repeat audits.

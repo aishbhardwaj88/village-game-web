@@ -1,5 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 244: no-op. missions 399/0/3, build:unchecked pass (fresh container, npm ci). gh denied again, CI unconfirmable. Temple/sabzi already as drawn.
+Last updated: 3 Dec, run 245: no-op. 2 commits landed since run 244 (overnight batch +
+animal shortlist, not made by this loop). build:unchecked pass + Tier1 PASS (licence-
+audit FAILS only on pre-existing/closed items: Tripo plan, other-worker vehicles,
+signage-atlas origin - not new). gh denied, CI unconfirmable.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
