@@ -5238,6 +5238,21 @@
         "tools/shrink.js"
       ],
       "evidence": "Tripo files girl8_anim.glb / boy10_anim.glb from the owner (3 Dec); Mixamo rig; morphs stripped, shrunk to 15k triangles, 1K WebP, clips renamed idle/walk/run"
+    },
+    {
+      "match": [
+        "public/assets/models/bys_m35.glb",
+        "public/assets/models/bys_m55.glb"
+      ],
+      "category": "tripo",
+      "title": "Characters: men bystanders (man about 35, man about 55)",
+      "source": "Tripo AI H3.1 (single image, owner made)",
+      "licence": "Tripo output: paid plan = private + commercial use; free plan = public, CC BY 4.0",
+      "plan": "UNKNOWN",
+      "builder": [
+        "tools/shrink.js"
+      ],
+      "evidence": "Tripo files m35_anim.glb / m55_anim.glb from the owner (3 Dec); Mixamo rig; morphs stripped, shrunk to 15k triangles, 1K WebP, clips renamed idle/walk"
     }
   ],
   "worthKnowing": [

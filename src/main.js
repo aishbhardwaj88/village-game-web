@@ -5,7 +5,8 @@ import { onNewRoad } from './layout/roadClear.js';
 import { registerPilotVehicles } from './pilotVehicles.js';
 import { createRoamingTraffic } from './roamingTraffic.js';
 import { createWomenBystanders } from './womenBystanders.js';
-import { createKidsBystanders } from './kidsBystanders.js'; // 3 Dec: child bystanders in small groups near the school, pond and houses // 2 Dec: women bystanders roaming far from the player // 26 Nov: autos, bikes, bicycles roam the roads
+import { createKidsBystanders } from './kidsBystanders.js';
+import { createMenBystanders } from './menBystanders.js'; // 3 Dec: men bystanders walking far from the player // 3 Dec: child bystanders in small groups near the school, pond and houses // 2 Dec: women bystanders roaming far from the player // 26 Nov: autos, bikes, bicycles roam the roads
 import { registerVillageVehicles } from './villageVehicles.js';
 import { registerFarmProps } from './placedPropsFarm.js';
 import { registerShopProps } from './placedPropsShops.js';
@@ -741,6 +742,7 @@ async function main() {
   // NPC life in the bazaar (this task's item 2) — one shared InstancedMesh, see
   // src/bazaarLife.js.
   const bazaarLife = createBazaarLife({ getExtraBoxes: () => otherVehicleBoxes(null) });
+  let men = null; // 3 Dec: men bystanders (src/menBystanders.js)
   let kids = null; // 3 Dec: child bystanders (src/kidsBystanders.js)
   let women = null; // 2 Dec: women bystanders (src/womenBystanders.js), created after Play
   let roaming = null; // created in onStart (after Play): no vehicle file is requested before the Play gate
@@ -2290,6 +2292,7 @@ if (!DBG_OFF.has('props3d')) {
       try { startWallPosters(scene).catch((e) => console.warn('[wall_posters]', e)); } catch (e) { console.warn('[wall_posters]', e); }
       try { roaming = createRoamingTraffic(scene, { getPlayer: () => player.position, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[roaming_traffic]', e); }
       try { women = createWomenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[women]', e); }
+      try { men = createMenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[men]', e); }
       try { kids = createKidsBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[kids]', e); }
       if (isLateDone() && deferredMapsDone()) renderOK = true; else Promise.all([lateDone(), deferredMapsReady()]).then(() => { renderOK = true; _lm.lateHeldFrame = performance.now(); }); // never a half-built village on screen, nor one still missing its normal/roughness maps (src/deferredMaps.js)
       _lm.playPressed = performance.now(); postPressWarmUntil = _lm.playPressed + 60000; // D1: no 3D frame under the opaque title; its first-frame cost (textures/shaders already warmed) lands here
@@ -3279,6 +3282,7 @@ if (!DBG_OFF.has('props3d')) {
       { const _q = performance.now(); bazaarLife.update(dt); pAdd('bazaarLife', performance.now() - _q); }
       if (roaming) { try { roaming.update(dt); } catch (e) { roaming = null; console.warn('[roaming_traffic]', e); } }
       if (women) { try { women.update(dt); } catch (e) { women = null; console.warn('[women]', e); } }
+      if (men) { try { men.update(dt); } catch (e) { men = null; console.warn('[men]', e); } }
       if (kids) { try { kids.update(dt); } catch (e) { kids = null; console.warn('[kids]', e); } }
 
       // Idle-breathing/walk-cycle rock (src/characters.js) for the three

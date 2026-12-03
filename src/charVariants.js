@@ -235,10 +235,12 @@ function turban(r, base, hex) { // soft wrapped cloth: rounded dome + 5 overlapp
   return g;
 }
 
-function moustache(r, base, spec) {
-  const lipY = BASES[base].lipY, size = spec.size || 1;
+function moustache(r, base, spec) { return buildMoustache(r, { lipY: BASES[base].lipY }, spec); }
+/** 3 Dec: shared with src/menBystanders.js. r = { pts, n } rest cloud (height 1, feet 0); cfg = { lipY, cx } measured per base */
+export function buildMoustache(r, cfg, spec) {
+  const lipY = cfg.lipY, cx = cfg.cx || 0, size = spec.size || 1;
   const N = 17, half = 0.027 * size, xs = [], zs = [];
-  for (let i = 0; i < N; i++) { const x = -half + (2 * half * i) / (N - 1); xs.push(x); zs.push(surfaceZ(r, x * 0.9, lipY + 0.002, 0.0045, 0.005, true)); }
+  for (let i = 0; i < N; i++) { const x = -half + (2 * half * i) / (N - 1); xs.push(x); zs.push(surfaceZ(r, cx + x * 0.9, lipY + 0.002, 0.0045, 0.005, true)); }
   // fill gaps, then follow the face: the surface only moves back toward the cheeks
   let last = zs.find((z) => z != null) ?? 0.06; for (let i = 0; i < N; i++) { if (zs[i] == null) zs[i] = last; last = zs[i]; }
   const smooth = zs.map((z, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - 2); j <= Math.min(N - 1, i + 2); j++) { s += zs[j]; c++; } return s / c; });
@@ -251,7 +253,7 @@ function moustache(r, base, spec) {
     const cz = smooth[i] + off;
     for (let k = 0; k < R; k++) { // half-ellipse cross-section, bulging forward, flat toward the lip
       const a = Math.PI * (k / (R - 1)); const ox = 0, oy = Math.cos(a) * hgt, oz = Math.sin(a) * thick;
-      verts.push(xs[i] + sgn * 0.0, cy + oy, cz + oz); uv.push(i / (N - 1), k / (R - 1));
+      verts.push(cx + xs[i] + sgn * 0.0, cy + oy, cz + oz); uv.push(i / (N - 1), k / (R - 1));
     }
   }
   for (let i = 0; i < N - 1; i++) for (let k = 0; k < R - 1; k++) { const a = i * R + k, b = a + 1, c = a + R, d = c + 1; idx.push(a, c, b, b, c, d); }
@@ -261,8 +263,10 @@ function moustache(r, base, spec) {
   return new THREE.Mesh(geo, mat);
 }
 
-function gamchha(r, base, spec) { // thick soft cotton towel over the LEFT shoulder, hanging down the chest and the back; a tube-ish folded strip with real thickness
-  const B = BASES[base], xs = B.shoulderX, W = 0.055, T = 0.010, rows = 26, verts = [], uv = [], idx = [];
+function gamchha(r, base, spec) { return buildGamchha(r, BASES[base], spec); }
+/** 3 Dec: shared with src/menBystanders.js. B = { shoulderX } */
+export function buildGamchha(r, B, spec) { // thick soft cotton towel over the LEFT shoulder, hanging down the chest and the back; a tube-ish folded strip with real thickness
+  const xs = B.shoulderX, W = 0.055, T = 0.010, rows = 26, verts = [], uv = [], idx = [];
   const top = (topY(r, xs, 0.0, 0.012, 0.05) ?? 0.80) + 0.014;
   const LF = 0.28, LB = 0.22;
   const at = (s) => { const a = Math.abs(s), front = s >= 0, y = Math.max(0.43, top - a * (front ? LF : LB));
