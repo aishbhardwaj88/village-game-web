@@ -237,12 +237,17 @@ function turban(r, base, hex) { // soft wrapped cloth: rounded dome + 5 overlapp
 
 function moustache(r, base, spec) { return buildMoustache(r, { lipY: BASES[base].lipY }, spec); }
 /** 3 Dec: shared with src/menBystanders.js. r = { pts, n } rest cloud (height 1, feet 0); cfg = { lipY, cx } measured per base */
+// 3 Dec: ray-cast the rest-pose triangles from the front (the vertex cloud is too sparse on a smooth face): z of the skin at (x, y), null when missed
+function faceHitZ(r, x, y) {
+  if (!r.rayMesh) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(r.pts, 3)); if (r.mesh.geometry.index) g.setIndex(r.mesh.geometry.index); r.rayMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); r.rayCaster = new THREE.Raycaster(); }
+  r.rayCaster.set(new THREE.Vector3(x, y, 1), new THREE.Vector3(0, 0, -1)); const h = r.rayCaster.intersectObject(r.rayMesh, false); return h.length ? h[0].point.z : null;
+}
 export function buildMoustache(r, cfg, spec) {
   const lipY = cfg.lipY, cx = cfg.cx || 0, size = spec.size || 1;
   // 3 Dec: bystander men pass topY / botY (measured: nose base and upper-lip line, tmp/men/mface.mjs): the moustache sits between them, 4.6-5.5 cm wide; drivers keep the old path
   const fit = cfg.topY != null && cfg.botY != null, midY = fit ? (cfg.topY + cfg.botY) / 2 : lipY + 0.002, halfH = fit ? (cfg.topY - cfg.botY) / 2 : 0;
   const N = 17, half = (fit ? 0.0135 : 0.027) * size, xs = [], zs = [];
-  for (let i = 0; i < N; i++) { const x = -half + (2 * half * i) / (N - 1); xs.push(x); zs.push(surfaceZ(r, cx + x * 0.9, midY, 0.0045, fit ? 0.0025 : 0.005, true)); }
+  for (let i = 0; i < N; i++) { const x = -half + (2 * half * i) / (N - 1); xs.push(x); zs.push(fit ? faceHitZ(r, cx + x, midY) : surfaceZ(r, cx + x * 0.9, midY, 0.0045, 0.005, true)); }
   // fill gaps, then follow the face: the surface only moves back toward the cheeks
   let last = zs.find((z) => z != null) ?? 0.06; for (let i = 0; i < N; i++) { if (zs[i] == null) zs[i] = last; last = zs[i]; }
   const smooth = zs.map((z, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - 2); j <= Math.min(N - 1, i + 2); j++) { s += zs[j]; c++; } return s / c; });
@@ -252,7 +257,7 @@ export function buildMoustache(r, cfg, spec) {
     let hgt = (0.0038 + 0.0026 * Math.cos(Math.min(1, t) * Math.PI * 0.5)) * size * (1 - 0.5 * t * t); // taller near the middle, tapering to the ends
     let thick = (0.0026 + 0.0018 * (1 - t)) * size;
     let cy = lipY + 0.0020 * (1 - t) - 0.0085 * Math.pow(Math.max(0, t - 0.5) / 0.5, 1.5) * size; // droops at the ends
-    if (fit) { hgt = halfH * (1 - 0.45 * t * t); thick = (0.0016 + 0.0010 * (1 - t)) * Math.min(size, 1.15); cy = midY - 0.0030 * Math.pow(Math.max(0, t - 0.4) / 0.6, 1.5); }
+    if (fit) { hgt = halfH * (1 - 0.45 * t * t); thick = (0.0020 + 0.0012 * (1 - t)) * Math.min(size, 1.15); cy = midY - 0.0030 * Math.pow(Math.max(0, t - 0.4) / 0.6, 1.5); }
     const cz = smooth[i] + off;
     for (let k = 0; k < R; k++) { // half-ellipse cross-section, bulging forward, flat toward the lip
       const a = Math.PI * (k / (R - 1)); const ox = 0, oy = Math.cos(a) * hgt, oz = Math.sin(a) * thick;
