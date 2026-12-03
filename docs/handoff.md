@@ -703,3 +703,12 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   project instruction not to run repeat audits/monitoring loops. Ended
   quickly per the loop's own "if nothing is unblocked, write one log line and
   end within 2 minutes" rule. No agents used.
+
+## Run 227 (3 Dec)
+- No-op, 37th straight, same 3 blockers. Re-tested this run: `gh --version`
+  denied by Bash permission layer (confirmed not a network issue); curl to
+  polyhaven.com + ambientcg.com both 403 at agent proxy (host not allowlisted).
+  Also re-confirmed (not new, known since run 121) full-chromium Playwright
+  loads the game and handles pre-Play checks fine, but Tier-2 post-Play
+  checks (screenshot.js, validator 5/6/9) still don't finish in-budget on
+  SwiftShader. BACKLOG [ACTIVE] all still gated the same way. No agents used.
