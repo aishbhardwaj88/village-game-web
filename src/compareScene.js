@@ -20,7 +20,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { reviewPlay, reviewPlayOne, reviewUnpin, setPostAnim } from './characterAnim.js';
-import { createVehicles, updateVehicles, seatActor, fitRider, measureContact, VEHICLES } from './compareVehicles.js';
+import { createVehicles, updateVehicles, seatActor, fitRider, measureContact, bakeRider, attachBaked, VEHICLES } from './compareVehicles.js';
 import { applyVariant, DRIVER_VARIANTS, RIDER_VARIANTS, SEAT_VARIANTS } from './charVariants.js';
 import { applyWoman, womanSpec, WOMAN_FILES } from './womenBystanders.js';
 import { applyKid, kidSpec, KID_FILES } from './kidsBystanders.js';
@@ -39,7 +39,7 @@ const VIEWER = { x: 604.2, z: -120.6 }; // ~5.4 m from the middle, to the side
 // Same idea as walkRef in src/characterAnim.js. Review clips play at 1x, so speed = stride length / cycle time.
 const STRIDE = { aunty: { walk: 0.546, walk_plain: 0.546 }, sm: { walk: 0.914, gesture_swagger: 0.934 } }; // m/s
 const TURN_K = 9; // yaw closes ~96% of a half turn in 0.35 s (smooth ease-out, about 0.4 s for 180 degrees)
-const CLIPS = [['Idle', 'idle'], ['Walk', 'walk'], ['Walk plain', 'walk_plain'], ['Swagger', 'gesture_swagger'], ['Laugh', 'gesture_laugh'], ['Wave', 'gesture_wave'], ['Call', 'gesture_call'], ['Greet', 'gesture_greet'], ['Run', 'run'], ['Cheer', 'gesture_cheer'], ['Jump', 'gesture_jump'], ['Look', 'gesture_lookaround'], ['All', 'both'], ['Face Daughter', 'face_daughter'], ['Face Aunty', 'face_aunty'], ['Face Didi', 'face_didi'], ['Face Uncle', 'face_sm'], ['Face Milkman', 'face_milkman'], ['Face Cyber boy', 'face_cyber'], ['Face Darzi', 'face_darzi'], ['Face Halwai', 'face_halwai'], ['Face Kirana', 'face_kirana'], ['Face Pehelwan', 'face_pehelwan'], ['Face Kulfiwala', 'face_kulfiwala'], ['Face Sabziwala', 'face_sabziwala'], ['Face Nai', 'face_nai'], ['Face Rascal', 'face_rascal'], ['Face Bystander', 'face_bystander'], ['Face Chowkidar', 'face_chowkidar'], ['Drivers', 'view_drivers'], ['Women', 'view_women'], ['Kids', 'view_kids'], ['Men', 'view_men'], ['Riders', 'view_riders'], ['Sit/Drive', 'sitdrive'], ['Vehicles', 'view_vehicles'], ['Face Auto', 'face_veh_auto'], ['Face Tractor', 'face_veh_tractor'], ['Face Bike', 'face_veh_bike'], ['Face Cycle', 'face_veh_cycle'], ['Face Cart', 'face_veh_cart'], ['Studio light', 'studio']];
+const CLIPS = [['Idle', 'idle'], ['Walk', 'walk'], ['Walk plain', 'walk_plain'], ['Swagger', 'gesture_swagger'], ['Laugh', 'gesture_laugh'], ['Wave', 'gesture_wave'], ['Call', 'gesture_call'], ['Greet', 'gesture_greet'], ['Run', 'run'], ['Cheer', 'gesture_cheer'], ['Jump', 'gesture_jump'], ['Look', 'gesture_lookaround'], ['All', 'both'], ['Face Daughter', 'face_daughter'], ['Face Aunty', 'face_aunty'], ['Face Didi', 'face_didi'], ['Face Uncle', 'face_sm'], ['Face Milkman', 'face_milkman'], ['Face Cyber boy', 'face_cyber'], ['Face Darzi', 'face_darzi'], ['Face Halwai', 'face_halwai'], ['Face Kirana', 'face_kirana'], ['Face Pehelwan', 'face_pehelwan'], ['Face Kulfiwala', 'face_kulfiwala'], ['Face Sabziwala', 'face_sabziwala'], ['Face Nai', 'face_nai'], ['Face Rascal', 'face_rascal'], ['Face Bystander', 'face_bystander'], ['Face Chowkidar', 'face_chowkidar'], ['Drivers', 'view_drivers'], ['Women', 'view_women'], ['Kids', 'view_kids'], ['Men', 'view_men'], ['Riders', 'view_riders'], ['Sit/Drive', 'sitdrive'], ['Vehicles', 'view_vehicles'], ['Baked riders', 'view_baked'], ['Face Auto', 'face_veh_auto'], ['Face Tractor', 'face_veh_tractor'], ['Face Bike', 'face_veh_bike'], ['Face Cycle', 'face_veh_cycle'], ['Face Cart', 'face_veh_cart'], ['Studio light', 'studio']];
 // face view: camera at eye level on his face; A/D or arrows orbit, W/S zoom, Escape (or any other button) leaves
 const BOTH_ORBIT = -0.2; // 26 Nov: the straight-on two-shot of the 13-actor row puts the camera against the Gupta store wall (half the frame black); 0.2 rad round to the other side shows the whole row, Nai beside the store
 const ROW_SHIFT = 6; // 26 Nov: 16-actor row (Bystander, Chowkidar added 27 Nov) slid 6 m toward TV Aunty so Nai and Rascal stand clear of the Gupta store stall (camera aims at the mean head position, so it follows)
@@ -99,10 +99,14 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     assetSlots.resolveOne(slot).catch(() => {}); a.spec = spec; a.slot = slot; // the model is picked up by the poll in update() as soon as it exists (the resolve promise is not relied on)
   });
   window.__compare = { get uncles() { return actors.map((a) => a.g); }, get vehicles() { return vitems; }, get vActors() { return actors.filter((a) => a.row2); },
+    bakeVehicle(id) { const it = (vitems || []).find((q) => q.def.id === id), a = it && actors.find((q) => q.key === it.def.who); return it && a && a.vHips ? bakeRider(it.root, a.g) : null; }, // 3 Dec: traffic task 5 (tools/vehicle-bake.mjs)
+    bakeActor(key) { const a = actors.find((q) => q.key === key); return a && a.acc ? bakeRider(a.g, a.g) : null; },
+    freezeCrank(id, ang) { const it = (vitems || []).find((q) => q.def.id === id); if (it) it.freezeCrank = ang; },
+    actorKeys() { return actors.map((a) => [a.key, !!a.acc, a.g.visible]); },
     contact() { return (vitems || []).map((it) => { const a = actors.find((q) => q.key === it.def.who); return a && a.g.visible ? measureContact(it, a.g) : { id: it.def.id, missing: true }; }); } }; // 2 Dec: contact-rule measurement (cm), read-only // read-only debug handle (compare mode only): uncle.getObjectByName(...).userData.charLOD.mixer
-  let vitems = null, vFace = null, fitted = false, fitN = 0, clip = 'idle', face = 'both', orbit = BOTH_ORBIT, dist = BOTH_DIST; // starts in the eye-level two-shot
+  let vitems = null, baked = false, vFace = null, fitted = false, fitN = 0, clip = 'idle', face = 'both', orbit = BOTH_ORBIT, dist = BOTH_DIST; // starts in the eye-level two-shot
   setPostAnim(() => { // 2 Dec: after the mixers: IK hands onto the grips, feet onto the footrests / pedals
-    if (view !== 'vehicles' || !vitems) return;
+    if (view !== 'vehicles' || !vitems || baked) return;
     for (const it of vitems) { const a = actors.find((q) => q.key === it.def.who); if (a && a.vHips && a.g.visible) { try { fitRider(it, a.g); } catch (e) { console.warn('[fitRider]', e); } } }
   });
   const keys = new Set();
@@ -111,7 +115,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
   const U = Math.hypot(VIEWER.x - CENTRE.x, VIEWER.z - CENTRE.z), ux = (VIEWER.x - CENTRE.x) / U, uz = (VIEWER.z - CENTRE.z) / U; // from the pair toward the viewer
   let view = 'all'; // 2 Dec: 'all' = the original 16 (row 1), 'drivers' / 'riders' = that group of variants only (row 2)
   const VEH_WHO = new Set(VEHICLES.map((v) => v.who));
-  const shown = (a) => (view === 'vehicles' ? VEH_WHO.has(a.key) : a.row2 ? (view === 'drivers' ? a.kind === 'driver' : view === 'riders' ? a.kind === 'rider' : view === 'women' ? a.kind === 'woman' : view === 'kids' ? a.kind === 'kid' : view === 'men' ? a.kind === 'man' : false) : view === 'all');
+  const shown = (a) => (view === 'vehicles' ? (!baked && VEH_WHO.has(a.key)) : a.row2 ? (view === 'drivers' ? a.kind === 'driver' : view === 'riders' ? a.kind === 'rider' : view === 'women' ? a.kind === 'woman' : view === 'kids' ? a.kind === 'kid' : view === 'men' ? a.kind === 'man' : false) : view === 'all');
   const vallDist = () => { // 2 Dec: fit all 5 vehicles (row spans about -16 m .. +18 m along travel incl. roll and the bullocks), same idea as fitDist
     const hf = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect);
     return Math.min(VRANGE[1], Math.max(VALL_DIST, (VALL_HALF * 1.12 + 1.8) / Math.tan(hf / 2)));
@@ -145,11 +149,12 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
   let mark = () => {};
   mark = bar((id) => {
     if (id === 'studio') return toggleStudio();
-    if (id !== 'sitdrive' && !id.startsWith('face_veh_') && id !== 'view_vehicles') reviewUnpin();
-    if (id === 'view_vehicles' || id.startsWith('face_veh_')) { // 2 Dec: vehicles view: seated drivers / riders on their vehicles, own camera
+    if (id !== 'sitdrive' && !id.startsWith('face_veh_') && id !== 'view_vehicles' && id !== 'view_baked') reviewUnpin();
+    if (id === 'view_vehicles' || id === 'view_baked' || id.startsWith('face_veh_')) { // 2 Dec: vehicles view: seated drivers / riders on their vehicles, own camera
       if (!vitems) vitems = createVehicles(scene);
-      view = 'vehicles'; clip = 'idle'; lineup = false; keys.clear(); camRig.update = () => {}; orbit = 0;
-      if (id === 'view_vehicles') { face = 'vall'; dist = vallDist(); vFace = null; } else { face = 'veh'; vFace = vitems.find((x) => `face_veh_${x.def.id}` === id); dist = VFACE_START; }
+      view = 'vehicles'; clip = 'idle'; lineup = false; keys.clear(); camRig.update = () => {}; orbit = 0; baked = id === 'view_baked';
+      if (baked) vitems.forEach((x) => attachBaked(x));
+      if (id === 'view_vehicles' || baked) { face = 'vall'; dist = vallDist(); vFace = null; } else { face = 'veh'; vFace = vitems.find((x) => `face_veh_${x.def.id}` === id); dist = VFACE_START; }
       mark(id); return;
     }
     if (id.startsWith('face_')) {
@@ -199,6 +204,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
       const sbk = scene.userData.sbk || (scene.userData.sbk = scene.getObjectByName('speed_breakers')); if (sbk) sbk.visible = false; // 2 Dec (e): the dark flat shapes on the road behind the bike were the village road's speed bumps (cyclist_events 'speed_breakers' mesh), not part of the bike
       for (const it of vitems) {
         const a = actors.find((q) => q.key === it.def.who); if (!a) continue;
+        if (baked) { if (!it.lbl) { it.lbl = label(it.def.label); it.lbl.visible = false; scene.add(it.lbl); } it.lbl.position.set(it.root.position.x, it.root.position.y + 2.7, it.root.position.z); const dl = camera.position.distanceTo(it.lbl.position); it.lbl.scale.set(dl * 0.12, dl * 0.03, 1); it.lbl.visible = face === 'vall'; continue; }
         if (!it.lbl) { it.lbl = label(it.def.label); it.lbl.visible = false; scene.add(it.lbl); }
         if (!a.head) { a.g.position.copy(it.root.position); a.g.visible = true; } // 2 Dec: slots load by distance, so park the character at its vehicle until the model is in
         if (!headOf(a) || !it.model) { it.lbl.visible = false; continue; }
