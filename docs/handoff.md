@@ -740,3 +740,4 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   checked for the 3-day archive trigger - all entries dated within last 4
   days, nothing to move yet. Not re-sending meta-escalation (dup, open since
   run 109/140/220). No agents used.
+- Run 232 (3 Dec): no-op. Temple/sabzi/moved-place coords/load/land slices unchanged (decided or her call); missions 399/0/3, build:unchecked pass. gh denied, CI unverified. No agents.

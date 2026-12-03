@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 231: no-op, 40th+ straight. gh + CC0 network
+Last updated: 3 Dec, run 232: no-op, 41st straight. missions 399/0/3, build ok, gh still denied.
 re-tested directly this run (not since 225/227): both still blocked, same
 result. handoff.md archive trigger checked: nothing older than ~4 days
 sitting in it, no move needed yet.
