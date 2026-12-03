@@ -1,4 +1,5 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 208 (3 Dec): no-op, missions 399/0/3, build:unchecked EXIT:0. No new commits; temple/sabzi decided 2 Dec, load cut is her call, gh denied (CI unverified). Nothing newly unblocked.
 - Run 207 (3 Dec): no-op, missions 399/0/3. Fresh container synced clean to
   origin/main at 0994527. npm ci rerun, build:unchecked EXIT:0. gh still
   denied (CI unverified, not re-tested, same-day rule). LOOKS LIST 1-8 and
