@@ -1,8 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 210: no-op, missions 399/0/3, build:unchecked EXIT:0, gh denied, no code change.
-no regression (npm ci needed in fresh container, HEAD was detached, reset to
-origin/main cleanly - no lost commits). temple+sabzi decided 2 Dec, load cut
-is her call (open), gh denied (same-day rule, not re-tested). No code change.
+Last updated: 3 Dec, run 211: no-op, same blockers, no code change.
+Fresh container, HEAD was detached, reset to origin/main cleanly (no lost
+commits). gh/CC0 already retested run 203 today (same-day rule - not
+re-tested again). NEEDS_YOU.md re-scanned end to end, no new her-replies.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play).
 ## Current state
 - LOOKS LIST (1-8) settled/parked: 1 wall variety=materials.js MIX_GROUPS/

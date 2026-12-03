@@ -1,4 +1,9 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 211 (3 Dec): no-op. LOOKS LIST 1-8 and BACKLOG [ACTIVE] re-scanned (per
+  STATE.md): all settled/parked, or blocked on her taste call, CC0 network,
+  real browser, gh, or shops-worker scope. Same-day rule: gh/CC0 already
+  retested run 203 today, not re-tested again. NEEDS_YOU.md re-scanned end to
+  end: no new her-replies. Nothing newly unblocked. No code change, no agents.
 - Run 210 (3 Dec): no-op, missions 399/0/3, build:unchecked EXIT:0. gh denied again, same blockers, no code change, no agents.
 - Run 209 (3 Dec): no-op, missions 399/0/3, build:unchecked EXIT:0, no regression.
   LOOKS LIST 1-8 and BACKLOG [ACTIVE] re-scanned: all settled/parked already
