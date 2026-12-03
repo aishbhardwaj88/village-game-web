@@ -17,7 +17,7 @@ import { addThelaSign } from './thelaSign.js';
 import { applyVehicleColour } from './vehicleVariants.js';
 import { frontFix, fitLen, footOffsetY } from './vehicleFit.js';
 import { PM, PROP_VEHICLES } from './propModelsData.js';
-import { createVehicleShadowSet, vehicleSurfaceY } from './vehicleContactShadow.js';
+import { createVehicleShadowSet, vehicleSurfaceY, whenSurfaceReady } from './vehicleContactShadow.js';
 import { initParkedOwners, registerOwner } from './parkedOwners.js'; // 3 Dec: a person stands beside every parked vehicle
 
 export const VILLAGE_VEHICLES = [
@@ -113,6 +113,7 @@ function buildCluster(c, gltfs, group, groundAt) {
     const sy = vehicleSurfaceY(groundAt, v.x, v.z); // terrain or the drawn road surface, whichever is higher
     holder.position.set(v.x, sy, v.z);
     shadows.place(vi, v.x, sy, v.z, v.yaw, L(v), WIDTH[v.file] || 1.4);
+    whenSurfaceReady(() => { const y2 = vehicleSurfaceY(groundAt, v.x, v.z); holder.position.y = y2; shadows.place(vi, v.x, y2, v.z, v.yaw, L(v), WIDTH[v.file] || 1.4); holder.updateMatrixWorld(true); }); // road surface loads lazily: re-seat once it is known
     holder.rotation.y = ry;
     m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     holder.updateMatrixWorld(true);

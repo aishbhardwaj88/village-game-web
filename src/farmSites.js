@@ -1040,8 +1040,7 @@ export function createGurudwara(position) {
   for (let i = 0; i < 3; i++) geos.push(bake(new THREE.BoxGeometry(6.2 + i * 0.5, 0.14, 1.2 - i * 0.3), at(0, 0.07 + i * 0.14, 6.1 - i * 0.1 + (2 - i) * 0.3), 0xe4dfd0));
   // Kanguras (scalloped parapet teeth) along the hall roofline.
   for (let i = -4; i <= 4; i++) geos.push(bake(new THREE.ConeGeometry(0.22, 0.45, 4), at(i, 4.55, 3.62), 0xf6f2e6));
-  geos.push(bake(new THREE.CylinderGeometry(0.1, 0.12, 9, 8), at(6.5, 4.5, 4.5), 0xd9d3c3));
-  geos.push(bake(new THREE.BoxGeometry(0.05, 1.3, 0.9), at(6.5, 8.2, 4.95), 0xe0861f));
+  // one flag only, her order 4 Dec (nishan sahib pole and flag removed)
   return finishSite('gurudwara', geos, position, { solids: [[0, 0, 9.2, 7.2]], boards: [parapetBoard('gurudwara', { w: 9, d: 7, h: 3.6 }, 4.4)] });
 }
 

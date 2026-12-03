@@ -28,13 +28,15 @@ export const MIN_ROAD_WIDTH = 3.5;
 const MAX_ACTIVE = 8, SPAWN_MIN = 46, SPAWN_MAX = 85, DESPAWN = 90, SHADOW_NEAR = 0;
 
 // file, length (m, as the parked ones in villageVehicles.js), width, which model axis is long (x: nose +x, needs -90 deg), speed range m/s, seat [y, z, scale]
-const KINDS = {
+export const KINDS = {
   bicycle:       { len: 1.7, wid: 0.6, axis: -Math.PI / 2, speed: [2, 3], seat: [0.23, -0.1, 0.9], cat: 'cycle' },
   motorbike:     { len: 2.1, wid: 0.8, axis: -Math.PI / 2, speed: [4, 6], seat: [0.08, -0.1, 0.9], cat: 'bike' },
   moped:         { len: 1.5, wid: 0.7, axis: Math.PI, speed: [4, 6], seat: [0.03, -0.05, 0.9], cat: 'bike' },
   auto_rickshaw: { len: 2.6, wid: 1.4, axis: Math.PI, speed: [3, 5], seat: [-0.1, 0.55, 0.88], cat: 'auto' },
   tuk_tuk:       { len: 2.7, wid: 1.4, axis: 0, speed: [3, 5], seat: [-0.1, 0.55, 0.88], cat: 'auto' },
 };
+// 3 Dec (owner: some moving vehicles carry passengers): [chance of 0, 1, 2 passengers] per kind; seats baked in src/vehicleDrivers.js (PAX). Bicycle / motorbike: driver only.
+export const PAX_ODDS = { auto_rickshaw: [0.3, 0.45, 0.25], tuk_tuk: [0.3, 0.45, 0.25], moped: [0.65, 0.35, 0] };
 const CATS = { cycle: ['bicycle'], bike: ['motorbike', 'moped'], auto: ['auto_rickshaw', 'tuk_tuk'] };
 const MIX = [['cycle', 0.35], ['bike', 0.30], ['auto', 0.35]];
 const BUSY = /^(main_road|ring_road|cross_road|highway|.*bazaar.*|.*chauraha.*)/i; // roads with the most traffic character: weighted 3x
@@ -359,8 +361,10 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     const holder = new THREE.Group(), sway = new THREE.Group();
     holder.name = `roam_${file}`; holder.add(sway); sway.add(model);
     if (!drivers) { rider.position.set(0, K.seat[0], K.seat[1]); rider.scale.setScalar(K.seat[2]); } sway.add(rider);
+    const odds = PAX_ODDS[file]; let want = 0; if (odds && drivers) { const r = rnd(); want = r < odds[0] ? 0 : r < odds[0] + odds[1] ? 1 : 2; }
+    const pax = want && drivers ? drivers.makePassengers(file, want) : []; for (const p of pax) sway.add(p); // shared baked geometry, vehicle frame
     root.add(holder);
-    const v = { cv, file, K, holder, sway, model, rider, slot: shadowSlots.pop(), phase: rnd() * 6.28, shadows: true };
+    const v = { cv, file, K, holder, sway, model, rider, pax, slot: shadowSlots.pop(), phase: rnd() * 6.28, shadows: true };
     setShadows(v, false);
     const sy = vehicleSurfaceY(groundAt, cv.x, cv.z);
     holder.position.set(cv.x, sy, cv.z); holder.rotation.y = cv.yaw; shadowSet.place(v.slot, cv.x, sy, cv.z, cv.yaw, K.len, K.wid);
@@ -390,7 +394,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
       setShadows(v, dp < SHADOW_NEAR - (v.shadows ? 0 : 3));
     }
     tr.vehicles.length = 0; // for the pedestrian task: oriented footprints of every roaming vehicle (heading: forward = (sin, cos))
-    for (const v of active) tr.vehicles.push({ pos: { x: v.cv.x, z: v.cv.z }, heading: v.cv.yaw, halfLen: v.cv.hl, halfWid: v.cv.hw, speed: v.cv.speed, file: v.file, driver: !!(v.rider && v.rider.parent) });
+    for (const v of active) tr.vehicles.push({ pos: { x: v.cv.x, z: v.cv.z }, heading: v.cv.yaw, halfLen: v.cv.hl, halfWid: v.cv.hw, speed: v.cv.speed, file: v.file, driver: !!(v.rider && v.rider.parent), passengers: v.pax ? v.pax.length : 0 });
   }
   return { update, active };
 }

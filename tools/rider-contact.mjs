@@ -98,6 +98,7 @@ function probe(file, key, it, g) {
   // seat: from measureContact below (the loop here is the naive any-surface version, kept only for reference)
   let seat = null; for (let k = 0; k < G.seat.length; k += 3) { const x = G.seat[k], y = G.seat[k + 1], z = G.seat[k + 2]; if (Math.hypot(x - hp.x, z - hp.z) > 0.25 || y < hp.y - 0.3) continue; const s = surfY(tris, x, z, y + 0.3); if (s === null || y - s > 0.08) continue; if (seat === null || y - s < seat) seat = y - s; }
   // hands: skin nearest the vehicle surface, and the def grip point's own distance to the vehicle (is the target real)
+  if (process.env.HAND) for (const kk of ['LH', 'RH']) { const c = new V3(); const n = G[kk].length / 3; for (let k = 0; k < G[kk].length; k += 3) c.add(_p.set(G[kk][k], G[kk][k + 1], G[kk][k + 2])); c.multiplyScalar(1 / (n || 1)); console.log('  hand', file, key, kk, n, root.worldToLocal(c).toArray().map((x) => x.toFixed(2)).join(','), 'grip', d.grip.x, d.grip.y, d.grip.z); }
   const hand = {}, grip = {};
   for (const [s, kk] of [[1, 'LH'], [-1, 'RH']]) { let best = Infinity; const gp = new V3(s * d.grip.x, d.grip.y, d.grip.z); root.localToWorld(gp); grip[kk] = distTo(tris, gp, 0.15);
     for (let k = 0; k < G[kk].length; k += 3) { _p.set(G[kk][k], G[kk][k + 1], G[kk][k + 2]); if (_p.distanceTo(gp) > 0.2) continue; best = Math.min(best, distTo(tris, _p, 0.05)); } hand[kk] = best; }
@@ -119,7 +120,7 @@ function probe(file, key, it, g) {
 }
 const extra = {}; if (FILES.includes('old_tractor')) extra.old_tractor = { def: () => VEHICLES.find((x) => x.id === 'tractor'), riders: ['seat_tractor'] };
 const dr = createVehicleDrivers(fakeSlots, { extra, vehicle: (f) => (vehicles[f] || new THREE.Group()).clone(true), probe });
-for (let i = 0; i < 200 && (dr.stats.baked + dr.stats.failed.length) < Object.keys({ ...{}, ...extra }).length + 8; i++) { await new Promise((r) => setTimeout(r, 100)); if (i > 30 && dr.stats.baked >= 8) break; }
+for (let i = 0; i < 200 && (dr.stats.baked + dr.stats.failed.length) < Object.keys({ ...{}, ...extra }).length + 15; i++) { await new Promise((r) => setTimeout(r, 100)); if (i > 30 && dr.stats.baked >= 15) break; }
 await new Promise((r) => setTimeout(r, 1500)); await Promise.all(pending);
 let fail = 0; const f1 = (x) => (x === null || x === undefined || !isFinite(x) ? 'n/a' : (Math.round(x * 1000) / 10).toFixed(1));
 console.log('file|rider        seat   handL  handR  gripPt  footL  footR  lean   head  hipsY  result');

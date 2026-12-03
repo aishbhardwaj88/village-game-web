@@ -33,7 +33,7 @@ function paintKind(kind, th) {
   const [w, h] = SIZES[kind]; const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const ctx = cv.getContext('2d');
   if (kind === 'strip') {
     ctx.fillStyle = th.board; ctx.fillRect(0, 0, w, h); const n = 16, pw = w / n;
-    for (let i = 0; i < n; i++) { ctx.fillStyle = th.flags[i % th.flags.length]; ctx.beginPath(); ctx.moveTo(i * pw, 0); ctx.lineTo((i + 1) * pw, 0); ctx.lineTo(i * pw + pw / 2, h * 0.95); ctx.closePath(); ctx.fill(); }
+    // one flag only, her order 4 Dec: the bunting triangles are not painted; the strip stays a plain board colour (n, pw unused)
   } else if (kind === 'window') { // painted counter display: wooden frame, a glass front with trays of snacks, no lettering
     ctx.fillStyle = '#6a3a22'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#efe3c2'; ctx.fillRect(10, 10, w - 20, h - 20);
     ctx.fillStyle = '#d6c9a4'; ctx.fillRect(10, h / 2 - 3, w - 20, 6);

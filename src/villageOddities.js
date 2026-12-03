@@ -295,7 +295,7 @@ function buildMazar(o) {
   o.cyl('metal', 0.1, 0.1, 0.05, 10, 0.4, 1.02, 1.9, 0x5a5448);
   // pennant on a bamboo pole at the corner
   o.rod('wood', 0.03, [1.9, 0.0, -1.9], [1.9, 4.3, -1.9], BAMBOO, 6);
-  o.add('tarpaulin', new THREE.BoxGeometry(0.02, 0.6, 1.0), local(1.9, 3.9, -1.4, 0, 0, 0), 0x2f7a46, { dirt: 0, dust: 0.1 });
+  // one flag only, her order 4 Dec (pennant cloth removed)
   return { w: 3.8, d: 3.8, cx: 0 };
 }
 

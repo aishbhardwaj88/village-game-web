@@ -696,6 +696,7 @@ export async function startWallPosters(scene) {
   const map = mapMod.default || mapMod;
   const ctx = { places: map.places || [], roads: _roads };
   const { placements } = layoutMod.layoutWallPosters(_registry, atlas.cells, ctx);
+  try { if (typeof window !== 'undefined') window.__wallPosterDump = { boxes: _registry.map((b) => ({ x: b.x, z: b.z, y: b.y || 0, ry: b.ry, w: b.w, d: b.d, kind: b.kind, name: b.name, zFront: b.zFront, segment: !!b.segment })), placements }; } catch (e) { /* debug dump for tools/poster-flag-check.mjs */ }
   const loader = new THREE.TextureLoader();
   const group = new THREE.Group(); group.name = 'wall_posters';
   const perPage = atlas.pages.map(() => []);
@@ -735,7 +736,7 @@ export async function startWallPosters(scene) {
       const g = [0.62, 0.78, 0.92, 1.0], k = p.bottomY < 1.3 ? 1 : 0;
       const wm = p.warm || 0, fd = p.fade || 0, br = p.bright ?? 1;
       const tint = [br, br * (1 - 0.04 * wm) * (1 - 0.1 * fd), br * (1 - 0.12 * wm) * (1 - 0.1 * fd)];
-      quad(p, 4, c.uv, p.w, p.h, p.cx, cy, p.cz, lo + 0.004, p.rollRad || 0, (t) => { const v = g[Math.min(3, Math.round(t * 3))]; const m = k ? v : 1; return [m, m, m]; }, tint);
+      quad(p, k ? 4 : 1, c.uv, p.w, p.h, p.cx, cy, p.cz, lo + 0.004, p.rollRad || 0, (t) => { const v = g[Math.min(3, Math.round(t * 3))]; const m = k ? v : 1; return [m, m, m]; }, tint);
       // 3: rain streak under the poster
       if (p.rain && page.streak) quad(p, 1, page.streak, p.w * 0.4, 0.5, p.cx, p.bottomY - 0.25, p.cz, lo + 0.008 - 0.001, 0, one, [1, 1, 1]);
     }

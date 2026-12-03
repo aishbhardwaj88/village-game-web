@@ -12,7 +12,7 @@ import { registerVillageVehicles } from './villageVehicles.js';
 import { registerFarmProps } from './placedPropsFarm.js';
 import { registerShopProps } from './placedPropsShops.js';
 import { registerNewProps } from './placedPropsNew.js'; // 26 Nov: props_new (scarecrows, pots, fences, climbers, bananas, mangoes, vegetable beds)
-import { registerBullCarts } from './propModels.js'; // 3 Dec stage 3: bullock carts with yoked bulls (models_props)
+import { registerBullCarts, registerUnwiredProps } from './propModels.js'; // 3 Dec stage 3: bullock carts with yoked bulls (models_props)
 import { registerVendorCarts } from './vendorModels.js'; // 3 Dec stage 4: five street-food carts (models_vendors), signs painted in code
 import { registerChowkProps } from './placedPropsChowk.js'; // 26 Nov: parked vehicles around the village, colour variants, streamed after Play
 import { setPropGateRenderer, startPrefetch, startStreaming, startGate, propGateDone, streamHold } from './propGate.js';
@@ -1000,7 +1000,7 @@ async function main() {
   // attached." Open yard ground, south-central (clear of both classroom blocks and
   // the bell at SCHOOL_CENTER.x-5,110 — src/village.js's school_compound yard
   // spans x:[-65,-35] z:[94,118]).
-  scene.add(createFlagpoleProp({ ...schoolPt(0, -8) }));
+  // one flag only, her order 4 Dec (school flagpole removed; the flag island at the square keeps the village's one flag)
   scene.add(createZeroMilestone());
 
 
@@ -2285,6 +2285,7 @@ if (!DBG_OFF.has('props3d')) {
   try { registerShopProps(scene, propGround); } catch (e) { console.warn('[placed_props_shops]', e); }
   try { registerChowkProps(scene, propGround); } catch (e) { console.warn('[placed_props_chowk]', e); }
   try { registerBullCarts(scene, propGround); } catch (e) { console.warn('[bull_carts]', e); }
+  try { registerUnwiredProps(scene, propGround); } catch (e) { console.warn('[unwired_props]', e); }
   try { registerVendorCarts(scene, propGround); } catch (e) { console.warn('[vendor_carts]', e); }
 }
   if (REVIEW && !DBG_OFF.has('props')) registerFreeProps(propGround);

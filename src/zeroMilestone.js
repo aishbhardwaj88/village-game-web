@@ -369,11 +369,7 @@ export function createZeroMilestone(pos = ZERO_MILESTONE_POS) {
   }
 
   // The flag: the village's one flagpole kind, stood on the upper step beside the pillar, flag flying away from it.
-  const flag = createFlagpoleProp({ x: 0.72, z: 0.05 });
-  flag.position.y = deck;
-  flag.rotation.y = Math.PI / 2; // flag flies west across the grass: broadside to the main road and the spawn, not edge-on
-  flag.name = 'zero_milestone_flagpole';
-  group.add(flag);
+  // one flag only, her order 4 Dec (milestone flagpole removed; the flag island at the square keeps the one flag)
 
   // Collider: the whole plinth footprint (the player cannot climb a 0.66 m plinth; the flagpole carries its own).
   const col = new THREE.Mesh(new THREE.BoxGeometry(s1.w + 0.1, deck, s1.d + 0.1));

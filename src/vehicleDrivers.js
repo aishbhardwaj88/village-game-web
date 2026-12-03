@@ -17,13 +17,24 @@ import { applyVariant, SEAT_VARIANTS } from './charVariants.js';
 const vdef = (id) => VEHICLES.find((d) => d.id === id);
 const over = (id, o) => ({ ...vdef(id), ...o });
 // roaming file -> vehicle def (compare table, or measured overrides) + rider variants
-const TYPES = {
+export const TYPES = {
   bicycle: { def: () => over('cycle', { sit: { y: 0.91, z: -0.29, c: -0.22 } }), riders: ['seat_cycle', 'seat_bike'] },
   motorbike: { def: () => vdef('bike'), riders: ['seat_bike', 'seat_cycle'] },
   moped: { def: () => over('bike', { seat: { x: 0, y: 0.95, z: -0.28 }, sit: { y: 0.815, z: -0.28, c: -0.28 }, grip: { x: 0.37, y: 1.0, z: 0.12 }, foot: { x: 0.17, y: 0.31, z: -0.03 }, pitch: 0.1 }), riders: ['seat_bike', 'seat_cycle'] }, // 3 Dec (rider-contact): len 1.5 frame, points measured from the baked moped (seat top 0.80-0.83 at z -0.15..-0.40, bar ends x 0.38-0.42 y 1.0 z 0.06-0.19, floorboard top 0.31 at |x| 0.12-0.21 z -0.4..0.06)
   auto_rickshaw: { def: () => over('auto', { seat: { x: 0, y: 0.92, z: 0.22 }, pitch: 0.15, arm: 1.3, grip: { x: 0.26, y: 0.90, z: 0.71 } }), riders: ['seat_auto'] }, // 3 Dec (rider-contact): the compare table's grip (z 0.52) hung in the air 30 cm from the vehicle; real bar ends measured x 0.15-0.34 y 0.81-0.95 z 0.67-0.76
   tuk_tuk: { def: () => over('auto', { seat: { x: 0, y: 0.89, z: 0.22 }, grip: { x: 0.27, y: 0.92, z: 0.70 }, foot: { x: 0.155, y: 0.24, z: 0.60 } }), riders: ['seat_auto'] },
 };
+// 3 Dec (owner: some moving vehicles carry passengers): passenger seats, baked exactly like the drivers (veh = the vehicle model the bake frame uses).
+// Points measured from the vehicle triangles (tmp/pax_measure.mjs): auto rear bench top 0.63 at z -0.5..-0.7 (backrest z -0.9), floor 0.28; tuk tuk bench top 0.68, floor ~0.30; moped seat top 0.83 at z -0.1..-0.4.
+// Hands rest on the cushion beside the thighs, feet on the floor / floorboard.
+export const PAX = { auto_rickshaw: ['auto_rickshaw_pax', 'auto_rickshaw_pax2'], tuk_tuk: ['tuk_tuk_pax', 'tuk_tuk_pax2'], moped: ['moped_pillion'] };
+const autoPax = (id, ride, o) => ({ veh: id, def: () => over('auto', { seat: { x: 0, y: 0.77, z: -0.62 }, pitch: 0, grip: { x: 0.3, y: 0.63, z: -0.5 }, foot: { x: 0.16, y: 0.28, z: -0.2 }, wrist: { x: 0, y: -0.1, z: 0 }, arm: 1.3, ...o }), riders: [ride] }); // baked at x 0, shifted +-0.17 at runtime
+const TUK = { seat: { x: 0, y: 1.05, z: -0.62 }, grip: { x: 0.3, y: 0.84, z: -0.5 }, foot: { x: 0.16, y: 0.38, z: -0.25 } };
+Object.assign(TYPES, {
+  auto_rickshaw_pax: autoPax('auto_rickshaw', 'seat_bike'), auto_rickshaw_pax2: autoPax('auto_rickshaw', 'seat_cycle'),
+  tuk_tuk_pax: autoPax('tuk_tuk', 'seat_bike', TUK), tuk_tuk_pax2: autoPax('tuk_tuk', 'seat_cycle', TUK),
+  moped_pillion: { veh: 'moped', def: () => over('bike', { seat: { x: 0, y: 0.97, z: -0.4 }, sit: { y: 0.835, z: -0.4, c: -0.28 }, grip: { x: 0.08, y: 0.82, z: -0.3 }, wrist: { x: 0, y: -0.09, z: 0 }, arm: 1.3, foot: { x: 0.17, y: 0.3, z: -0.32 }, pitch: 0.05 }), riders: ['seat_cycle', 'seat_bike'] },
+});
 const SPEC = Object.fromEntries(SEAT_VARIANTS.map((s) => [`seat_${s.id}`, s]));
 const CYCLE_CRANK = 0.5; // rad: frozen crank angle the bicycle rider is baked at
 
@@ -83,7 +94,7 @@ export function createVehicleDrivers(assetSlots, opts = {}) { // opts (tools/rid
       for (const sx of [1, -1]) { const pedal = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.025, 0.1), mat), arm = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.02, 1), mat); vroot.add(pedal, arm); P.push({ sx, pedal, arm }); }
       it.pedals = P; it.freezeCrank = CYCLE_CRANK;
     }
-    if (opts.vehicle) vroot.add(opts.vehicle(file));
+    if (opts.vehicle) vroot.add(opts.vehicle(T[file].veh || file));
     const scene = new THREE.Group(); scene.add(vroot); const parent = g.parent; scene.add(g);
     const bones = []; g.traverse((o) => { if (o.isBone) bones.push(o); });
     if (!g.userData.rest) g.userData.rest = bones.map((b) => [b.position.clone(), b.quaternion.clone()]); // the modelled (seated) pose, restored before each vehicle's fit
@@ -137,6 +148,13 @@ export function createVehicleDrivers(assetSlots, opts = {}) { // opts (tools/rid
     for (const p of parts) { const m = new THREE.Mesh(p.geometry, p.material); m.castShadow = false; m.receiveShadow = true; grp.add(m); }
     grp.userData.driver = true; return grp;
   }
+  /** passenger groups for this vehicle file (0 to 2, vehicle-local frame, shared baked geometry); n = how many are wanted, capped by the seats baked */
+  function makePassengers(file, n) {
+    const out = [], list = (PAX[file] || []).filter((pf) => ready(pf)).slice(0, n);
+    list.forEach((pf, i) => { const g = make(pf, Math.random()); if (!g) return; g.name = `passenger_${pf}`; g.userData.driver = false; g.userData.passenger = true; if (file !== 'moped') g.position.x = list.length > 1 ? (i ? 0.17 : -0.17) : 0; out.push(g); });
+    return out;
+  }
+  const paxCount = (file) => (PAX[file] || []).filter((pf) => ready(pf)).length;
   if (typeof window !== 'undefined') window.__drivers = { stats, ready, keys: () => [...baked.keys()] };
-  return { ready, make, stats, hold };
+  return { ready, make, makePassengers, paxCount, stats, hold };
 }

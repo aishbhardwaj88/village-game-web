@@ -15,13 +15,14 @@ const MUTED = [0xb8654a, 0x5a7a9a, 0xc9a45a, 0x6a8a62, 0xa8708a, 0xc88a52, 0x7a6
 const STEEL = 0xc2c4c6, BRASS = 0xc4993a, COPPER = 0xb4683c, WHITE = 0xe8e4d8, PAPER = 0xd8cfb8, DARK = 0x3a3632, CREAM = 0xe6dcc0, WOOD = 0x8a6a4a;
 
 /** Trades this module stocks (kiosk/cart kinds are in stockStall). */
-export const STOCKED = new Set(['bangle', 'watch', 'toy', 'cloth', 'utensil', 'electrical', 'medical', 'stationery', 'footwear', 'bag', 'cosmetics',
+export const STOCKED = new Set(['bangle', 'watch', 'toy', 'cloth', 'utensil', 'electrical', 'medical', 'stationery', 'stationery2', 'footwear', 'bag', 'cosmetics',
   'jeweller', 'optician', 'mobile', 'plastic', 'pooja', 'gift', 'spices', 'sweets2', 'bakery', 'dairy', 'hardware', 'tailor', 'barber', 'photo', 'cyber', 'kirana2',
-  'dhaba2', 'seeds2', 'chakki', 'ration', 'cycle', 'tractor', 'smith', 'carpenter']); // 2 Dec: dense trades (tea/dhaba, seeds, atta chakki, ration, workshops)
+  'dhaba2', 'seeds2', 'chakki', 'ration', 'cycle', 'tractor', 'smith', 'carpenter', 'gas']); // 2 Dec: dense trades (tea/dhaba, seeds, atta chakki, ration, workshops)
 
 export function stockTradeOf(name) {
   const n = name.toLowerCase();
   if (/dhaba|tea stall|tea and|snack|samosa/.test(n)) return 'dhaba2';
+  if (/gas cylinder/.test(n)) return 'gas'; // 3 Dec: was the seeds-and-fertiliser fallback
   if (/tent/.test(n)) return 'electrical'; // tent and wedding lights: cable drums, tube lights, bulbs on cords
   if (/cycle|puncture/.test(n) && !/stand/.test(n)) return 'cycle';
   if (/tractor (repair|workshop)/.test(n)) return 'tractor';
@@ -37,6 +38,7 @@ export function stockTradeOf(name) {
   if (/utensil/.test(n)) return 'utensil';
   if (/electrical/.test(n)) return 'electrical';
   if (/medical|chemist|pharma/.test(n)) return 'medical'; // 2 Dec: the health-centre chemist is a shop too
+  if (/book/.test(n) && /uniform/.test(n)) return 'stationery2'; // books and uniforms: notebooks and folded school uniforms
   if (/stationery|book/.test(n)) return 'stationery';
   if (/shoe|footwear/.test(n)) return 'footwear';
   if (/bag shop/.test(n)) return 'bag';
@@ -98,6 +100,9 @@ const effBack = () => DB, effFront = () => DF;
 const spacing = (w, q) => (q < 0.3 ? w * 0.88 : q > 0.8 ? w + 0.04 + (q - 0.8) * 0.8 : w + (q - 0.5) * 0.02); // clusters (tight, slightly overlapping), loose runs and wider gaps instead of one pitch
 const emptyAt = (a, k, salt = 0) => hash1(CUR + salt + k * 0.37, 5.5) < 0.05 || hash1(CUR + salt * 0.7 + Math.floor(a / 0.55) * 3.7, 77) < 0.07; // ~12% of slots bare: single misses plus whole bare patches
 const hash1 = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
+/** Audit hook (tools/shop-trade-check.mjs): when .on is a Set, FUR() adds each furniture label built. Off (null) in the game. */
+export const furnTap = { on: null };
+const FUR = (...names) => { if (furnTap.on) for (const n of names) furnTap.on.add(n); };
 export const TRI_BUDGET = 3900; // triangles of stock per shop (her 2 Dec cap was 4000; 3 Dec: 3900 so the denser counter and otla display still total less than before)
 // cylinder: <= 6 sides on small items and ONE square cap quad instead of a fan (the stock cylinders were 32 triangles each, now 14)
 function cyl(P, mat, cx, cy0, cz, r0, r1, h, color, seg, cap, matrix = null) {
@@ -127,7 +132,7 @@ function ball(P, x, y, z, r, c, seg = 8) {
 // src/shopItems.js shelf pictures) and the loose items in front are real-shaped items from the library. Pictures: PICOF below.
 const PICOF = {
   bangle: PIC.bangles, watch: PIC.bangles, jeweller: PIC.bangles, optician: PIC.bangles, toy: PIC.toys, gift: PIC.toys, plastic: PIC.toys, cloth: PIC.cloth, tailor: PIC.cloth, bag: PIC.cloth,
-  utensil: PIC.steel, pooja: PIC.steel, electrical: PIC.electrical, medical: PIC.medicine, stationery: PIC.stationery, photo: PIC.stationery, footwear: PIC.shoes, cosmetics: PIC.cosmetics, barber: PIC.cosmetics,
+  utensil: PIC.steel, pooja: PIC.steel, electrical: PIC.electrical, medical: PIC.medicine, stationery: PIC.stationery, stationery2: PIC.stationery, photo: PIC.stationery, footwear: PIC.shoes, cosmetics: PIC.cosmetics, barber: PIC.cosmetics,
   mobile: PIC.phones, cyber: PIC.phones, hardware: PIC.tools, cycle: PIC.tools, tractor: PIC.tools, smith: PIC.tools, carpenter: PIC.tools,
 };
 let CURPIC = null; // shelf picture of the shop being stocked (PICOF[trade] or the kirana pack picture)
@@ -136,7 +141,7 @@ const PICSET = {
   bangle: [PIC.bangles, PIC.cosmetics, PIC.phones], watch: [PIC.bangles, PIC.phones, PIC.cosmetics], jeweller: [PIC.bangles, PIC.cosmetics, PIC.stationery], optician: [PIC.bangles, PIC.cosmetics, PIC.phones],
   toy: [PIC.toys, PIC.stationery, PIC.pack], gift: [PIC.toys, PIC.cosmetics, PIC.steel], plastic: [PIC.toys, PIC.steel, PIC.pack], cloth: [PIC.cloth, PIC.shoes, PIC.cosmetics], tailor: [PIC.cloth, PIC.stationery, PIC.shoes],
   bag: [PIC.cloth, PIC.shoes, PIC.toys], utensil: [PIC.steel, PIC.pack, PIC.bangles], pooja: [PIC.steel, PIC.bangles, PIC.pack], electrical: [PIC.electrical, PIC.tools, PIC.phones, PIC.electrical],
-  medical: [PIC.medicine, PIC.cosmetics, PIC.pack], stationery: [PIC.stationery, PIC.toys, PIC.cosmetics], photo: [PIC.stationery, PIC.electrical, PIC.toys], footwear: [PIC.shoes, PIC.cloth, PIC.toys],
+  medical: [PIC.medicine, PIC.cosmetics, PIC.pack], stationery: [PIC.stationery, PIC.toys, PIC.cosmetics], stationery2: [PIC.stationery, PIC.cloth, PIC.stationery], photo: [PIC.stationery, PIC.electrical, PIC.toys], footwear: [PIC.shoes, PIC.cloth, PIC.toys],
   cosmetics: [PIC.cosmetics, PIC.medicine, PIC.bangles], barber: [PIC.cosmetics, PIC.medicine, PIC.pack], mobile: [PIC.phones, PIC.electrical, PIC.stationery], cyber: [PIC.phones, PIC.electrical, PIC.stationery],
   hardware: [PIC.tools, PIC.electrical, PIC.steel], cycle: [PIC.tools, PIC.electrical, PIC.steel], tractor: [PIC.tools, PIC.steel, PIC.pack], smith: [PIC.tools, PIC.steel, PIC.electrical], carpenter: [PIC.tools, PIC.electrical, PIC.stationery],
 };
@@ -189,7 +194,7 @@ const SP = (kind, r, o = {}, extra = {}) => ({ kind, o: DES[kind] ? { d: DES[kin
 const V4 = (r) => Math.floor(r(4) * 4);
 const TOOLS = {
   hardware: ['nails', 'hammerL', 'spannerL', 'screwdriverL', 'sawL', 'wireCoil', 'bucket', 'nails'],
-  electrical: ['bulb', 'switchPlate', 'tubelightL', 'bulb', 'switchPlate', 'bulb', 'tubelightL', 'switchPlate'], // 2 Dec: cheap recognisable pieces only (coils and cable bundles cost 84 to 120 triangles and starved the shelf)
+  electrical: ['bulb', 'switchPlate', 'tubelightL', 'bulb', 'switchPlate', 'phonebox', 'tubelightL', 'switchPlate'], // 3 Dec: chargers and adapters (phonebox) beside the bulbs and plates // 2 Dec: cheap recognisable pieces only (coils and cable bundles cost 84 to 120 triangles and starved the shelf)
   cycle: ['bell', 'pumpL', 'tubeRing', 'spannerL', 'hammerL', 'bell', 'nails', 'screwdriverL'],
   tractor: ['spannerL', 'hammerL', 'wireCoil', 'bucket', 'nails', 'screwdriverL', 'spannerL', 'tubeRing'],
   smith: ['hammerL', 'spannerL', 'nails', 'screwdriverL', 'hammerL', 'bucket', 'nails', 'spannerL'],
@@ -239,6 +244,7 @@ function specFor(trade, r, front = false) {
     }
     case 'hardware': case 'electrical': case 'cycle': case 'tractor': case 'smith': case 'carpenter': {
       const set = TOOLS[trade], kind = r(14) < 0.45 ? set[(Math.floor(LVB * set.length) + Math.floor(r(5) * 3)) % set.length] : set[Math.floor(r(5) * set.length)]; // a level favours three of the trade's pieces
+      if (kind === 'phonebox') return SP('phonebox', r);
       if (kind === 'switchPlate') return { kind, o: { v }, ...(r(8) < 0.4 ? { n: 2 + Math.floor(r(9) * 2), dy: 0.03 } : {}) }; // plates stacked in twos and threes
       return { kind, o: kind === 'tubelightL' ? { len: 0.3 + r(9) * 0.25 } : { v }, ...(kind === 'nails' ? { n: 1 } : {}) };
     }
@@ -282,8 +288,9 @@ function specFor(trade, r, front = false) {
       if (t < 0.75) return { kind: 'coconut', o: {} };
       return { kind: 'clothStack', o: { n: 2, v: 0 } };
     }
+    case 'stationery2': return front ? { kind: 'notebook', o: { v } } : t < 0.4 ? { kind: 'notebooks', o: { n: 4 + Math.floor(r(5) * 3), v } } : t < 0.6 ? { kind: 'penPot', o: {} } : { kind: 'clothStack', o: { n: 3, v } }; // books and school uniforms
     case 'stationery': return front ? { kind: 'notebook', o: { v } } : t < 0.7 ? { kind: 'notebooks', o: { n: 4 + Math.floor(r(5) * 3), v } } : { kind: 'penPot', o: {} };
-    case 'bangle': return front ? { kind: 'bangleBox', o: {} } : t < 0.55 ? { kind: 'bangleBox', o: {}, n: 2, dy: 0.045 } : { kind: 'bangleSet', o: { v } };
+    case 'bangle': return front ? { kind: 'bangleBox', o: {} } : t < 0.45 ? { kind: 'bangleBox', o: {}, n: 2, dy: 0.045 } : t < 0.8 ? { kind: 'bangleSet', o: { v } } : t < 0.9 ? { kind: 'bindiCard', o: {}, n: 3, dy: 0 } : SP('toiletry', r); // 3 Dec: a manihari sells bindi and small cosmetics beside the bangles
     case 'cosmetics': return front ? { kind: 'bindiCard', o: {} } : t < 0.4 ? SP('toiletry', r) : t < 0.65 ? { kind: 'bindiCard', o: {}, n: 3, dy: 0 } : t < 0.85 ? SP('soap', r, {}, { n: 3, dy: 0.052 }) : SP('jar', r);
     case 'medical': return front ? { kind: 'strip', o: {} } : t < 0.55 ? SP('medbox', r, {}, { n: 3, dy: 0.072 }) : t < 0.85 ? { kind: 'syrup', o: { d: D.syrup } } : SP('bottle', r);
     case 'bag': return { kind: 'bagItem', o: { v }, s: front ? 0.6 : 1 };
@@ -322,6 +329,98 @@ function drawSpec(P, sp, s, x, y, z, rotJitter = 0, ryBase = 0) {
   }
 }
 
+// ------------------------------------------------------------------------------------------------ dhaba / tea stall furniture (3 Dec)
+// Art director: "a dhaba looks like a store with no chairs, tables or kitchen things". A dhaba, tea stall, samosa or snack shop now has what such a place has:
+// a cooking counter at the front right (chulha with a kadhai, a tava, the tea kettle, a cash box, steel glasses and plates; the cook stands on the otla in front of it,
+// see src/staticPeople.js), a tandoor and a rack of hanging pots on the right wall when the room is big enough, a matka of drinking water on a stand, and seating
+// (tables with benches, charpais, moda stools, chairs; a bench and a low table in a small stall) packed into the room behind a 0.95 m aisle that is kept clear so the
+// opening is never blocked. Every item is checked against the others (greedy grid fit); goods go through the shared goods atlas.
+function dhabaFurniture(P, g) {
+  const { x0, x1, zBack, zFront: zF, yFloor, seed } = g, w = x1 - x0, d = zF - zBack, tag = seed * 3 + 11;
+  const F = (x, y, z, ww, h, dd, c) => W_(P, x, y, z, ww, h, dd, c, { skip: ['ny'] });
+  const occ = [], hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  // cooking counter, front right, 0.6 m deep, 0.88 m high
+  const cw = Math.max(1.0, Math.min(1.5, w - 1.0)), cxa = x1 - 0.08 - cw, top = yFloor + 0.88;
+  P.box('brick', cxa + cw / 2, yFloor + 0.44, zF - 0.5, cw, 0.88, 0.6, { color: 0xd0c0a8, skip: ['ny'] });
+  W_(P, cxa + cw / 2, top + 0.015, zF - 0.5, cw + 0.04, 0.03, 0.64);
+  occ.push([cxa - 0.1, zF - 0.85, x1, zF]);
+  const bx = x1 - 0.6; // the cook faces this burner (staticPeople)
+  V(P, bx, top, zF - 0.45, 0.25, 0.2, 0.1, 0x3a3632, 10); V(P, bx, top + 0.1, zF - 0.45, 0.2, 0.28, 0.12, 0x2a2826, 10); // chulha with a black kadhai on it
+  V(P, bx - 0.5, top, zF - 0.45, 0.2, 0.17, 0.08, 0x3a3632, 8); V(P, bx - 0.5, top + 0.08, zF - 0.45, 0.25, 0.25, 0.025, 0x3a3a3c, 10); // a second burner with the flat iron tava
+  FUR('chulha', 'kadhai', 'tava');
+  GP(P, 'kettle', {}, bx - 0.5, top + 0.105, zF - 0.45, 0, 1.2); FUR('tea kettle'); // the kettle stands on the tava burner
+  if (cw >= 1.3) {
+    B(P, cxa + 0.2, top + 0.1, zF - 0.38, 0.26, 0.14, 0.18, 0x5a7a62); B(P, cxa + 0.2, top + 0.19, zF - 0.38, 0.28, 0.03, 0.2, 0x4a6a52); // green steel cash box
+    for (let k = 0; k < 3; k++) GP(P, 'tumbler', { v: 0 }, cxa + 0.5 + k * 0.1, top + 0.03, zF - 0.62, 0, 1.2); // steel glasses
+    GP(P, 'thali', { v: 0 }, cxa + 0.34, top + 0.03, zF - 0.66, 0, 1); GP(P, 'thali', { v: 0 }, cxa + 0.34, top + 0.06, zF - 0.66, 0.4, 1);
+  } else { B(P, cxa + 0.2, top + 0.1, zF - 0.38, 0.24, 0.12, 0.16, 0x5a7a62); for (let k = 0; k < 2; k++) GP(P, 'tumbler', { v: 0 }, cxa + 0.2 + k * 0.1, top + 0.03, zF - 0.66, 0, 1.2); GP(P, 'thali', { v: 0 }, cxa + 0.2, top + 0.03, zF - 0.62, 0, 1); }
+  FUR('cash box', 'steel glasses');
+  // utensil rack (a rail of hanging pots) on the right wall, above the counter and the tandoor
+  const rz1 = zF - 0.45, rz0 = Math.max(zBack + 0.9, zF - 2.1), ry = yFloor + 1.78;
+  if (rz1 - rz0 > 0.6) {
+    Iron(P, x1 - 0.1, ry, (rz0 + rz1) / 2, 0.03, 0.03, rz1 - rz0, 0x6a6a6c);
+    for (let k = 0, n = Math.min(4, Math.floor((rz1 - rz0) / 0.4)); k < n; k++) { const z = rz0 + 0.2 + k * ((rz1 - rz0 - 0.4) / Math.max(1, n - 1)); Iron(P, x1 - 0.1, ry - 0.07, z, 0.006, 0.12, 0.006, 0x7a7a7c); GP(P, k % 2 ? 'lota' : 'degchi', { v: k % 2 ? 2 : 3 }, x1 - 0.1, ry - 0.55, z, 0, 1.1); }
+    FUR('utensil rack');
+  }
+  // tandoor: a clay drum with a dark mouth, behind the counter (only in a roomy shop)
+  if (w >= 4.4 && d >= 3.4) {
+    const tx = x1 - 0.5, tz = zF - 1.55;
+    V(P, tx, yFloor, tz, 0.36, 0.28, 0.85, 0xa8603a, 10); V(P, tx, yFloor + 0.85, tz, 0.3, 0.3, 0.012, 0x1c1a18, 10); FUR('tandoor');
+    occ.push([tx - 0.5, tz - 0.5, x1, tz + 0.5]);
+  }
+  // matka of water on a stand, front left, with a steel glass on its lid
+  { const mx = x0 + 0.38, mz = zF - 0.42; F(mx, yFloor + 0.22, mz, 0.34, 0.44, 0.34, 0x5a4a3a); GP(P, 'matka', {}, mx, yFloor + 0.44, mz, 0, 1.15); GP(P, 'tumbler', { v: 0 }, mx + 0.08, yFloor + 0.74, mz, 0, 1.1); FUR('matka'); occ.push([x0, zF - 0.8, x0 + 0.7, zF]); }
+  // seating
+  const zMin = zBack + 0.55, zMax = zF - 0.95, xMin = x0 + 0.12, xMax = x1 - 0.12, Rz = zMax - zMin;
+  const glassesOn = (x, y, z, n) => { for (let k = 0; k < n; k++) GP(P, 'tumbler', { v: 0 }, x + (k - (n - 1) / 2) * 0.22, y, z + (k % 2 ? 0.1 : -0.1), 0, 1.1); };
+  const tableSet = { w: 1.55, d: 1.2, draw: (x, z) => {
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) F(x + sx * 0.64, yFloor + 0.36, z + sz * 0.24, 0.06, 0.72, 0.06, 0x7a5a3a);
+    W_(P, x, yFloor + 0.745, z, 1.4, 0.05, 0.64, 0x9a7a52); // table
+    for (const sz of [-1, 1]) { F(x, yFloor + 0.405, z + sz * 0.47, 1.4, 0.04, 0.26, 0x8a6a4a); for (const sx of [-1, 1]) F(x + sx * 0.6, yFloor + 0.2, z + sz * 0.47, 0.05, 0.4, 0.22, 0x6a4e34); } // two benches
+    glassesOn(x, yFloor + 0.77, z, 3); GP(P, 'thali', { v: 0 }, x + 0.4, yFloor + 0.77, z + 0.05, 0.3, 1); FUR('table', 'bench'); } };
+  const charpai = { w: 1.95, d: 1.0, draw: (x, z) => {
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) F(x + sx * 0.9, yFloor + 0.2, z + sz * 0.44, 0.07, 0.4, 0.07, 0x7a5a3a);
+    for (const sz of [-1, 1]) F(x, yFloor + 0.4, z + sz * 0.46, 1.95, 0.06, 0.07, 0x8a6a4a);
+    for (const sx of [-1, 1]) F(x + sx * 0.93, yFloor + 0.4, z, 0.07, 0.06, 0.92, 0x8a6a4a);
+    F(x, yFloor + 0.405, z, 1.78, 0.025, 0.84, 0xb09a6c); FUR('charpai'); } }; // jute rope weave
+  const stool = { w: 0.42, d: 0.42, draw: (x, z) => { V(P, x, yFloor, z, 0.15, 0.17, 0.42, 0x8a6a4a, 8); FUR('stool'); } }; // a cane moda
+  const chair = { w: 0.46, d: 0.46, draw: (x, z) => {
+    for (const sx of [-1, 1]) F(x + sx * 0.19, yFloor + 0.22, z, 0.04, 0.44, 0.4, 0x7a5a3a);
+    W_(P, x, yFloor + 0.46, z, 0.42, 0.04, 0.42, 0x9a7a52); W_(P, x, yFloor + 0.72, z - 0.2, 0.42, 0.4, 0.04, 0x8a6a4a); FUR('chair'); } };
+  const bench = { w: 1.35, d: 0.34, draw: (x, z) => { F(x, yFloor + 0.42, z, 1.3, 0.04, 0.3, 0x8a6a4a); for (const sx of [-1, 1]) F(x + sx * 0.55, yFloor + 0.2, z, 0.05, 0.4, 0.26, 0x6a4e34); FUR('bench'); } };
+  const lowTable = { w: 0.6, d: 0.46, draw: (x, z) => { W_(P, x, yFloor + 0.45, z, 0.54, 0.04, 0.4, 0x9a7a52); for (const sx of [-1, 1]) for (const sz of [-1, 1]) F(x + sx * 0.23, yFloor + 0.22, z + sz * 0.16, 0.04, 0.44, 0.04, 0x7a5a3a); glassesOn(x, yFloor + 0.47, z, 2); FUR('table'); } };
+  const big = w >= 6.5, med = w >= 4.4, list = [];
+  if (Rz >= 1.25 && med) { list.push(tableSet); if (big) list.push(tableSet, charpai, tableSet, charpai, stool, chair); else { list.push(charpai, stool, stool); if (w >= 5.2) list.push(tableSet); } list.push(stool, chair); }
+  else if (Rz >= 1.25) list.push(tableSet, stool);
+  else if (Rz >= 0.42) list.push(bench, lowTable, stool, stool);
+  const flip = hash1(tag, 3) < 0.5; // scan left to right or right to left, per shop
+  for (const u of list) {
+    let done = false;
+    for (let z = zMin + u.d / 2; z <= zMax - u.d / 2 + 1e-6 && !done; z += 0.1) for (let i = 0; !done; i++) {
+      const x = flip ? xMax - u.w / 2 - i * 0.2 : xMin + u.w / 2 + i * 0.2;
+      if (x - u.w / 2 < xMin - 1e-6 || x + u.w / 2 > xMax + 1e-6) break;
+      const r = [x - u.w / 2 - 0.12, z - u.d / 2 - 0.12, x + u.w / 2 + 0.12, z + u.d / 2 + 0.12];
+      if (occ.some((o) => hit(r, o))) continue;
+      u.draw(x, z); occ.push(r); done = true;
+    }
+  }
+}
+/** A wall board of mobile recharge cards (3 rows of coloured slots on a dark board), facing +x on the left wall. (x, y, z) = the board's centre. */
+function rechargeBoard(P, x, y, z) {
+  B(P, x, y, z, 0.03, 0.78, 1.0, 0x2a3552, { skip: ['nx', 'ny'] });
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) B(P, x + 0.02, y + 0.26 - r * 0.25, z - 0.36 + c * 0.24, 0.008, 0.19, 0.2, [0xc8402f, 0x2f6fb0, 0xe0a82a, 0x3a9a58, 0xd86aa0, 0x7a4aa8][(r * 4 + c) % 6], { skip: ['nx', 'ny', 'py', 'pz', 'nz'] });
+  FUR('recharge board');
+}
+/** Gas cylinder godown: rows of red LPG cylinders standing, a couple of blue commercial ones and a weighing scale. */
+function gasStock(P, g) {
+  const { x0, x1, zBack, zFront, yFloor } = g, n = Math.max(3, Math.floor((x1 - x0 - 0.5) / 0.4));
+  const cyl1 = (x, z, c) => { V(P, x, yFloor, z, 0.17, 0.17, 0.5, c, 8); V(P, x, yFloor + 0.5, z, 0.17, 0.07, 0.09, c, 8); V(P, x, yFloor + 0.59, z, 0.05, 0.05, 0.07, 0x9a9a9c, 6, false); V(P, x, yFloor, z, 0.19, 0.19, 0.03, 0x4a4a4c, 8, false); };
+  for (let row = 0; row < 2; row++) for (let k = 0; k < n; k++) { if (row && k % 4 === 3) continue; cyl1(x0 + 0.4 + k * 0.4 + (row ? 0.2 : 0), zBack + 0.45 + row * 0.5, row === 0 && k % 5 === 4 ? 0x2f5f9a : 0xb8301e); }
+  for (let k = 0; k < Math.min(3, n - 1); k++) cyl1(x0 + 0.4 + k * 0.4, zFront - 1.2, 0xb8301e); // a few waiting to go out
+  B(P, x1 - 0.5, yFloor + 0.45, zFront - 0.5, 0.5, 0.9, 0.5, 0xd0c8b8); X(P, x1 - 0.5, yFloor + 1.0, zFront - 0.5, 0.012, 0.45, 0x4a4a4c, 5, 'rust'); // weighing scale on a plinth
+  FUR('gas cylinders');
+}
+
 /**
  * Draws the stock. Returns true when the trade is handled (the caller then skips its generic shelves).
  */
@@ -344,6 +443,7 @@ function stockBase(P, trade, g) {
   };
   const cxa = cxC - cw / 2 + 0.1, cxb = cxC + cw / 2 - 0.1, cy = cTop + 0.025; // counter-top stock line
   const gl = (h = 0.32) => { // glass-topped case: four posts and a rim (the glass itself is not drawn)
+    FUR('glass counter');
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) Iron(P, cxC + sx * (cw / 2 - 0.06), cy + h / 2, cz + sz * 0.22, 0.025, h, 0.025, 0x9a9a98);
     Iron(P, cxC, cy + h, cz, cw - 0.08, 0.02, 0.5, 0x9a9a98);
   };
@@ -395,7 +495,7 @@ function stockBase(P, trade, g) {
       return true;
     }
     case 'cloth': {
-      std(); counter(0xd8d0c0); cRows(true, 0.2);
+      std(); FUR('hanging garments'); counter(0xd8d0c0); cRows(true, 0.2);
       W_(P, cxC, cTop + 0.07, cz + 0.24, cw - 0.1, 0.015, 0.03, 0x9a7a52); // brass-edged measuring rod
       rail(x1 - 0.12, yFloor + 1.75, zBack + 0.9, zBack + 2.9);
       for (let k = 0; k < 6; k++) if (keep(k + 140, 0.5)) GP(P, k % 3 === 2 ? 'dupatta' : 'saree', { v: (k + 1) % 4 }, x1 - 0.12, yFloor + 1.77, zBack + 1.0 + k * 0.32, -Math.PI / 2, 1); // sarees and dupattas hung over the rail
@@ -417,11 +517,11 @@ function stockBase(P, trade, g) {
       return true;
     }
     case 'medical': {
-      std(); counter(0xdad4c6); gl(0.2); cRows(true, 0.2);
+      std(); FUR('medicine shelf'); counter(0xdad4c6); gl(0.2); cRows(true, 0.2);
       B(P, x1 - 0.3, yFloor + 0.55, zBack + 1.0, 0.5, 1.1, 0.5, 0xe8e8e4); // refrigerator
       return true;
     }
-    case 'stationery': {
+    case 'stationery': case 'stationery2': {
       std(); counter(0xd8d0c0); cRows(true, 0.22);
       for (let k = 0; k < 3; k++) V(P, x1 - 0.3 - k * 0.15, yFloor, zBack + 1.1, 0.05, 0.05, 0.7, PAPER, 8); // chart-paper rolls
       return true;
@@ -455,6 +555,7 @@ function stockBase(P, trade, g) {
     }
     case 'mobile': case 'cyber': {
       std(); counter(0xd0c8b8); gl(0.12); cRows(true, 0.18);
+      if (trade === 'mobile') rechargeBoard(P, x0 + 0.05, yFloor + 1.5, zBack + 0.95 + Math.min(1.0, (zFront - zBack) * 0.12));
       if (trade === 'cyber') for (let k = 0; k < 2; k++) { const px = x0 + 0.5 + k * 1.1; W_(P, px, yFloor + 0.72, zBack + 0.7, 0.9, 0.04, 0.5); B(P, px, yFloor + 0.95, zBack + 0.7, 0.4, 0.3, 0.05, 0x1a1a22); B(P, px, yFloor + 0.95, zBack + 0.73, 0.35, 0.25, 0.004, 0x5a8ab0, { skip: null }); B(P, px, yFloor + 0.76, zBack + 0.95, 0.4, 0.02, 0.16, 0xd8d8d4); }
       return true;
     }
@@ -504,7 +605,7 @@ function stockBase(P, trade, g) {
     }
     case 'tailor': {
       W_(P, cx - 0.5, yFloor + 0.8, zBack + 1.0, 0.8, 0.05, 0.45); for (const s of [-1, 1]) Iron(P, cx - 0.5 + s * 0.35, yFloor + 0.4, zBack + 1.0, 0.04, 0.8, 0.3, 0x2a2a2c);
-      B(P, cx - 0.55, yFloor + 0.94, zBack + 1.0, 0.3, 0.12, 0.14, 0x2a2a2c); Z(P, cx - 0.4, yFloor + 0.98, zBack + 1.0 - 0.06, 0.07, 0.02, 0x8a8a8c, 10); // sewing machine
+      B(P, cx - 0.55, yFloor + 0.94, zBack + 1.0, 0.3, 0.12, 0.14, 0x2a2a2c); Z(P, cx - 0.4, yFloor + 0.98, zBack + 1.0 - 0.06, 0.07, 0.02, 0x8a8a8c, 10); FUR('sewing machine', 'cloth bolts'); // sewing machine
       std(); counter(0xd0c8b8); cRows(true, 0.2);
       rail(x1 - 0.12, yFloor + 1.75, zBack + 0.9, zBack + 2.9);
       for (let k = 0; k < 6; k++) if (keep(k + 130, 0.5)) GP(P, k % 3 === 2 ? 'shirt' : 'kurta', { v: (k + 2) % 4 }, x1 - 0.12, yFloor + 1.74, zBack + 1.0 + k * 0.32, -Math.PI / 2, 1); // stitched kurtas and shirts on hangers
@@ -517,23 +618,16 @@ function stockBase(P, trade, g) {
       W_(P, cx, yFloor + 0.82, zBack + 0.3, 1.5, 0.04, 0.3);
       row(cx - 0.68, cx + 0.68, (k) => ({ w: 0.15, draw: (xc) => GP(P, k % 3 === 2 ? 'soap' : 'toiletry', { d: k % 3 === 2 ? D.soapBlue : [D.hairOil, D.shampoo][k % 2] }, xc, yFloor + 0.84, zBack + 0.3, k, 1.1) }));
       for (let k = 0; k < 2; k++) { const px = cx - 0.5 + k * 1.0, pz = zBack + 1.7; V(P, px, yFloor, pz, 0.2, 0.06, 0.3, 0x2a2a2c, 8); V(P, px, yFloor + 0.3, pz, 0.06, 0.06, 0.3, 0x8a8a8c, 6); B(P, px, yFloor + 0.62, pz, 0.5, 0.1, 0.5, 0x7a1a1a); B(P, px, yFloor + 1.0, pz - 0.22, 0.5, 0.65, 0.1, 0x7a1a1a); } // barber chairs
-      counter(0xd0c8b8);
+      counter(0xd0c8b8); FUR('chair', 'mirror');
       return true;
     }
-    case 'dhaba2': { // tables, benches and a chulha (the dhaba/tea-stall shell), plus a stocked back shelf
-      for (let i = 0; i < 2; i++) {
-        const tz = zBack + d * (0.34 + i * 0.3), tw = Math.min(2.0, w - 0.9);
-        W_(P, cx, yFloor + 0.74, tz, tw, 0.05, 0.62, 0x9a7a52);
-        for (const sx of [-1, 1]) for (const sz of [-1, 1]) W_(P, cx + sx * (tw / 2 - 0.08), yFloor + 0.36, tz + sz * 0.24, 0.06, 0.72, 0.06, 0x7a5a3a);
-        for (const sz of [-1, 1]) W_(P, cx, yFloor + 0.43, tz + sz * 0.56, tw, 0.05, 0.28, 0x8a6a4a);
-        for (let k = 0; k < 4; k++) if (keep(k + 200 + i * 5, 0.2)) GP(P, 'teaGlass', { v: k % 2 }, cx - tw / 2 + 0.3 + k * ((tw - 0.6) / 3), yFloor + 0.765, tz + (k % 2 ? 0.1 : -0.1), 0, 1); // tea glasses on the table
-      }
-      B(P, x1 - 0.6, yFloor + 0.35, zFront - 0.45, 0.8, 0.7, 0.6, 0xd8c8b8); V(P, x1 - 0.6, yFloor + 0.7, zFront - 0.45, 0.34, 0.3, 0.06, 0x2a2826, 12); // chulha
-      GP(P, 'kettle', {}, x1 - 0.7, yFloor + 0.76, zFront - 0.45, 0, 1.3); GP(P, 'degchi', { v: 2 }, x1 - 0.48, yFloor + 0.76, zFront - 0.45, 0, 1.1); // kettle and pot on the fire
-      shelves(P, xa, xb, zs, yFloor + 0.3, levels, sh);
-      counter(0xd8d0c0);
+    case 'dhaba2': { // 3 Dec: a real eating place: shelf wall behind, then dhabaFurniture (cooking counter, seating, rack, matka)
+      shelves(P, xa, xb, zs, yFloor + 0.3, Math.min(levels, 3), sh);
+      for (let l = 0; l < Math.min(levels, 3); l++) SR(xa + 0.08, xb - 0.08, sy(l), zs + 0.03, sh - 0.06, null, l * 50);
+      dhabaFurniture(P, g);
       return true;
     }
+    case 'gas': { gasStock(P, g); return true; }
     case 'seeds2': case 'ration': case 'chakki': {
       const lv = trade === 'chakki' ? 2 : levels, lsh = trade === 'chakki' ? (sh * levels) / 2 : sh;
       shelves(P, xa, xb, zs, yFloor + 0.3, lv, lsh);
@@ -547,7 +641,7 @@ function stockBase(P, trade, g) {
     }
     case 'cycle': case 'tractor': case 'smith': case 'carpenter': {
       const big = trade === 'tractor';
-      W_(P, cx - 0.2, yFloor + 0.45, zBack + 1.25, w * 0.5, 0.9, 0.6, 0x6a5a48); // workbench
+      W_(P, cx - 0.2, yFloor + 0.45, zBack + 1.25, w * 0.5, 0.9, 0.6, 0x6a5a48); FUR('workbench'); // workbench
       shelves(P, xa, xb, zs, yFloor + 0.3, 3, (top - 0.3) / 3);
       Iron(P, x1 - 0.5, yFloor + 0.3, zBack + 1.1, 0.4, 0.6, 0.3, 0x4a4a4c);
       for (let k = 0; k < 4; k++) if (keep(k + 150)) GP(P, 'tyreFlat', { d: D.tyre }, x0 + 0.5 + (k % 2) * 0.62, yFloor + Math.floor(k / 2) * 0.15, zFront - 0.5, k, big ? 1.25 : 1); // tyres stacked flat
@@ -567,7 +661,7 @@ function stockBase(P, trade, g) {
 
 // ------------------------------------------------------------------------------------------------ dense stock (2 Dec)
 /** Trades that get the dense layer: back row, filled front row, a side-wall bay, hanging strips and more on the counter. */
-const DENSE = new Set(['kirana2', 'dhaba2', 'cloth', 'tailor', 'mobile', 'cyber', 'utensil', 'hardware', 'electrical', 'seeds2', 'cycle', 'tractor', 'chakki', 'ration', 'smith', 'carpenter', 'footwear', 'toy', 'gift', 'plastic', 'stationery', 'cosmetics', 'medical', 'spices', 'pooja']);
+const DENSE = new Set(['kirana2', 'stationery2', 'cloth', 'tailor', 'mobile', 'cyber', 'utensil', 'hardware', 'electrical', 'seeds2', 'cycle', 'tractor', 'chakki', 'ration', 'smith', 'carpenter', 'footwear', 'toy', 'gift', 'plastic', 'stationery', 'cosmetics', 'medical', 'spices', 'pooja']);
 const tint = (c, f) => new THREE.Color(c).multiplyScalar(f).getHex();
 const PK = [0xc8402f, 0x2f6fb0, 0xe0a82a, 0x3a9a58, 0xd86aa0, 0xe07a2a, 0x7a4aa8, 0x2aa0a8, 0xe8e4d8];
 
@@ -600,7 +694,7 @@ function densify(P, trade, g) {
   if (trade === 'kirana2') fill(back, x0 + 0.18, x1 - 0.18, yFloor + 0.3, levels, sh, lines, 1);
   else fill(back, x0 + 0.18, x1 - 0.18, yFloor + 0.3, levels, sh, [[0.17, true]], 1); // 3 Dec: only the front lip is added (the second row behind the first was hidden, its triangles go to the counter and the otla display)
   // hanging strips of sachets (grocery, tea) and charger cards (mobile) under the upper planks, front edge, spaced wide (84 triangles each)
-  if (['kirana2', 'dhaba2', 'mobile', 'cyber'].includes(trade)) for (let l = 1; l <= Math.min(levels, 2); l++) for (let a = x0 + 0.4; a < x1 - 0.4; a += 0.9 / Math.max(0.35, DF)) {
+  if (['kirana2', 'mobile', 'cyber'].includes(trade)) for (let l = 1; l <= Math.min(levels, 2); l++) for (let a = x0 + 0.4; a < x1 - 0.4; a += 0.9 / Math.max(0.35, DF)) {
     const rr = rnd(tag + l * 5, a * 13), des = trade === 'mobile' || trade === 'cyber' ? D.chargerBox : DES.sachets[Math.floor(rr * 4)];
     GP(P, 'sachets', { d: des }, a, yFloor + 0.3 + l * sh - 0.015, zs + 0.2, (rr - 0.5) * 0.3, 0.75 + rr * 0.2);
   }
@@ -672,6 +766,10 @@ function frontDisplay(P, trade, g) {
     }
   }
   if (fd < 0.22) return; // a platform too shallow for a table: hanging goods only
+  if (trade === 'dhaba2') { // a dhaba's otla holds a plank bench, not a crate bank of packs; clear of the cook's end
+    if (w >= 3.4) { const bx = x0 + 1.0; W_(P, bx, yFloor + 0.4, zc, 1.3, 0.04, Math.min(0.3, fd), 0x8a6a4a, { skip: ['ny'] }); for (const sx of [-1, 1]) W_(P, bx + sx * 0.55, yFloor + 0.19, zc, 0.05, 0.38, Math.min(0.26, fd * 0.9), 0x6a4e34, { skip: ['ny'] }); FUR('bench'); }
+    return;
+  }
   // crate bank across the middle of the opening, goods in two lines on its top
   const tw = Math.min(w * 0.62, 3.2), ty = yFloor + 0.62, tx0 = cx - tw / 2, tx1 = cx + tw / 2;
   W_(P, cx, yFloor + 0.3, zc, tw, 0.6, fd * 0.96, 0x7a5a3a, { skip: ['ny'] });
@@ -723,7 +821,7 @@ export function stockInterior(P, trade, g) {
   CURPIC = PICOF[trade] ?? PIC.pack; PSET = PICSET[trade] ?? [CURPIC, PIC.medicine, PIC.steel]; // kirana-type shops: the pack picture first, then medicine and steel
   const snap = snapOf(P), t0 = triCount(P);
   let done = false;
-  const attempt = (db, df) => { DB = db; DF = df; DENS = Math.max(db, df * 0.85); done = stockBase(P, trade, g); if (done && DENSE.has(trade)) densify(P, trade, g); if (done) frontDisplay(P, trade, g); const nn = triCount(P) - t0; return nn; };
+  const attempt = (db, df) => { DB = db; DF = df; DENS = Math.max(db, df * 0.85); done = stockBase(P, trade, g); if (done && DENSE.has(trade)) densify(P, trade, g); if (done && trade !== 'gas') frontDisplay(P, trade, g); const nn = triCount(P) - t0; return nn; };
   // 3 Dec (art director: fill the counter and the otla first): the front keeps its full density and the shelf walls thin to fit TRI_BUDGET; only when the front alone is over does it thin too.
   let df = 1, a = attempt(0.03, 1); // front at full density, shelf walls at the floor
   for (let i = 0; i < 5 && a > TRI_BUDGET; i++) { rollback(P, snap); df *= 0.72; a = attempt(0.03, df); }

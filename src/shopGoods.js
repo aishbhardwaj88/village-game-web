@@ -142,17 +142,17 @@ function getAtlas() {
     });
     cell(DESIGN.clothStripe, () => { // cloth bolt: woven stripes, warm madder-and-indigo
       g.fillStyle = '#b8423a'; g.fillRect(0, 0, CELL, CELL);
-      for (let k = 0; k < 16; k++) { g.fillStyle = k % 4 === 0 ? '#f2e2b8' : k % 4 === 2 ? '#2c3f6e' : 'rgba(0,0,0,.12)'; g.fillRect(k * 16, 0, k % 4 === 1 ? 3 : 8, CELL); }
+      for (let k = 0; k < 16; k++) { g.fillStyle = k % 4 === 0 ? '#d6c9a6' : k % 4 === 2 ? '#2c3f6e' : 'rgba(0,0,0,.12)'; g.fillRect(k * 16, 0, k % 4 === 1 ? 3 : 8, CELL); }
       g.globalAlpha = 0.15; g.fillStyle = '#000'; for (let y = 0; y < CELL; y += 3) g.fillRect(0, y, CELL, 1); g.globalAlpha = 1;
     });
     cell(DESIGN.clothCheck, () => { // indigo-and-white check
-      g.fillStyle = '#e8e4d6'; g.fillRect(0, 0, CELL, CELL);
+      g.fillStyle = '#d4d0c2'; g.fillRect(0, 0, CELL, CELL);
       g.fillStyle = 'rgba(44,63,110,.8)'; for (let k = 0; k < 8; k++) { g.fillRect(k * 32, 0, 14, CELL); g.fillRect(0, k * 32, CELL, 14); }
       g.globalAlpha = 0.12; g.fillStyle = '#000'; for (let y = 0; y < CELL; y += 3) g.fillRect(0, y, CELL, 1); g.globalAlpha = 1;
     });
     cell(DESIGN.clothPrint, () => { // block-print: olive ground, small cream and rust motifs
       g.fillStyle = '#6f7240'; g.fillRect(0, 0, CELL, CELL);
-      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const cx = x * 32 + (y % 2) * 16 + 16, cy = y * 32 + 16; g.fillStyle = '#efe3c0'; g.beginPath(); g.arc(cx, cy, 7, 0, 7); g.fill(); g.fillStyle = '#a8502c'; g.beginPath(); g.arc(cx, cy, 3, 0, 7); g.fill(); }
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const cx = x * 32 + (y % 2) * 16 + 16, cy = y * 32 + 16; g.fillStyle = '#d4c9a8'; g.beginPath(); g.arc(cx, cy, 7, 0, 7); g.fill(); g.fillStyle = '#a8502c'; g.beginPath(); g.arc(cx, cy, 3, 0, 7); g.fill(); }
     });
     // Produce skins: mottled colour with fine speckle so a heap reads as real vegetables, not tinted balls.
     const speckle = (n, rgba, rmax) => { for (let k = 0; k < n; k++) { g.fillStyle = rgba; g.beginPath(); g.arc(Math.random() * CELL, Math.random() * CELL, 0.6 + Math.random() * rmax, 0, 7); g.fill(); } };
@@ -179,7 +179,7 @@ function getAtlas() {
     // Barber and puncture shop: hair-oil and shampoo bottle labels, a striped cotton towel, a tyre with sidewall print and tread (generic names, no brands).
     cell(DESIGN.hairOil, () => { g.fillStyle = '#e9d9a0'; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#1f6b3a'; g.fillRect(0, 0, CELL, 52); g.fillRect(0, 204, CELL, 52); g.fillStyle = '#f7f1d6'; g.beginPath(); g.ellipse(CELL / 2, 128, 96, 58, 0, 0, 7); g.fill(); text('AMLA', CELL / 2, 108, 50, '#1f5a30'); text('HAIR OIL', CELL / 2, 154, 30, '#7a3a08'); hindi('आंवला तेल', CELL / 2, 30, 26, '#ffffff'); text('200 ml', CELL / 2, 230, 24, '#ffffff', 700); });
     cell(DESIGN.shampoo, () => { const gr = g.createLinearGradient(0, 0, 0, CELL); gr.addColorStop(0, '#f4f7f8'); gr.addColorStop(1, '#bfe0ea'); g.fillStyle = gr; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#2a7fa8'; g.fillRect(0, 0, CELL, 52); g.fillRect(0, 204, CELL, 52); g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.ellipse(CELL / 2, 124, 100, 54, 0, 0, 7); g.fill(); text('SILKY', CELL / 2, 108, 50, '#1f5f80'); text('SHAMPOO', CELL / 2, 150, 30, '#1f5f80'); hindi('शैम्पू', CELL / 2, 30, 28, '#ffffff'); text('100 ml', CELL / 2, 230, 24, '#ffffff', 700); });
-    cell(DESIGN.towel, () => { g.fillStyle = '#f1ede2'; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? '#2f5d9a' : '#b8352b'; g.fillRect(0, 20 + k * 38, CELL, k % 2 ? 10 : 18); } for (let k = 0; k < 3000; k++) { g.fillStyle = k % 2 ? 'rgba(120,110,95,.10)' : 'rgba(255,255,255,.18)'; g.fillRect(Math.random() * CELL, Math.random() * CELL, 1, 1 + Math.random() * 3); } g.fillStyle = 'rgba(160,150,130,.5)'; for (let x = 0; x < CELL; x += 4) g.fillRect(x, 0, 1, 12); });
+    cell(DESIGN.towel, () => { g.fillStyle = '#d4cfc2'; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? '#2f5d9a' : '#b8352b'; g.fillRect(0, 20 + k * 38, CELL, k % 2 ? 10 : 18); } for (let k = 0; k < 3000; k++) { g.fillStyle = k % 2 ? 'rgba(120,110,95,.10)' : 'rgba(255,255,255,.18)'; g.fillRect(Math.random() * CELL, Math.random() * CELL, 1, 1 + Math.random() * 3); } g.fillStyle = 'rgba(160,150,130,.5)'; for (let x = 0; x < CELL; x += 4) g.fillRect(x, 0, 1, 12); });
     cell(DESIGN.tyre, () => { g.fillStyle = '#1b1b1a'; g.fillRect(0, 0, CELL, CELL); speckle(600, 'rgba(70,70,66,.55)', 2); for (let x = 0; x < CELL; x += 16) { g.fillStyle = 'rgba(8,8,8,.7)'; g.fillRect(x, 0, 6, CELL); } g.fillStyle = '#1b1b1a'; g.fillRect(0, 88, CELL, 80); speckle(240, 'rgba(90,90,84,.4)', 2); for (let k = 0; k < 4; k++) { text('TUBELESS', k * 64 + 32, 112, 12, 'rgba(210,210,200,.85)', 700); text('90/90-17', k * 64 + 32, 140, 12, 'rgba(210,210,200,.85)', 700); } });
     Math.random = realRandom;
     paintItemCells(g); // src/shopItems.js: mini cells (footwear, cloth, bangles, steel, tools ...) and trade shelf pictures

@@ -272,7 +272,7 @@ function buildMajarCloth(o, m) {
   }
   // the pennant: a green swallow-tail on the pole, a fold of wind in it, and mannat threads round the pole
   const [fx, fh, fz] = m.flag;
-  o.add('tarpaulin', sheet([[0, 0, 0], [0, -0.42, 0], [0.38, -0.32, 0.06], [0.3, -0.2, 0.03], [0.48, -0.08, 0.08]]), local(fx, fh - 0.05, fz, 0, 0.9, 0), 0x2f6e44, { dirt: 0, dust: 0.05 });
+  if (false) o.add('tarpaulin', sheet([[0, 0, 0], [0, -0.42, 0], [0.38, -0.32, 0.06], [0.3, -0.2, 0.03], [0.48, -0.08, 0.08]]), local(fx, fh - 0.05, fz, 0, 0.9, 0), 0x2f6e44, { dirt: 0, dust: 0.05 });
   [[1.15, 0x9a3a34], [1.2, 0xb08a3a], [1.24, 0x9a3a34], [1.3, 0x2f6e44], [1.36, 0xa04a40]].forEach(([y, tint], i) => {
     o.add('tarpaulin', new THREE.CylinderGeometry(0.027, 0.027, 0.014, 8), local(fx - 0.05 * (1 - y / fh), y, fz + 0.03 * (y / fh), 0, 0, (rnd(i + 90) - 0.5) * 0.2), faded(tint, 0.2, i + 91), { dirt: 0, dust: 0.05 });
   });

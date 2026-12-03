@@ -7,7 +7,7 @@
  * (public/assets/models/people_*_lo.glb, tools/make-people-lo.mjs). At load each is posed on its own idle clip (two poses: start and mid-clip) and the skin is
  * baked into a plain static geometry (the same method as src/vehicleDrivers.js), scaled to the base's real height, feet on y 0, facing +z.
  * 6 bases x 2 poses = 12 InstancedMeshes (12 draw calls at most, none when nobody is near). Only the MAX_VIS nearest spots inside RANGE metres are drawn
- * (30 x ~2k = ~60k triangles), re-ranked each time the camera moves 4 m. Per-instance tint comes from muted village colours, every channel at most 0.86 so a
+ * (64 x ~2.7k = ~170k triangles at the very worst, keepers first), re-ranked each time the camera moves 4 m. Per-instance tint comes from muted village colours, every channel at most 0.86 so a
  * white shirt can never render lighter than #dcd6c6 (her "no white cloth" rule); scale 0.95 to 1.05; no shadows cast.
  * People standing at a shop come from src/kit/shopsPlace.js via planShopPeople() below; old capsule lists via addPeople().
  * createNPC (src/npc.js) hangs a figure Mesh from figureMesh() instead of a capsule.
@@ -15,12 +15,16 @@
  */
 import * as THREE from 'three';
 import { groundAt as surfaceAt, settlingReleased, lazyDue } from './standOn.js';
+import { OUTFITS, OUTFIT_IDS, outfitFor, outfitIdOf } from './keeperOutfits.js'; // 3 Dec: keeper outfits from the 2D villager sheets (two cloth colours per trade, shader recolour, no extra draw calls)
 
 export const BASES = [
   { key: 'm35', h: 1.72 }, { key: 'm55', h: 1.66 }, { key: 'w35', h: 1.56 }, { key: 'w50', h: 1.50 }, { key: 'girl8', h: 1.27 }, { key: 'boy10', h: 1.37 },
 ];
 const BASE_IX = Object.fromEntries(BASES.map((b, i) => [b.key, i]));
-export const RANGE = 60, MAX_VIS = 30, POSES = 3; // pose 0 / 1 = standing idle (clip start / middle), pose 2 = seated (thighs level, buttocks at y 0, feet hang to y -0.45)
+const TOUCH = typeof navigator !== 'undefined' && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+// 3 Dec: the dense bazaar has up to ~130 people inside 60 m and 62 keepers inside 40 m, so a flat 30 left shops empty. Keepers and vendors within KEEP_RANGE are drawn first
+// (nearest first, up to MAX_VIS); the rest (customers, crowds) fill nearest-first only up to FILL_VIS in total. Desktop 64 / 40, touch 40 / 30 (about 2.7k triangles each).
+export const RANGE = 60, KEEP_RANGE = 40, MAX_VIS = TOUCH ? 40 : 64, FILL_VIS = TOUCH ? 30 : 40, POSES = 3; // pose 0 / 1 = standing idle (clip start / middle), pose 2 = seated (thighs level, buttocks at y 0, feet hang to y -0.45)
 export const SEAT_Y = 0.45; // default seat height (stool, chair, charpai) for a seated spot
 const START_AFTER_FRAMES = 90;
 // muted village tints (sRGB hex), max channel 0.86 = #dcd6c6 at the lightest: no bright white
@@ -62,7 +66,8 @@ export function addPeople(tag, list) {
   list.forEach((p, i) => {
     const seed = p.seed ?? (spots.length + i + 1);
     const sc = p.seated ? 1 : p.sy ? Math.min(1.05, Math.max(0.95, 0.95 + 0.1 * (p.sy - 0.9) / 0.3)) : 0.95 + 0.1 * hash(seed * 7.7);
-    const s = { x: p.x, y: (p.y || 0) + (p.seated ? (p.seatY ?? SEAT_Y) : 0), z: p.z, ry: p.ry || 0, s: sc, base: pickBase(p.kind || p.hint || 'm', seed), pose: p.seated ? 2 : (p.pose ?? (hash(seed * 2.9) < 0.5 ? 0 : 1)),
+    const of = (p.role === 'keeper' || p.role === 'vendor') && p.trade ? outfitIdOf(p.trade) : '';
+    const s = { x: p.x, y: (p.y || 0) + (p.seated ? (p.seatY ?? SEAT_Y) : 0), z: p.z, ry: p.ry || 0, s: sc, base: pickBase(p.kind || p.hint || (of ? OUTFITS[of].hint : 'm'), seed), outfit: of ? OUTFIT_IDS.indexOf(of) : -1, oj: 0.92 + 0.16 * hash(seed * 3.9 + 8), pose: p.seated ? 2 : (p.pose ?? (hash(seed * 2.9) < 0.5 ? 0 : 1)),
       tint: Math.floor(hash(seed * 5.3 + 2) * TINTS.length), settle: !!p.settle && !p.seated, tag, role: p.role || '', seat: p.seat || null };
     spots.push(s); out.push(s);
   });
@@ -87,7 +92,7 @@ export const allSpots = () => spots;
 export function shopPlan(type, o) {
   const { W, D, trade = 'general', kind = 'gumti', seed = 1, shutterDown = false, front = 'shutter' } = o;
   const r = hash(seed * 9.1 + 3), out = [];
-  const hintFor = () => (/sweet|cloth|tailor/.test(trade) ? (r < 0.5 ? 'e' : 'm') : trade === 'office' ? 'm' : r < 0.55 ? 'm' : r < 0.8 ? 'e' : 'w');
+  const oh = outfitFor(trade)?.hint, hintFor = () => oh || (/sweet|cloth|tailor/.test(trade) ? (r < 0.5 ? 'e' : 'm') : trade === 'office' ? 'm' : r < 0.55 ? 'm' : r < 0.8 ? 'e' : 'w');
   if (type === 'shopHouse' || type === 'shop') {
     const t = 0.23, house = type === 'shopHouse', otla = house ? Math.min(1.1, D * 0.16) : Math.min(1.0, D * 0.18), fz = D / 2 - otla, plinth = house ? 0.45 : 0.35;
     if (shutterDown && (house || Math.max(1, Math.round((W - 0.4) / 3.4)) === 1)) { // shutter down over the only opening: the keeper minds the shop from the otla beside it
@@ -96,11 +101,11 @@ export function shopPlan(type, o) {
     }
     const w = W - 2 * t, cx = 0, zFront = fz - t / 2, zBack = house ? -D / 2 + t + Math.max(0, D - otla - 4.2) : -D / 2 + t, d = zFront - zBack, yF = plinth + 0.02;
     if (trade === 'office' || front === 'office') { // clerk behind the desk (desk centre zBack + 0.45d, 1.4 x 0.7)
-      const lz = zBack + d * 0.45 - 0.62; if (lz - zBack >= 0.4) out.push({ lx: cx + 0.35, lz, y: yF, back: 0, role: 'keeper', hint: 'm' });
+      const lz = zBack + d * 0.45 - 0.62; if (lz - zBack >= 0.4) out.push({ lx: cx + 0.35, lz, y: yF, back: 0, role: 'keeper', hint: oh || 'm' });
       return out;
     }
     if (trade === 'dhaba' || trade === 'dhaba2' || front === 'open') { // cook at the chulha, on the otla in front of it, facing it
-      out.push({ lx: cx + w / 2 - 0.6, lz: fz + Math.min(0.45, otla * 0.6), y: plinth, back: Math.PI, role: 'keeper', hint: 'm' });
+      out.push({ lx: cx + w / 2 - 0.6, lz: fz + Math.min(0.45, otla * 0.6), y: plinth, back: Math.PI, role: 'keeper', hint: oh || 'm' });
       return out;
     }
     if (d < 1.9) return out; // too shallow to stand behind a counter
@@ -133,13 +138,14 @@ export function shopPlan(type, o) {
 export function planShopPeople(type, rect, o) {
   const plan = shopPlan(type, { W: rect.width, D: rect.depth, ...o });
   const c = Math.cos(rect.ry), s = Math.sin(rect.ry);
-  return plan.map((p, k) => ({ x: rect.x + p.lx * c + p.lz * s, z: rect.z - p.lx * s + p.lz * c, y: p.y, ry: rect.ry + p.back, hint: p.hint, role: p.role, seed: (o.seed || 1) * 31 + k * 7, local: p }));
+  return plan.map((p, k) => ({ x: rect.x + p.lx * c + p.lz * s, z: rect.z - p.lx * s + p.lz * c, y: p.y, ry: rect.ry + p.back, hint: p.hint, role: p.role, trade: o.trade, seed: (o.seed || 1) * 31 + k * 7, local: p }));
 }
 
 // ------------------------------------------------------------------ rendering
 const meshes = []; // index base * POSES + pose
 const bakedGeo = []; // same index: BufferGeometry
-const baseMat = []; // per base
+const baseMat = []; // per base (figureMesh, plain)
+const instMat = []; // per base, with the keeper outfit recolour (the instanced meshes)
 const loaded = new Set();
 const figures = []; // { mesh, base }
 let started = false, frames = 0, lx = 1e9, lz = 1e9, group = null, sceneRef = null, settleCursor = 0, loadErr = [];
@@ -170,9 +176,28 @@ function bakeSkinned(root, h, out) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   if (N) geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); else geo.computeVertexNormals();
   if (src.attributes.uv) geo.setAttribute('uv', src.attributes.uv);
+  if (src.attributes.color) geo.setAttribute('color', src.attributes.color); // 3 Dec: lo copies carry per-vertex body colour + _texw mask (tools/people-atlas-clean.mjs)
+  if (src.attributes._texw) geo.setAttribute('texw', src.attributes._texw);
   if (src.index) geo.setIndex(src.index);
   geo.computeBoundingSphere(); geo.computeBoundingBox();
   return { geo, material: m.material };
+}
+
+/**
+ * Which cloth zone each vertex belongs to, for the keeper outfits: 0 = leave alone (head and hair via texw, skin, shoes), 1 = top (torso, sleeves), 2 = bottom (waist down).
+ * Read from the standing pose: height fraction f of the body, and "skin" = the warm saturated brown vertex colours of the bare arms, legs and feet. Approximate by design.
+ */
+export function outfitMask(geo, h) {
+  const C = geo.attributes.color, P = geo.attributes.position, W = geo.attributes.texw; if (!C || !P) return null;
+  const out = new Float32Array(P.count);
+  for (let i = 0; i < P.count; i++) {
+    if (W && W.getX(i) > 0.5) continue;
+    const f = P.getY(i) / h; if (f < 0.07 || f > 0.84) continue;
+    const r = C.getX(i), g = C.getY(i), b = C.getZ(i), mx = Math.max(r, g, b), sat = mx > 0 ? (mx - Math.min(r, g, b)) / mx : 0;
+    if (sat > 0.33 && r >= g && g >= b && g / (r || 1) > 0.25 && g / (r || 1) < 0.85) continue; // skin
+    out[i] = f >= 0.52 ? 1 : 2;
+  }
+  return out;
 }
 
 /**
@@ -211,6 +236,7 @@ export function bakePoses(gltf, h) {
     const g = r.geo, pos = g.attributes.position; for (let i = 0; i < pos.count; i++) pos.setY(i, pos.getY(i) - seat);
     g.computeBoundingSphere(); g.computeBoundingBox(); geos.push(g);
   } else geos.push(geos[0]);
+  const mask = outfitMask(geos[0], h); if (mask) for (const g of new Set(geos)) g.setAttribute('cmask', new THREE.BufferAttribute(mask, 1));
   return { geos, material };
 }
 
@@ -220,15 +246,51 @@ async function loadBase(i) {
   const gltf = await getGLTFLoader().loadAsync(`assets/models/people_${key}_lo.glb`);
   const { geos, material: mat } = bakePoses(gltf, h);
   geos.forEach((g, p) => { bakedGeo[i * POSES + p] = g; });
-  baseMat[i] = new THREE.MeshStandardMaterial({ map: mat.map || null, normalMap: mat.normalMap || null, roughness: 0.9, metalness: 0 });
+  baseMat[i] = new THREE.MeshStandardMaterial({ map: mat.map || null, normalMap: mat.normalMap || null, roughness: 0.9, metalness: 0, vertexColors: !!geos[0].attributes.color });
+  if (geos[0].attributes.texw) texwPatch(baseMat[i]); // body colour from vertices, the atlas only on the head
+  instMat[i] = baseMat[i].clone(); instMat[i].onBeforeCompile = baseMat[i].onBeforeCompile; instMat[i].customProgramCacheKey = baseMat[i].customProgramCacheKey;
+  if (geos[0].attributes.cmask) outfitPatch(instMat[i], true);
   loaded.add(i);
   for (let p = 0; p < POSES; p++) makeMesh(i, p);
   for (const f of figures) if (f.base === i) applyFigure(f);
   dirty = true;
 }
 
+/** the lo triangles span many atlas islands, so below the neck the colour comes from the vertices; texw 1 = sample the atlas (head), 0 = vertex colour only */
+export function texwPatch(mat) {
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float texw;\nvarying float vTexW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTexW = texw;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTexW;').replace('#include <map_fragment>', '#ifdef USE_MAP\n diffuseColor *= mix(vec4(1.0), texture2D(map, vMapUv), vTexW);\n#endif');
+  };
+  mat.customProgramCacheKey = () => 'staticTexw1';
+}
+
+const CAPC = new THREE.Color('#dcd6c6'); // 3 Dec: no cloth lighter than this, after the recolour too
+/**
+ * Keeper outfit recolour (vertex shader). Cloth vertices (cmask 1 top, 2 bottom) take the outfit colour times the body's own light/dark variation, capped at #dcd6c6.
+ * instanced: per-instance attributes oTop / oBot (x < 0 = no outfit, keep the generic tint); otherwise uniforms uTop / uBot (the review page).
+ */
+export function outfitPatch(mat, instanced) {
+  const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
+  const decl = instanced ? 'attribute vec3 oTop;\nattribute vec3 oBot;' : 'uniform vec3 uTop;\nuniform vec3 uBot;';
+  const tg = instanced ? 'oTop' : 'uTop', tb = instanced ? 'oBot' : 'uBot';
+  mat.onBeforeCompile = (sh, rd) => {
+    if (prev) prev(sh, rd);
+    if (!instanced) { sh.uniforms.uTop = mat.userData.uTop; sh.uniforms.uBot = mat.userData.uBot; }
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute float cmask;\n${decl}`).replace('#include <color_vertex>', `#include <color_vertex>
+#ifdef USE_COLOR
+ if (cmask > 0.5) { vec3 ot = cmask > 1.5 ? ${tb} : ${tg}; if (ot.x >= 0.0) { float ol = dot(color.rgb, vec3(0.299, 0.587, 0.114)); vColor.rgb = min(ot * clamp(ol / 0.62, 0.55, 1.2), vec3(${CAPC.r.toFixed(4)}, ${CAPC.g.toFixed(4)}, ${CAPC.b.toFixed(4)})); } }
+#endif`);
+  };
+  mat.customProgramCacheKey = () => `${key}|outfit${instanced ? 'I' : 'U'}`;
+  return mat;
+}
+const OUTFIT_COL = OUTFIT_IDS.map((id) => ({ top: new THREE.Color(OUTFITS[id].top), bot: new THREE.Color(OUTFITS[id].bot) }));
+
 function makeMesh(i, p) {
-  const m = new THREE.InstancedMesh(bakedGeo[i * POSES + p], baseMat[i], MAX_VIS);
+  const g = bakedGeo[i * POSES + p].clone(); // own copy: it carries this mesh's per-instance outfit colours
+  for (const k of ['oTop', 'oBot']) { const a = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VIS * 3).fill(-1), 3); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); }
+  const m = new THREE.InstancedMesh(g, instMat[i], MAX_VIS);
   m.name = `static_people_${BASES[i].key}_${p}`; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; m.count = 0; m.visible = false;
   m.userData.noAutoCollider = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   m.setColorAt(0, palette[0]); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
@@ -237,18 +299,21 @@ function makeMesh(i, p) {
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _up = new THREE.Vector3(0, 1, 0);
 function rebuild(cx, cz) {
-  const cand = [];
-  const R2 = RANGE * RANGE;
-  for (const s of spots) { const d2 = (s.x - cx) ** 2 + (s.z - cz) ** 2; if (d2 < R2 && loaded.has(s.base)) cand.push([d2, s]); }
+  const cand = [], R2 = RANGE * RANGE, K2 = KEEP_RANGE * KEEP_RANGE;
+  for (const s of spots) { const d2 = (s.x - cx) ** 2 + (s.z - cz) ** 2; if (d2 < R2 && loaded.has(s.base)) cand.push([d2 + ((s.role === 'keeper' || s.role === 'vendor') && d2 < K2 ? -1e6 : 0), s]); } // shop people close by sort ahead of everyone else
   cand.sort((a, b) => a[0] - b[0]);
   const n = new Array(meshes.length).fill(0);
-  for (let k = 0; k < Math.min(MAX_VIS, cand.length); k++) {
+  let nk = 0; while (nk < cand.length && cand[nk][0] < 0) nk++;
+  const take = Math.min(cand.length, Math.max(Math.min(nk, MAX_VIS), FILL_VIS));
+  for (let k = 0; k < take; k++) {
     const s = cand[k][1], mi = s.base * POSES + s.pose, m = meshes[mi]; if (!m) continue;
     const j = n[mi]++;
     _q.setFromAxisAngle(_up, s.ry); _p.set(s.x, s.y, s.z); _s.setScalar(s.s);
     m.setMatrixAt(j, _m.compose(_p, _q, _s)); m.setColorAt(j, palette[s.tint]);
+    const A = m.geometry.attributes.oTop, B = m.geometry.attributes.oBot, o = s.outfit >= 0 ? OUTFIT_COL[s.outfit] : null;
+    if (o) { A.setXYZ(j, o.top.r * s.oj, o.top.g * s.oj, o.top.b * s.oj); B.setXYZ(j, o.bot.r * s.oj, o.bot.g * s.oj, o.bot.b * s.oj); } else { A.setXYZ(j, -1, 0, 0); B.setXYZ(j, -1, 0, 0); }
   }
-  meshes.forEach((m, mi) => { if (!m) return; m.count = n[mi]; m.visible = n[mi] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+  meshes.forEach((m, mi) => { if (!m) return; m.geometry.attributes.oTop.needsUpdate = true; m.geometry.attributes.oBot.needsUpdate = true; m.count = n[mi]; m.visible = n[mi] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
 }
 
 function applyFigure(f) {

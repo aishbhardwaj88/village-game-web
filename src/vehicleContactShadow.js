@@ -14,12 +14,16 @@ export const SHADOW_LIFT = 0.015; // m above the surface the vehicle stands on
 let TEX = null, GEO = null, MAT = null;
 
 function texture() {
+  // 3 Dec (owner: shadow sat away from the vehicle, it looked like it flew): the old texture was a radial blob whose dark core hid UNDER the body and whose faint rim was the only part
+  // visible. Now a rounded-rectangle footprint (dense right up to the body edge, soft only on the outer rim) plus a darker contact spot at each wheel (front / rear axle, both sides).
   if (TEX) return TEX;
-  const size = 128, canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
-  const ctx = canvas.getContext('2d'), g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, 'rgba(0,0,0,0.62)'); g.addColorStop(0.5, 'rgba(0,0,0,0.42)'); g.addColorStop(0.8, 'rgba(0,0,0,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
-  TEX = new THREE.CanvasTexture(canvas); TEX.colorSpace = THREE.SRGBColorSpace;
+  const size = 256, canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d'), rr = (i, r) => { const x = i, y = i, w = size - 2 * i; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, w, r); else ctx.rect(x, y, w, w); ctx.fill(); };
+  for (let k = 0; k < 10; k++) { ctx.fillStyle = 'rgba(0,0,0,0.075)'; rr(4 + k * 6, 70 - k * 3); } // nested layers: outer rim soft, inner body footprint ~0.6 opaque
+  for (const [cx, cy] of [[0.2, 0.22], [0.8, 0.22], [0.2, 0.78], [0.8, 0.78]]) { // wheel contact spots
+    const g = ctx.createRadialGradient(cx * size, cy * size, 0, cx * size, cy * size, 0.13 * size); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
+  }
+  TEX = new THREE.CanvasTexture(canvas); TEX.colorSpace = THREE.SRGBColorSpace; TEX.anisotropy = 4;
   return TEX;
 }
 
@@ -37,7 +41,7 @@ export function createVehicleShadowSet(capacity, name = 'vehicle_contact_shadows
   return {
     mesh,
     place(i, x, y, z, yaw, len, wid) {
-      _p.set(x, y + SHADOW_LIFT, z); _q.setFromAxisAngle(_up, yaw); _s.set(wid * 1.25, 1, len * 1.12); // plane x = width, plane z = length (heading axis)
+      _p.set(x, y + SHADOW_LIFT, z); _q.setFromAxisAngle(_up, yaw); _s.set(wid * 1.2, 1, len * 1.1); // plane x = width, plane z = length (heading axis)
       mesh.setMatrixAt(i, _m.compose(_p, _q, _s)); mesh.instanceMatrix.needsUpdate = true;
     },
     hide(i) { mesh.setMatrixAt(i, _zero); mesh.instanceMatrix.needsUpdate = true; },
@@ -50,11 +54,16 @@ export function createVehicleShadowSet(capacity, name = 'vehicle_contact_shadows
  */
 export function vehicleSurfaceY(groundAt, x, z) {
   const g = groundAt ? groundAt(x, z) : 0;
-  if (!ROAD && typeof window !== 'undefined' && !ROAD_LOADING) { // lazy: keeps this module free of the map JSON imports so node checks can load it
-    ROAD_LOADING = true;
-    Promise.all([import('./mapRoads.js'), import('./roadNetwork.js')]).then(([m, r]) => { ROAD = { net: m.mapRoadNetwork, sample: r.sampleSurface }; }).catch(() => {});
-  }
+  loadRoad();
   if (ROAD) { try { const s = ROAD.sample(ROAD.net(), x, z); if (s && s.a > 0.3 && s.y > g) return s.y; } catch (e) { /* terrain height */ } }
   return g;
 }
-let ROAD = null, ROAD_LOADING = false;
+let ROAD = null, ROAD_LOADING = false; const ROAD_WAITERS = [];
+function loadRoad() {
+  if (!ROAD && typeof window !== 'undefined' && !ROAD_LOADING) { // lazy: keeps this module free of the map JSON imports so node checks can load it
+    ROAD_LOADING = true;
+    Promise.all([import('./mapRoads.js'), import('./roadNetwork.js')]).then(([m, r]) => { ROAD = { net: m.mapRoadNetwork, sample: r.sampleSurface }; ROAD_WAITERS.splice(0).forEach((f) => f()); }).catch(() => {});
+  }
+}
+/** 3 Dec: parked vehicles are placed ONCE; if the road surface was not loaded yet they stood on the bare terrain (2 to 7 cm under the road: shadow hidden, tyres sunk). Call fn again once it is. Returns true if already ready (fn not queued). */
+export function whenSurfaceReady(fn) { loadRoad(); if (ROAD || typeof window === 'undefined') return true; ROAD_WAITERS.push(fn); return false; }

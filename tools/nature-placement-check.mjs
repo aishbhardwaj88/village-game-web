@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+/**
+ * Placement check for the sparse ground life (src/natureScatter.js), run in node on the real map data.
+ * Asserts: (1) zero plants on a road/lane/path (beyond the drawn edge), (2) none in water/drain/yard rings or inside a house,
+ * (3) pots only at house thresholds and on at most 40% of houses, (4) every species count within bounds, no species empty.
+ * Usage: node tools/nature-placement-check.mjs
+ */
+import { register } from 'node:module';
+import fs from 'node:fs';
+register('data:text/javascript,' + encodeURIComponent(`export async function load(u,c,n){ if(u.endsWith('.json')){ const fs=await import('node:fs'); return {format:'module',shortCircuit:true,source:'export default '+fs.readFileSync(new URL(u),'utf8')}; } return n(u,c); }`));
+globalThis.__DOPAHAR_LAYOUT = 'new';
+const R = new URL('../', import.meta.url).pathname;
+const L = await import(R + 'src/layout/layout.js');
+const M = await import(R + 'src/mapRoads.js');
+const A = await import(R + 'src/anchors.js');
+const W = await import(R + 'src/mapCompoundWalls.js');
+const S = await import(R + 'src/natureScatter.js');
+let V = null; try { V = await import(R + 'src/vegetation.js'); } catch (e) { console.log('note: vegetation.js keep-outs not loadable in node (', String(e.message).slice(0, 60), ')'); }
+const plan = JSON.parse(fs.readFileSync(R + 'src/kit/housesPlanData.json', 'utf8'));
+const houses = plan.rows.map((r) => ({ x: r[1], z: r[2], ry: r[3], w: r[4], d: r[5] }));
+const env = S.envFromWorld({ L, M, V, houses, walls: W.MAP_COMPOUND_WALLS, anchors: { pond: A.pt('pond'), johad: A.pt('johad') } });
+const { byKey, stats } = S.planScatter(env);
+const fails = [];
+const all = Object.entries(byKey).flatMap(([k, v]) => v.map((p) => ({ ...p, k })));
+
+// 1. roads, lanes, paths: independent re-measure with the game's own drawn-road clearance (edge + 0.3)
+const onRoad = all.filter((p) => M.drawnRoadClearance(p.x, p.z) < 0.3);
+if (onRoad.length) fails.push(`${onRoad.length} plants on a road/lane/path, e.g. ${JSON.stringify(onRoad[0])}`);
+// 2. inside a house footprint or a water/drain ring
+const ok = S.makeOk(env);
+const inside = all.filter((p) => { for (const h of houses) { const dx = p.x - h.x, dz = p.z - h.z, c = Math.cos(h.ry), s = Math.sin(h.ry); if (Math.abs(dx * c - dz * s) < h.w / 2 && Math.abs(dx * s + dz * c) < h.d / 2) return true; } return env.noGo.some((g) => S.inRing(g.rg, p.x, p.z)); });
+if (inside.length) fails.push(`${inside.length} plants inside a house or a water/drain/yard ring`);
+// 3. pots
+const potHouses = houses.map((h, i) => ({ h, i, sites: S.housePotLocal(h, i) })).filter((q) => q.sites.length);
+const share = potHouses.length / houses.length;
+if (share > 0.4) fails.push(`pot houses ${(share * 100).toFixed(0)}% > 40%`);
+let potSites = 0, potOnRoad = 0, potFar = 0;
+for (const { h, i, sites } of potHouses) for (const s of sites) {
+  potSites++;
+  const c = Math.cos(h.ry), sn = Math.sin(h.ry), x = h.x + s.lx * c + s.lz * sn, z = h.z - s.lx * sn + s.lz * c;
+  const fz = h.d / 2; if (s.lz > fz + 0.3 || s.lz < fz - 1.0 || Math.abs(s.lx) > h.w / 2) potFar++; // threshold = on the front strip: within 1 m inside / 0.3 m outside the front face, within the facade width
+  if (M.drawnRoadClearance(x, z) < 0.3) potOnRoad++; // the game also drops a pot that would sit near a road (free()); count only for information
+}
+if (potFar) fails.push(`${potFar} pot sites not at a threshold`);
+// 4. counts
+for (const k of ['wheat', 'jalapeno', 'cabbage', 'radish', 'zinnia_a', 'zinnia_b', 'zinnia_d', 'cattail', 'snail_vine']) if (!(byKey[k] || []).length) fails.push(`species ${k} has zero placements`);
+if (stats.total < 800 || stats.total > 9000) fails.push(`total ${stats.total} outside 800..9000`);
+console.log('houses', houses.length, 'pot houses', potHouses.length, `(${(share * 100).toFixed(1)}%)`, 'pot sites', potSites, '(of which on a road edge, skipped in game:', potOnRoad + ')', 'corner-weed houses', stats.houseCornerHouses);
+console.log('counts', stats.counts, 'total', stats.total);
+console.log('by source', stats.source);
+console.log('roads/lanes/paths hit:', onRoad.length, ' inside house/water:', inside.length);
+if (fails.length) { console.log('FAIL\n- ' + fails.join('\n- ')); process.exit(1); }
+console.log('PASS');

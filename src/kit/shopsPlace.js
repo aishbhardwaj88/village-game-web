@@ -15,6 +15,7 @@ import { buildWallMuralsGen } from './wallMurals.js'; // S7 WIRING (integrator, 
 import { runSync, sliceGen } from './lateBuild.js';
 import { planShopPeople, addPeople } from '../staticPeople.js'; // 3 Dec: shopkeepers, vendors and customers (baked bystander figures)
 import { roadEmptyPush } from '../mapRoads.js';
+import { bodyOf, isStallType, nudgeApart } from './stallApart.js'; // 3 Dec: stalls keep a 1.2 m clear gap from each other
 import SHOP_RECTS from '../layout/shopRects.json' with { type: 'json' }; // 25 Nov (her rule): every shop faces the road it fronts and stands 0 overlap off every band, made by tools/shop-rects-pack.mjs
 
 /**
@@ -93,6 +94,14 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
       const probes = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd], [0, hd]].map(([lx, lz]) => [lx * c0 + lz * s0, -lx * s0 + lz * c0]);
       const mv = roadEmptyPush(rect.x, rect.z, probes, 3, 0.6);
       if (mv && mv.moved > 0) rect = { ...rect, x: mv.x, z: mv.z };
+    }
+    // 3 Dec (her order: stalls merge into each other): a kiosk or cart slides at most 3.5 m (along the row, never onto a road) until it is 1.2 m clear of every stall already placed (0.2 m of a shop)
+    if (type === 'kiosk' || type === 'cart') {
+      const bd = bodyOf(type, rect.width, rect.depth), others = (report.rects || []).filter((o) => o.type !== 'shed').map((o) => ({ x: o.x, z: o.z, ry: o.ry, ...bodyOf(o.type, o.w, o.d), stall: isStallType(o.type) }));
+      const c1 = Math.cos(rect.ry), s1 = Math.sin(rect.ry), hw1 = rect.width / 2, hd1 = rect.depth / 2 + 0.1;
+      const probes1 = [[-hw1, -hd1], [hw1, -hd1], [hw1, hd1], [-hw1, hd1], [0, hd1]].map(([lx, lz]) => [lx * c1 + lz * s1, -lx * s1 + lz * c1]);
+      const nd = nudgeApart({ x: rect.x, z: rect.z, ry: rect.ry, ...bd }, others, (x, z) => { const m2 = roadEmptyPush(x, z, probes1, 3, 0.6); return m2 && m2.moved > 0 ? { x: m2.x, z: m2.z } : null; });
+      if (nd.moved > 0) { rect = { ...rect, x: nd.x, z: nd.z }; report.stallsNudged = (report.stallsNudged || 0) + 1; }
     }
     (report.rects ||= []).push({ name: opts.signName || key, type, x: rect.x, z: rect.z, ry: rect.ry, w: rect.width, d: rect.depth }); // the rect each design is placed on (tools/map-match-shops.mjs --game reads this)
     // 3 Dec (her note: shops and stalls were empty): the keeper behind the counter, the vendor behind the stall or cart, about 1 shop in 3 a customer

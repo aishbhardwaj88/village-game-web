@@ -12,6 +12,7 @@
  */
 import * as THREE from 'three';
 import { addPlantInstances } from './realPlants.js';
+import { planScatter, envFromWorld, housePotLocal, POT_KEYS, OTLA_Y } from './natureScatter.js';
 
 /** key -> { f: file in models_nature, h: real height in metres of an unscaled copy, r: draw radius in metres }. */
 export const NATURE = {
@@ -189,17 +190,21 @@ export async function initNature(scene) {
   housesReady.then(async (HS) => {
     if (!HS.length) return;
     const P = await import('./kit/newHouseProps.js');
+    const DIP = await import('./dips.js');
     const near = [...P.newHousePlantSites(), ...P.newHouseFurnitureSites()];
     const taken = (x, z) => near.some((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < 0.8);
-    const pots = ['pot_urn', 'pot_pothos', 'pot_one', 'pot_plain', 'pot_med', 'snail_vine'], zin = ['zinnia_a', 'zinnia_b', 'zinnia_d'];
+    const pots = POT_KEYS, zin = ['zinnia_a', 'zinnia_b', 'zinnia_d'];
     const out = {}; for (const k of [...pots, ...zin, 'chicken']) out[k] = [];
     HS.forEach((h, i) => {
       if (h.noStrip || h.dx0 == null) return;
       const hv = hash01(i, 71), c = Math.cos(h.ry), s = Math.sin(h.ry);
       const at = (lx, lz) => ({ x: h.x + lx * c + lz * s, z: h.z - lx * s + lz * c });
-      if (hv < 0.3) { // one potted plant on the clear side of the door, 1.7 m out
-        const p = at(h.dx1 + 1.0 + hash01(i, 5) * 0.5, h.fz + 1.7);
-        if (free(p.x, p.z, 1.4) && !taken(p.x, p.z)) out[pots[Math.floor(hash01(i, 9) * pots.length)]].push({ ...p, yaw: hash01(i, 2) * 6.28 });
+      const potSites = housePotLocal(h, i); // seeded ~30% of houses: a pot, sometimes two, on the threshold (natureScatter.js)
+      if (potSites.length) {
+        potSites.forEach((ps, pn) => {
+          const p = at(ps.lx, ps.lz);
+          if (M.drawnRoadClearance(p.x, p.z) >= 0.3 && !taken(p.x, p.z)) out[pots[Math.floor(hash01(i, 9 + pn * 5) * pots.length)]].push({ ...p, y: DIP.dipHeightRaw(p.x, p.z) + OTLA_Y, yaw: hash01(i, 2 + pn) * 6.28 }); // on the otla: road-free (the door side of her fronts sits at the road edge)
+        });
       } else if (hv < 0.42) { // a small zinnia patch
         const base = at(h.dx0 - 1.2, h.fz + 1.9);
         if (free(base.x, base.z, 1.6) && !taken(base.x, base.z)) { const k = zin[Math.floor(hash01(i, 13) * zin.length)]; for (let n = 0; n < 3; n++) out[k].push({ x: base.x + (n - 1) * 0.4 + (hash01(n, i) - 0.5) * 0.2, z: base.z + (hash01(i, n) - 0.5) * 0.4, yaw: hash01(n, i) * 6.28 }); }
@@ -211,6 +216,19 @@ export async function initNature(scene) {
     for (const k of Object.keys(out)) { addNature(root, k, out[k]); report.pots += pots.includes(k) ? out[k].length : 0; report.flowers += zin.includes(k) ? out[k].length : 0; }
     report.animals.chicken_houses = out.chicken.length; report.at.house_pot = pots.flatMap((k) => out[k].slice(0, 2)).slice(0, 4).map((p) => [Math.round(p.x), Math.round(p.z)]); report.at.house_zinnia = zin.flatMap((k) => out[k].slice(0, 2)).slice(0, 3).map((p) => [Math.round(p.x), Math.round(p.z)]);
   }).catch((e) => console.warn('house plants did not build', e));
+
+  // ---- sparse ground life (natureScatter.js): weeds, grass tufts, flowers at ponds, trees, wells, walls, field edges, a few house corners
+  try {
+    const [W, D] = await Promise.all([import('./mapCompoundWalls.js'), import('./dips.js')]);
+    const anchors = { pond: A.pt('pond'), johad: A.pt('johad') };
+    const mkEnv = (houses) => envFromWorld({ L, M, V, houses, walls: W.MAP_COMPOUND_WALLS, anchors });
+    const plan0 = (await import('./kit/housesPlanData.json')).default;
+    const houses = plan0.rows.map((r) => ({ x: r[1], z: r[2], ry: r[3], w: r[4], d: r[5] }));
+    const { byKey, stats } = planScatter(mkEnv(houses));
+    const g = new THREE.Group(); g.name = 'nature_scatter'; root.add(g);
+    for (const k of Object.keys(byKey)) { for (const it of byKey[k]) it.y = D.dipHeightRaw(it.x, it.z); addNature(g, k, byKey[k], { tint: 0.25 }); }
+    report.scatter = stats.counts; report.scatterTotal = stats.total;
+  } catch (e) { console.warn('ground life did not build', e); }
 
   // ---- temple: zinnia beds and tubs just outside the compound wall, on its entrance side
   {

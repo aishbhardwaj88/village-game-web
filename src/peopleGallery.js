@@ -21,7 +21,8 @@ import { WOMAN_FILES, womanSpec, applyWoman, measure } from './womenBystanders.j
 import { WALK_GROUPS as KID_GROUPS, KID_FILES, kidSpec, applyKid } from './kidsBystanders.js';
 import { ANCHORS } from './anchors.js';
 import { SEAT_VARIANTS } from './charVariants.js';
-import { BASES as SHOP_BASES, TINTS as SHOP_TINTS, SEAT_Y, bakePoses } from './staticPeople.js';
+import { BASES as SHOP_BASES, TINTS as SHOP_TINTS, SEAT_Y, bakePoses, texwPatch, outfitPatch } from './staticPeople.js';
+import { OUTFITS, OUTFIT_IDS } from './keeperOutfits.js';
 import { fitLen, footOffsetY, frontFix } from './vehicleFit.js';
 import { VEHICLES } from './compareVehicles.js';
 import { createVehicleDrivers } from './vehicleDrivers.js';
@@ -88,6 +89,10 @@ export function buildEntries() {
   // ---- shop people: baked static figures
   for (const b of SHOP_BASES) for (const v of SHOP_VARIANTS) add('shop', { id: `shop:${b.key}:${v.name}`, sub: 'shop', base: b.key, h: b.h, pose: v.pose, tint: v.tint, file: `people_${b.key}_lo`, files: [`models/people_${b.key}_lo.glb`], anims: [], name: `Shop ${SHOP_LABEL[b.key]} ${v.name}`,
     full: `Baked static figure ${SHOP_LABEL[b.key]} (people_${b.key}_lo.glb), ${v.name}, tint ${SHOP_TINTS[v.tint]} (#${v.tint + 1} of ${SHOP_TINTS.length}), used for keepers, vendors, customers and crowds${v.pose === 2 ? '; the stool is only a prop' : ''}` });
+  // ---- shop keeper outfits (3 Dec): one standing figure per trade, labelled with its 2D sheet (reference only, likeness approximate)
+  for (const id of OUTFIT_IDS) { const o = OUTFITS[id], bk = o.hint === 'w' ? SHOP_BASES.find((q) => q.key === 'w35') : o.hint === 'e' ? SHOP_BASES.find((q) => q.key === 'm55') : SHOP_BASES.find((q) => q.key === 'm35');
+    add('shop', { id: `shop:outfit:${id}`, sub: 'shop', base: bk.key, h: bk.h, pose: 0, tint: 0, outfit: id, file: `people_${bk.key}_lo`, files: [`models/people_${bk.key}_lo.glb`], anims: [], name: `Keeper ${id} (sheet: ${o.sheet})`,
+      full: `Keeper outfit "${id}" on ${SHOP_LABEL[bk.key]}: ${o.note}. 2D sheet: ${o.sheet} (Characters V1/people/villagers, reference only). Top ${o.top}, bottom ${o.bot}. Likeness is approximate: collars, aprons, towels, turbans and props are not modelled` }); }
   // ---- placeholders (capsule / code-built stand-ins)
   add('placeholders', { id: 'placeholder:player', sub: 'placeholder', ph: 'player', h: 2, files: [], anims: [], placeholder: true, name: 'Player on foot (capsule)', full: 'The player on foot is still a capsule (src/player.js createPlayer), 2.0 m' });
   for (const key of Object.keys(CHARACTER_BUILDERS)) add('placeholders', { id: `placeholder:${key}`, sub: 'placeholder', ph: key, h: 1.7, files: [], anims: ['Idle', 'Walk'], placeholder: true, name: `Stand-in ${key.replace(/_/g, ' ')}`, full: `Code-built stand-in (src/characters.js CHARACTER_BUILDERS.${key}); characters are parked, so this is what plays until they are unparked` });
@@ -155,7 +160,9 @@ async function buildNamed(e) {
 }
 async function buildShop(e) {
   const gltf = await parseGlb(`assets/models/people_${e.base}_lo.glb`), { geos, material } = bakePoses(gltf, e.h);
-  const mat = new THREE.MeshStandardMaterial({ map: material.map || null, normalMap: material.normalMap || null, roughness: 0.9, metalness: 0, color: new THREE.Color(SHOP_TINTS[e.tint]) });
+  const mat = new THREE.MeshStandardMaterial({ map: material.map || null, normalMap: material.normalMap || null, roughness: 0.9, metalness: 0, color: new THREE.Color(SHOP_TINTS[e.tint]), vertexColors: !!geos[0].attributes.color });
+  if (geos[0].attributes.texw) texwPatch(mat);
+  if (e.outfit && geos[0].attributes.cmask) { const o = OUTFITS[e.outfit]; mat.userData.uTop = { value: new THREE.Color(o.top) }; mat.userData.uBot = { value: new THREE.Color(o.bot) }; outfitPatch(mat, false); }
   const mesh = new THREE.Mesh(geos[e.pose], mat); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
   const g = new THREE.Group(); g.add(mesh);
   if (e.pose === 2) { // seated: the seat surface is SEAT_Y; a plain stool for scale (not part of the person)

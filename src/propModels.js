@@ -11,7 +11,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { colliderBoxFromTransform } from './collision.js';
 import { registerPropSite } from './propGate.js';
 import { createVehicleShadowSet, vehicleSurfaceY } from './vehicleContactShadow.js';
-import { PM, BULL_CARTS } from './propModelsData.js';
+import { PM, BULL_CARTS, UNWIRED, UNWIRED_SIZES } from './propModelsData.js';
 
 const CART_LEN = 3.6, BULL_LEN = 1.9; // real lengths in m: cart bed + shafts, zebu nose to tail
 const CART_BACK = -2.5, CART_FRONT = CART_BACK + CART_LEN; // cart spans local z -2.5..1.1; the pair stands ahead of the shaft tips
@@ -71,4 +71,57 @@ function buildSet(c, gltfs, group, groundAt, idx) {
   set.updateMatrixWorld(true);
   set.userData.colliderBoxes = [colliderBoxFromTransform(SET_W * c.s, SET_L * c.s, new THREE.Matrix4().makeRotationY(c.yaw).setPosition(c.x, 0, c.z))];
   group.add(set);
+}
+
+/**
+ * 4 Dec 2026: the unwired Poly Haven props (src/propModelsData.js UNWIRED): planters, nursery tray, gloves, garden table and chairs.
+ * Streams after Play (gateRadius 0). One propGate site per 60 m cluster; per file one holder with one InstancedMesh per mesh of the model
+ * (shared geometry and material, so a file costs its mesh count in draw calls whatever the copies). No shadows, no lights, no colliders.
+ * Not placed (no host wall, interior, or road only): wall clocks, wall and pipe lamps, fans, tube lights, hose, bulb, spectacles, gate, latch,
+ * barriers, manhole cover, sprinkler, tropical plants. See docs/MISSING_ASSETS.md section 1.
+ */
+const CLUSTER_M = 60;
+export function registerUnwiredProps(scene, groundAt) {
+  const cl = [];
+  for (const v of UNWIRED) {
+    let c = cl.find((k) => Math.hypot(k.x0 - v.x, k.z0 - v.z) < CLUSTER_M);
+    if (!c) { c = { x0: v.x, z0: v.z, list: [] }; cl.push(c); }
+    c.list.push(v);
+  }
+  cl.forEach((c, i) => {
+    c.x = c.list.reduce((s, v) => s + v.x, 0) / c.list.length; c.z = c.list.reduce((s, v) => s + v.z, 0) / c.list.length;
+    c.extent = Math.max(...c.list.map((v) => Math.hypot(v.x - c.x, v.z - c.z))) + 4;
+    c.files = [...new Set(c.list.map((v) => v.file))];
+    registerPropSite({
+      name: `unwired_props_${i}`, gateRadius: 0, center: { x: c.x, z: c.z }, extent: c.extent,
+      items: c.files.map((f) => ({ url: `${UNWIRED_SIZES[f].dir}${f}.glb`, size: UNWIRED_SIZES[f].len })),
+      makeGroup: () => new THREE.Group(), build: (gltfs, group) => buildUnwired(c, gltfs, group, groundAt),
+    });
+  });
+}
+
+function buildUnwired(c, gltfs, group, groundAt) {
+  c.files.forEach((file, fi) => {
+    const g = gltfs[fi], z = UNWIRED_SIZES[file], rows = c.list.filter((v) => v.file === file);
+    if (!g || !z) return;
+    const root = g.scene; root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+    const ref = z.dim === 'h' ? size.y : z.dim === 'l' ? Math.max(size.x, size.z) : Math.max(size.x, size.y, size.z);
+    const holder = new THREE.Group();
+    holder.name = `unwired_${file}`; holder.position.set(c.x, 0, c.z);
+    holder.userData.propSize = z.len;
+    const mats = rows.map((v) => {
+      const k = (z.len * v.s) / ref, y = groundAt ? groundAt(v.x, v.z) : 0;
+      return new THREE.Matrix4().compose(new THREE.Vector3(v.x - c.x, y, v.z - c.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), v.yaw), new THREE.Vector3(1, 1, 1))
+        .multiply(new THREE.Matrix4().makeScale(k, k, k)).multiply(new THREE.Matrix4().makeTranslation(-ctr.x, -box.min.y, -ctr.z));
+    });
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      const im = new THREE.InstancedMesh(o.geometry, o.material, rows.length);
+      mats.forEach((m, n) => im.setMatrixAt(n, m.clone().multiply(o.matrixWorld)));
+      im.instanceMatrix.needsUpdate = true; im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false;
+      holder.add(im);
+    });
+    group.add(holder);
+  });
 }

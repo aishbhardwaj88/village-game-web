@@ -200,6 +200,35 @@ export function useOldHouseMasonry(o) {
   return true;
 }
 
+/**
+ * One flag only, her order 4 Dec. panchayat_v2.glb bakes a flag cloth (material 'hb_flag'); hide it. The village's one flag is the
+ * tiranga on the flag island at the square (src/kit/landProps.js). (primary_school.glb has no flag; its pole was a runtime prop.)
+ */
+function stripBakedFlags(root) {
+  let hadFlag = false;
+  root.traverse((o) => { if (o.isMesh && !Array.isArray(o.material) && o.material && o.material.name === 'hb_flag') { o.visible = false; hadFlag = true; } });
+  if (hadFlag) stripBakedFlagPole(root);
+}
+
+/**
+ * Her order 4 Dec: exactly one flag pole in the village (the square). panchayat_v2.glb also bakes the bare roof pole and its ball into the
+ * hb_metal mesh (a column 0.14 m wide at model x 0, z -0.5, y 4.95..7.32, measured with gltf-transform). Drops only the triangles whose
+ * three corners all lie inside that column (208 of 5864), by rewriting the index; nothing else in the mesh is touched.
+ */
+function stripBakedFlagPole(root) {
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    if (!o.isMesh || Array.isArray(o.material) || !o.material || o.material.name !== 'hb_metal' || !o.geometry || !o.geometry.index) return;
+    const g = o.geometry, pos = g.attributes.position, ix = g.index.array, v = new THREE.Vector3();
+    const inCol = (i) => { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); return Math.abs(v.x) < 0.2 && Math.abs(v.z + 0.5) < 0.2 && v.y > 4.9; };
+    const keep = [];
+    for (let k = 0; k < ix.length; k += 3) if (!(inCol(ix[k]) && inCol(ix[k + 1]) && inCol(ix[k + 2]))) keep.push(ix[k], ix[k + 1], ix[k + 2]);
+    if (keep.length === ix.length) return;
+    g.setIndex(new THREE.BufferAttribute(new ix.constructor(keep), 1));
+    g.userData.flagPoleStripped = (ix.length - keep.length) / 3;
+  });
+}
+
 export function swapShared(o) {
   const ud = o.material && o.material.userData;
   if (ud && ud.dopahar_set) {
@@ -275,6 +304,7 @@ function createStagedPlace(def) {
   const modelDone = getGLTFLoader().loadAsync(`assets/models/${def.model}.glb`).then((gltf) => {
     const m = gltf.scene;
     m.name = def.zone + '_model';
+    stripBakedFlags(m); // one flag only, her order 4 Dec
     m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; swapShared(o); } });
     group.add(m);
     requestColliderRebuild(); // the model lands after its load was counted: have the zone manager rebuild colliders now, not at the next load
