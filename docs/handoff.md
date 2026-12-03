@@ -692,3 +692,14 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
 
 ## Run 224 (3 Dec)
 - No-op, 34th straight. Temple/sabzi decided 2 Dec; moved-place coords, load cut, land slices all her call. gh denied. No agents used.
+
+## Run 225 (3 Dec)
+- No-op, 35th straight, same 3 blockers. Re-tested this run (not same-day-
+  skipped): `gh run list` denied by Bash permission layer; polyhaven.com
+  unreachable (curl exit 56, proxy). Both confirmed still blocked. BACKLOG.md
+  [ACTIVE] items all still gated on real-browser work, CC0 network, her taste
+  call, or shops-worker scope. NEEDS_YOU.md tail unchanged, no new her-reply.
+  Not re-sending meta-escalation (sent run 140 + 220, would be a dup) per
+  project instruction not to run repeat audits/monitoring loops. Ended
+  quickly per the loop's own "if nothing is unblocked, write one log line and
+  end within 2 minutes" rule. No agents used.
