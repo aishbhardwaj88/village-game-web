@@ -6,6 +6,7 @@ import { ANCHORS } from './anchors.js';
 import { ROUTES } from './npcRoutines.js';
 import { resolveMove } from './movement.js';
 import { isNewLayout } from './layout/layout.js'; // S7 layout
+import { addPeople } from './staticPeople.js';
 import { BAZAAR_UNITS, bazaarUnitCx, BAZAAR_FRONT_Z, BAZAAR_WEST_X, BAZAAR_EAST_X, CHOWK_TEA_POS, CHOWK_FURN_ORIGIN, bazaarXZ, BAZAAR_YAW } from './bazaar.js';
 
 /**
@@ -83,7 +84,7 @@ const SPEED = 1.1;
 const PAUSE_SECONDS = 2.5;
 
 export function createBazaarLife({ getExtraBoxes = () => [] } = {}) {
-  const geometry = new THREE.CapsuleGeometry(NPC_RADIUS, NPC_HEIGHT - NPC_RADIUS * 2, 4, 8);
+  const geometry = new THREE.PlaneGeometry(0.01, 0.01); // 3 Dec: no capsule people. This mesh now only carries the figures' matrices (read by the collision test); the people are drawn by src/staticPeople.js
   const material = new THREE.MeshStandardMaterial({ roughness: 0.85 });
   const shopkeeperCount = BAZAAR_UNITS.length;
   const villagerCount = VILLAGER_LOOPS.length;
@@ -93,8 +94,9 @@ export function createBazaarLife({ getExtraBoxes = () => [] } = {}) {
   mesh.name = 'bazaar_life';
   markFigure(mesh); batchLiveMesh(mesh);
   const gy = new Float32Array(total); // per-figure lift onto the surface under its feet (src/standOn.js)
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  mesh.visible = false;
 
   const _pos = new THREE.Vector3();
   const _quat = new THREE.Quaternion();
@@ -137,6 +139,13 @@ export function createBazaarLife({ getExtraBoxes = () => [] } = {}) {
   mesh.setColorAt(seatedIndex, _color.setHex(SEATED_TINT));
   setInstance(seatedIndex, seatedPos.x, NPC_HEIGHT / 2, seatedPos.z, Math.PI * 0.3); // the bench that stood here is gone from the map: he stands, on the ground
 
+  // 3 Dec: the keepers, the villagers (standing where they used to pause, facing their next waypoint: walking people are src/crowd.js now) and the seated man become baked figures
+  addPeople('bazaarLife', [
+    ...shopkeepers.map((sk, i) => ({ x: sk.x, z: sk.z, ry: Math.PI + BAZAAR_YAW, hint: i % 3 === 0 ? 'e' : 'm', seed: 500 + i, settle: true, role: 'keeper' })),
+    ...villagers.map((v, i) => { const a = v.waypoints[0], b = v.waypoints[1] || a; return { x: a.x, z: a.z, ry: Math.atan2(b.x - a.x, b.z - a.z), hint: i % 2 ? 'w' : 'm', seed: 560 + i, settle: true }; }),
+    { x: seatedPos.x, z: seatedPos.z, ry: Math.PI * 0.3, hint: 'e', seed: 590, settle: true },
+  ]);
+
   mesh.instanceMatrix.needsUpdate = true;
   mesh.instanceColor.needsUpdate = true;
 
@@ -162,6 +171,8 @@ export function createBazaarLife({ getExtraBoxes = () => [] } = {}) {
   let rr = 0, lastSeat = 0, seatedGy = NaN;
 
   function update(dt) {
+    return; // 3 Dec: nothing walks here any more (static baked figures, src/staticPeople.js); the matrices above stay as placed
+    // eslint-disable-next-line no-unreachable
     for (const s of shopkeepers) {
       s.t += dt * s.idle.rate;
       const wobble = Math.sin(s.t) * s.idle.amount;

@@ -1,3 +1,4 @@
+import { addPeople } from './staticPeople.js';
 import * as THREE from 'three';
 import { signPageMaterial } from './signAtlasHub.js';
 import { batchPeopleMesh, refreshPeopleMesh } from './placeBatch.js';
@@ -514,19 +515,9 @@ export function createSmallShops(scene) {
   const signMesh = new THREE.Mesh(signGeo, signPageMaterial(atlas, signGeo));
   signMesh.name = 'small_shops_signs'; signMesh.castShadow = true; group.add(signMesh);
 
-  // shopkeepers: capsule placeholders (characters are parked), one InstancedMesh
-  const cap = new THREE.CapsuleGeometry(0.3, 1.1, 4, 8);
-  const pm = new THREE.InstancedMesh(cap, new THREE.MeshStandardMaterial({ roughness: 0.85 }), people.length);
-  pm.name = 'small_shops_people'; pm.castShadow = true;
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color();
-  people.forEach((pp, i) => {
-    const ks = pp.site.sc || 1, k = pp.h / 1.7 * ks, sy = pp.sit ? k * 0.62 : k;
-    const sn = Math.sin(pp.site.ry), cs = Math.cos(pp.site.ry);
-    p.set(pp.site.x + (pp.lx * cs + pp.lz * sn) * ks, ((pp.sit ? 0.42 : 0.18) * ks) + 0.85 * sy, pp.site.z + (-pp.lx * sn + pp.lz * cs) * ks);
-    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), pp.site.ry + pp.yaw); sc.set(k, sy, k);
-    pm.setMatrixAt(i, m.compose(p, q, sc)); pm.setColorAt(i, col.setHex(pp.tint));
-  });
-  group.add(pm); batchPeopleMesh(pm); markFigure(pm); keepOnGround(pm, (sc) => settleInstances(sc, pm, refreshPeopleMesh));
+  // shopkeepers: baked static figures (3 Dec, src/staticPeople.js; were capsules)
+  addPeople('smallShops', people.map((pp, i) => { const ks = pp.site.sc || 1, sn = Math.sin(pp.site.ry), cs = Math.cos(pp.site.ry);
+    return { x: pp.site.x + (pp.lx * cs + pp.lz * sn) * ks, z: pp.site.z + (-pp.lx * sn + pp.lz * cs) * ks, y: pp.sit ? 0 : 0.18 * ks, seated: !!pp.sit, seatY: 0.42 * ks, ry: pp.site.ry + pp.yaw, hint: pp.h < 1.3 ? 'c' : i % 3 === 0 ? 'e' : 'm', seed: 1700 + i, settle: !pp.sit, role: 'keeper' }; }));
 
   scene.add(group);
   let tris = 0; group.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); });

@@ -862,3 +862,48 @@ No-op: all BACKLOG [ACTIVE] items still need real-browser checks, CC0 network, o
 taste call (same 3 blockers since run ~109, meta-escalation already open in
 NEEDS_YOU.md). No retest this run per STATE.md (last tested 232/234, still same day).
 No code change, no agents used (nothing to delegate).
+## 3 Dec 2026 (evening): people fixes after her playtest
+
+**Her playtest complaints**
+- Capsule people still visible
+- People merge, change speed, vanish, and reappear feet away (ghost kids)
+- Blue-shirt man faces backward
+- Seated riders on moped and auto broken
+- Bright white clothes
+- Empty shops, stalls and streets
+
+**Root causes (Fable, read only)**
+- Walkers had several competing movement systems
+- Path direction flipped, so walkers jumped when turning
+
+**Fixes (node-checked only, not seen in live game)**
+- `src/crowd.js`: one shared walking engine, one fixed path normal
+- Largest one-frame move: 7.0 m down to 0.042 m (sim)
+- Shift capped at 1.3 m
+- Speed ramp added; yaw follows motion
+- Run clip hip drift zeroed
+- Spawn fixed; 44 walkers, in-view spawn only beyond 70 m
+- `tools/crowd-sim.mjs` added
+- Riders: moped shrunk 2.0 m to 1.5 m; auto grip moved onto the bar
+- Tuk tuk and bicycle seat heights fixed
+- `tools/rider-contact.mjs`: all within 5 cm
+- Whites: cloth capped at #dcd6c6 (`clampCloth` in `characterLight.js`)
+- `tools/white-lint.mjs` added
+- Shops: `src/staticPeople.js`, 160 of 160 shops, stalls, kiosks and carts have a person
+- 112 keepers, 48 vendors, 49 customers; keepers stand
+- 6 `people_*_lo.glb` added
+- `tools/people-coverage-check.mjs` and `tools/capsule-lint.mjs` added
+- Capsules replaced everywhere; dhobi and herder converted, dhobi stands (no kneel pose)
+- Review page `?people=1` (`src/peopleGallery.js`): front, back, side, top views; approve or reject marks saved in her browser
+
+**Open**
+- Triangle cost of 44 walkers (`bys_*_lo` variants being made)
+- Live frame rate unmeasured
+- Nothing seen in live game yet
+- Roaming moped length set to 1.5 m
+
+**Agents**
+- Fable x1, medium (her explicit order, read only, stopped after report; her order waived the usual 3 conditions)
+- Sonnet medium x5 (crowd, shops and capsules, riders and whites, gallery, walker lo)
+- Sonnet low x1 (last capsules and licence records)
+- Haiku low x1 (this note)

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addCapsuleList } from './staticPeople.js';
 import { batchPeopleMesh, refreshPeopleMesh } from './placeBatch.js';
 import { keepOnGround, markFigure, settleInstances } from './standOn.js';
 import { texturedBox } from './materials.js';
@@ -9,7 +10,7 @@ import { ANCHORS, localPt } from './anchors.js';
 /**
  * Small everyday SCENES (docs/PARALLEL.md section D): a carrom game, a man listening to a radio on a charpai, an open-air
  * barber. All hard-surface: boxes only, textured from the shared library ('wood', 'jute', 'metal'), merged to ONE mesh per
- * material across all three scenes (3 draw calls), plus ONE InstancedMesh of capsule placeholder people (same style as
+ * material across all three scenes (3 draw calls), plus baked static figures from src/staticPeople.js (3 Dec, was ONE InstancedMesh of capsule placeholder people, same style as
  * src/bazaarLife.js). The barber has his own neem (src/trees.js) because the mirror hangs on a trunk.
  *
  * Where: the chaupal yard's bare earth patch (docs/PLACES "Peepal chaupal": 20 x 20 m, peepal + 8 m platform at the centre,
@@ -152,22 +153,9 @@ export function createLifeScenes(scene) {
   }
   if (barberTree) root.add(barberTree);
 
-  // ---------- people: ONE instanced capsule mesh (same style as src/bazaarLife.js) ----------
-  const geometry = new THREE.CapsuleGeometry(PEOPLE_RADIUS, PEOPLE_HEIGHT - PEOPLE_RADIUS * 2, 4, 8);
-  const material = new THREE.MeshStandardMaterial({ roughness: 0.85 });
-  const mesh = new THREE.InstancedMesh(geometry, material, people.length);
-  mesh.name = 'ambient_life_scenes_people';
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  const c = new THREE.Color();
-  people.forEach((p, i) => {
-    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, p.ry, 0));
-    mesh.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(p.x, (PEOPLE_HEIGHT * p.sy) / 2, p.z), q, new THREE.Vector3(p.sx, p.sy, p.sx)));
-    mesh.setColorAt(i, c.setHex(p.tint));
-  });
-  mesh.instanceMatrix.needsUpdate = true;
-  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  // ---------- people: baked figures (3 Dec: no capsules; src/staticPeople.js draws the nearest ones) ----------
+  const spots = addCapsuleList('lifeScenes', people, 700);
   scene.add(root);
-  batchPeopleMesh(mesh); markFigure(mesh); keepOnGround(mesh, (sc) => settleInstances(sc, mesh, refreshPeopleMesh)); scene.add(mesh); // top-level name starts 'ambient_life' so the auto-collider pass skips the placeholder people (src/solidRules.js SKIP_TOP)
-  return { root, people: mesh };
+  return { root, people: null, spots };
+
 }

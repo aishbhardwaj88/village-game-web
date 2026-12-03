@@ -13,6 +13,7 @@ import { planHouseProps, planSchoolProps, buildPropMeshes } from '../shopModels.
 import { goodsMaterial } from '../shopGoods.js'; // shared goods atlas material (2 Dec)
 import { buildWallMuralsGen } from './wallMurals.js'; // S7 WIRING (integrator, signage)
 import { runSync, sliceGen } from './lateBuild.js';
+import { planShopPeople, addPeople } from '../staticPeople.js'; // 3 Dec: shopkeepers, vendors and customers (baked bystander figures)
 import { roadEmptyPush } from '../mapRoads.js';
 import SHOP_RECTS from '../layout/shopRects.json' with { type: 'json' }; // 25 Nov (her rule): every shop faces the road it fronts and stands 0 overlap off every band, made by tools/shop-rects-pack.mjs
 
@@ -82,6 +83,7 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
   const lod = []; // { x, z, near, far }
   const report = { shopHouses: 0, shopkeeperHomes: 0, shops: 0, kiosks: 0, carts: 0, sheds: 0, skipped: [], onRoad: [], backToRoad: [], skewed: [] };
   const designSigns = new Map();
+  const placedPeople = []; // 3 Dec: { q: spot, rr: report rect, rect, local, role } for the post-pass that keeps keepers out of a neighbour's plot
 
   const put = (type, key, build, rect, opts, i) => {
     // 25 Nov (her order: roads empty, move never delete): a kiosk, cart or shed whose body or board stands within 0.6 m of the drawn road edge (the chauraha ring
@@ -93,6 +95,9 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
       if (mv && mv.moved > 0) rect = { ...rect, x: mv.x, z: mv.z };
     }
     (report.rects ||= []).push({ name: opts.signName || key, type, x: rect.x, z: rect.z, ry: rect.ry, w: rect.width, d: rect.depth }); // the rect each design is placed on (tools/map-match-shops.mjs --game reads this)
+    // 3 Dec (her note: shops and stalls were empty): the keeper behind the counter, the vendor behind the stall or cart, about 1 shop in 3 a customer
+    { const pp = planShopPeople(type, rect, { trade: opts.trade, kind: opts.kind, seed: i + 1, shutterDown: opts.shutterDown, front: opts.front, ...(opts.pW ? { W: opts.pW, D: opts.pD } : {}) });
+      if (pp.length) { const sp = addPeople('shops', pp), rr = report.rects[report.rects.length - 1]; sp.forEach((q, k) => placedPeople.push({ q, rr, rect, local: pp[k].local, role: pp[k].role })); } }
     const near = key, mid = key + '|lite';
     if (!kit.designs.has(near)) {
       const d = build(false);
@@ -207,7 +212,7 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
     if (isSqx) {
       const shutterDown = hash01(i, 1) < 0.05, balcony = hash01(i, 2) < 0.55 ? 'rail' : 'parapet', trade = tradeOf(name);
       const H = o.y1 || 7;
-      put('shopHouse', `sqx|${W}|${D}|${H}|${shutterDown ? 1 : 0}|${balcony}|${trade}|${v}`, (lite) => shopHouse({ W, D, H, shutterDown, balcony, trade, seed: v * 7 + 3, lite }), rect, { H, signName: name }, i);
+      put('shopHouse', `sqx|${W}|${D}|${H}|${shutterDown ? 1 : 0}|${balcony}|${trade}|${v}`, (lite) => shopHouse({ W, D, H, shutterDown, balcony, trade, seed: v * 7 + 3, lite }), rect, { H, signName: name, trade, shutterDown }, i);
       report.shopHouses++;
     } else if (isKiosk) {
       const isCart = /cart$/i.test(name) || key === 'new_cart';
@@ -215,18 +220,18 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
         const food = /dosa|momos|tikki|corn|bhutta|chai|golgappa|chana/i.test(name);
         // a cart stands with its long side to the road: its own size, not the whole marker
         const gd = stallGoodsOf(name);
-        put('cart', `cart|${food ? 1 : 0}|${v}|${gd}`, (lite) => cart({ W: 2.4, D: 1.6, seed: v + 1, food, lite, goods: gd }), { ...rect, width: Math.max(rect.width, 2.2), depth: Math.max(rect.depth, 1.4) }, { signName: name, colW: 2.3, colD: 1.4 }, i);
+        put('cart', `cart|${food ? 1 : 0}|${v}|${gd}`, (lite) => cart({ W: 2.4, D: 1.6, seed: v + 1, food, lite, goods: gd }), { ...rect, width: Math.max(rect.width, 2.2), depth: Math.max(rect.depth, 1.4) }, { signName: name, colW: 2.3, colD: 1.4, pW: 2.4, pD: 1.6 }, i);
         report.carts++;
       } else {
         const kind = hash01(i, 4) < 0.5 ? 'gumti' : 'stall';
         const gd = stallGoodsOf(name);
-        put('kiosk', `kiosk|${kind}|${Math.min(W, 3.2)}|${Math.min(D, 3.2)}|${v}|${gd}`, (lite) => kiosk({ W: Math.min(W, 3.2), D: Math.min(D, 3.2), kind, seed: v + 2, lite, goods: gd }), rect, { signName: name, colW: Math.min(W - 0.2, 2.8), colD: Math.min(D - 0.3, 2.0) }, i);
+        put('kiosk', `kiosk|${kind}|${Math.min(W, 3.2)}|${Math.min(D, 3.2)}|${v}|${gd}`, (lite) => kiosk({ W: Math.min(W, 3.2), D: Math.min(D, 3.2), kind, seed: v + 2, lite, goods: gd }), rect, { signName: name, kind, colW: Math.min(W - 0.2, 2.8), colD: Math.min(D - 0.3, 2.0) }, i);
         report.kiosks++;
       }
     } else if (SHEDS.has(name)) {
       if (name === 'Milk carts') {
         const gd = stallGoodsOf(name);
-        put('cart', `cart|0|${v}|${gd}`, (lite) => cart({ W: 2.4, D: 1.6, seed: v + 1, lite, goods: gd }), rect, { signName: name, colW: 2.3, colD: 1.4 }, i);
+        put('cart', `cart|0|${v}|${gd}`, (lite) => cart({ W: 2.4, D: 1.6, seed: v + 1, lite, goods: gd }), rect, { signName: name, colW: 2.3, colD: 1.4, pW: 2.4, pD: 1.6 }, i);
         report.carts++;
       } else {
         put('shed', `shed|${W}|${D}|${name === 'Jaggery making unit' ? 1 : 0}`, (lite) => shed({ W, D, H: 3.0, brickBack: name === 'Jaggery making unit', lite }), rect, { signName: name === 'Cycle stand' ? null : name, H: 3 }, i);
@@ -234,17 +239,31 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
       }
     } else if (name === 'Newspaper stand' || name === 'Sugarcane juice cart' || /cart$/.test(name)) {
       const gd = stallGoodsOf(name);
-      put('cart', `cart|0|${v}|${gd}`, (lite) => cart({ W: 2.4, D: 1.6, seed: v + 5, lite, goods: gd }), rect, { signName: name, colW: 2.3, colD: 1.4 }, i);
+      put('cart', `cart|0|${v}|${gd}`, (lite) => cart({ W: 2.4, D: 1.6, seed: v + 5, lite, goods: gd }), rect, { signName: name, colW: 2.3, colD: 1.4, pW: 2.4, pD: 1.6 }, i);
       report.carts++;
     } else {
       const trade = tradeOf(name);
       const front = trade === 'office' ? 'office' : (trade === 'dhaba' || trade === 'dhaba2') ? 'open' : 'shutter';
       const shutterDown = front === 'shutter' && (/godown/i.test(name) || hash01(i, 5) < 0.04);
       const H = o.y1 || 3.6;
-      put('shop', `shop|${W}|${D}|${H}|${front}|${shutterDown ? 1 : 0}|${trade}|${v}`, (lite) => shop({ W, D, H, front, shutterDown, trade, seed: v * 5 + 1, lite }), rect, { H, signName: name }, i);
+      put('shop', `shop|${W}|${D}|${H}|${front}|${shutterDown ? 1 : 0}|${trade}|${v}`, (lite) => shop({ W, D, H, front, shutterDown, trade, seed: v * 5 + 1, lite }), rect, { H, signName: name, trade, front, shutterDown }, i);
       report.shops++;
     }
   }
+
+  // 3 Dec: a keeper or vendor whose spot falls inside ANOTHER shop's plot (carts packed side by side) slides along its own shop's frame to the first clear spot
+  for (const pe of placedPeople) {
+    const inOther = (x, z) => report.rects.some((o) => { if (o === pe.rr || o.type === 'shed') return false; const c = Math.cos(o.ry), sn = Math.sin(o.ry), dx = x - o.x, dz = z - o.z; return Math.abs(dx * c - dz * sn) < o.w / 2 + 0.2 && Math.abs(dx * sn + dz * c) < o.d / 2 + 0.2; });
+    if (!inOther(pe.q.x, pe.q.z)) continue;
+    const c = Math.cos(pe.rect.ry), sn = Math.sin(pe.rect.ry);
+    for (const [dx, dz] of [[1.25, 0.1], [-1.25, 0.1], [1.25, -0.4], [-1.25, -0.4], [0, 0.55], [0.8, 0.55], [-0.8, 0.55], [0, -0.55]]) {
+      const lx = pe.local.lx + dx, lz = pe.local.lz + dz, x = pe.rect.x + lx * c + lz * sn, z = pe.rect.z - lx * sn + lz * c;
+      if (!inOther(x, z) && roads.clearance(x, z) > 0.15) { pe.q.x = x; pe.q.z = z; pe.local = { ...pe.local, lx, lz }; pe.moved = true; break; }
+    }
+  }
+  for (const rr of report.rects) rr.people = [];
+  for (const pe of placedPeople) pe.rr.people.push({ x: pe.q.x, z: pe.q.z, y: pe.q.y, role: pe.role, lx: pe.local.lx, lz: pe.local.lz });
+  report.people = placedPeople.length;
 
   yield;
   const group = new THREE.Group();

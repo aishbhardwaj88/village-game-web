@@ -8,6 +8,28 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
+/** 3 Dec (art director): NO bright pure white clothing anywhere, off-white only. The lightest cloth is #dcd6c6 (sRGB 220,214,198 = linear luminance 0.674).
+ *  clampCloth(color): scales a THREE.Color (working / linear space) down to that luminance when brighter, keeping its hue; saturated colours (yellow, red) are far below it and pass untouched.
+ *  The same cap runs in every character material's fragment shader (capAlbedo, from applyCharLight), so untinted Tripo off-white texels cannot pass either. */
+export const CLOTH_MAX_LUM = 0.674;
+export function clampCloth(c) {
+  const l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  if (l > CLOTH_MAX_LUM) c.multiplyScalar(CLOTH_MAX_LUM / l);
+  return c;
+}
+const capped = new WeakSet(); // per material object (a clone is a new object: it gets its own cap, idempotent if its copied handler already has one)
+function capAlbedo(m) { // chained after whatever onBeforeCompile the material already has; the cap sits after map_fragment / color_fragment (variant tints included), before lighting
+  if (capped.has(m)) return; capped.add(m);
+  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => '';
+  m.onBeforeCompile = (sh, rd) => {
+    if (prev) prev(sh, rd);
+    if (sh.fragmentShader.includes('float capHead')) return; // a cloned material copies a handler that already carries the cap (and its head mask): never add a second, unmasked one
+    sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', `#include <alphatest_fragment>\n{ float cLum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)); float capHead = /*capHead*/0.0; diffuseColor.rgb *= mix(min(1.0, ${CLOTH_MAX_LUM.toFixed(3)} / max(cLum, 0.0001)), 1.0, capHead); }`); // 3 Dec: CLOTH only. flatFaceLight (chained after this) swaps /*capHead*/0.0 for its head mask, so eye whites and teeth (head zone) pass uncapped
+  };
+  m.customProgramCacheKey = () => prevKey() + 'wcap2';
+  m.needsUpdate = true;
+}
+
 const CHAR_ENV_INTENSITY = 1.0; // tuned 25 Nov against the compare scene's Studio light
 const DAY_SCENE_ENV = 0.45; // scene.environmentIntensity by day (src/scene.js)
 let renderer = null, env = null, scale = 1;
@@ -58,14 +80,17 @@ export function flatFaceLight(root, file) {
   const faceUp = { value: upV };
   for (const m of [].concat(mesh.material)) {
     if (!m || !m.isMeshStandardMaterial) continue;
-    m.onBeforeCompile = (sh) => {
+    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => ''; // 3 Dec: chain, never overwrite (the albedo cap / variant shader may already be there)
+    m.onBeforeCompile = (sh, rd) => {
+      if (prev) prev(sh, rd);
       sh.uniforms.uFaceY = faceY; sh.uniforms.uFaceUp = faceUp; sh.uniforms.uFlatGain = flatGain;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFaceMask;\nuniform float uFaceY;\nuniform vec3 uFaceUp;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFaceMask = smoothstep(uFaceY - 0.06, uFaceY + 0.02, dot(position, uFaceUp));');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFaceMask;\nuniform float uFlatGain;')
+        .replace('/*capHead*/0.0', 'vFaceMask')
         .replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, diffuseColor.rgb * uFlatGain, vFaceMask);\n#include <opaque_fragment>');
     };
-    m.customProgramCacheKey = () => 'flatface2';
+    m.customProgramCacheKey = () => prevKey() + 'flatface3';
     m.needsUpdate = true;
   }
 }
@@ -74,6 +99,7 @@ export function setCharLightRenderer(r) { renderer = r; if (mats.size) build(); 
 /** give one character material the shared studio environment (waits for the renderer if it is not there yet) */
 export function applyCharLight(m) {
   if (!m || !m.isMeshStandardMaterial) return;
+  capAlbedo(m);
   mats.add(m);
   if (env) set(m); else build();
 }

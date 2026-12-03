@@ -1,3 +1,4 @@
+import { addCapsuleList } from './staticPeople.js';
 import * as THREE from 'three';
 import { signPageMaterial } from './signAtlasHub.js';
 import { batchLiveMesh } from './placeBatch.js';
@@ -447,18 +448,8 @@ export function createArmFrontage(scene) {
 
     // ------------------------------------------------------------ people
     const c = new THREE.Color();
-    let pmesh = null;
-    if (people.length) {
-      pmesh = new THREE.InstancedMesh(new THREE.CapsuleGeometry(PEOPLE_R, PEOPLE_H - PEOPLE_R * 2, 4, 8), new THREE.MeshStandardMaterial({ roughness: 0.85 }), people.length);
-      pmesh.name = 'ambient_life_arm_frontage_people'; pmesh.castShadow = true; pmesh.receiveShadow = true;
-      people.forEach((p, i) => {
-        pmesh.setMatrixAt(i, _m4.compose(_v.set(p.x, p.y + (PEOPLE_H * p.sy) / 2, p.z), _q.setFromEuler(_e.set(0, p.ry, 0)), new THREE.Vector3(p.sx, p.sy, p.sx)));
-        pmesh.setColorAt(i, c.setHex(p.tint));
-      });
-      pmesh.instanceMatrix.needsUpdate = true; if (pmesh.instanceColor) pmesh.instanceColor.needsUpdate = true;
-      scene.add(pmesh); batchPeopleMesh(pmesh); markFigure(pmesh);
-    }
-    keepOnGround(group, (sc) => { if (pmesh) settleInstances(sc, pmesh, refreshPeopleMesh); });
+    // 3 Dec: no capsule people; baked static figures (src/staticPeople.js)
+    if (people.length) addCapsuleList('armFrontage', people, 1500);
     group.traverse((o) => { if (o.isMesh) info.drawCalls++; });
     info.people = people.length; info.colliders = colliders.length;
     if (info.why) console.log('[armFrontage] why', JSON.stringify(info.why));

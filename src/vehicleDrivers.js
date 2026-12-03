@@ -18,16 +18,17 @@ const vdef = (id) => VEHICLES.find((d) => d.id === id);
 const over = (id, o) => ({ ...vdef(id), ...o });
 // roaming file -> vehicle def (compare table, or measured overrides) + rider variants
 const TYPES = {
-  bicycle: { def: () => vdef('cycle'), riders: ['seat_cycle', 'seat_bike'] },
+  bicycle: { def: () => over('cycle', { sit: { y: 0.91, z: -0.29, c: -0.22 } }), riders: ['seat_cycle', 'seat_bike'] },
   motorbike: { def: () => vdef('bike'), riders: ['seat_bike', 'seat_cycle'] },
-  moped: { def: () => over('bike', { seat: { x: 0, y: 1.245, z: -0.30 }, sit: { y: 1.095, z: -0.30, c: -0.30 }, grip: { x: 0.30, y: 1.24, z: 0.12 }, foot: { x: 0.14, y: 0.30, z: 0.04 }, pitch: 0.1 }), riders: ['seat_bike', 'seat_cycle'] },
-  auto_rickshaw: { def: () => vdef('auto'), riders: ['seat_auto'] },
-  tuk_tuk: { def: () => over('auto', { seat: { x: 0, y: 0.755, z: 0.22 }, grip: { x: 0.27, y: 0.92, z: 0.70 }, foot: { x: 0.155, y: 0.24, z: 0.60 } }), riders: ['seat_auto'] },
+  moped: { def: () => over('bike', { seat: { x: 0, y: 0.95, z: -0.28 }, sit: { y: 0.815, z: -0.28, c: -0.28 }, grip: { x: 0.37, y: 1.0, z: 0.12 }, foot: { x: 0.17, y: 0.31, z: -0.03 }, pitch: 0.1 }), riders: ['seat_bike', 'seat_cycle'] }, // 3 Dec (rider-contact): len 1.5 frame, points measured from the baked moped (seat top 0.80-0.83 at z -0.15..-0.40, bar ends x 0.38-0.42 y 1.0 z 0.06-0.19, floorboard top 0.31 at |x| 0.12-0.21 z -0.4..0.06)
+  auto_rickshaw: { def: () => over('auto', { seat: { x: 0, y: 0.92, z: 0.22 }, pitch: 0.15, arm: 1.3, grip: { x: 0.26, y: 0.90, z: 0.71 } }), riders: ['seat_auto'] }, // 3 Dec (rider-contact): the compare table's grip (z 0.52) hung in the air 30 cm from the vehicle; real bar ends measured x 0.15-0.34 y 0.81-0.95 z 0.67-0.76
+  tuk_tuk: { def: () => over('auto', { seat: { x: 0, y: 0.89, z: 0.22 }, grip: { x: 0.27, y: 0.92, z: 0.70 }, foot: { x: 0.155, y: 0.24, z: 0.60 } }), riders: ['seat_auto'] },
 };
 const SPEC = Object.fromEntries(SEAT_VARIANTS.map((s) => [`seat_${s.id}`, s]));
 const CYCLE_CRANK = 0.5; // rad: frozen crank angle the bicycle rider is baked at
 
-export function createVehicleDrivers(assetSlots) {
+export function createVehicleDrivers(assetSlots, opts = {}) { // opts (tools/rider-contact.mjs only): extra = more vehicle types, vehicle(file) = the vehicle model to put in the bake frame, probe(file,key,it,g) = called with the final posed rider
+  const T = { ...TYPES, ...(opts.extra || {}) };
   const riders = new Map(); // variant key -> Promise<group> (hidden, posable)
   const baked = new Map(); // `${file}|${key}` -> [{ geometry, material }]
   const stats = { baked: 0, tris: 0, failed: [] };
@@ -76,12 +77,13 @@ export function createVehicleDrivers(assetSlots) {
 
   /** pose the rider on a fake vehicle frame at the origin and bake every visible mesh (vehicle-local) */
   function bake(file, key, g) {
-    const def = TYPES[file].def(), vroot = new THREE.Group(), it = { def, root: vroot, model: vroot, pedals: null };
+    const def = T[file].def(), vroot = new THREE.Group(), it = { def, root: vroot, model: vroot, pedals: null };
     if (def.pedals) {
       const mat = new THREE.MeshStandardMaterial({ color: 0x1b1b1b, roughness: 0.6, metalness: 0.5 }), P = [];
       for (const sx of [1, -1]) { const pedal = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.025, 0.1), mat), arm = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.02, 1), mat); vroot.add(pedal, arm); P.push({ sx, pedal, arm }); }
       it.pedals = P; it.freezeCrank = CYCLE_CRANK;
     }
+    if (opts.vehicle) vroot.add(opts.vehicle(file));
     const scene = new THREE.Group(); scene.add(vroot); const parent = g.parent; scene.add(g);
     const bones = []; g.traverse((o) => { if (o.isBone) bones.push(o); });
     if (!g.userData.rest) g.userData.rest = bones.map((b) => [b.position.clone(), b.quaternion.clone()]); // the modelled (seated) pose, restored before each vehicle's fit
@@ -90,6 +92,7 @@ export function createVehicleDrivers(assetSlots) {
     let hips = null; g.traverse((o) => { if (!hips && o.isBone && /(^|rig|:)Hips$/.test(o.name)) hips = o; });
     for (let k = 0; k < 3; k++) { fitRider(it, g); seatActor(it, g, hips, 0, 0); } fitRider(it, g);
     scene.updateMatrixWorld(true);
+    if (opts.probe) opts.probe(file, key, it, g);
     const inv = vroot.matrixWorld.clone().invert(), out = [], v = new THREE.Vector3(), n = new THREE.Vector3(), M = new THREE.Matrix4(), S = new THREE.Matrix4();
     const take = (m, skinned) => {
       const src = m.geometry, P = src.attributes.position, N = src.attributes.normal, geo = new THREE.BufferGeometry();
@@ -117,7 +120,7 @@ export function createVehicleDrivers(assetSlots) {
   }
 
   // bake one rider kind at a time for every vehicle type that uses it (the fit mutates the shared posable group)
-  const queue = {}; for (const [file, t] of Object.entries(TYPES)) for (const key of t.riders) (queue[key] = queue[key] || []).push(file);
+  const queue = {}; for (const [file, t] of Object.entries(T)) for (const key of t.riders) (queue[key] = queue[key] || []).push(file);
   (async () => {
     for (const [key, files] of Object.entries(queue)) {
       try { const g = await loadRider(key); for (const f of files) { try { baked.set(`${f}|${key}`, bake(f, key, g)); } catch (e) { stats.failed.push(`${f}|${key}: ${e.message}`); console.warn('[vehicleDrivers] bake', f, key, e); } } }
@@ -126,10 +129,10 @@ export function createVehicleDrivers(assetSlots) {
   })();
 
   /** true once at least one rider for this vehicle file is baked (traffic only spawns a vehicle that can carry a driver) */
-  const ready = (file) => !!TYPES[file] && TYPES[file].riders.some((k) => baked.has(`${file}|${k}`));
+  const ready = (file) => !!T[file] && T[file].riders.some((k) => baked.has(`${file}|${k}`));
   /** a new rider group for this vehicle (vehicle-local frame: put it straight under the vehicle's sway group), or null */
   function make(file, r = Math.random()) {
-    const ks = TYPES[file] ? TYPES[file].riders.filter((k) => baked.has(`${file}|${k}`)) : []; if (!ks.length) return null;
+    const ks = T[file] ? T[file].riders.filter((k) => baked.has(`${file}|${k}`)) : []; if (!ks.length) return null;
     const parts = baked.get(`${file}|${ks[Math.floor(r * ks.length) % ks.length]}`), grp = new THREE.Group(); grp.name = `driver_${file}`;
     for (const p of parts) { const m = new THREE.Mesh(p.geometry, p.material); m.castShadow = false; m.receiveShadow = true; grp.add(m); }
     grp.userData.driver = true; return grp;

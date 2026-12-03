@@ -11,6 +11,7 @@
  * Specs: DRIVER_VARIANTS / RIDER_VARIANTS below. Colours are sRGB hex.
  */
 import * as THREE from 'three';
+import { clampCloth } from './characterLight.js';
 
 // ---- per base constants, measured on the raw files (model units: body height = 1.0, +z forward, +x = the character's left)
 // 2 Dec (b): driver lipY 0.889 -> 0.8825. Measured face profile (tmp/prof2.mjs): nose base 0.891 (front z 0.078), upper lip 0.880-0.890 (z 0.069); at 0.889 the moustache sat on the nose
@@ -24,7 +25,7 @@ const BASES = {
 export const DRIVER_VARIANTS = [
   { id: 'auto1', label: 'AUTO DRIVER 1', kurta: '#a08a4c', pyjama: '#76683f', moustache: { color: '#17120e', size: 1.0 }, hair: { dark: 0.4 } },
   { id: 'auto2', label: 'AUTO DRIVER 2', kurta: '#8c9468', pyjama: '#6a6a4a', moustache: { color: '#241a14', size: 1.25 } },
-  { id: 'cart', label: 'CART DRIVER', kurta: '#d8d2c2', pyjama: '#e6e0d0', moustache: { color: '#1b140f', size: 1.15 } },
+  { id: 'cart', label: 'CART DRIVER', kurta: '#d8d2c2', pyjama: '#dcd6c6', moustache: { color: '#1b140f', size: 1.15 } },
   { id: 'blue', label: 'BLUE KURTA DRIVER', kurta: '#43669d', gamchha: { color: '#b4261f' } },
   { id: 'tractor', label: 'TRACTOR DRIVER', kurta: '#7a3a36', moustache: { color: '#2e2925', size: 1.0 } }, // 2 Dec (b): grey hair tint read blotchy, dropped
   { id: 'tonga', label: 'TONGA DRIVER', kurta: '#8fae8c', gamchha: { color: '#2f5f9e' }, moustache: { color: '#1b140f', size: 0.95 } },
@@ -66,7 +67,7 @@ const FRAG_TINT = `
   // luminance is pulled 75% to the reference and clamped to a narrow band, so it reads as one even cloth (folds come from lighting, not paint)
   float ax = abs(vReg.x), tw = smoothstep(0.45, 0.60, vReg.w);
   float neck = vTint.y * (1.0 - smoothstep(0.065, 0.085, ax)) * smoothstep(0.70, 0.72, y);   // open collar / V-neck at the front centre stays skin
-  float even = clamp(mix(lum, uRef, 0.75) / uRef, 0.86, 1.06);
+  float even = clamp(mix(lum, uRef, 0.75) / uRef, 0.86, 1.0);
   if (uBaseId < 0.5) {                                         // driver: kurta above the hem line, pyjama below it
     float lowR = 1.0 - smoothstep(uHem - 0.02, uHem + 0.02, y);
     vec4 tk = mix(uTop, uBot, lowR);
@@ -80,7 +81,7 @@ const FRAG_TINT = `
     float trou = max(legR, torso * belt) * hands * (1.0 - skin) * smoothstep(0.03, 0.05, y);
     float waist = smoothstep(0.37, 0.39, y) * (1.0 - smoothstep(0.55, 0.57, y)) * hands * body; // 2 Dec (g): belt-line texels with mixed hip weights were left untinted (pale patch)
     trou = max(trou, waist * belt); shirt = max(shirt, waist * (1.0 - belt));
-    float evenB = clamp(mix(lum, uHem, 0.75) / uHem, 0.86, 1.06);
+    float evenB = clamp(mix(lum, uHem, 0.75) / uHem, 0.86, 1.0);
     outc = mix(outc, uTop.rgb * even, shirt * uTop.a);
     outc = mix(outc, uBot.rgb * evenB, trou * uBot.a);
   } else {                                                     // rider: light cloth = shirt, blue cloth = trousers
@@ -105,7 +106,7 @@ const FRAG_TINT = `
   diffuseColor.rgb = outc;
 }`;
 
-const lin = (hex) => { const c = new THREE.Color(hex); return c; };
+const lin = (hex) => clampCloth(new THREE.Color(hex)); // 3 Dec: lightest cloth tint = #dcd6c6 (clampCloth), so the tint can never be pure white
 const sharedMaps = {};
 const rest = new WeakMap();
 
@@ -191,10 +192,10 @@ const windTex = () => canvasTex('wind', 256, 256, (g, w, h) => { // wound pagdi 
   for (let i = 0; i < 1800; i++) { g.fillStyle = `rgba(${R() < 0.5 ? 0 : 255},${R() < 0.5 ? 0 : 255},${R() < 0.5 ? 0 : 255},.05)`; g.fillRect(R() * w, R() * h, 2, 1); }
 }, [2, 1.4]);
 const checkTex = (hex) => canvasTex('check' + hex, 128, 128, (g, w, h) => { // gamchha: a checked cotton towel in a single colour on white
-  g.fillStyle = '#f2eee4'; g.fillRect(0, 0, w, h); g.fillStyle = hex; g.globalAlpha = 0.8; for (let i = 0; i < 4; i++) { g.fillRect(i * 32, 0, 14, h); g.fillRect(0, i * 32, w, 14); } g.globalAlpha = 1; g.fillStyle = hex; g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10);
+  g.fillStyle = '#dcd6c6'; g.fillRect(0, 0, w, h); g.fillStyle = hex; g.globalAlpha = 0.8; for (let i = 0; i < 4; i++) { g.fillRect(i * 32, 0, 14, h); g.fillRect(0, i * 32, w, 14); } g.globalAlpha = 1; g.fillStyle = hex; g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10);
   const R = rnd(11); for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(0,0,0,${R() * 0.07})`; g.fillRect(R() * w, R() * h, 1, 2); }
 }, [1, 2.5]);
-const weaveTex = () => canvasTex('weave', 64, 64, (g, w, h) => { g.fillStyle = '#d4d4d4'; g.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 2) { g.fillStyle = i % 4 ? '#bdbdbd' : '#e6e6e6'; g.fillRect(i, 0, 1, h); } }, [4, 1]);
+const weaveTex = () => canvasTex('weave', 64, 64, (g, w, h) => { g.fillStyle = '#d4d4d4'; g.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 2) { g.fillStyle = i % 4 ? '#bdbdbd' : '#d6d6d6'; g.fillRect(i, 0, 1, h); } }, [4, 1]);
 const hairTex = () => canvasTex('hair', 64, 64, (g, w, h) => { g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, w, h); const R = rnd(5); for (let i = 0; i < 260; i++) { const v = 40 + Math.floor(R() * 215); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(R() * w, R() * h * 0.2, 1, 12 + R() * 20); } }, [3, 1]);
 
 const cloth = (hex, map, extra = {}) => new THREE.MeshStandardMaterial({ color: lin(hex), map, bumpMap: map, bumpScale: 1.1, roughness: 0.92, metalness: 0, side: THREE.DoubleSide, ...extra });

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { batchLiveMesh } from './placeBatch.js';
+import { figureMesh } from './staticPeople.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildBovineGeometry, buildDogGeometry, createHideMaterial } from './animals.js';
 import { getTiledMaterial } from './materials.js';
@@ -35,7 +36,7 @@ import { resolveMove } from './movement.js';
 
 const TILE = { wood: 1.0, concrete: 1.0 };
 export const GOAT_FOOTPRINT_RADIUS = 0.22; // roughly the goat's own body half-width (buildGoatGeometry's barrel)
-export const HERDER_FOOTPRINT_RADIUS = 0.3; // matches herderGeometry()'s own capsule radius
+export const HERDER_FOOTPRINT_RADIUS = 0.3; // matches the herder figure's body width
 const rnd = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const jit = (c, i, amt = 0.08) => new THREE.Color(c).multiplyScalar(1 + (rnd(i) - 0.5) * 2 * amt).getHex();
 const P = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -160,11 +161,10 @@ function sleepingDogGeometry() {
   return g;
 }
 
-/** capsule placeholder plus a lathi, one geometry, white body so instance colour tints it */
+/** the lathi only (the herder himself is a baked static figure, src/staticPeople.js), one geometry */
 function herderGeometry() {
-  const body = colour(new THREE.CapsuleGeometry(0.25, 1.1, 4, 8), 0xffffff); body.translate(0, 0.8, 0);
   const stick = colour(between((len) => new THREE.CylinderGeometry(0.014, 0.017, len, 6), P(0.32, 0.02, 0.45), P(0.3, 1.55, 0.1)), 0x7a5a38);
-  return mergeGeometries([body, stick].map((g) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k); return g.toNonIndexed(); }));
+  return mergeGeometries([stick].map((g) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k); return g.toNonIndexed(); }));
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -371,12 +371,13 @@ export function createRoadEvents(scene) {
       goats.name = 'road_events_goats'; goats.frustumCulled = false;
       herd.forEach((g, i) => goats.setColorAt(i, _c.setHex(g.tint)));
       group.add(goats);
-      herder = new THREE.InstancedMesh(herderGeometry(), new THREE.MeshStandardMaterial({ roughness: 0.85, vertexColors: true }), 1);
+      herder = figureMesh('m', 778); // 3 Dec: baked static figure; the lathi is a child mesh
       herder.name = 'road_events_goatherd'; herder.frustumCulled = false;
-      herder.setColorAt(0, _c.setHex(0xcfc4a8)); // faded off-white kurta
+      herder.add(new THREE.Mesh(herderGeometry(), new THREE.MeshStandardMaterial({ roughness: 0.85, vertexColors: true })));
       group.add(herder);
     }
-    for (const m of [bovine, lying, dogs, goats, herder]) if (m) { markFigure(m); batchLiveMesh(m); m.castShadow = true; m.receiveShadow = true; m.userData.noAutoCollider = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    if (herder) { herder.castShadow = true; herder.userData.noAutoCollider = true; }
+    for (const m of [bovine, lying, dogs, goats]) if (m) { markFigure(m); batchLiveMesh(m); m.castShadow = true; m.receiveShadow = true; m.userData.noAutoCollider = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
     (meshes.wood || meshes.concrete || group.children[0]).userData.colliderBoxes = colliders;
     animate(0);
     // feet on the road / verge surface (src/standOn.js): standing and lying cattle and the sleeping dogs settle once their
@@ -455,8 +456,7 @@ export function createRoadEvents(scene) {
     _e.set(hs > 0.1 ? Math.sin(elapsed * 4.5) * 0.05 : 0, hyaw, 0);
     if (h.px === undefined || Math.abs(h.x - h.px) + Math.abs(h.z - h.pz) > 0.15) { h.y = groundAt(scene, h.x, h.z, h.y ?? 0, false); h.px = h.x; h.pz = h.z; }
     _q.setFromEuler(_e); _p.set(h.x, h.y + (hs > 0.1 ? Math.abs(Math.sin(elapsed * 4.5)) * 0.02 : 0), h.z); _s.set(1, 1, 1);
-    herder.setMatrixAt(0, _m.compose(_p, _q, _s));
-    herder.instanceMatrix.needsUpdate = true;
+    herder.position.copy(_p); herder.quaternion.copy(_q);
   }
 
   function animate(dt) {

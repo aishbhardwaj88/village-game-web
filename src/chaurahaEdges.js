@@ -1,3 +1,4 @@
+import { addCapsuleList } from './staticPeople.js';
 import * as THREE from 'three';
 import { isNewLayout } from './layout/layout.js';
 import { onNewRoad } from './layout/roadClear.js';
@@ -426,23 +427,8 @@ export function createChaurahaEdges(scene) {
   root.add(signMesh);
   scene.add(root);
 
-  // ------------------------------------------------------------------ people: ONE instanced capsule mesh
-  const geometry = new THREE.CapsuleGeometry(PEOPLE_RADIUS, PEOPLE_HEIGHT - PEOPLE_RADIUS * 2, 4, 8);
-  const material = new THREE.MeshStandardMaterial({ roughness: 0.85 });
-  const mesh = new THREE.InstancedMesh(geometry, material, people.length);
-  mesh.name = 'ambient_life_chauraha_edges_people';
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  const c = new THREE.Color();
-  people.forEach((p, i) => {
-    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, p.ry, 0));
-    mesh.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.y + (PEOPLE_HEIGHT * p.sy) / 2, p.z), q, new THREE.Vector3(p.sx, p.sy, p.sx)));
-    mesh.setColorAt(i, c.setHex(p.tint));
-  });
-  mesh.instanceMatrix.needsUpdate = true;
-  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  batchPeopleMesh(mesh); markFigure(mesh); keepOnGround(mesh, (sc) => settleInstances(sc, mesh, refreshPeopleMesh));
-  scene.add(mesh);
+  // ------------------------------------------------------------------ people: baked static figures (3 Dec; were one instanced capsule mesh)
+  addCapsuleList('chaurahaEdges', people, 1600);
   if (typeof window !== 'undefined') window.__chaurahaEdges = { buildings: BUILDINGS.length, people: people.length, signs: SIGN_KEYS.length };
   return { root, people: mesh };
 }

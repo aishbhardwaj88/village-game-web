@@ -1,3 +1,4 @@
+import { addPeople } from './staticPeople.js';
 import { dairyGoods, chemistGoods, buildGoodsMesh, DESIGN as GOODS } from './shopGoods.js';
 import { createNPC } from './npc.js';
 import { placeBoardsMesh as rawPlaceBoardsMesh } from './placeBoards.js';
@@ -1272,7 +1273,7 @@ export function createBantaShop(position) {
   geos.push(bake(new THREE.SphereGeometry(0.12, 8, 6), at(0.95, 1.25, 0.2), 0x9cb83a)); // limes
   box(0.6, 0.35, 0.6, 1.9, 0.18, 0.3, 0x7a5a3a); // customer stool
   const site = finishSite('banta_shop', geos, position, { sets: { wood, metal }, solids: [[0, 0, 2.7, 1.3], [1.9, 0.3, 0.6, 0.6]], boards: [{ id: 'banta', x: 0, y: 2.1, z: 0.65, w: 2.4 }] });
-  site.add(createNPC(0xc0392b, { x: 0.1, z: -0.2 }, 0, 'npc_banta_keeper')); // shopkeeper behind the counter (capsule until the 3D people arrive)
+  site.add(createNPC(0xc0392b, { x: 0.1, z: -0.2 }, 0, 'npc_banta_keeper')); // shopkeeper behind the counter
   return site;
 }
 
@@ -1302,7 +1303,7 @@ export function createChaatThela(position) {
   geos.push(bake(new THREE.ConeGeometry(1.5, 0.45, 12), at(0.9, 3.0, -0.45), 0xb85a3a)); // umbrella
   geos.push(bake(new THREE.SphereGeometry(0.08, 8, 6), at(0.2, 2.3, 0.3), 0xf2e2a8)); // bulb
   const site = finishSite('chaat_thela', geos, position, { sets: { wood, metal }, solids: [[0, 0, 2.3, 1.3]], boards: [{ id: 'chaat', x: 0, y: 2.05, z: 0.7, w: 2.2 }] });
-  site.add(createNPC(0xd9a21e, { x: -0.1, z: -1.05 }, 0, 'npc_chaatwala')); // chaatwala behind the cart (capsule until the 3D people arrive)
+  site.add(createNPC(0xd9a21e, { x: -0.1, z: -1.05 }, 0, 'npc_chaatwala')); // chaatwala behind the cart
   return site;
 }
 
@@ -1422,16 +1423,8 @@ export function createCarromScene(position, name = 'carrom_scene', ry = 0) {
       const p = f(local[0], local[1], local[2]); m.setPosition(p);
       geos.push(bake(geo, m, col));
     };
-    const sy = isChair ? 0.47 : SEAT_Y[i];
-    place(new THREE.CapsuleGeometry(0.17, 0.34, 4, 10), [0, sy + 0.34, -0.03], kurta);            // torso
-    place(new THREE.SphereGeometry(0.115, 10, 8), [0, sy + 0.78, 0.0], 0x8a5e44);                   // head
-    place(new THREE.SphereGeometry(0.12, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), [0, sy + 0.8, 0.0], cap); // cap / turban
-    place(new THREE.CapsuleGeometry(0.075, 0.28, 3, 8), [-0.1, sy + 0.1, 0.2], 0xe8e2d2, new THREE.Matrix4().makeRotationX(Math.PI / 2)); // thighs
-    place(new THREE.CapsuleGeometry(0.075, 0.28, 3, 8), [0.1, sy + 0.1, 0.2], 0xe8e2d2, new THREE.Matrix4().makeRotationX(Math.PI / 2));
-    place(new THREE.CapsuleGeometry(0.06, 0.28, 3, 8), [-0.1, sy - 0.16, 0.36], 0xe8e2d2);         // shins
-    place(new THREE.CapsuleGeometry(0.06, 0.28, 3, 8), [0.1, sy - 0.16, 0.36], 0xe8e2d2);
-    place(new THREE.CapsuleGeometry(0.05, 0.3, 3, 8), [-0.27, sy + 0.2, 0.12], kurta, new THREE.Matrix4().makeRotationX(-0.9)); // arms reaching in
-    place(new THREE.CapsuleGeometry(0.05, 0.3, 3, 8), [0.27, sy + 0.2, 0.12], kurta, new THREE.Matrix4().makeRotationX(-0.9));
+    // 3 Dec: the man is a baked seated figure (src/staticPeople.js), no capsule parts; seat surface 0.46 (stool) / 0.47 (chair)
+    addPeople('carrom', [{ x: position.x + sx * Math.cos(ry) + sz * Math.sin(ry), z: position.z - sx * Math.sin(ry) + sz * Math.cos(ry), y: position.y || 0, seated: true, seatY: isChair ? 0.47 : SEAT_Y[i], ry: ry + face2, hint: i % 2 ? 'e' : 'm', seed: 1300 + i, role: 'player' }]);
     // a pair of slippers left on the ground beside each seat
     place(new THREE.BoxGeometry(0.1, 0.02, 0.26), [0.42, 0.012, 0.25], i % 2 ? 0x2f3d5c : 0x4a3426, new THREE.Matrix4().makeRotationY(0.3));
     place(new THREE.BoxGeometry(0.1, 0.02, 0.26), [0.56, 0.012, 0.2], i % 2 ? 0x2f3d5c : 0x4a3426, new THREE.Matrix4().makeRotationY(-0.4));
@@ -2018,7 +2011,7 @@ export function createMandi(position) {
   ];
   mandi.children[0].userData.colliderBoxes = orientedSolids(position, 0, rects);
   mandi.add(buildGoodsMesh(produce, new THREE.Matrix4(), 'mandi_produce'));
-  mandi.add(createNPC(0x3f6a8a, { x: 5.5, z: 28.0 }, Math.PI, 'npc_dhaba_cook')); // cook between tandoor and counter, facing the road (capsule until the 3D people arrive)
+  mandi.add(createNPC(0x3f6a8a, { x: 5.5, z: 28.0 }, Math.PI, 'npc_dhaba_cook')); // cook between tandoor and counter, facing the road
   return mandi;
 }
 

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildBovineGeometry, buildMonkeyMesh, createHideMaterial } from './animals.js';
 import { getTiledMaterial } from './materials.js';
+import { figureMesh } from './staticPeople.js';
 import { ANCHORS } from './anchors.js';
 import { BLOB_DIPS, blobEdge, dipHeightRaw } from './dips.js';
 
@@ -57,11 +58,11 @@ const place = (mesh, i, x, y, z, rx, ry, rz, sx, sy, sz) => {
   mesh.setMatrixAt(i, _m.compose(_p, _q, _s));
 };
 
-function dhobiGeometry() {
-  const body = whiten(new THREE.CapsuleGeometry(0.22, 0.85, 4, 8), 0xffffff); body.translate(0, 0.62, 0);
-  const arm = whiten(new THREE.CapsuleGeometry(0.06, 0.5, 3, 6), 0xffffff); arm.rotateX(Math.PI / 2 - 0.3); arm.translate(0, 1.05, 0.38);
-  const bundle = whiten(new THREE.BoxGeometry(0.42, 0.14, 0.3), 0xe8e2d4); bundle.translate(0, 0.92, 0.72);
-  return mergeGeometries([body, arm, bundle].map(bare));
+/** the washed cloth the dhobi holds out: a small muted box (lightest #dcd6c6, never bright white), a child of his baked figure */
+function dhobiCloth() {
+  const g = new THREE.BoxGeometry(0.42, 0.14, 0.3); g.translate(0, 0.9, 0.5);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ roughness: 0.9, color: 0xd2c8b2 }));
+  m.name = 'animals_extra_dhobi_cloth'; m.castShadow = true; return m;
 }
 
 export function createAnimalsExtra(scene) {
@@ -89,8 +90,8 @@ export function createAnimalsExtra(scene) {
   const da = 2.5, dB = pondPoint(da, 1.1), dW = pondPoint(da, 0.97);
   const dY = dipHeightRaw(dB.x, dB.z), sY = Math.max(dipHeightRaw(dW.x, dW.z), WATER + 0.02);
   const face = Math.atan2(dW.x - dB.x, dW.z - dB.z);
-  const dhobi = new THREE.InstancedMesh(dhobiGeometry(), new THREE.MeshStandardMaterial({ roughness: 0.85, vertexColors: true }), 1);
-  dhobi.name = 'animals_extra_dhobi'; dhobi.setColorAt(0, _c.setHex(0xcfc4a8));
+  const dhobi = figureMesh('m', 777); // 3 Dec: a baked static figure (src/staticPeople.js), not a capsule
+  dhobi.name = 'animals_extra_dhobi'; dhobi.add(dhobiCloth());
   pondGroup.add(dhobi);
 
   const stone = [];
@@ -111,9 +112,8 @@ export function createAnimalsExtra(scene) {
   cloth.name = 'animals_extra_dhobi_stone_cloth'; cloth.castShadow = true; cloth.receiveShadow = true;
   pondGroup.add(cloth);
   for (const m of [buff, dhobi, cloth]) { m.userData.noAutoCollider = true; m.frustumCulled = false; }
-  buff.castShadow = dhobi.castShadow = true;
+  buff.castShadow = true; dhobi.castShadow = true;
   if (buff.instanceColor) buff.instanceColor.needsUpdate = true;
-  if (dhobi.instanceColor) dhobi.instanceColor.needsUpdate = true;
   info.pond = { buffaloes: wallow.length, dhobi: { x: +dB.x.toFixed(1), z: +dB.z.toFixed(1) } };
 
   // ---------------------------------------------------------------- monkeys on the water tank
@@ -151,8 +151,7 @@ export function createAnimalsExtra(scene) {
       buff.instanceMatrix.needsUpdate = true;
       // beat, lift, beat: a slow stroke of about 1.4 s with a pause between every few
       const cyc = t % 6, beating = cyc < 4.2, stroke = beating ? Math.max(0, Math.sin(cyc * Math.PI / 0.7)) : 0;
-      place(dhobi, 0, dB.x, dY, dB.z, 0.45 + 0.3 * (1 - stroke) + (beating ? 0 : 0.05 * Math.sin(t)), face, 0, 1, 0.82, 1);
-      dhobi.instanceMatrix.needsUpdate = true;
+      dhobi.position.set(dB.x, dY, dB.z); dhobi.rotation.set(0.12 * (1 - stroke), face, 0); // leans in on each beat
     }
     if (tankGroup.visible) {
       sits.forEach((m, i) => {

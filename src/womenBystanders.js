@@ -16,17 +16,19 @@ import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { applyCharLight, flatFaceLight } from './characterLight.js';
-import { buildRoamPaths, pointAt } from './roamingTraffic.js';
+import { ANCHORS } from './anchors.js';
 import * as crowd from './crowd.js'; // 3 Dec: people never overlap objects, vehicles or each other
 
 export const WOMAN_FILES = { w35: { file: 'bys_w35', h: 1.55 }, w50: { file: 'bys_w50', h: 1.52 } };
-const POOL = 10, SPAWN_MIN = 46, SPAWN_MAX = 80, DESPAWN = 95, KEEP_AWAY = 16, RESUME = 18, TURN_AT = 25, ACC_FAR = 35, WALK_REF = 1.05;
+const POOL = 18, ACC_FAR = 35, WALK_REF = 1.05;
+/** 3 Dec: walking set-up (shared with tools/crowd-sim.mjs): 18 women, each tied to one place 60% of the time so every street gets some, anywhere otherwise */
+export const WALK_CFG = { count: POOL, anchorNames: ['westgali', 'eastgali', 'house', 'school', 'halwai', 'post', 'ration', 'temple', 'baagh', 'canal', 'dairy', 'pond', 'gaushala', 'gurudwara', 'masjid', 'mandi', 'jain', 'maidan', 'cane', 'tubewell', 'chowk', 'highway'], cfg: { speed: [0.95, 1.2], firstStop: [12, 30], stopEvery: [15, 45], stopDur: [3, 9], endPause: [2, 5], radius: 2.5, label: 'woman' } };
 
 // realistic village palette (sRGB)
 const SAREE = ['#e0a020', '#33407a', '#7a1f2b', '#4f9a3a', '#d1357a', '#1f6f8b', '#9a7ab8', '#6b2f6e', '#2f7d6a', '#b5462c']; // 2 Dec: hue families alternate; picked by index (step 3) so neighbours never repeat a family
 const BORDER = ['#c8a040', '#8c1c1c', '#1e3a7a', '#e6c050', '#2b6b2b', '#5a1e4a'];
-const BLOUSE = ['#8c1c1c', '#1e3a7a', '#2b6b2b', '#d08a20', '#5a1e4a', '#3a3a3a', '#b5462c', '#e0d6c0'];
-const BANGLE = ['#c0262d', '#1f8a3a', '#2a4bb0', '#d4a020', '#a01f6a', '#e8e2d0'];
+const BLOUSE = ['#8c1c1c', '#1e3a7a', '#2b6b2b', '#d08a20', '#5a1e4a', '#3a3a3a', '#b5462c', '#d6cfb8'];
+const BANGLE = ['#c0262d', '#1f8a3a', '#2a4bb0', '#d4a020', '#a01f6a', '#dcd6c6'];
 const GOLD = '#c99a3a';
 
 export function rng(seed) { let s = (seed * 9301 + 49297) % 233280 || 1; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
@@ -57,7 +59,7 @@ const FRAG = `
   float y = vWom.x, arm = vWom.y, fz = vWom.z, xx = vWom.w;
   float body = 1.0 - smoothstep(0.835, 0.85, y);
   float cl = (1.0 - smoothstep(0.16, 0.26, sat)) * smoothstep(0.50, 0.62, lum) * body * smoothstep(0.025, 0.045, y);
-  float even = clamp(mix(lum, 0.86, 0.7) / 0.86, 0.78, 1.08);
+  float even = clamp(mix(lum, 0.86, 0.7) / 0.86, 0.78, 1.0); // 3 Dec: never brighter than the palette colour (no white clothes)
   vec3 col = uSaree;
   if (uPat.x > 0.5 && uPat.x < 1.5) col = mix(col, uBorder, 1.0 - smoothstep(0.075, 0.085, y));       // hem border band
   if (uPat.x > 1.5) { float g = max(step(0.82, fract(y * 55.0)), step(0.82, fract((xx + fz) * 55.0))); col = mix(col, uBorder, g * 0.7); } // fine check
@@ -152,7 +154,7 @@ function headGeo(r, spec) {
   const h = headInfo(r), parts = [];
   { const s = 0.0020 + 0.0009 * Math.min(1, Math.max(0, (spec.bindi.size - 0.7) / 0.6)), g = new THREE.CylinderGeometry(s, s, 0.0012, 16); g.rotateX(Math.PI / 2); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), h.bindiN)); const p = h.bindi.clone().addScaledVector(h.bindiN, 0.0006 + 0.00016); g.translate(p.x, p.y, p.z); parts.push(colored(g, spec.bindi.color)); } // diameter 6-9 mm (1 unit ~ 1.55 m), flush on the skin along its normal, 1 mm proud
   if (spec.gajra) { // ring of small jasmine buds round the bun, axis along the head's depth
-    const R = 0.024, n = 16; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, g = new THREE.IcosahedronGeometry(0.0055 + (i % 3) * 0.0008, 0); g.translate(h.bun.x + Math.cos(a) * R, h.bun.y + Math.sin(a) * R, h.bun.z + 0.012); parts.push(colored(g, i % 5 === 0 ? '#e8edd2' : '#f6f4ec')); }
+    const R = 0.024, n = 16; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, g = new THREE.IcosahedronGeometry(0.0055 + (i % 3) * 0.0008, 0); g.translate(h.bun.x + Math.cos(a) * R, h.bun.y + Math.sin(a) * R, h.bun.z + 0.012); parts.push(colored(g, i % 5 === 0 ? '#d4d8c0' : '#dcd6c6')); }
   }
   if (spec.earrings && h.ear.x > 0.02) for (const sg of [1, -1]) { const g = new THREE.TorusGeometry(0.0045, 0.0012, 5, 10); g.translate(h.hb.x + sg * (h.ear.x - 0.002), h.ear.y - 0.022, h.ear.z); parts.push(colored(g, GOLD)); }
   if (spec.nosePin) { const g = new THREE.IcosahedronGeometry(0.0022, 0); g.translate(h.nose.x, h.nose.y, h.nose.z + 0.0005); parts.push(colored(g, GOLD)); }
@@ -189,9 +191,13 @@ export function applyWoman(root, spec, { cloneMaterial = false } = {}) {
   return out;
 }
 
+/** the two places woman i prefers (i and i+7 in the list, so pool neighbours work different streets) */
+export function walkAnchors(i) { const a = WALK_CFG.anchorNames.filter((n) => ANCHORS[n]).map((n) => ANCHORS[n]); return [a[i % a.length], a[(i + 7) % a.length]]; }
+
 // ---- roaming --------------------------------------------------------------------------------------------------------------------------------
+// 3 Dec: movement lives in src/crowd.js (makeGroup / groupUpdate: one engine for women, men and kids); this file only owns looks, clips and the pool.
 export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt }) {
-  const paths = buildRoamPaths().filter((p) => p.len > 20);
+  const paths = crowd.buildWalkPaths(), ix = crowd.sampleIndex(paths);
   const tpls = {}, pool = [], stats = { active: 0, loaded: [], err: null, drawCalls: 0 };
   if (typeof window !== 'undefined') window.__women = { stats, pool };
   if (!paths.length) { stats.err = 'no roads'; return { update() {} }; }
@@ -205,7 +211,8 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
       root.scale.setScalar(k); root.position.y = -box.min.y * k; root.updateMatrixWorld(true);
       flatFaceLight(root, WOMAN_FILES[key].file);
       measure(root); // adds aWom to the shared geometry before cloning
-      tpls[key] = { root, clips: g.animations }; stats.loaded.push(key);
+      let loGeo = null; try { loGeo = await crowd.loadLoGeometry(WOMAN_FILES[key].file, measure); } catch (e) { console.warn('[women] lo', e); } // 3 Dec: 3.5k-triangle twin for walkers beyond 20 m
+      tpls[key] = { root, clips: g.animations, loGeo }; stats.loaded.push(key);
     } catch (e) { stats.err = `${key}: ${e && e.message || e}`; console.warn('[women]', e); }
   }
   (async () => { await load('w35'); await load('w50'); })();
@@ -215,7 +222,7 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
     body.updateMatrixWorld(true);
     body.traverse((o) => { if (o.isSkinnedMesh) { o.skeleton.update(); o.computeBoundingSphere(); if (o.boundingSphere) o.boundingSphere.radius = o.boundingSphere.radius * 1.4 + 0.3; o.frustumCulled = true; } });
   }
-  const P = new THREE.Vector3(), tmpF = new THREE.Vector3();
+  const tmpF = new THREE.Vector3(), env = { canSwap, notePop, groundAt };
   function makeWoman(i) {
     const key = i % 2 ? 'w50' : 'w35', t = tpls[key]; if (!t) return null;
     const outer = new THREE.Group(); outer.name = `woman_bystander_${i}`; const body = cloneSkinned(t.root); outer.add(body);
@@ -223,61 +230,30 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
     const mixer = new THREE.AnimationMixer(body), idle = mixer.clipAction(t.clips.find((c) => /idle/i.test(c.name))), walk = mixer.clipAction(t.clips.find((c) => /walk/i.test(c.name)));
     idle.play(); walk.play(); idle.time = Math.random() * idle.getClip().duration; walk.time = Math.random() * walk.getClip().duration;
     outer.visible = false; scene.add(outer); cullable(body);
-    return { cw: crowd.person(0), i, yielded: false, step: 0, key, outer, body, acc, mixer, idle, walk, w: 1, on: false, path: null, s: 0, dir: 1, side: 1, speed: 1, stopT: 0, nextStop: 20, yaw: 0, accOn: true, cool: i * 1.5 };
+    let skin = null; body.traverse((o) => { if (o.isSkinnedMesh && !skin) skin = o; });
+    const m = { cw: crowd.person(0), sideOff: 0, outer, body, acc, mixer, idle, walk, w: 0, accOn: true, skin, geoFull: skin && skin.geometry, geoLo: t.loGeo, lo: false };
+    // anchors spread over the places: woman i prefers place i, i+n/2 (so neighbours in the pool work different streets)
+    const g = crowd.makeGroup([m], { ...WALK_CFG.cfg, type: i % 2 === 0 ? 0 : 1, anchors: walkAnchors(i), cool: i * 0.6 });
+    return g;
   }
-  function spawn(a, pl, fwd) {
-    for (let tries = 0; tries < 12; tries++) {
-      const path = paths[Math.floor(Math.random() * paths.length)], s = Math.random() * path.len, c = pointAt(path, s), dx = c.x - pl.x, dz = c.z - pl.z, d = Math.hypot(dx, dz);
-      if (d < SPAWN_MIN || d > SPAWN_MAX) continue;
-      if (!canSwap({ x: c.x, y: groundAt(c.x, c.z), z: c.z }, 2.5)) continue; // never spawn where anyone can see it
-      Object.assign(a, { path, s, dir: Math.random() < 0.5 ? 1 : -1, side: Math.random() < 0.5 ? 1 : -1, speed: 0.85 + Math.random() * 0.35, stopT: 0, nextStop: 12 + Math.random() * 25, on: true });
-      a.yielded = false; a.step = 0; a.offset = Math.min(path.w / 2 + 0.5, 4.5); a.outer.visible = true; if (!place(a, 0, true)) { crowd.remove(a.cw); a.on = false; a.outer.visible = false; continue; } return true;
-    }
-    return false;
-  }
-  function place(a, dt, snap) {
-    const p = a.path, c = pointAt(p, a.s), b = pointAt(p, a.s + 1.5 * a.dir), q = pointAt(p, a.s - 1.5 * a.dir);
-    let fx = b.x - q.x, fz = b.z - q.z; const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
-    const off = (a.offset + a.step) * a.side, ix = c.x + fz * off, iz = c.z - fx * off;
-    if (!a.cw.on) crowd.register(a.cw, ix, iz);
-    const r = crowd.step(a.cw, ix, iz, fz, -fx, off, p.w / 2, fx, fz, dt, snap), x = r.x, z = r.z, want = r.yaw; crowd.update(a.cw, x, z);
-    let dy = want - a.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-    a.yaw = snap ? want : a.yaw + dy * Math.min(1, dt * 3);
-    a.outer.position.set(x, groundAt(x, z), z); a.outer.rotation.y = a.yaw;
-    return r.ok;
-  }
-  let fwd = null, lastPl = null;
+  let made = 0;
   function update(dt) {
     const pl = getPlayer(); if (!pl) return;
-    if (lastPl) { const mx = pl.x - lastPl.x, mz = pl.z - lastPl.z, m = Math.hypot(mx, mz); if (m > 0.05) fwd = { x: mx / m, z: mz / m }; }
-    lastPl = { x: pl.x, z: pl.z };
-    const cam = getCamera && getCamera(); if (cam) { cam.getWorldDirection(tmpF); const l = Math.hypot(tmpF.x, tmpF.z); if (l > 0.1) fwd = { x: tmpF.x / l, z: tmpF.z / l }; }
-    while (pool.length < POOL) { const w = makeWoman(pool.length); if (!w) break; pool.push(w); }
-    let act = 0, dc = 0;
-    for (const a of pool) {
-      if (!a.on) { a.cool -= dt; if (a.cool <= 0) { if (!spawn(a, pl, fwd)) a.cool = 2; } if (!a.on) continue; }
-      P.copy(a.outer.position); const d = Math.hypot(P.x - pl.x, P.z - pl.z);
-      if (d > DESPAWN && canSwap(P, 2.5)) { notePop('woman', P, 2.5); crowd.remove(a.cw); a.on = false; a.outer.visible = false; a.cool = 1 + Math.random() * 3; continue; }
-      act++;
-      // keep clear: inside KEEP_AWAY stop, step aside ~0.8 m and idle (face along the lane); walk on once the player is past RESUME
-      if (a.i % 2 === 0) { // type A: turns and walks away early (from ~25 m), own pace, never stops for the player
-        if (d < TURN_AT && !a.turned) { a.turned = true; const b = pointAt(a.path, a.s + a.dir), ax = b.x - P.x, az = b.z - P.z; if (ax * (pl.x - P.x) + az * (pl.z - P.z) > 0) a.dir = -a.dir; } else if (d > TURN_AT + 6) a.turned = false;
-      } else if (d < KEEP_AWAY) a.yielded = true; else if (d > RESUME) a.yielded = false; // type B: stop, step aside, idle
-      a.step += ((a.yielded ? 0.8 : 0) - a.step) * Math.min(1, dt * 2);
-      let moving = false;
-      if (a.yielded) { /* idle at the side */ } else if (a.stopT > 0) { a.stopT -= dt; } else {
-        if (a.cw.turn) { a.dir = -a.dir; a.cw.turn = false; } a.s += a.dir * a.speed * a.cw.slow * dt; moving = a.cw.slow > 0.15; a.nextStop -= dt;
-        if (a.s <= 0 || a.s >= a.path.len) { a.s = Math.max(0, Math.min(a.path.len, a.s)); a.dir = -a.dir; a.stopT = 2 + Math.random() * 4; }
-        else if (a.nextStop <= 0) { a.stopT = 3 + Math.random() * 7; a.nextStop = 15 + Math.random() * 30; }
-      }
-      place(a, dt, false);
-      const tw = moving ? 1 : 0; a.w += (tw - a.w) * Math.min(1, dt * 4);
-      a.walk.setEffectiveWeight(a.w); a.idle.setEffectiveWeight(1 - a.w); a.walk.timeScale = a.speed / WALK_REF;
-      a.mixer.update(dt); // tiered by src/characterLOD.js (stepped / paused far away)
-      const accOn = d < ACC_FAR; if (accOn !== a.accOn) { a.accOn = accOn; for (const m of a.acc) m.visible = accOn; }
-      dc += 1 + (accOn ? a.acc.length : 0);
+    if (made < POOL && tpls.w35 && tpls.w50) { const g = makeWoman(made++); if (g) pool.push(g); } // one per frame: no hitch
+    let act = 0, dc = 0, tr = 0; const inView = crowd.lodFrustum(getCamera && getCamera());
+    for (const g of pool) {
+      const was = g.on, on = crowd.groupUpdate(g, dt, pl, env, ix), m = g.members[0];
+      if (!on) { if (was) m.outer.visible = false; continue; }
+      act++; m.outer.visible = true;
+      const gy = groundAt(m.x, m.z), dist = Math.hypot(m.x - pl.x, m.z - pl.z); crowd.lodUpdate(m, dist, inView(m.x, gy, m.z)); tr += m.lo ? crowd.LOD_TRIS.lo : crowd.LOD_TRIS.full;
+      m.outer.position.set(m.x, gy, m.z); m.outer.rotation.y = m.yaw; m.outer.scale.setScalar(Math.max(0.02, m.sc));
+      const spd = m.cw.spd, tw = spd > 0.3 ? 1 : 0; m.w += (tw - m.w) * Math.min(1, dt * 5);
+      m.walk.setEffectiveWeight(m.w); m.idle.setEffectiveWeight(1 - m.w); m.walk.timeScale = Math.max(0.5, Math.min(1.5, spd / WALK_REF)); // stride follows the real speed
+      m.mixer.update(dt); // tiered by src/characterLOD.js (stepped / paused far away)
+      const d = Math.hypot(m.x - pl.x, m.z - pl.z), accOn = d < ACC_FAR; if (accOn !== m.accOn) { m.accOn = accOn; for (const a of m.acc) a.visible = accOn; }
+      dc += 1 + (accOn ? m.acc.length : 0);
     }
-    stats.active = act; stats.drawCalls = dc;
+    stats.active = act; stats.drawCalls = dc; stats.tris = tr;
   }
   return { update, pool };
 }

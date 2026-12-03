@@ -1,3 +1,4 @@
+import { figureMesh } from './staticPeople.js';
 import * as THREE from 'three';
 import { getTiledMaterial } from './materials.js';
 import { mapRoadLines } from './mapRoads.js';
@@ -67,12 +68,7 @@ function tractorPart() {
   for (const s of [-1, 1]) { wheel(p, 0.52, 0.28, s * 1.05, 0.52, TZ - 0.4, DARK); wheel(p, 0.22, 0.3, s * 1.05, 0.52, TZ - 0.4, GREY); }
   return p;
 }
-function kidPart() {
-  const p = Part(); // capsule stand-in, 1.05 m
-  addGeo(p, new THREE.CapsuleGeometry(0.17, 0.7, 4, 8), 0x3c7ab0, T(0, 0.55, 0));
-  addGeo(p, new THREE.SphereGeometry(0.11, 8, 6), 0x7b5236, T(0, 1.05, 0));
-  return p;
-}
+function kidPart() { return Part(); } // 3 Dec: empty. The running kid is a baked boy figure (src/staticPeople.js figureMesh), moved by flush() from this part's pose
 function kitePart(c1, c2) {
   const p = Part(); // flat diamond facing +z (front) and -z (back), plus a ragged tail; 1.3 x 1.0 m
   const mk = (pts, c) => {
@@ -164,6 +160,7 @@ export function createCyclistEvents2(scene, { getPlayer, isOnCycle }) {
   const mat = getTiledMaterial('tin', { repeatX: 1, repeatY: 1, roughness: 0.8, vertexColors: true });
   const mesh = new THREE.Mesh(geo, mat); mesh.name = 'cyclist_events2_dynamic'; mesh.frustumCulled = false; mesh.castShadow = false; mesh.visible = false;
   group.add(mesh);
+  const kidMesh = figureMesh('b', 77, { hidden: true }); kidMesh.name = 'cyclist_events2_kid'; kidMesh.frustumCulled = false; group.add(kidMesh);
 
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.64), new THREE.MeshStandardMaterial({ map: signTexture(), roughness: 0.85, metalness: 0 }));
   sign.name = 'tractor_tailboard_sign'; sign.visible = false; sign.frustumCulled = false; group.add(sign);
@@ -189,6 +186,8 @@ export function createCyclistEvents2(scene, { getPlayer, isOnCycle }) {
     }
     posAttr.needsUpdate = true; norAttr.needsUpdate = true;
     mesh.visible = any;
+    const kp = pose[IK]; // the kid: a standing figure that runs alongside (lean and bob from the pose)
+    if (kp) { kidMesh.position.set(kp.x, kp.y, kp.z); kidMesh.rotation.set(kp.pitch, kp.yaw, kp.roll, 'YXZ'); kidMesh.visible = kidMesh.userData.staticPerson === true; } else kidMesh.visible = false;
   }
 
   let built = false, frames = 0, last = 0, elapsed = 0;

@@ -1,3 +1,4 @@
+import { addPeople } from './staticPeople.js';
 import * as THREE from 'three';
 import { onNewRoad } from './layout/roadClear.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -20,7 +21,7 @@ import { followGround } from './moverGround.js';
  * the 3 m clearance is what keeps the player from standing inside a bed or a TV.
  * Cost: per scene 2-3 small merged meshes (textured wood / jute / metal sets, vertex-tinted per piece), one shared decal mesh per scene
  * (procedural canvas atlas, 1 call), ONE shared InstancedMesh for every person. Hand pump + pots are the existing merged models.
- * People are capsule placeholders, as in src/bazaarLife.js.
+ * People are baked static figures (src/staticPeople.js); the animated ones stay hidden.
  */
 const CLEAR = 3;
 const rnd = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -328,7 +329,7 @@ export function createLifeScenes2(scene) {
   const group = new THREE.Group(); group.name = 'life_scenes_2';
   scene.add(group);
   batchLateGroup(group, group.name); // code-built tiled meshes join the shared per-material batches (src/placeBatch.js)
-  const geo = new THREE.CapsuleGeometry(NPC_R, NPC_H - NPC_R * 2, 4, 8);
+  const geo = new THREE.PlaneGeometry(0.01, 0.01); // 3 Dec: no capsule people; this hidden mesh only carries the animated figures' matrices
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
   let mesh = null, built = false, elapsed = 0, frames = 0;
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
@@ -349,7 +350,11 @@ export function createLifeScenes2(scene) {
     mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, people.length));
     mesh.name = 'life_scenes_2_people'; mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
     people.forEach((p, i) => { mesh.setColorAt(i, _c.setHex(p.tint)); });
-    group.add(mesh); batchLiveMesh(mesh);
+    // 3 Dec: the still people (standing, sitting, crouching) are baked static figures (src/staticPeople.js). The capsule mesh below only carries the ANIMATED ones
+    // (tyre runner, pump queue, hoppers, the sleeper) and is hidden until those get a pose: no capsule is ever drawn.
+    addPeople('lifeScenes2', people.filter((p) => !(p.tyre || p.lying || p.hop || p.pump)).map((p, i) => ({ x: p.x, z: p.z, y: 0, ry: p.yaw, seated: !!(p.sit || p.crouch), seatY: p.crouch ? 0.3 : 0.42, hint: p.h < 1.4 ? 'c' : i % 3 === 0 ? 'e' : 'm', seed: 1900 + i, settle: !(p.sit || p.crouch) })));
+    mesh.visible = false; mesh.count = 0;
+    group.add(mesh); // not batched: nothing of it is drawn
     mesh.userData.footExempt = people.map((p, i) => (p.tyre || p.hop || p.pump || p.lying ? i : -1)).filter((i) => i >= 0); // bouncing / rolling poses, and the sleeper lying on his charpai (authored on the bed, not on a foot): feet leave the ground by design (tools/feet-check.js)
     // Feet on the real surface (D2, 9 Nov): one centre read missed a plinth edge under the foot (feet-check: 2 people 3.6 cm sunk
     // into the panchayat step), and the old timer ran on capped game time, so a 1 fps browser never reached its late stages.

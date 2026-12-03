@@ -1,3 +1,4 @@
+import { addCapsuleList } from './staticPeople.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildBovineGeometry, createHideMaterial } from './animals.js';
@@ -306,17 +307,8 @@ export function createMainRoadLife(scene) {
         markFigure(mesh); batchLiveMesh(mesh); group.add(mesh);
       }
     }
-    let pm = null;
-    if (people.length) {
-      pm = new THREE.InstancedMesh(new THREE.CapsuleGeometry(PEOPLE_R, PEOPLE_H - PEOPLE_R * 2, 4, 8), new THREE.MeshStandardMaterial({ roughness: 0.85 }), people.length);
-      pm.name = 'ambient_life_main_road_life_people'; pm.castShadow = true; pm.receiveShadow = true;
-      people.forEach((p, i) => {
-        pm.setMatrixAt(i, _m4.compose(_v.set(p.x, p.y + (PEOPLE_H * p.sy) / 2, p.z), _q.setFromEuler(_e.set(0, p.ry, 0)), new THREE.Vector3(p.sx, p.sy, p.sx)));
-        pm.setColorAt(i, c.setHex(p.tint));
-      });
-      pm.instanceMatrix.needsUpdate = true; if (pm.instanceColor) pm.instanceColor.needsUpdate = true;
-      scene.add(pm); batchPeopleMesh(pm); markFigure(pm);
-    }
+    // 3 Dec: no capsule people; baked static figures (src/staticPeople.js)
+    if (people.length) addCapsuleList('mainRoadLife', people, 1400);
     keepOnGround(group, (sc) => {
       for (const a of animals) {
         const dy = settleDy(sc, a.mesh, a.idx);
@@ -324,7 +316,6 @@ export function createMainRoadLife(scene) {
           a.y += dy; a.mesh.getMatrixAt(a.idx, _m4); _m4.elements[13] += dy; a.mesh.setMatrixAt(a.idx, _m4); a.mesh.instanceMatrix.needsUpdate = true;
         }
       }
-      if (pm) settleInstances(sc, pm, refreshPeopleMesh);
     });
     group.traverse((o) => { if (o.isMesh) info.drawCalls++; });
     info.people = people.length; info.colliders = colliders.length; info.stations = stations.length;

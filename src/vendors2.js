@@ -1,3 +1,4 @@
+import { addPeople } from './staticPeople.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ANCHORS, localPt } from './anchors.js';
@@ -221,16 +222,9 @@ export function createVendors2(scene) {
       const sm = new THREE.Mesh(mergeGeometries(signs.map((g) => g.toNonIndexed())), Object.assign(new THREE.MeshStandardMaterial({ map: atlas.texture, roughness: 0.85 }), { name: 'vendor_sign_2' }));
       sm.name = 'vendors2_sign'; sm.castShadow = true; group.add(sm);
     }
-    const pm = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.3, 1.1, 4, 8), new THREE.MeshStandardMaterial({ roughness: 0.85 }), Math.max(1, people.length));
-    pm.name = 'vendors2_people'; pm.castShadow = true; pm.userData.noAutoCollider = true; pm.frustumCulled = false; batchPeopleMesh(pm); markFigure(pm); keepOnGround(pm, (sc) => settleInstances(sc, pm, refreshPeopleMesh));
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
-    people.forEach((pp, i) => {
-      const k = pp.h / 1.7, sy = pp.sit ? k * 0.62 : k, sn = Math.sin(pp.site.ry), cs = Math.cos(pp.site.ry), baseY = pp.sit ? 0.42 : 0.18;
-      p.set(pp.site.x + pp.lx * cs + pp.lz * sn, baseY + 0.85 * sy, pp.site.z - pp.lx * sn + pp.lz * cs);
-      q.setFromAxisAngle(up, pp.site.ry + pp.yaw); sc.set(k, sy, k);
-      pm.setMatrixAt(i, m.compose(p, q, sc)); pm.setColorAt(i, col.setHex(pp.tint));
-    });
-    group.add(pm);
+    // 3 Dec: the paan man, the juice man and the knife grinder are baked static figures (src/staticPeople.js), not capsules
+    addPeople('vendors2', people.map((pp, i) => { const sn = Math.sin(pp.site.ry), cs = Math.cos(pp.site.ry);
+      return { x: pp.site.x + pp.lx * cs + pp.lz * sn, z: pp.site.z - pp.lx * sn + pp.lz * cs, y: pp.sit ? 0 : 0.18, seated: !!pp.sit, seatY: 0.42, ry: pp.site.ry + pp.yaw, hint: pp.h < 1.3 ? 'c' : i % 2 ? 'e' : 'm', seed: 1000 + i, settle: !pp.sit, role: 'vendor' }; }));
     requestColliderRebuild();
   }
   const prev = scene.onBeforeRender;

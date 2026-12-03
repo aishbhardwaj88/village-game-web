@@ -6228,6 +6228,97 @@
    "licence": "CC BY 4.0",
    "creditsKey": "Fruit cart (vendor cart, stage 4)",
    "evidence": "GLB asset.extras: author Boris Korotkov (borcore), licence CC-BY-4.0, source https://sketchfab.com/3d-models/old-fruit-cart-d77e57b59be34c3ea0ee30b0b8fec82f. 3 Dec 2026 stage 4: 27 MB to 161 KB, 6k tris, 256 px WebP. No lettering in the original; a Phal / Fruit board and fruit heaps added."
+  },
+  {
+   "match": [
+    "public/assets/models/people_m35_lo.glb",
+    "public/assets/models/people_m55_lo.glb",
+    "public/assets/models/people_w35_lo.glb",
+    "public/assets/models/people_w50_lo.glb",
+    "public/assets/models/people_girl8_lo.glb",
+    "public/assets/models/people_boy10_lo.glb"
+   ],
+   "category": "tripo",
+   "title": "Characters: static people, low-poly copies of the six bystander bases (shopkeepers, vendors, customers)",
+   "source": "Derived from our own bystander records (bys_m35, bys_m55, bys_w35, bys_w50, bys_girl8, bys_boy10: Tripo AI H3.1 single image, owner made)",
+   "licence": "Tripo output: paid plan = private + commercial use; free plan = public, CC BY 4.0",
+   "plan": "UNKNOWN",
+   "builder": [
+    "tools/make-people-lo.mjs"
+   ],
+   "madeFrom": [
+    "public/assets/models/bys_m35.glb",
+    "public/assets/models/bys_m55.glb",
+    "public/assets/models/bys_w35.glb",
+    "public/assets/models/bys_w50.glb",
+    "public/assets/models/bys_girl8.glb",
+    "public/assets/models/bys_boy10.glb"
+   ],
+   "evidence": "3 Dec: the six bystander models simplified to about 2k triangles with meshopt, 512 WebP skin, skin and idle clip kept; baked into static poses at load by src/staticPeople.js"
+  },
+  {
+   "match": [
+    "public/assets/models/autodriver.glb",
+    "public/assets/models/seatrider.glb",
+    "public/assets/models/tractordriver.glb"
+   ],
+   "category": "tripo",
+   "source": "Tripo AI H3.1 (single image, owner made)",
+   "licence": "Tripo output: paid plan = private + commercial use; free plan = public, CC BY 4.0",
+   "plan": "UNKNOWN",
+   "title": "Characters: seated riders (auto driver, seat rider, tractor driver), full models",
+   "builder": [
+    "tools/shrink.js"
+   ],
+   "evidence": "Tripo-made character files from the owner, rigged, shrunk with tools/shrink.js; used as the source for the low-triangle copies"
+  },
+  {
+   "match": [
+    "public/assets/models/autodriver_lo.glb",
+    "public/assets/models/seatrider_lo.glb",
+    "public/assets/models/tractordriver_lo.glb"
+   ],
+   "category": "tripo",
+   "source": "Tripo AI H3.1 (single image, owner made)",
+   "licence": "Tripo output: paid plan = private + commercial use; free plan = public, CC BY 4.0",
+   "plan": "UNKNOWN",
+   "title": "Characters: seated riders, low-triangle copies",
+   "builder": [
+    "tools/make-driver-lo.mjs"
+   ],
+   "madeFrom": [
+    "public/assets/models/autodriver.glb",
+    "public/assets/models/seatrider.glb",
+    "public/assets/models/tractordriver.glb"
+   ],
+   "evidence": "low-triangle derivative made with tools/make-driver-lo.mjs"
+  },
+  {
+   "match": [
+    "public/assets/models/bys_m35_lo.glb",
+    "public/assets/models/bys_m55_lo.glb",
+    "public/assets/models/bys_w35_lo.glb",
+    "public/assets/models/bys_w50_lo.glb",
+    "public/assets/models/bys_girl8_lo.glb",
+    "public/assets/models/bys_boy10_lo.glb"
+   ],
+   "category": "tripo",
+   "source": "Tripo AI H3.1 (single image, owner made)",
+   "licence": "Tripo output: paid plan = private + commercial use; free plan = public, CC BY 4.0",
+   "plan": "UNKNOWN",
+   "title": "Characters: bystanders (women, men, children), low-triangle derivative",
+   "builder": [
+    "tools/make-walker-lo.mjs"
+   ],
+   "madeFrom": [
+    "public/assets/models/bys_m35.glb",
+    "public/assets/models/bys_m55.glb",
+    "public/assets/models/bys_w35.glb",
+    "public/assets/models/bys_w50.glb",
+    "public/assets/models/bys_girl8.glb",
+    "public/assets/models/bys_boy10.glb"
+   ],
+   "evidence": "Low-triangle derivative of our own bys_* records: same skeleton, clips and UVs, simplified to about 3.5k triangles with meshoptimizer, 512 WebP; only the geometry is used (swapped into the full walker when it is far from the camera)"
   }
  ],
  "worthKnowing": [

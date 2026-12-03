@@ -1,3 +1,4 @@
+import { addPeople } from './staticPeople.js';
 import * as THREE from 'three';
 import { batchPeopleMesh, refreshPeopleMesh } from './placeBatch.js';
 import { keepOnGround, markFigure, settleInstances } from './standOn.js';
@@ -536,19 +537,9 @@ export function createVendors(scene) {
     sm.name = 'vendors_sign'; sm.castShadow = true; group.add(sm);
   }
 
-  // people: capsule placeholders (characters are parked), one InstancedMesh
-  const pm = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.3, 1.1, 4, 8), new THREE.MeshStandardMaterial({ roughness: 0.85 }), people.length);
-  pm.name = 'vendors_people'; pm.castShadow = true; pm.userData.noAutoCollider = true;
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color();
-  people.forEach((pp, i) => {
-    const k = pp.h / 1.7, sy = pp.sit === 1 ? k * 0.62 : pp.sit === 2 ? k * 0.45 : k;
-    const sn = Math.sin(pp.site.ry), cs = Math.cos(pp.site.ry);
-    const baseY = pp.sit === 1 ? 0.42 : pp.sit === 2 ? 0.0 : 0.18;
-    p.set(pp.site.x + pp.lx * cs + pp.lz * sn, baseY + 0.85 * sy, pp.site.z - pp.lx * sn + pp.lz * cs);
-    q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), pp.site.ry + pp.yaw); sc.set(k * (pp.sit === 2 ? 1.25 : 1), sy, k * (pp.sit === 2 ? 1.25 : 1));
-    pm.setMatrixAt(i, m.compose(p, q, sc)); pm.setColorAt(i, col.setHex(pp.tint));
-  });
-  group.add(pm); batchPeopleMesh(pm); markFigure(pm); keepOnGround(pm, (sc) => settleInstances(sc, pm, refreshPeopleMesh));
+  // people: baked static figures (3 Dec, src/staticPeople.js; were capsules). sit 1 = on a stool (seat 0.42), sit 2 = low on the ground (a 0.38 m seat)
+  addPeople('vendors', people.map((pp, i) => { const sn = Math.sin(pp.site.ry), cs = Math.cos(pp.site.ry);
+    return { x: pp.site.x + pp.lx * cs + pp.lz * sn, z: pp.site.z - pp.lx * sn + pp.lz * cs, y: pp.sit ? 0 : 0.18, seated: !!pp.sit, seatY: pp.sit === 2 ? 0.38 : 0.42, ry: pp.site.ry + pp.yaw, hint: pp.h < 1.3 ? 'c' : i % 3 === 0 ? 'e' : 'm', seed: 1100 + i, settle: !pp.sit, role: 'vendor' }; }));
 
   scene.add(group);
   const per = {};

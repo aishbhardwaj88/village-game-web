@@ -115,6 +115,7 @@ import {
   BAZAAR_EAST_X,
 } from './bazaar.js';
 import { createNPC } from './npc.js';
+import { createStaticPeople } from './staticPeople.js'; // 3 Dec: shopkeepers, vendors, customers and the old capsule crowds are baked static figures (12-18 draw calls at most, nearest 30 within 60 m)
 import { createMonkeyNPC, createCattleHerd, createDogPack, ANIMAL_MESHES, DOG_FOOTPRINT_RADIUS } from './animals.js';
 import { createZoneManager } from './zoneManager.js';
 import { BUILDING_ROUTES } from './doorRouting.js';
@@ -746,6 +747,7 @@ async function main() {
 
   // NPC life in the bazaar (this task's item 2) — one shared InstancedMesh, see
   // src/bazaarLife.js.
+  createStaticPeople(scene); // before the people lists are filled: registers the figure meshes and the lazy loader (src/staticPeople.js)
   const bazaarLife = createBazaarLife({ getExtraBoxes: () => otherVehicleBoxes(null) });
   let men = null; // 3 Dec: men bystanders (src/menBystanders.js)
   let kids = null; // 3 Dec: child bystanders (src/kidsBystanders.js)
@@ -1353,6 +1355,8 @@ async function main() {
   setSwapCamera(camera);
   initCharacterLOD({ camera, assetSlots });
   // ?compare=tvuncle: review-only side by side TV Uncle HD / Smart Mesh on the highway with a clip button bar (src/compareScene.js); player on foot; never loads otherwise
+  let peopleUpdate = null; // 3 Dec: ?people=1 = review-only page of every person in the game (src/peopleGallery.js); dynamic import behind the flag, never loads otherwise; its update draws its own scene and the tick returns after it
+  if (new URLSearchParams(window.location.search).get('people') === '1') import('./peopleGallery.js').then((m) => { peopleUpdate = m.setupPeopleGallery({ scene, camera, renderer }); });
   let compareUpdate = null;
   if (new URLSearchParams(window.location.search).get('compare') === 'tvuncle') import('./compareScene.js').then((m) => { compareUpdate = m.setupCompare({ scene, camera, camRig, player, renderer, assetSlots, groundAt: (x, z, y) => Math.max(groundHeightAt(x, z, y), moverSurfaceAt(scene, x, z, y || 0, 0.25)) }); });
   // ?gather=1: the realistic cast together at the square (src/gatherScene.js)
@@ -3250,6 +3254,7 @@ if (!DBG_OFF.has('props3d')) {
     const _pt0 = performance.now();
     const dt = Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
+    if (peopleUpdate) { peopleUpdate(dt); return; } // ?people=1: the review page owns the frame
     if (gatherUpdate) gatherUpdate(started && paused ? 0 : dt);
     if (compareUpdate) compareUpdate(started && paused ? 0 : dt);
     updateCharacterAnims(started && paused ? 0 : dt);

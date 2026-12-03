@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGroupByMaterial } from './mergeUtils.js';
 import { batchLiveMesh } from './placeBatch.js';
+import { clampCloth } from './characterLight.js'; // 3 Dec: no pure white cloth, off-white only (#dcd6c6 at most)
 
 /**
  * Finish-line Step 2 — code-built stylised people, replacing the flat capsule
@@ -37,7 +38,7 @@ function paint(roughness = 0.85, metalness = 0) {
 }
 
 function bakeColor(geometry, color) {
-  const c = new THREE.Color(color);
+  const c = clampCloth(new THREE.Color(color));
   const count = geometry.attributes.position.count;
   const colors = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
@@ -180,9 +181,9 @@ export function buildMaa() {
 // black loafers, brass keys at the waist (brief). Older posture: a slight
 // forward stoop baked into the torso/head tilt.
 // ---------------------------------------------------------------------------
-const DADA_KURTA = 0xe3d9b8;
-const DADA_DHOTI = 0xf2f0e8;
-const DADA_CAP = 0xf5f3ea;
+const DADA_KURTA = 0xdcd2b4;
+const DADA_DHOTI = 0xdad6c8;
+const DADA_CAP = 0xdad6c8;
 const DADA_SHOE = 0x1c1a18;
 const DADA_KEYS = 0x8a6a2e;
 
@@ -295,9 +296,9 @@ export function buildPostman() {
 // contract by exposing the single merged mesh the same way.
 // ---------------------------------------------------------------------------
 const HALWAI_SHIRT = 0xc9962e;
-const HALWAI_VEST = 0xf0ece0;
+const HALWAI_VEST = 0xdad6c8;
 const HALWAI_SHORTS = 0x3a4a6e;
-const HALWAI_APRON = 0xede8da;
+const HALWAI_APRON = 0xd8d2c2;
 
 function buildHalwaiParts(parts) {
   // Legs — short, stocky, bare below the shorts.
@@ -380,7 +381,7 @@ function buildVillagerParts(parts, o) {
   };
   // legs / lower garment
   if (o.lower === 'lungi') {
-    add(taper(0, 0, 0.74, 0.17, 0.1, 0.2, o.lowerColor ?? 0xe9e4d4, 10));
+    add(taper(0, 0, 0.74, 0.17, 0.1, 0.2, o.lowerColor ?? 0xd8d2c2, 10));
     for (const side of [-1, 1]) add(box(side * 0.07, 0.03, 0.05, 0.09, 0.03, 0.18, 0x6b4a32));
   } else {
     for (const side of [-1, 1]) {
@@ -424,14 +425,14 @@ export const CHARACTER_BUILDERS = {
   postman: buildPostman,
   halwai: buildHalwai,
   // side-job villagers (docs/MISSIONS_PLAN.md section 3)
-  doodhwala: () => buildVillager({ skin: 0xa8795a, shirt: 0xf0ece0, lower: 'lungi', lowerColor: 0xeae4d0, cap: 0xf4f0e6, turban: true, mustache: true, gamcha: 0xc0392b }),
-  kulfiwala: () => buildVillager({ skin: 0xb98a62, shirt: 0x3b6ea5, lower: 'trousers', lowerColor: 0x3a3f4a, cap: 0xf4f0e6, mustache: true, apron: 0xede8da }),
-  chaatwala: () => buildVillager({ skin: 0xc4956a, shirt: 0xd9a21e, lower: 'lungi', lowerColor: 0x2e6e4a, hair: 0x1c1712, mustache: true, apron: 0xede8da, gamcha: 0xefe6cf }),
-  bantawala: () => buildVillager({ skin: 0xa8795a, shirt: 0xc0392b, lower: 'trousers', lowerColor: 0x2a2f3a, cap: 0xe8d8b0, mustache: true }),
+  doodhwala: () => buildVillager({ skin: 0xa8795a, shirt: 0xdad6c8, lower: 'lungi', lowerColor: 0xd8d2c0, cap: 0xdad6c8, turban: true, mustache: true, gamcha: 0xc0392b }),
+  kulfiwala: () => buildVillager({ skin: 0xb98a62, shirt: 0x3b6ea5, lower: 'trousers', lowerColor: 0x3a3f4a, cap: 0xdad6c8, mustache: true, apron: 0xd8d2c2 }),
+  chaatwala: () => buildVillager({ skin: 0xc4956a, shirt: 0xd9a21e, lower: 'lungi', lowerColor: 0x2e6e4a, hair: 0x1c1712, mustache: true, apron: 0xd8d2c2, gamcha: 0xd8cfb8 }),
+  bantawala: () => buildVillager({ skin: 0xa8795a, shirt: 0xc0392b, lower: 'trousers', lowerColor: 0x2a2f3a, cap: 0xd6c8a2, mustache: true }),
   kid_a: () => buildVillager({ scale: 0.72, skin: 0xb98a62, shirt: 0xd9382b, lower: 'trousers', lowerColor: 0x3a4a6e }),
   kid_b: () => buildVillager({ scale: 0.68, skin: 0xc4956a, shirt: 0x2e86c1, lower: 'trousers', lowerColor: 0x5a5a3a }),
   kid_c: () => buildVillager({ scale: 0.75, skin: 0xa8795a, shirt: 0x27ae60, lower: 'trousers', lowerColor: 0x3a3a4a }),
   kid_d: () => buildVillager({ scale: 0.64, skin: 0xb98a62, shirt: 0xf2c21e, lower: 'trousers', lowerColor: 0x7a2f35 }),
-  shopkeeper: () => buildVillager({ skin: 0xb98a62, shirt: 0xe8e0c8, lower: 'trousers', lowerColor: 0x4a4a52, hair: 0x2a2a2a, mustache: true }),
+  shopkeeper: () => buildVillager({ skin: 0xb98a62, shirt: 0xd8d0b8, lower: 'trousers', lowerColor: 0x4a4a52, hair: 0x2a2a2a, mustache: true }),
   villager_aunty: () => buildVillager({ skin: 0xc4956a, shirt: 0x8a2a5a, lower: 'lungi', lowerColor: 0x8a2a5a, hair: 0x1c1712, sleeves: true }),
 };

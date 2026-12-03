@@ -17,22 +17,25 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { applyCharLight, flatFaceLight } from './characterLight.js';
 import * as crowd from './crowd.js'; // 3 Dec: people never overlap objects, vehicles or each other
-import { buildRoamPaths, pointAt } from './roamingTraffic.js';
 import { rng, measure, wristInfo, colored, strip } from './womenBystanders.js';
 import { ANCHORS } from './anchors.js';
 
 export const KID_FILES = { girl: { file: 'bys_girl8', h: 1.27 }, boy: { file: 'bys_boy10', h: 1.37 } };
-const SPAWN_MIN = 46, SPAWN_MAX = 80, DESPAWN = 95, KEEP_AWAY = 16, RESUME = 18, TURN_AT = 25, ACC_FAR = 35, WALK_REF = 1.0, RUN_REF = 2.6;
-// groups: anchor name, kinds (g = girl, b = boy). 8 children.
-const GROUPS = [{ at: ['school'], kids: 'gbg' }, { at: ['pond', 'johad'], kids: 'bb' }, { at: ['house', 'tvhouse'], kids: 'gb' }, { at: ['yard_houses', 'yard_chaupal'], kids: 'gb' }];
+const ACC_FAR = 35, WALK_REF = 1.0, RUN_REF = 2.6;
+// groups: anchor names (first found wins), kinds (g = girl, b = boy). 12 children (3 Dec: was 8 in 4 groups, now 6 groups spread over the village).
+const GROUPS = [{ at: ['school'], kids: 'gbg' }, { at: ['pond', 'johad'], kids: 'bb' }, { at: ['house', 'tvhouse'], kids: 'gb' }, { at: ['yard_houses', 'yard_chaupal'], kids: 'gb' }, { at: ['westgali', 'gurudwara'], kids: 'gb' }, { at: ['maidan', 'gilli'], kids: 'b' }];
+/** walking set-up (shared with tools/crowd-sim.mjs): small groups, 1.3 m apart, short run bursts (2.3 m/s) */
+export const WALK_GROUPS = GROUPS;
+export const WALK_CFG = { lagGap: 1.3, lagAlt: 0.4, speed: [0.95, 1.2], firstStop: [10, 20], stopEvery: [12, 37], stopDur: [3, 9], endPause: [2, 5], run: { every: [8, 22], dur: [2, 5], v: 2.3 }, radius: 7, label: 'kid' };
+export const kidSideOff = (k) => (k % 2 ? 0.7 : -0.2);
 
 const FROCK = ['#c23a4a', '#2f6fb0', '#e0b030', '#3f8f4a', '#d86aa0', '#7a4fa0', '#e07a2a', '#2a8a8a']; // picked by index step 3
-const PRINT = ['#f2ead8', '#8c1c1c', '#1e3a7a', '#e6c050', '#2b6b2b'];
-const RIBBON = ['#f4f2ec', '#c0262d', '#2a4bb0', '#d4a020', '#d86aa0', '#1f8a3a'];
-const SHIRT = ['#5a8fc8', '#e8e2d0', '#c0473a', '#4f8a4a', '#d6b24a', '#7a5aa0', '#3a4a6a', '#d88a5a'];
+const PRINT = ['#dcd6c6', '#8c1c1c', '#1e3a7a', '#e6c050', '#2b6b2b'];
+const RIBBON = ['#dcd6c6', '#c0262d', '#2a4bb0', '#d4a020', '#d86aa0', '#1f8a3a'];
+const SHIRT = ['#5a8fc8', '#dcd6c6', '#c0473a', '#4f8a4a', '#d6b24a', '#7a5aa0', '#3a4a6a', '#d88a5a'];
 const SHORTS = ['#3a3a40', '#6b5a40', '#2d3d5a', '#5a5a5a', '#4a3a30'];
 const BAG = ['#1e3a7a', '#8c1c2b', '#c0262d', '#2b6b2b', '#3a3a40', '#2a6fb0'];
-const NAVY = '#24305a', MAROON = '#6a1a26', KHAKI = '#9a8a5a', WHITE = '#f2f0ea';
+const NAVY = '#24305a', MAROON = '#6a1a26', KHAKI = '#9a8a5a', WHITE = '#dcd6c6';
 
 /** deterministic look for slot / review index i, kind 'girl' | 'boy' */
 export function kidSpec(i, kind) {
@@ -59,7 +62,7 @@ const FRAG = `
   float y = vWom.x, fz = vWom.z, xx = vWom.w, girl = 1.0 - uKid.y, pat = uKid.x;
   float light = (1.0 - smoothstep(0.16, 0.26, sat)) * smoothstep(0.40, 0.55, lum);
   float cl = light * (1.0 - smoothstep(0.79, 0.80, y)) * smoothstep(0.035, 0.055, y);
-  float even = clamp(mix(lum, 0.86, 0.7) / 0.86, 0.78, 1.08);
+  float even = clamp(mix(lum, 0.86, 0.7) / 0.86, 0.78, 1.0);
   vec3 col = uTop;
   if (girl > 0.5) {
     if (pat > 0.5 && pat < 1.5) { float g = max(step(0.8, fract(y * 70.0)), step(0.8, fract((xx + fz) * 70.0))); col = mix(col, uBand, g * 0.75); } // small check
@@ -135,18 +138,23 @@ export function applyKid(root, spec, { cloneMaterial = false } = {}) {
   return out;
 }
 
-// ---- roaming: groups on the road shoulders near their anchor -------------------------------------------------------------------------------
+// ---- roaming: groups on the road shoulders near their anchor (movement engine: src/crowd.js groupUpdate) ---------------------------------------
+/** 3 Dec: Tripo's run clip carries a constant Hips offset (z about +0.5 m, walk 0): blending it in slid the kid half a metre every run burst. Copy the idle clip's Hips x/z into every clip. */
+function zeroRootDrift(clips) {
+  const ref = clips.find((c) => /idle/i.test(c.name)); if (!ref) return;
+  const hp = (c) => c.tracks.find((t) => /Hips\.position$/.test(t.name)), r0 = hp(ref); if (!r0) return;
+  for (const c of clips) { const t = hp(c); if (!t || t === r0) continue; const v = t.values; for (let i = 0; i + 2 < v.length; i += 3) { v[i] = r0.values[0]; v[i + 2] = r0.values[2]; } }
+}
 export function createKidsBystanders(scene, { getPlayer, getCamera, groundAt }) {
-  const all = buildRoamPaths().filter((p) => p.len > 20);
+  const paths = crowd.buildWalkPaths(), ix = crowd.sampleIndex(paths);
   const tpls = {}, groups = [], stats = { active: 0, loaded: [], err: null, drawCalls: 0, tris: 0, groups: [] };
   if (typeof window !== 'undefined') window.__kids = { stats, groups };
-  if (!all.length) { stats.err = 'no roads'; return { update() {} }; }
-  const near = (a, R) => all.filter((p) => p.pts.some(([x, z]) => Math.hypot(x - a.x, z - a.z) < R));
+  if (!paths.length) { stats.err = 'no roads'; return { update() {} }; }
+  const env = { canSwap, notePop, groundAt };
   let slot = 0;
   for (const G of GROUPS) {
-    const nm = G.at.find((n) => ANCHORS[n]); if (!nm) continue; const a = ANCHORS[nm];
-    let paths = near(a, 45); if (!paths.length) paths = near(a, 90); if (!paths.length) continue;
-    groups.push({ name: nm, paths, kinds: [...G.kids].map((c) => (c === 'g' ? 'girl' : 'boy')), slots: [...G.kids].map(() => slot++), members: null, on: false, cool: groups.length * 2, run: 0, runCool: 8 });
+    const nm = G.at.find((n) => ANCHORS[n]); if (!nm) continue;
+    groups.push({ name: nm, anchor: ANCHORS[nm], kinds: [...G.kids].map((c) => (c === 'g' ? 'girl' : 'boy')), slots: [...G.kids].map(() => slot++), g: null, idx: groups.length });
     stats.groups.push(`${nm}:${G.kids.length}`);
   }
   async function load(key) {
@@ -158,87 +166,48 @@ export function createKidsBystanders(scene, { getPlayer, getCamera, groundAt }) 
       root.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(root), k = KID_FILES[key].h / (box.max.y - box.min.y);
       root.scale.setScalar(k); root.position.y = -box.min.y * k; root.updateMatrixWorld(true);
       flatFaceLight(root, KID_FILES[key].file);
-      measure(root);
-      tpls[key] = { root, clips: g.animations }; stats.loaded.push(key);
+      measure(root); zeroRootDrift(g.animations);
+      let loGeo = null; try { loGeo = await crowd.loadLoGeometry(KID_FILES[key].file, measure); } catch (e) { console.warn('[crowd] lo', e); } // 3 Dec: 3.5k-triangle twin for walkers beyond 20 m
+      tpls[key] = { root, clips: g.animations, loGeo }; stats.loaded.push(key);
     } catch (e) { stats.err = `${key}: ${e && e.message || e}`; console.warn('[kids]', e); }
   }
   (async () => { await load('girl'); await load('boy'); })();
 
-  function makeKid(kind, i) {
+  function makeKid(kind, i, k) {
     const t = tpls[kind]; const outer = new THREE.Group(); outer.name = `kid_bystander_${i}`; const body = cloneSkinned(t.root); outer.add(body);
     const acc = applyKid(body, kidSpec(i, kind), { cloneMaterial: true });
     const mixer = new THREE.AnimationMixer(body), clip = (re) => mixer.clipAction(t.clips.find((c) => re.test(c.name)) || t.clips[0]);
     const idle = clip(/idle/i), walk = clip(/walk/i), run = clip(/run/i);
     for (const x of [idle, walk, run]) { x.play(); x.time = Math.random() * x.getClip().duration; }
     outer.visible = false; scene.add(outer); cullable(body);
-    return { cw: crowd.person(2), outer, body, acc, mixer, idle, walk, run, wW: 1, wR: 0, yaw: 0, accOn: true };
+    let skin = null; body.traverse((o) => { if (o.isSkinnedMesh && !skin) skin = o; });
+    return { cw: crowd.person(2), sideOff: kidSideOff(k), outer, body, acc, mixer, idle, walk, run, wW: 0, wR: 0, accOn: true, skin, geoFull: skin && skin.geometry, geoLo: t.loGeo, lo: false };
   }
   function cullable(body) {
     body.updateMatrixWorld(true);
     body.traverse((o) => { if (o.isSkinnedMesh) { o.skeleton.update(); o.computeBoundingSphere(); if (o.boundingSphere) o.boundingSphere.radius = o.boundingSphere.radius * 1.4 + 0.3; o.frustumCulled = true; } });
   }
-  const tmpF = new THREE.Vector3();
-  function spawn(g, pl, fwd) {
-    for (let tries = 0; tries < 12; tries++) {
-      const path = g.paths[Math.floor(Math.random() * g.paths.length)], s = Math.random() * path.len, c = pointAt(path, s), dx = c.x - pl.x, dz = c.z - pl.z, d = Math.hypot(dx, dz);
-      if (d < SPAWN_MIN || d > SPAWN_MAX) continue;
-      if (!canSwap({ x: c.x, y: groundAt(c.x, c.z), z: c.z }, 7)) continue; // never spawn where anyone can see it
-      Object.assign(g, { path, s, dir: Math.random() < 0.5 ? 1 : -1, side: Math.random() < 0.5 ? 1 : -1, speed: 0.9 + Math.random() * 0.3, stopT: 0, nextStop: 10 + Math.random() * 20, run: 0, runCool: 4 + Math.random() * 10, on: true, yielded: false, step: 0 });
-      g.offset = Math.min(g.path.w / 2 + 0.6, 4.5);
-      g.members.forEach((m) => { m.outer.visible = true; }); if (!place(g, 0, true)) { g.members.forEach((m) => { crowd.remove(m.cw); m.outer.visible = false; }); g.on = false; continue; } return true;
-    }
-    return false;
-  }
-  function place(g, dt, snap) {
-    let allOk = true;
-    g.members.forEach((m, k) => {
-      const s = g.s - g.dir * (k * 1.3 + (k % 2) * 0.4), p = g.path, c = pointAt(p, s), b = pointAt(p, s + 1.5 * g.dir), q = pointAt(p, s - 1.5 * g.dir);
-      let fx = b.x - q.x, fz = b.z - q.z; const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
-      const off = (g.offset + g.step) * g.side + (k % 2 ? 0.7 : -0.2) * g.side, ix = c.x + fz * off, iz = c.z - fx * off;
-      if (!m.cw.on) crowd.register(m.cw, ix, iz);
-      const r = crowd.step(m.cw, ix, iz, fz, -fx, off, p.w / 2, fx, fz, dt, snap), x = r.x, z = r.z, want = r.yaw; crowd.update(m.cw, x, z); if (!r.ok) allOk = false;
-      let dy = want - m.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-      m.yaw = snap ? want : m.yaw + dy * Math.min(1, dt * 4);
-      m.outer.position.set(x, groundAt(x, z), z); m.outer.rotation.y = m.yaw;
-    });
-    return allOk;
-  }
-  let fwd = null, lastPl = null;
+  let built = 0;
   function update(dt) {
     const pl = getPlayer(); if (!pl) return;
-    if (lastPl) { const mx = pl.x - lastPl.x, mz = pl.z - lastPl.z, m = Math.hypot(mx, mz); if (m > 0.05) fwd = { x: mx / m, z: mz / m }; }
-    lastPl = { x: pl.x, z: pl.z };
-    const cam = getCamera && getCamera(); if (cam) { cam.getWorldDirection(tmpF); const l = Math.hypot(tmpF.x, tmpF.z); if (l > 0.1) fwd = { x: tmpF.x / l, z: tmpF.z / l }; }
-    let act = 0, dc = 0, tri = 0;
-    for (const g of groups) {
-      if (!g.members) { if (!tpls.girl || !tpls.boy) continue; g.members = g.kinds.map((kd, k) => makeKid(kd, g.slots[k])); }
-      if (!g.on) { g.cool -= dt; if (g.cool <= 0 && !spawn(g, pl, fwd)) g.cool = 2; if (!g.on) continue; }
-      const c = pointAt(g.path, g.s), d = Math.hypot(c.x - pl.x, c.z - pl.z);
-      if (d > DESPAWN && canSwap({ x: c.x, y: groundAt(c.x, c.z), z: c.z }, 7)) { notePop('kid', c, 7); g.members.forEach((m) => crowd.remove(m.cw)); g.on = false; g.members.forEach((m) => { m.outer.visible = false; }); g.cool = 1 + Math.random() * 3; continue; }
-      act += g.members.length;
-      // keep clear: inside KEEP_AWAY stop, step aside ~0.8 m and idle (face along the lane); walk on once the player is past RESUME
-      if (groups.indexOf(g) % 2 === 0) { // type A: turns and walks away early (from ~25 m), own pace, never stops for the player
-        if (d < TURN_AT && !g.turned) { g.turned = true; const b = pointAt(g.path, g.s + g.dir), ax = b.x - c.x, az = b.z - c.z; if (ax * (pl.x - c.x) + az * (pl.z - c.z) > 0) { g.dir = -g.dir; g.run = 0; } } else if (d > TURN_AT + 6) g.turned = false;
-      } else if (d < KEEP_AWAY) { g.yielded = true; g.run = 0; } else if (d > RESUME) g.yielded = false; // type B: stop, step aside, idle
-      g.step += ((g.yielded ? 0.8 : 0) - g.step) * Math.min(1, dt * 2);
-      let moving = false;
-      if (g.yielded) { /* idle at the side */ } else if (g.stopT > 0) g.stopT -= dt;
-      else {
-        if (g.run > 0) g.run -= dt; else { g.runCool -= dt; if (g.runCool <= 0 ) { g.run = 2 + Math.random() * 3; g.runCool = 8 + Math.random() * 14; } } // short run bursts
-        const v = g.run > 0 ? RUN_REF * (0.9 + 0.1 * g.speed) : g.speed;
-        const cs = Math.min(...g.members.map((m) => m.cw.slow)); if (g.members.some((m) => m.cw.turn)) { g.dir = -g.dir; g.run = 0; g.members.forEach((m) => { m.cw.turn = false; }); } g.s += g.dir * v * cs * dt; moving = cs > 0.15; g.nextStop -= dt;
-        if (g.s <= 0 || g.s >= g.path.len) { g.s = Math.max(0, Math.min(g.path.len, g.s)); g.dir = -g.dir; g.stopT = 2 + Math.random() * 3; g.run = 0; }
-        else if (g.nextStop <= 0  && g.run <= 0) { g.stopT = 3 + Math.random() * 6; g.nextStop = 12 + Math.random() * 25; }
+    let act = 0, dc = 0, tri = 0; const inView = crowd.lodFrustum(getCamera && getCamera());
+    for (const G of groups) {
+      if (!G.g) { // one group per frame, no hitch
+        if (!tpls.girl || !tpls.boy || built > groups.indexOf(G) || groups.indexOf(G) !== built) continue;
+        G.g = crowd.makeGroup(G.kinds.map((kd, k) => makeKid(kd, G.slots[k], k)), { ...WALK_CFG, type: G.idx % 2 === 0 ? 0 : 1, anchors: [G.anchor], cool: G.idx * 1.5 }); built++;
       }
-      place(g, dt, false);
-      const running = moving && g.run > 0, tw = moving && !running ? 1 : 0, tr = running ? 1 : 0, accOn = d < ACC_FAR;
+      const g = G.g, was = g.on, on = crowd.groupUpdate(g, dt, pl, env, ix);
+      if (!on) { if (was) g.members.forEach((m) => { m.outer.visible = false; }); continue; }
+      act += g.members.length;
       for (const m of g.members) {
+        m.outer.visible = true; const gy = groundAt(m.x, m.z); crowd.lodUpdate(m, Math.hypot(m.x - pl.x, m.z - pl.z), inView(m.x, gy, m.z)); m.outer.position.set(m.x, gy, m.z); m.outer.rotation.y = m.yaw; m.outer.scale.setScalar(Math.max(0.02, m.sc));
+        const spd = m.cw.spd, run = g.running && spd > 1.5, tw = spd > 0.3 && !run ? 1 : 0, tr = run ? 1 : 0;
         m.wW += (tw - m.wW) * Math.min(1, dt * 5); m.wR += (tr - m.wR) * Math.min(1, dt * 5);
         m.walk.setEffectiveWeight(m.wW); m.run.setEffectiveWeight(m.wR); m.idle.setEffectiveWeight(Math.max(0, 1 - m.wW - m.wR));
-        m.walk.timeScale = g.speed / WALK_REF;
+        m.walk.timeScale = Math.max(0.5, Math.min(1.5, spd / WALK_REF)); m.run.timeScale = Math.max(0.6, Math.min(1.3, spd / RUN_REF)); // stride follows the real speed
         m.mixer.update(dt);
-        if (accOn !== m.accOn) { m.accOn = accOn; for (const a of m.acc) a.visible = accOn; }
-        dc += 1 + (accOn ? m.acc.length : 0); tri += 15000;
+        const accOn = Math.hypot(m.x - pl.x, m.z - pl.z) < ACC_FAR; if (accOn !== m.accOn) { m.accOn = accOn; for (const a of m.acc) a.visible = accOn; }
+        dc += 1 + (accOn ? m.acc.length : 0); tri += m.lo ? crowd.LOD_TRIS.lo : crowd.LOD_TRIS.full;
       }
     }
     stats.active = act; stats.drawCalls = dc; stats.tris = tri;

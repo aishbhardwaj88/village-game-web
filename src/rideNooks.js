@@ -21,6 +21,7 @@
  * the shared per-material batches (src/placeBatch.js); the capsule people are one small InstancedMesh per site. Solid parts carry
  * explicit collider boxes; src/autoColliders.js fills the rest from the visible mesh.
  */
+import { addPeople } from './staticPeople.js';
 import { onNewRoad } from './layout/roadClear.js';
 import { batchPeopleMesh, refreshPeopleMesh } from './placeBatch.js';
 import { markFigure, keepOnGround, settleInstances } from './standOn.js';
@@ -256,8 +257,6 @@ function solids(site, rects) {
   });
 }
 
-const PEOPLE_GEO = new THREE.CapsuleGeometry(0.3, 1.1, 3, 8);
-let PEOPLE_MAT = null;
 
 /** Builds one site: a Group holding the model frame (`local`), the world-baked code parts and the people. */
 export function buildRideNook(site, name) {
@@ -396,30 +395,11 @@ export function buildRideNook(site, name) {
   group.add(code);
   batchLateGroup(code, `${name}_built`);
 
-  // people: capsule placeholders (same style as src/lifeScenes.js), one small InstancedMesh, in their own sub-group
-  if (people.length) {
-    PEOPLE_MAT ||= new THREE.MeshStandardMaterial({ roughness: 0.85 });
-    const pg = new THREE.Group();
-    pg.name = `${name}_people`;
-    const mesh = new THREE.InstancedMesh(PEOPLE_GEO, PEOPLE_MAT, people.length);
-    mesh.name = `${name}_people_capsules`;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    const col = new THREE.Color(), m4 = new THREE.Matrix4();
-    people.forEach(([lx, y, lz, yaw, sx, sy, lying], i) => {
-      const h = 1.7 * sy;
-      const lm = lying
-        ? M(lx, y, lz, 0, yaw, Math.PI / 2, new THREE.Vector3(sx * 0.95, sy * 1.25, sx * 0.95)) // on its side along the charpai: capsule axis along local x
-        : M(lx, y + h / 2, lz, 0, yaw, 0, new THREE.Vector3(sx, sy, sx));
-      mesh.setMatrixAt(i, m4.multiplyMatrices(world, lm));
-      mesh.setColorAt(i, col.setHex(pick(CLOTHES, v, 40 + i)));
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    mesh.computeBoundingSphere();
-    pg.add(mesh); batchPeopleMesh(mesh); markFigure(mesh); keepOnGround(mesh, (sc) => settleInstances(sc, mesh, refreshPeopleMesh)); // sitters rest on the charpai / well apron / ground under them (tools/feet-check.js FEET_NOOKS=1)
-    group.add(pg);
-  }
+  // people (3 Dec): baked static figures (src/staticPeople.js; were capsules). Sitters (sy < 0.6) sit on their charpai / apron / ground; the napping man (lying) has no pose and is left out
+  addPeople(`${name}_people`, people.map((pe, i) => ({ pe, i })).filter(({ pe }) => !pe[6]).map(({ pe: [lx, y, lz, yaw, sx, sy], i }) => {
+    const w = new THREE.Vector3(lx, 0, lz).applyMatrix4(world), sit = sy < 0.6;
+    return { x: w.x, z: w.z, y: sit ? 0 : y, seated: sit, seatY: sit ? (y > 0.2 ? y + 0.06 : 0.4) : 0, ry: site.ry + yaw, hint: sy < 0.8 ? 'c' : i % 2 ? 'e' : 'm', seed: 1800 + i * 7 + Math.round(site.x), settle: !sit };
+  }));
   return group;
 }
 
