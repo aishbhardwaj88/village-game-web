@@ -36,13 +36,42 @@ export function createVehicleDrivers(assetSlots) {
   function loadRider(key) {
     if (riders.has(key)) return riders.get(key);
     const spec = SPEC[key], slot = `vdrv_${key}`, g = new THREE.Group(); g.name = slot; hold.add(g);
-    assetSlots.register(slot, { file: spec.file || 'seatrider', dimensions: { w: 2.4, h: spec.h, d: 2.4 }, placements: [{ container: g, position: new THREE.Vector3(), rotationY: 0 }] });
+    assetSlots.register(slot, { file: `${spec.file || 'seatrider'}_lo`, dimensions: { w: 2.4, h: spec.h, d: 2.4 }, placements: [{ container: g, position: new THREE.Vector3(), rotationY: 0 }] });
     const p = assetSlots.resolveOne(slot).then(() => {
       const root = g.getObjectByName(`${slot}_model`); if (!root) throw new Error(`no model ${slot}`);
       if (!spec.native) applyVariant(root, 'seat', spec);
       return g;
     });
     riders.set(key, p); return p;
+  }
+
+  /** ONE geometry + ONE material per rider: the skinned body plus the extras (moustache, bicycle pedals / arms) welded in; extras sample the texture's darkest texel (no extra material) */
+  function mergeParts(parts) {
+    const body = parts.find((x) => x.body) || parts[0], mat = body.material, uvDark = darkUV(mat.map);
+    let nv = 0, ni = 0; for (const x of parts) { nv += x.geo.attributes.position.count; ni += x.geo.index ? x.geo.index.count : x.geo.attributes.position.count; }
+    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), tint = new Float32Array(nv * 3), reg = new Float32Array(nv * 4), ix = new Uint32Array(ni);
+    let vo = 0, io = 0;
+    for (const x of parts) {
+      const a = x.geo.attributes, c = a.position.count, hasUV = !!a.uv && x === body;
+      pos.set(a.position.array, vo * 3); if (a.normal) nor.set(a.normal.array, vo * 3);
+      for (let i = 0; i < c; i++) { uv[(vo + i) * 2] = hasUV ? a.uv.getX(i) : uvDark[0]; uv[(vo + i) * 2 + 1] = hasUV ? a.uv.getY(i) : uvDark[1]; }
+      if (x === body && a.aTint) tint.set(a.aTint.array, vo * 3); if (x === body && a.aReg) reg.set(a.aReg.array, vo * 4);
+      if (x.geo.index) for (let i = 0; i < x.geo.index.count; i++) ix[io++] = x.geo.index.getX(i) + vo; else for (let i = 0; i < c; i++) ix[io++] = vo + i;
+      vo += c;
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geometry.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    geometry.setAttribute('aTint', new THREE.BufferAttribute(tint, 3)); geometry.setAttribute('aReg', new THREE.BufferAttribute(reg, 4)); geometry.setIndex(new THREE.BufferAttribute(ix, 1));
+    geometry.computeBoundingSphere(); geometry.computeBoundingBox();
+    return { geometry, material: mat };
+  }
+  const darkCache = new WeakMap();
+  function darkUV(map) {
+    if (!map || !map.image) return [0, 0]; if (darkCache.has(map)) return darkCache.get(map);
+    let r = [0, 0];
+    try { const S = 64, cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(map.image, 0, 0, S, S); const d = cx.getImageData(0, 0, S, S).data; let best = 1e9;
+      for (let i = 0; i < S * S; i++) { const l = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; if (l < best) { best = l; r = [((i % S) + 0.5) / S, (Math.floor(i / S) + 0.5) / S]; } } } catch (e) { /* no canvas: texel (0,0) */ }
+    darkCache.set(map, r); return r;
   }
 
   /** pose the rider on a fake vehicle frame at the origin and bake every visible mesh (vehicle-local) */
@@ -76,16 +105,15 @@ export function createVehicleDrivers(assetSlots) {
       }
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       if (N) geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); else geo.computeVertexNormals();
-      for (const a of ['uv', 'color']) if (src.attributes[a]) geo.setAttribute(a, src.attributes[a]);
-      if (src.index) geo.setIndex(src.index); for (const gr of src.groups) geo.addGroup(gr.start, gr.count, gr.materialIndex);
-      geo.computeBoundingSphere(); geo.computeBoundingBox();
-      out.push({ geometry: geo, material: m.material }); stats.tris += (src.index ? src.index.count : P.count) / 3;
+      for (const a of ['uv', 'aTint', 'aReg']) if (src.attributes[a]) geo.setAttribute(a, src.attributes[a]); // aTint / aReg = the variant shader's region data (shirt / trousers tint), same as the compare view
+      if (src.index) geo.setIndex(src.index);
+      out.push({ geo, material: m.material, body: skinned });
     };
     const shown = (o, top) => { for (; o && o !== top; o = o.parent) if (!o.visible) return false; return true; };
     g.traverse((m) => { if (m.isMesh && shown(m, g)) take(m, !!m.isSkinnedMesh); });
     if (it.pedals) for (const p of it.pedals) { take(p.pedal, false); take(p.arm, false); }
     if (parent) parent.add(g); else scene.remove(g);
-    stats.baked++; return out;
+    const merged = mergeParts(out); stats.baked++; stats.tris += merged.geometry.index.count / 3; return [merged];
   }
 
   // bake one rider kind at a time for every vehicle type that uses it (the fit mutates the shared posable group)
