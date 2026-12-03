@@ -5,6 +5,7 @@
 // trade must show (TRADE_NEEDS), (c) a seating trade lacks its furniture (FURN_NEEDS), (d) a kiosk/cart sells goods that do not fit its name.
 // Usage: node tools/shop-trade-check.mjs [--all] [--json]     exit 1 on any mismatch
 import fs from 'node:fs';
+import * as THREE from 'three';
 import './missions-node-env.mjs';
 globalThis.__DOPAHAR_LAYOUT = 'new';
 const U = (p) => new URL(p, import.meta.url);
@@ -101,6 +102,28 @@ const STALL_RULES = [[/fruit/, 'fruit'], [/vegetable|sabzi/, 'veg'], [/sugarcane
   [/chai|tea/, 'chai'], [/moongphali|chana|namkeen/, 'nuts'], [/rewari|gajak|sweet|jalebi/, 'sweet'], [/milk/, 'milk'], [/bangle/, 'bangle'], [/toy|balloon/, 'toy'], [/mobile/, 'mobile'],
   [/lassi|juice/, 'drink'], [/golgappa|samosa|snack|tikki|dosa|momos|pakora|chaat/, 'food']];
 
+// ---- (e) HERO shops (3 Dec): the ones built outside shopsKit (main.js via src/shopGoods.js, src/farmSites.js, Blender scripts). Each needs goods kinds drawn by its stock builder
+// (goodsTap) AND named parts in its builder source (python mesh names / farmSites function text), because trays, kadhais, kettles, scales and shelves are structure, not goods.
+const { goodsTap, generalStoreGoods, teaStallGoods, halwaiGoods, dairyGoods, chemistGoods } = await import('../src/shopGoods.js');
+const read = (p) => fs.readFileSync(U('../' + p), 'utf8');
+const fnText = (src, name) => { const i = src.indexOf('export function ' + name); const j = src.indexOf('\nexport function ', i + 10); return src.slice(i, j < 0 ? undefined : j); };
+const farm = read('src/farmSites.js');
+const HERO = [
+  { name: 'Gupta General Store', goods: generalStoreGoods, kinds: [['chips', 'namkeen'], ['biscuit'], ['soap'], ['jar', 'bottle']], parts: [['tools/blender/build_general_store.py', ['counter', 'shelf']]] },
+  { name: 'Sharma Tea Stall', goods: teaStallGoods, kinds: [['biscuit', 'tea'], ['jar']], parts: [['tools/blender/build_tea_stall.py', ['kettle', 'glass', 'tray']]] },
+  { name: 'Halwai', goods: halwaiGoods, kinds: [['laddoo', 'gulab', 'barfi'], ['jalebi'], ['samosa']], parts: [['tools/blender/build_halwai.py', ['kadhai', 'thali', 'bhatti']]] },
+  { name: 'Dudh dairy', goods: dairyGoods, kinds: [['milkpouch', 'tub'], ['jar'], ['bucket'], ['matka']], parts: [['src/farmSites.js', ['milkCanGeos(']]], fn: 'createDudhDairy' },
+  { name: 'Chemist', goods: chemistGoods, kinds: [['medbox'], ['syrup']], parts: [['src/farmSites.js', ['0.46, 0.025, 0.4']]], fn: 'createChemist' }, // the medicine shelf planks
+  { name: 'Ration shop', goods: null, kinds: [], parts: [['tools/blender/build_ration_shop.py', ['sack', 'scale', 'taraju']]] }, // sacks, platform scale and taraju are modelled in Blender
+];
+const heroFails = [];
+for (const h of HERO) {
+  const got = new Set();
+  if (h.goods) { goodsTap.on = got; try { h.goods(new THREE.Matrix4()); } finally { goodsTap.on = null; } }
+  for (const grp of h.kinds) if (!grp.some((k) => got.has(k))) heroFails.push(`hero ${h.name}: stock lacks ${grp.join('|')}`);
+  for (const [file, names] of h.parts) { const txt = h.fn ? fnText(read(file), h.fn) : read(file); for (const nm of names) if (!txt.includes(nm)) heroFails.push(`hero ${h.name}: ${file} has no '${nm}'`); }
+  console.log(`hero ${h.name.padEnd(20)} kinds: ${[...got].sort().join(',') || '(modelled)'}`);
+}
 const group = buildShops(map);
 const rects = group.userData.report.rects;
 const tap = (fn) => { kindTap.on = new Set(); furnTap.on = new Set(); try { fn(); return { kinds: [...kindTap.on], furn: [...furnTap.on] }; } finally { kindTap.on = null; furnTap.on = null; } };
@@ -135,6 +158,7 @@ for (const r of rects) {
   }
   rows.push(row);
 }
+for (const f of heroFails) fails.push(f);
 if (process.argv.includes('--json')) { console.log(JSON.stringify({ rows, fails })); process.exit(fails.length ? 1 : 0); }
 const cnt = {}; for (const r of rows) cnt[r.trade] = (cnt[r.trade] || 0) + 1;
 console.log(`shops audited: ${rows.length}`);

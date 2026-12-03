@@ -256,9 +256,11 @@ function place(geo, x, y, z, ry = 0, rz = 0, rx = 0) {
  * Items: [{ kind: 'chips'|'biscuit'|'soap'|'jar'|'sachets'|'bottle'|'namkeen'|'tea'|'salt', design, x, y, z, ry?, rz?, s? }]
  * in the shop's local frame; `world` moves them into the village. y is the surface they stand on. Returns one Mesh (one draw call).
  */
+export const goodsTap = { on: null }; // audit hook (tools/shop-trade-check.mjs): when .on is a Set, every kind drawn is added to it. Off (null) in the game.
 export function buildGoodsMesh(items, world, name = 'shop_goods') {
   const geos = [];
   for (const it of items) {
+    if (goodsTap.on) goodsTap.on.add(it.kind);
     const s = it.s ?? 1;
     let g;
     switch (it.kind) {
@@ -463,6 +465,9 @@ export function dairyGoods() {
   // bench ends: a stack of curd tubs and a row of ghee tins, between/after the two cans
   for (let k = 0; k < 3; k++) for (let j = 0; j < 4; j++) items.push({ kind: 'tub', design: D.dahi, x: 1.5 + (k % 2) * 0.01, y: 0.51 + j * 0.08, z: 3.1 + (k - 1) * 0.15, ry: rnd() * 6, s: 1 });
   for (let k = 0; k < 4; k++) items.push({ kind: 'jar', design: D.ghee, x: 2.45, y: 0.51, z: 2.9 + k * 0.13, ry: rnd() * 6, s: 0.8 + rnd() * 0.1 });
+  // 3 Dec (trade check): a dairy also stands pails (milk buckets) and clay curd matkas; two pails by the can rows, two matkas on the bench next to the curd tubs
+  for (const [x, z] of [[-1.95, 3.95], [-1.4, 4.0]]) items.push({ kind: 'bucket', x, y: 0, z, ry: x * 3, s: 1 });
+  for (const [x, z] of [[1.7, 3.0], [1.75, 3.25]]) items.push({ kind: 'matka', x, y: 0.51, z, ry: x * 5, s: 0.9 });
   // two stacks of milk pouches lying flat in rows on the floor beside the door (pillow pack lies on its back: rx = -90deg, y is its face)
   for (const cx of [-0.05, 0.7]) for (let layer = 0; layer < 4; layer++) for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) items.push({ kind: 'milkpouch', design: D.milk, x: cx + (i - 0.5) * 0.15 + (rnd() - 0.5) * 0.02, y: layer * 0.052, z: 3.55 + (j - 0.5) * 0.2, ry: (rnd() - 0.5) * 0.25, rx: -Math.PI / 2, s: 1 });
   return buildGoodsMesh(items, new THREE.Matrix4(), 'dairy_stock');
@@ -508,6 +513,12 @@ export function chemistGoods() {
   for (let i = 0; i < 6; i++) items.push({ kind: 'syrup', design: D.syrup, x: -0.6 + i * 0.16, y: 1.35, z: 2.65 + (i % 2) * 0.08, ry: rnd() * 6, s: 0.9 + rnd() * 0.2 });
   // loose cartons lying flat near the customer side
   for (let i = 0; i < 5; i++) items.push({ kind: 'medbox', design: i % 2 ? D.medGreen : D.medWhite, x: 0.75 + (i % 3) * 0.2, y: 1.35 + Math.floor(i / 3) * 0.045, z: 2.78, ry: (rnd() - 0.5) * 0.5, rz: 0, s: 1 });
+  // 3 Dec (trade check): the two medicine shelf units at the counter ends (planks y 0.9 / 1.3 / 1.7 / 2.1 in createChemist, src/farmSites.js): cartons in rows, syrup bottles on the lowest plank of each
+  for (const ux of [-1.85, 1.85]) for (const py of [0.9, 1.3, 1.7, 2.1]) {
+    const top = py + 0.0125;
+    for (let i = 0; i < 3; i++) for (let k = 0; k < (py > 1.5 ? 2 : 1) + (i + k) % 2; k++) items.push({ kind: 'medbox', design: (i + k + (ux > 0 ? 1 : 0)) % 3 ? D.medWhite : D.medGreen, x: ux - 0.14 + i * 0.14 + (rnd() - 0.5) * 0.01, y: top + k * 0.07, z: 2.4 + (rnd() - 0.5) * 0.05, ry: (rnd() - 0.5) * 0.25, s: 0.95 + rnd() * 0.1 });
+    if (py < 1.0) for (let i = 0; i < 3; i++) items.push({ kind: 'syrup', design: D.syrup, x: ux - 0.12 + i * 0.12, y: top, z: 2.22, ry: rnd() * 6, s: 0.8 });
+  }
   return buildGoodsMesh(items, new THREE.Matrix4(), 'chemist_stock');
 }
 

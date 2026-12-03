@@ -986,6 +986,11 @@ export function createChemist(position) {
   for (const sx of [-1, 1]) geos.push(bake(new THREE.CylinderGeometry(0.05, 0.05, 2.8, 6), at(sx * 2.2, 1.4, 3.4), 0x5a5a5a));
   geos.push(bake(new THREE.BoxGeometry(3.2, 1.0, 0.7), at(0, 0.85, 2.6), 0x9a7a52));
   geos.push(bake(new THREE.BoxGeometry(3.0, 0.9, 0.05), at(0, 1.8, 2.3), 0x9fb8bd));
+  // medicine shelf units (3 Dec trade check: a chemist showed a counter and no shelves): one at each end of the counter, four planks and two uprights each; cartons and syrup stand on them (chemistGoods)
+  for (const ux of [-1.85, 1.85]) {
+    for (const py of [0.9, 1.3, 1.7, 2.1]) geos.push(bake(new THREE.BoxGeometry(0.46, 0.025, 0.4), at(ux, py, 2.4), 0x9a7a52));
+    for (const sx of [-1, 1]) geos.push(bake(new THREE.BoxGeometry(0.04, 2.25, 0.04), at(ux + sx * 0.22, 1.125, 2.58), 0x5a3f27));
+  }
   const site = finishSite('chemist', geos, position, { roughness: 0.85, solids: [[0, 0, 4.4, 4.2]], boards: [parapetBoard('chemist', { w: 4.2, d: 4, h: 3.1 }, 3.6)] });
   site.add(chemistGoods());
   return site;
