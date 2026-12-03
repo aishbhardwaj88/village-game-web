@@ -11,54 +11,53 @@ import path from 'node:path';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const env = process.env, view = process.argv[2] || 'bazaar', dz = Number(process.argv[3] || 12);
 if (!env.SKIP_BUILD) execSync('npm run build:unchecked', { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
-const PORT = 5900 + Math.floor(Math.random() * 90), BASE = `http://localhost:${PORT}/village-game-web/`;
-const srv = spawn(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--outDir', 'dist', '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore', detached: true });
-const stop = () => { try { process.kill(-srv.pid, 'SIGTERM'); } catch {} };
-process.on('exit', stop); process.on('unhandledRejection', () => {});
-for (let i = 0; i < 100; i++) { try { await fetch(BASE); break; } catch { await new Promise((r) => setTimeout(r, 300)); } }
+import http from 'node:http'; import zlib from 'node:zlib'; import fs from 'node:fs';
+// Own tiny static server (gzip like the live host): `vite preview` stalls the loader on software GL here.
+const PORT = 5900 + Math.floor(Math.random() * 90), DIST = path.join(ROOT, 'dist'), BASE = `http://localhost:${PORT}/village-game-web/`;
+const srv = http.createServer((req, res) => { let p = decodeURIComponent(req.url.split('?')[0]).replace('/village-game-web', '') || '/'; if (p.endsWith('/')) p += 'index.html'; const f = path.join(DIST, p);
+  if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.statusCode = 404; return res.end(); }
+  let b = fs.readFileSync(f); const e = path.extname(f), h = {}; if (['.html', '.js', '.css', '.json'].includes(e)) { b = zlib.gzipSync(b); h['content-encoding'] = 'gzip'; }
+  h['content-type'] = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json' }[e] || 'application/octet-stream'; res.writeHead(200, h); res.end(b); }).listen(PORT);
+const stop = () => srv.close();
+process.on('unhandledRejection', () => {});
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
-await page.goto(`${BASE}?layout=old&proof=1&shadows=follow`);
-await page.waitForSelector('#start-overlay.ready', { timeout: 1500000 });
+const page = await browser.newPage({ viewport: { width: 400, height: 240 } });
+// Software GL never answers the parallel-shader-compile query, so the loader would wait forever: hide that extension.
+// The 10 big character models crash a small container: block them (people are then absent from the numbers, noted below).
+if (!env.NOROUTE) await page.route(/assets\/models\/(parlour_didi|sister|maa|pitaji|dada|dadi|brother|sarpanch|postman|teacher)\.glb/, (r) => r.fulfill({ status: 404, body: '' }).catch(() => {}));
+await page.addInitScript(() => { for (const C of [WebGLRenderingContext, WebGL2RenderingContext]) { const g = C.prototype.getExtension; C.prototype.getExtension = function (n) { return n === 'KHR_parallel_shader_compile' ? null : g.call(this, n); }; } });
+await page.goto(`${BASE}?proof=1&shadows=follow`);
+await page.waitForSelector('#start-overlay.ready', { timeout: 400000 });
 await page.evaluate(() => document.getElementById('play-btn').click());
-await page.waitForFunction(() => (window.__loadMarks || {}).firstRender, null, { timeout: 900000 });
-await page.evaluate(() => { try { window.__dopahar.dialogue._advanceFromInput(); } catch {} });
-await page.evaluate((v, dz) => { const a = window.__dopahar.ANCHORS[v], d = window.__dopahar; d.teleportPlayer(a.x, a.z + dz); }, view, dz).catch(() => {});
-await page.evaluate(([v, dz]) => { const a = window.__dopahar.ANCHORS[v]; window.__dopahar.teleportPlayer(a.x, a.z + dz); }, [view, dz]);
+await page.waitForTimeout(Number(env.PLAYWAIT || 20000));
+if (env.TELEPORT) { await page.evaluate(([v, dz]) => { const a = window.__dopahar.ANCHORS[v]; window.__dopahar.teleportPlayer(a.x, a.z + dz); }, [view, dz]); }
 await page.waitForTimeout(Number(env.SETTLE || 5000));
-const res = await page.evaluate(async () => {
-  const d = window.__dopahar, r = d.renderer, cams = new Set();
-  d.scene.traverse((o) => { if (o.isLight && o.shadow && o.shadow.camera) cams.add(o.shadow.camera); });
+// CENSUS: every visible object in the scene (no frustum test), so it is an upper bound of any one view.
+// calls = one per mesh (per material group); shadow = same objects when castShadow (the sun pass draws them again).
+const res = await page.evaluate((DETAIL) => {
+  const d = window.__dopahar, acc = {}, det = [];
   const top = (o) => { let t = o; while (t.parent && !t.parent.isScene) t = t.parent; return (t.name || t.type).replace(/[0-9]+$/, '#'); };
-  const acc = { main: {}, shadow: {} };
-  const orig = r.renderBufferDirect.bind(r);
-  let on = false;
-  r.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
-    if (on) {
-      const pass = cams.has(camera) ? 'shadow' : camera === d.camera ? 'main' : null;
-      if (pass) {
-        const k = top(object), e = (acc[pass][k] ||= { calls: 0, tris: 0, inst: 0 });
-        let n = geometry.index ? geometry.index.count : geometry.attributes.position.count;
-        if (group) n = Math.min(n, group.count);
-        const inst = object.isInstancedMesh ? object.count : (geometry.instanceCount > 0 && geometry.isInstancedBufferGeometry ? geometry.instanceCount : 1);
-        e.calls++; e.tris += (n / 3) * inst; e.inst += inst;
-      }
-    }
-    return orig(camera, scene, geometry, material, object, group);
-  };
-  await new Promise((x) => requestAnimationFrame(() => requestAnimationFrame(x)));
-  on = true;
-  await new Promise((x) => requestAnimationFrame(() => requestAnimationFrame(x)));
-  on = false; // two rAFs = about two frames
+  d.scene.traverse((o) => {
+    if (!(o.isMesh || o.isPoints || o.isLine) || !o.geometry) return;
+    for (let p = o; p; p = p.parent) if (!p.visible) return;
+    const g = o.geometry, mats = Array.isArray(o.material) ? o.material.length : 1;
+    const n = (g.index ? g.index.count : (g.attributes.position ? g.attributes.position.count : 0)) / 3, inst = o.isInstancedMesh ? o.count : 1;
+    const calls = Array.isArray(o.material) && g.groups.length ? g.groups.length : 1;
+    if (DETAIL && top(o) === DETAIL) det.push([o.name || o.type, (o.parent && o.parent.name) || '', Array.isArray(o.material) ? o.material.map((m) => m.name).join('+') : o.material.name, Math.round(n * inst), inst, o.castShadow ? 'S' : '-', o.isBatchedMesh ? 'B' : o.isInstancedMesh ? 'I' : '']);
+    const e = (acc[top(o)] ||= { meshes: 0, calls: 0, tris: 0, sCalls: 0, sTris: 0, inst: 0 });
+    e.meshes++; e.calls += calls; e.tris += n * inst; e.inst += inst;
+    if (o.castShadow) { e.sCalls += calls; e.sTris += n * inst; }
+  });
+  acc.__detail = det;
   return acc;
-});
+}, env.DETAIL || '');
+const detail = res.__detail; delete res.__detail;
+if (detail.length) { detail.sort((a, b) => b[3] - a[3]); console.log('DETAIL ' + env.DETAIL + ' (name | parent | material | tris | instances | S=casts | B/I)'); for (const r of detail.slice(0, Number(env.TOP || 40))) console.log(r.join(' | ')); }
 await browser.close(); stop();
-const rows = {};
-for (const p of ['main', 'shadow']) for (const [k, v] of Object.entries(res[p])) { (rows[k] ||= { main: [0, 0], shadow: [0, 0] })[p] = [Math.round(v.calls / 2), Math.round(v.tris / 2)]; }
-if (env.JSON) console.log(JSON.stringify(rows));
-const list = Object.entries(rows).map(([k, v]) => ({ k, ...v, calls: v.main[0] + v.shadow[0], tris: v.main[1] + v.shadow[1] })).sort((a, b) => b.calls - a.calls);
-const tot = list.reduce((s, r) => [s[0] + r.main[0], s[1] + r.main[1], s[2] + r.shadow[0], s[3] + r.shadow[1]], [0, 0, 0, 0]);
-console.log(`view=${view}  per frame: main ${tot[0]} calls / ${(tot[1] / 1e3).toFixed(0)}k tris | shadow ${tot[2]} calls / ${(tot[3] / 1e3).toFixed(0)}k tris`);
-console.log('system'.padEnd(34) + 'main calls  main kTri  shadow calls  shadow kTri');
-for (const r of list.slice(0, Number(env.TOP || 30))) console.log(r.k.padEnd(34) + String(r.main[0]).padStart(10) + String((r.main[1] / 1e3).toFixed(1)).padStart(11) + String(r.shadow[0]).padStart(14) + String((r.shadow[1] / 1e3).toFixed(1)).padStart(13));
+if (env.JSON) console.log(JSON.stringify(res));
+const list = Object.entries(res).map(([k, v]) => ({ k, ...v })).sort((a, b) => (b.calls + b.sCalls) - (a.calls + a.sCalls));
+const T = list.reduce((s, r) => [s[0] + r.calls, s[1] + r.tris, s[2] + r.sCalls, s[3] + r.sTris], [0, 0, 0, 0]);
+console.log(`CENSUS (all visible, no culling; upper bound): main ${T[0]} calls / ${(T[1] / 1e3).toFixed(0)}k tris | shadow-casters ${T[2]} calls / ${(T[3] / 1e3).toFixed(0)}k tris   [people models blocked: absent]`);
+console.log('system'.padEnd(34) + 'calls  kTri  shadowCalls  shadowKTri  instances');
+for (const r of list.slice(0, Number(env.TOP || 30))) console.log(r.k.padEnd(34) + String(r.calls).padStart(5) + String((r.tris / 1e3).toFixed(1)).padStart(7) + String(r.sCalls).padStart(12) + String((r.sTris / 1e3).toFixed(1)).padStart(12) + String(r.inst).padStart(11));
 process.exit(0);
