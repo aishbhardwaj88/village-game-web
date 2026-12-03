@@ -14,7 +14,7 @@ shop stock by trade, dhaba furniture, sparse plants, 4.8k posters + one flag, ve
 4. Electric poles and wires along lanes (MISSING_ASSETS #5), instanced, off roads.
 5. Marigold, rose, tulsi plants (check downloaded sets), sparse rules in tmp/order/plants-rules.txt.
 6. Bus at the bus adda and static train at the station, only if she says yes (see NEEDS_YOU).
-7. Real mango/neem/peepal trees, only if she says yes (adds weight).
+7. Real trees: BLOCKED, neem and peepal files missing (see NEEDS_YOU). Skip until she downloads them.
 8. Hero shops not covered by shop-trade-check (Gupta, Sharma tea, Halwai, dairy, chemist, ration in main.js and farmSites.js): contents match name, off-white, people.
 9. Loaded tractor trolley and bullock cart variants (wheat, hay, cane).
 10. School desks/benches/blackboard, kitchen chulha/utensils, road signs, birds (pigeon CC BY: kenchoo, one credit line).
