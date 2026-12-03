@@ -1,7 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 243: no-op, same blockers. gh + CC0-403 re-tested live this
-run (still denied/blocked); real-browser blocker not re-run, nothing changed to
-suspect it's fixed. missions 399/0/3 (run 240), build:unchecked pass. Temple/sabzi
+Last updated: 3 Dec, run 244: no-op. missions 399/0/3, build:unchecked pass (fresh container, npm ci). gh denied again, CI unconfirmable. Temple/sabzi already as drawn.
 already as drawn.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
