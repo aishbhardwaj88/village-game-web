@@ -24,7 +24,7 @@ import { ANCHORS } from './anchors.js';
 
 export const MAN_FILES = { m35: { file: 'bys_m35', h: 1.71, hem: 0.465, lipY: 0.880, topY: 0.8975, botY: 0.8905, cx: -0.003 }, m55: { file: 'bys_m55', h: 1.68, hem: 0.33, lipY: 0.876, topY: 0.8925, botY: 0.8860, cx: 0.0015 } };
 const FACE_CX = 0.006, SHOULDER_X = 0.09;
-const SPAWN_MIN = 46, SPAWN_MAX = 80, DESPAWN = 95, KEEP_AWAY = 16, RESUME = 18, ACC_FAR = 35, WALK_REF = 1.0, PAUSE_R = 18;
+const SPAWN_MIN = 46, SPAWN_MAX = 80, DESPAWN = 95, KEEP_AWAY = 16, RESUME = 18, TURN_AT = 25, ACC_FAR = 35, WALK_REF = 1.0, PAUSE_R = 18;
 // groups: anchor names (first found wins), bases (a = m35, b = m55). 8 men, 4 + 4.
 const GROUPS = [{ at: ['teastall'], men: 'ab' }, { at: ['store'], men: 'b' }, { at: ['chaupal', 'yard_chaupal', 'chowk'], men: 'ba' }, { at: ['bazaar'], men: 'a' }, { at: ['dairy', 'khalihan'], men: 'b' }, { at: ['tubewell', 'field'], men: 'a' }];
 
@@ -194,7 +194,9 @@ export function createMenBystanders(scene, { getPlayer, getCamera, groundAt }) {
       if (d > DESPAWN && canSwap({ x: c.x, y: groundAt(c.x, c.z), z: c.z }, 3)) { notePop('man', c, 3); g.on = false; g.members.forEach((m) => { m.outer.visible = false; }); g.cool = 1 + Math.random() * 3; continue; }
       act += g.members.length;
       // keep clear: inside KEEP_AWAY stop, step aside ~0.8 m and idle (face along the lane); walk on once the player is past RESUME
-      if (d < KEEP_AWAY) g.yielded = true; else if (d > RESUME) g.yielded = false;
+      if (groups.indexOf(g) % 2 === 0) { // type A: turns and walks away early (from ~25 m), own pace, never stops for the player
+        if (d < TURN_AT && !g.turned) { g.turned = true; const b = pointAt(g.path, g.s + g.dir), ax = b.x - c.x, az = b.z - c.z; if (ax * (pl.x - c.x) + az * (pl.z - c.z) > 0) { g.dir = -g.dir;  } } else if (d > TURN_AT + 6) g.turned = false;
+      } else if (d < KEEP_AWAY) { g.yielded = true;  } else if (d > RESUME) g.yielded = false; // type B: stop, step aside, idle
       g.step += ((g.yielded ? 0.8 : 0) - g.step) * Math.min(1, dt * 2);
       let moving = false;
       if (g.yielded) { /* idle at the side */ } else if (g.stopT > 0) g.stopT -= dt;

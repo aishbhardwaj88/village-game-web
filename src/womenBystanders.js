@@ -19,7 +19,7 @@ import { applyCharLight, flatFaceLight } from './characterLight.js';
 import { buildRoamPaths, pointAt } from './roamingTraffic.js';
 
 export const WOMAN_FILES = { w35: { file: 'bys_w35', h: 1.55 }, w50: { file: 'bys_w50', h: 1.52 } };
-const POOL = 10, SPAWN_MIN = 46, SPAWN_MAX = 80, DESPAWN = 95, KEEP_AWAY = 16, RESUME = 18, ACC_FAR = 35, WALK_REF = 1.05;
+const POOL = 10, SPAWN_MIN = 46, SPAWN_MAX = 80, DESPAWN = 95, KEEP_AWAY = 16, RESUME = 18, TURN_AT = 25, ACC_FAR = 35, WALK_REF = 1.05;
 
 // realistic village palette (sRGB)
 const SAREE = ['#e0a020', '#33407a', '#7a1f2b', '#4f9a3a', '#d1357a', '#1f6f8b', '#9a7ab8', '#6b2f6e', '#2f7d6a', '#b5462c']; // 2 Dec: hue families alternate; picked by index (step 3) so neighbours never repeat a family
@@ -256,7 +256,9 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
       if (d > DESPAWN && canSwap(P, 2.5)) { notePop('woman', P, 2.5); a.on = false; a.outer.visible = false; a.cool = 1 + Math.random() * 3; continue; }
       act++;
       // keep clear: inside KEEP_AWAY stop, step aside ~0.8 m and idle (face along the lane); walk on once the player is past RESUME
-      if (d < KEEP_AWAY) a.yielded = true; else if (d > RESUME) a.yielded = false;
+      if (a.i % 2 === 0) { // type A: turns and walks away early (from ~25 m), own pace, never stops for the player
+        if (d < TURN_AT && !a.turned) { a.turned = true; const b = pointAt(a.path, a.s + a.dir), ax = b.x - P.x, az = b.z - P.z; if (ax * (pl.x - P.x) + az * (pl.z - P.z) > 0) a.dir = -a.dir; } else if (d > TURN_AT + 6) a.turned = false;
+      } else if (d < KEEP_AWAY) a.yielded = true; else if (d > RESUME) a.yielded = false; // type B: stop, step aside, idle
       a.step += ((a.yielded ? 0.8 : 0) - a.step) * Math.min(1, dt * 2);
       let moving = false;
       if (a.yielded) { /* idle at the side */ } else if (a.stopT > 0) { a.stopT -= dt; } else {
