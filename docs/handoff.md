@@ -1,4 +1,11 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 217 (3 Dec): no-op. Fresh container, HEAD detached, reset clean to
+  origin/main, npm ci rerun. NEEDS_YOU.md (123 lines, ~25 open items) and
+  BACKLOG.md [ACTIVE] re-scanned: no new her-replies, nothing newly
+  unblocked (landLayout.js needs shops-worker scope/her OK; rest need her
+  taste call, CC0 network, or real browser). Same-day rule: did not re-test
+  gh/CC0/browser again. No code change, no agents. 27th straight no-op
+  hour - escalation already open in NEEDS_YOU, not re-added.
 - Run 215 (3 Dec): no-op. gh re-confirmed denied by permission layer; CC0 sites
   (polyhaven.com) re-confirmed 403 at agent proxy. NEEDS_YOU.md tail re-scanned:
   no new her-replies (still ~25 open items awaiting her call/taste/laptop-play).

@@ -1,9 +1,10 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 216: no-op, missions 399/0/3, same blockers.
+Last updated: 3 Dec, run 217: no-op, same blockers, 27th straight no-op hour.
 Fresh container, HEAD was detached, reset to origin/main cleanly (no lost
-commits). gh re-confirmed denied this run (CC0/browser not re-tested,
-same-day rule). NEEDS_YOU.md re-scanned end to end, no new her-replies.
-LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play).
+commits). gh/CC0/browser not re-tested this run (same-day rule, already
+confirmed blocked run 203+). NEEDS_YOU.md re-scanned end to end, no new
+her-replies. LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2
+browser checks die after Play).
 ## Current state
 - LOOKS LIST (1-8) settled/parked: 1 wall variety=materials.js MIX_GROUPS/
   pickMixVariant; 2 chauraha overlap=none found, needs her building names;
@@ -36,5 +37,4 @@ LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after
   on software-GL CPU - short script covers error/404 instead. `gh` denied by
   the Bash permission layer every run since ~185 - CI can't be confirmed here.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed at 140): same 3
-  blockers (gh/CC0/browser) every run, ~25+ consecutive no-ops now - she
-  already has that escalation open, no new one needed.
+  blockers every run, 27+ consecutive no-ops now - already open, no dup.
