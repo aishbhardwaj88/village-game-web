@@ -58,10 +58,16 @@ export const VILLAGE_VEHICLES = [
   { file: 'tuk_tuk', x: 589.43, z: -92.09, yaw: 2.764, length: 2.7 }, // at road 2.28
   { file: 'thela_gadi', x: 603.72, z: -90.33, yaw: 1.335, length: 2.4 }, // at road 0.85
   { file: 'thela_b', x: 577.93, z: -91.93, yaw: 4.717, length: 2.2 }, // at road 1.64
+  { file: 'tata_ace', x: 537.37, z: -117.35, yaw: 4.719, length: 3.8 }, // 4 Dec repainted: near new_tempo road 1.06
+  { file: 'tata_ace', x: 511.2, z: -135.16, yaw: 4.7, length: 3.8 }, // near mandi road 2.63
+  { file: 'eicher_truck', x: 475.18, z: -95.08, yaw: 0.009, length: 6.5 }, // near yard_petrol road 1.25
+  { file: 'scooty', x: 586.73, z: -8.69, yaw: 4.696, length: 1.8 }, // near teastall road 1.15
+  { file: 'scooty', x: 547.7, z: 89.99, yaw: -1.436, length: 1.8 }, // near school road 0.77
+  { file: 'rx100', x: 560.34, z: 68.37, yaw: 1.731, length: 2 }, // near post road 0.78
 ];
 
 const L = (v) => fitLen(v.file, v.length);
-const WIDTH = { flying_pigeon: 0.6, cycle_lowpoly: 0.6, old_tractor: 2.2, trailer_pack: 1.9, auto_rickshaw: 1.4, tuk_tuk: 1.4, bicycle: 0.6, motorbike: 0.8, moped: 0.7, thela_gadi: 1.3, thela_b: 1.3, mini_truck: 1.8, water_tanker: 2.2, willys_jeep: 1.7 };
+const WIDTH = { flying_pigeon: 0.6, cycle_lowpoly: 0.6, old_tractor: 2.2, trailer_pack: 1.9, auto_rickshaw: 1.4, tuk_tuk: 1.4, bicycle: 0.6, motorbike: 0.8, moped: 0.7, thela_gadi: 1.3, thela_b: 1.3, mini_truck: 1.8, water_tanker: 2.2, willys_jeep: 1.7, tata_ace: 1.5, eicher_truck: 2.3, scooty: 0.7, rx100: 0.8 };
 const CLUSTER_M = 60; // vehicles within this distance of a cluster's first member share one propGate site
 
 function clusters() {

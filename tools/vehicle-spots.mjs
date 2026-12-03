@@ -17,6 +17,7 @@ const APRON = { highway: 0.58, road: 0.42, lane: 0.31, back: 0.19, track: 0.46, 
 // vehicle footprint (length along heading, width) and which model axis is long (z: nose +z; x: nose +x, needs the -90 deg fix in villageVehicles.js)
 export const DIM = { old_tractor: [3.2, 2.2], trailer_pack: [3.4, 1.9], auto_rickshaw: [2.65, 1.4], tuk_tuk: [2.65, 1.4], bicycle: [1.75, 0.6], motorbike: [2.0, 0.8], moped: [1.8, 0.7], thela_gadi: [2.4, 1.3], mini_truck: [3.4, 1.8], water_tanker: [5.0, 2.2], thela_b: [2.4, 1.3], willys_jeep: [3.7, 1.7] };
 
+Object.assign(DIM, { tata_ace: [3.8, 1.5], eicher_truck: [6.5, 2.3], scooty: [1.8, 0.7], rx100: [2.0, 0.8] }); // 4 Dec repainted brand-risk vehicles
 Object.assign(DIM, { flying_pigeon: [1.75, 0.6], cycle_lowpoly: [1.75, 0.6] }); // stage 3 models (src/propModelsData.js)
 const segs = [];
 for (const r of mapData.roads) { const k = r.kind || 'lane'; for (let i = 0; i + 1 < r.pts.length; i++) segs.push({ a: r.pts[i], b: r.pts[i + 1], e: (r.width || 4) / 2 + Math.max((AMP[k] ?? 0.3) * 1.4, APRON[k] ?? 0.31), id: r.id }); }

@@ -6347,6 +6347,62 @@
     "public/assets/models/bys_boy10.glb"
    ],
    "evidence": "Low-triangle derivative of our own bys_* records: same skeleton, clips and UVs, simplified to about 3.5k triangles with meshoptimizer, 512 WebP; only the geometry is used (swapped into the full walker when it is far from the camera)"
+  },
+  {
+   "match": [
+    "public/assets/vehicles_free/tata_ace.glb"
+   ],
+   "category": "credited",
+   "title": "Pickup truck (model)",
+   "originalTitle": "TATA ACE",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/tata-ace-a7d929f5c0c74838984fcfb6641c4612",
+   "author": "rmihir560",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Pickup truck",
+   "evidence": "GLB asset.extras states license CC-BY-4.0 and author; slimmed (meshopt, WebP, 1K). 4 Dec: brand removed (her order, repaint). JL badge, TATA lettering, STRIKE lettering and tail TATA painted out of the albedo; red livery recoloured to dull blue. Real-model shapes cannot be changed without editing geometry."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_free/eicher_truck.glb"
+   ],
+   "category": "credited",
+   "title": "Open-body truck (model)",
+   "originalTitle": "EICHER TRUCK",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/eicher-truck-516d4dcfc0d2447ab558f6ed1363efed",
+   "author": "rmihir560",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Open-body truck",
+   "evidence": "GLB asset.extras states license CC-BY-4.0 and author; slimmed (meshopt, WebP, 1K). 4 Dec: brand removed (her order, repaint). EICHER wordmarks (cab, tailgate), badge oval, EnTech and Pro labels, round stickers painted out; orange livery recoloured to dull green; body stretched 1.3x high and 1.7x wide to correct the source proportions. Real-model shapes cannot be changed without editing geometry."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_free/scooty.glb"
+   ],
+   "category": "credited",
+   "title": "Scooter (model)",
+   "originalTitle": "Vespa scooty",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/vespa-scooty-3faa866d4e764e93af4e03d402cf6c61",
+   "author": "yogendraprajapati298",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Scooter",
+   "evidence": "GLB asset.extras states license CC-BY-4.0 and author; slimmed (meshopt, WebP, 1K). 4 Dec: brand removed (her order, repaint). Decals, script lettering and tyre sidewall lettering painted out of the albedo and flattened in the normal map; orange recoloured to dusty blue. Real-model shapes cannot be changed without editing geometry."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_free/rx100.glb"
+   ],
+   "category": "credited",
+   "title": "Old motorbike (model)",
+   "originalTitle": "Yamaha RX100",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/yamaha-rx100-7615fba3db6e4e1ebd0d11eac80a0050",
+   "author": "Kamesh.Hamare",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Old motorbike",
+   "evidence": "GLB asset.extras states license CC-BY-4.0 and author; slimmed (meshopt, WebP, 1K). 4 Dec: brand removed (her order, repaint). Tank and fork YAMAHA lettering, number plate text and small labels painted out of the 4K albedo; maroon recoloured to dark blue. Real-model shapes cannot be changed without editing geometry."
   }
  ],
  "worthKnowing": [

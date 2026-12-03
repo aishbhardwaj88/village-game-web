@@ -10,6 +10,7 @@ export const VEHICLE_FIT = {
   auto_rickshaw: { len: 2.6, front: '-z' }, tuk_tuk: { len: 2.7, front: '+z' },
   willys_jeep: { len: 3.4, front: '-z' }, old_tractor: { len: 3.2, front: '+z' }, trailer_pack: { len: 3.4, front: '+z' },
   mini_truck: { len: 4.2, front: '+z' }, indian_bus: { len: 11.5, front: '-z' }, lhb_coach: { len: 20.5, front: '+x' }, // 4 Dec: src/busTrain.js (coach 20.5 m = wheel gauge 1.4 m like the drawn rails)
+  tata_ace: { len: 3.8, front: '-x' }, eicher_truck: { len: 6.5, front: '-x' }, scooty: { len: 1.8, front: '+z' }, rx100: { len: 2.0, front: '+z' }, // 4 Dec: repainted brand-risk models (no logos / badges / livery), vehicles_free
   thela_gadi: { len: 2.4, front: '+x' }, thela_b: { len: 2.2, front: '+z' }, water_tanker: { len: 5, front: '+z', foot: 0.02 },
 };
 import { PROP_VEHICLES } from './propModelsData.js'; // stage 3 models (models_props)
