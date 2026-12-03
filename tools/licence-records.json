@@ -5223,6 +5223,21 @@
         "tools/shrink.js"
       ],
       "evidence": "Tripo files tripo_convert_40f60dea / 8278418a from the owner (2 Dec); Mixamo rig; shrunk to 15k triangles, 1K WebP, clips renamed idle/walk"
+    },
+    {
+      "match": [
+        "public/assets/models/bys_girl8.glb",
+        "public/assets/models/bys_boy10.glb"
+      ],
+      "category": "tripo",
+      "title": "Characters: child bystanders (girl about 8, boy about 10)",
+      "source": "Tripo AI H3.1 (single image, owner made)",
+      "licence": "Tripo output: paid plan = private + commercial use; free plan = public, CC BY 4.0",
+      "plan": "UNKNOWN",
+      "builder": [
+        "tools/shrink.js"
+      ],
+      "evidence": "Tripo files girl8_anim.glb / boy10_anim.glb from the owner (3 Dec); Mixamo rig; morphs stripped, shrunk to 15k triangles, 1K WebP, clips renamed idle/walk/run"
     }
   ],
   "worthKnowing": [

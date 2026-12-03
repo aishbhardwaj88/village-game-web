@@ -27,7 +27,7 @@ const BLOUSE = ['#8c1c1c', '#1e3a7a', '#2b6b2b', '#d08a20', '#5a1e4a', '#3a3a3a'
 const BANGLE = ['#c0262d', '#1f8a3a', '#2a4bb0', '#d4a020', '#a01f6a', '#e8e2d0'];
 const GOLD = '#c99a3a';
 
-function rng(seed) { let s = (seed * 9301 + 49297) % 233280 || 1; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+export function rng(seed) { let s = (seed * 9301 + 49297) % 233280 || 1; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 const pick = (r, a) => a[Math.floor(r() * a.length) % a.length];
 
 /** deterministic look for pool slot / review index i on base 'w35' | 'w50' */
@@ -88,7 +88,7 @@ function patch(mat, spec) {
 
 // ---- rest-pose measurement (once per base template) ----------------------------------------------------------------------------------------
 const restCache = new WeakMap();
-function measure(root) {
+export function measure(root) { // 3 Dec: shared with src/kidsBystanders.js
   if (restCache.has(root)) return restCache.get(root);
   let mesh = null; const bones = {};
   root.traverse((o) => { if (o.isSkinnedMesh && !mesh) mesh = o; if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o; });
@@ -105,7 +105,7 @@ function measure(root) {
   }
   const boneRest = {}; // each bone's BIND transform in normalised model space (height 1, feet y 0): from the skeleton's inverse bind matrices, so a posed rig measures the same
   const N = new THREE.Matrix4().makeScale(1 / H, 1 / H, 1 / H).multiply(new THREE.Matrix4().makeTranslation(0, -mn, 0)), sk = mesh.skeleton;
-  for (const nm of ['Head', 'LeftHand', 'RightHand', 'LeftForeArm', 'RightForeArm']) { const b = bones[nm]; if (!b) continue; const bi = sk.bones.indexOf(b); if (bi < 0) continue; boneRest[nm] = new THREE.Matrix4().copy(N).multiply(new THREE.Matrix4().copy(sk.boneInverses[bi]).invert()); } // rest joint global = inverse(IBM) (root was identity when the loader bound the skin)
+  for (const nm of ['Head', 'LeftHand', 'RightHand', 'LeftForeArm', 'RightForeArm', 'Spine2']) { const b = bones[nm]; if (!b) continue; const bi = sk.bones.indexOf(b); if (bi < 0) continue; boneRest[nm] = new THREE.Matrix4().copy(N).multiply(new THREE.Matrix4().copy(sk.boneInverses[bi]).invert()); } // rest joint global = inverse(IBM) (root was identity when the loader bound the skin)
   const r = { mesh, pts, n, H, mn, boneRest };
   restCache.set(root, r); return r;
 }
@@ -122,7 +122,7 @@ function headInfo(r) {
   r.head = { hb, bun: new THREE.Vector3(hb.x, by, bz), ear: { x: ex, z: ez, y: hb.y + 0.028 }, bindi: new THREE.Vector3(hb.x, by0, bfz), nose: new THREE.Vector3(hb.x + 0.011, ny, nfz) };
   return r.head;
 }
-function wristInfo(r, side) {
+export function wristInfo(r, side) {
   const h = r.boneRest[`${side}Hand`], f = r.boneRest[`${side}ForeArm`]; if (!h || !f) return null;
   const ph = new THREE.Vector3().setFromMatrixPosition(h), pf = new THREE.Vector3().setFromMatrixPosition(f), dir = ph.clone().sub(pf).normalize();
   const c = ph.clone().addScaledVector(dir, -0.02); let rad = 0; const V = new THREE.Vector3();
@@ -131,8 +131,8 @@ function wristInfo(r, side) {
 }
 
 // ---- accessory geometry (normalised model space, vertex colours) -------------------------------------------------------------------------
-function colored(geo, hex) { const c = C(hex), n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); return geo.index ? geo.toNonIndexed() : geo; }
-const strip = (g) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k); return g; };
+export function colored(geo, hex) { const c = C(hex), n = geo.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); return geo.index ? geo.toNonIndexed() : geo; }
+export const strip = (g) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k); return g; };
 let accMat = null;
 const accMaterial = () => accMat || (accMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.25 }));
 
