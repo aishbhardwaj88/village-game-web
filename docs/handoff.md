@@ -1,4 +1,14 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 219 (3 Dec): no-op, 29th straight no-op hour. Fresh container, HEAD
+  detached, reset clean to origin/main. Same-day rule: gh/CC0/browser not
+  retested (confirmed blocked earlier today, run 203+). NEEDS_YOU.md and
+  BACKLOG.md [ACTIVE] re-scanned end to end: no new her-replies, nothing
+  newly unblocked. The 1 Dec escalation (NEEDS_YOU.md line ~120: same 3
+  blockers every hour, real token cost, zero game change, asking her to
+  either flip Capabilities network/GitHub settings or slow this schedule)
+  is now 2 days stale with no reply - pushed a phone notification this run
+  (last one was run ~140) since it's gotten materially worse, not duplicate
+  noise. No code change, no agents.
 - Run 218 (3 Dec): no-op. Fresh container, HEAD detached, reset to origin/main. gh still denied, no node_modules (missions-check not runnable), no new her-replies in NEEDS_YOU. Temple/sabzi already decided 2 Dec; moved-place coords already packed. Same 3 blockers.
 - Run 217 (3 Dec): no-op. Fresh container, HEAD detached, reset clean to
   origin/main, npm ci rerun. NEEDS_YOU.md (123 lines, ~25 open items) and

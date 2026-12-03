@@ -1,10 +1,13 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 218: no-op, same blockers, 28th straight no-op hour.
+Last updated: 3 Dec, run 219: no-op, same blockers, 29th straight no-op hour.
 Fresh container, HEAD was detached, reset to origin/main cleanly (no lost
 commits). gh/CC0/browser not re-tested this run (same-day rule, already
 confirmed blocked run 203+). NEEDS_YOU.md re-scanned end to end, no new
-her-replies. LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2
-browser checks die after Play).
+her-replies. Pushed a phone notification this run about the 1 Dec schedule
+escalation (line ~120 in NEEDS_YOU.md) being 2 days stale - not a dup of the
+run-140 one, the ask (flip Capabilities settings, or slow the schedule) is
+unchanged but the cost of waiting has grown. LAST_FULL_PASS=3362c4f (outside
+shallow history; Tier 2 browser checks die after Play).
 ## Current state
 - LOOKS LIST (1-8) settled/parked: 1 wall variety=materials.js MIX_GROUPS/
   pickMixVariant; 2 chauraha overlap=none found, needs her building names;
