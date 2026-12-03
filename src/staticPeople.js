@@ -107,6 +107,14 @@ export function shopPlan(type, o) {
     }
     if (trade === 'dhaba' || trade === 'dhaba2' || front === 'open') { // cook at the chulha, on the otla in front of it, facing it
       out.push({ lx: cx + w / 2 - 0.6, lz: fz + Math.min(0.45, otla * 0.6), y: plinth, back: Math.PI, role: 'keeper', hint: oh || 'm' });
+      // 3 Dec: customers seated on the plank bench of a dhaba2 / tea stall otla (src/kit/shopsStock.js frontDisplay: bench top 0.44 above the plinth, centre x = inner left + 1.0 (1.3 m long), z = zFront + 0.33 + fd / 2, only when w >= 3.4 and fd >= 0.22 with fd = min(0.5, pf - 0.35), pf = otla - 0.475 shopHouse / otla - 0.225 shop). The interior seating (stools, charpais, table benches) is scattered by a per-shop scan, so it is not mirrored here.
+      if (trade === 'dhaba2' && !shutterDown && w >= 3.4) {
+        const fd = Math.min(0.5, otla - (house ? 0.475 : 0.225) - 0.35), zc = zFront + 0.33 + Math.max(fd, 0) / 2, bx = cx - w / 2 + 1.0;
+        if (fd >= 0.22 && D / 2 - (zc + 0.56) >= -0.08 && hash(seed * 6.7 + 2) < 0.75) { // knees (0.56 m ahead of the hips) must not reach into the street band
+          out.push({ lx: bx - 0.3, lz: zc - 0.05, y: plinth, back: 0, role: 'customer', hint: r < 0.5 ? 'm' : 'e', seated: true, seatY: 0.44 });
+          if (hash(seed * 2.3 + 9) < 0.5) out.push({ lx: bx + 0.35, lz: zc - 0.05, y: plinth, back: 0, role: 'customer', hint: r < 0.5 ? 'e' : 'm', seated: true, seatY: 0.44 });
+        }
+      }
       return out;
     }
     if (d < 1.9) return out; // too shallow to stand behind a counter
@@ -139,7 +147,7 @@ export function shopPlan(type, o) {
 export function planShopPeople(type, rect, o) {
   const plan = shopPlan(type, { W: rect.width, D: rect.depth, ...o });
   const c = Math.cos(rect.ry), s = Math.sin(rect.ry);
-  return plan.map((p, k) => ({ x: rect.x + p.lx * c + p.lz * s, z: rect.z - p.lx * s + p.lz * c, y: p.y, ry: rect.ry + p.back, hint: p.hint, role: p.role, trade: o.trade, seed: (o.seed || 1) * 31 + k * 7, local: p }));
+  return plan.map((p, k) => ({ x: rect.x + p.lx * c + p.lz * s, z: rect.z - p.lx * s + p.lz * c, y: p.y, ry: rect.ry + p.back, hint: p.hint, role: p.role, trade: o.trade, seed: (o.seed || 1) * 31 + k * 7, ...(p.seated ? { seated: true, seatY: p.seatY } : {}), local: p }));
 }
 
 // ------------------------------------------------------------------ rendering

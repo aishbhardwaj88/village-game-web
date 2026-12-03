@@ -32,6 +32,8 @@ export const TRADE_OUTFIT = {
   cyber: 'cyber', mobile: 'cyber', photo: 'cyber', stationery: 'cyber', stationery2: 'cyber',
   cosmetics: 'parlour', parlour: 'parlour',
 };
+/** 3 Dec: stall / vendor kind (src/vendors.js, src/vendors2.js, src/smallShops.js) -> trade id above. Kinds with no matching outfit sheet (mochi, kabadi, grinder) are left out and keep the generic look. */
+export const VENDOR_KIND_TRADE = { icecream: 'icecream', golgappa: 'food', bangle: 'cosmetics', tailor: 'tailor', paan: 'kirana', cane: 'food', mithai: 'sweets', cd: 'cyber', book: 'stationery' };
 /** outfit id for a trade id, or '' */
 export const outfitIdOf = (trade) => TRADE_OUTFIT[trade] || '';
 /** the outfit record for a trade id, or null */

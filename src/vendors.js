@@ -1,4 +1,5 @@
 import { addPeople } from './staticPeople.js';
+import { VENDOR_KIND_TRADE } from './keeperOutfits.js';
 import * as THREE from 'three';
 import { batchPeopleMesh, refreshPeopleMesh } from './placeBatch.js';
 import { keepOnGround, markFigure, settleInstances } from './standOn.js';
@@ -229,7 +230,7 @@ class Site {
 }
 
 const people = [];
-const person = (site, lx, lz, h, yaw, tint, sit = 0) => people.push({ site, lx, lz, h, yaw, tint, sit });
+const person = (site, lx, lz, h, yaw, tint, sit = 0) => people.push({ site, kind: site.kind, lx, lz, h, yaw, tint, sit });
 
 // ---------------------------------------------------------------------------------------------------------------
 function buildIceCream(s, seed) {
@@ -515,7 +516,7 @@ export function createVendors(scene) {
   let signGeo = null;
   VENDORS.forEach((v, i) => {
     const seed = 23 + i * 17;
-    const site = { x: c.x + v.dx, z: c.z + v.dz, ry: v.ry + (v.kind === 'tailor' ? 0 : (rnd(seed) - 0.5) * 0.12) };
+    const site = { kind: v.kind, x: c.x + v.dx, z: c.z + v.dz, ry: v.ry + (v.kind === 'tailor' ? 0 : (rnd(seed) - 0.5) * 0.12) };
     const s = new Site(site, batch);
     ({ icecream: buildIceCream, golgappa: buildGolgappa, tailor: buildTailor, mochi: buildMochi, kabadi: buildKabadi, bangle: buildBangle })[v.kind](s, seed);
     const [fw, fd, fz] = FOOT[v.kind];
@@ -539,7 +540,7 @@ export function createVendors(scene) {
 
   // people: baked static figures (3 Dec, src/staticPeople.js; were capsules). sit 1 = on a stool (seat 0.42), sit 2 = low on the ground (a 0.38 m seat)
   addPeople('vendors', people.map((pp, i) => { const sn = Math.sin(pp.site.ry), cs = Math.cos(pp.site.ry);
-    return { x: pp.site.x + pp.lx * cs + pp.lz * sn, z: pp.site.z - pp.lx * sn + pp.lz * cs, y: pp.sit ? 0 : 0.18, seated: !!pp.sit, seatY: pp.sit === 2 ? 0.38 : 0.42, ry: pp.site.ry + pp.yaw, hint: pp.h < 1.3 ? 'c' : i % 3 === 0 ? 'e' : 'm', seed: 1100 + i, settle: !pp.sit, role: 'vendor' }; }));
+    return { x: pp.site.x + pp.lx * cs + pp.lz * sn, z: pp.site.z - pp.lx * sn + pp.lz * cs, y: pp.sit ? 0 : 0.18, seated: !!pp.sit, seatY: pp.sit === 2 ? 0.38 : 0.42, ry: pp.site.ry + pp.yaw, hint: pp.h < 1.3 ? 'c' : i % 3 === 0 ? 'e' : 'm', seed: 1100 + i, settle: !pp.sit, role: 'vendor', trade: people.findIndex((q) => q.site === pp.site) === i ? VENDOR_KIND_TRADE[pp.kind] : undefined }; }));
 
   scene.add(group);
   const per = {};

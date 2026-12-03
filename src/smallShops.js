@@ -1,4 +1,5 @@
 import { addPeople } from './staticPeople.js';
+import { VENDOR_KIND_TRADE } from './keeperOutfits.js';
 import * as THREE from 'three';
 import { signPageMaterial } from './signAtlasHub.js';
 import { batchPeopleMesh, refreshPeopleMesh } from './placeBatch.js';
@@ -518,7 +519,7 @@ export function createSmallShops(scene) {
 
   // shopkeepers: baked static figures (3 Dec, src/staticPeople.js; were capsules)
   addPeople('smallShops', people.map((pp, i) => { const ks = pp.site.sc || 1, sn = Math.sin(pp.site.ry), cs = Math.cos(pp.site.ry);
-    return { x: pp.site.x + (pp.lx * cs + pp.lz * sn) * ks, z: pp.site.z + (-pp.lx * sn + pp.lz * cs) * ks, y: pp.sit ? 0 : 0.18 * ks, seated: !!pp.sit, seatY: 0.42 * ks, ry: pp.site.ry + pp.yaw, hint: pp.h < 1.3 ? 'c' : i % 3 === 0 ? 'e' : 'm', seed: 1700 + i, settle: !pp.sit, role: 'keeper' }; }));
+    return { x: pp.site.x + (pp.lx * cs + pp.lz * sn) * ks, z: pp.site.z + (-pp.lx * sn + pp.lz * cs) * ks, y: pp.sit ? 0 : 0.18 * ks, seated: !!pp.sit, seatY: 0.42 * ks, ry: pp.site.ry + pp.yaw, hint: pp.h < 1.3 ? 'c' : i % 3 === 0 ? 'e' : 'm', seed: 1700 + i, settle: !pp.sit, role: 'keeper', trade: people.findIndex((q) => q.site === pp.site) === i ? VENDOR_KIND_TRADE[pp.site.kind] : undefined }; }));
 
   scene.add(group);
   let tris = 0; group.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); });

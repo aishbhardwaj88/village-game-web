@@ -1,4 +1,5 @@
 import { addPeople } from './staticPeople.js';
+import { VENDOR_KIND_TRADE } from './keeperOutfits.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ANCHORS, localPt } from './anchors.js';
@@ -199,7 +200,7 @@ export function createVendors2(scene) {
       const fp = { paan: buildPaan, cane: buildCane, grinder: buildGrinder }[sp.kind](s, seed);
       const world = new THREE.Matrix4().makeRotationY(site.ry).setPosition(site.x, 0, site.z).multiply(new THREE.Matrix4().makeTranslation(0, 0, fp.z));
       colliders.push(colliderBoxFromTransform(fp.w, fp.d, world));
-      s.people.forEach((p) => people.push({ site, ...p }));
+      s.people.forEach((p) => people.push({ site, kind: sp.kind, ...p }));
       if (fp.sign) {
         const g = new THREE.BoxGeometry(fp.sign.w, fp.sign.w / 4.41, 0.03);
         g.translate(0, fp.sign.y + 0.2, fp.sign.z);
@@ -224,7 +225,7 @@ export function createVendors2(scene) {
     }
     // 3 Dec: the paan man, the juice man and the knife grinder are baked static figures (src/staticPeople.js), not capsules
     addPeople('vendors2', people.map((pp, i) => { const sn = Math.sin(pp.site.ry), cs = Math.cos(pp.site.ry);
-      return { x: pp.site.x + pp.lx * cs + pp.lz * sn, z: pp.site.z - pp.lx * sn + pp.lz * cs, y: pp.sit ? 0 : 0.18, seated: !!pp.sit, seatY: 0.42, ry: pp.site.ry + pp.yaw, hint: pp.h < 1.3 ? 'c' : i % 2 ? 'e' : 'm', seed: 1000 + i, settle: !pp.sit, role: 'vendor' }; }));
+      return { x: pp.site.x + pp.lx * cs + pp.lz * sn, z: pp.site.z - pp.lx * sn + pp.lz * cs, y: pp.sit ? 0 : 0.18, seated: !!pp.sit, seatY: 0.42, ry: pp.site.ry + pp.yaw, hint: pp.h < 1.3 ? 'c' : i % 2 ? 'e' : 'm', seed: 1000 + i, settle: !pp.sit, role: 'vendor', trade: people.findIndex((q) => q.site === pp.site) === i ? VENDOR_KIND_TRADE[pp.kind] : undefined }; }));
     requestColliderRebuild();
   }
   const prev = scene.onBeforeRender;
