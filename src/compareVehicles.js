@@ -28,8 +28,8 @@ const BULLS = { x: 0.45, yokeAtBull: 0.4 };
 export const ROLL = { range: 3.2, speed: 0.8 }; // metres rolled before it wraps, m/s
 export const SPACING = 6.5;
 
-export function createVehicles(scene) {
-  const items = VEHICLES.map((def, i) => {
+export function createVehicles(scene, ids) { // 3 Dec: optional ids = build only those vehicles (hero seat test loads just the bicycle and the motorbike)
+  const items = (ids ? VEHICLES.filter((d) => ids.includes(d.id)) : VEHICLES).map((def, i) => {
     const root = new THREE.Group(); root.name = `veh_${def.id}`; root.visible = false; scene.add(root);
     const it = { def, root, model: null, i, rollS: 0, pedals: null };
     (async () => {
@@ -140,12 +140,12 @@ export function placePedals(it) {
 // ---- runtime fit: two-bone IK for hands on the grips and feet on the footrests / pedals (2 Dec). Runs AFTER the mixer (characterAnim post hook).
 const _v = () => new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
 const wp = (o) => o.getWorldPosition(_v());
-function rotWorld(bone, q) { // pre-multiply the bone's world rotation by q
+export function rotWorld(bone, q) { // pre-multiply the bone's world rotation by q
   const pw = bone.parent.getWorldQuaternion(new THREE.Quaternion()), bw = bone.getWorldQuaternion(new THREE.Quaternion());
   bone.quaternion.copy(pw.invert().multiply(q.clone().multiply(bw))); bone.updateMatrixWorld(true);
 }
-function aim(bone, child, target) { const a = wp(bone); rotWorld(bone, _q2.setFromUnitVectors(wp(child).sub(a).normalize(), target.clone().sub(a).normalize())); }
-function ik2(A, B, C, T, pole) {
+export function aim(bone, child, target) { const a = wp(bone); rotWorld(bone, _q2.setFromUnitVectors(wp(child).sub(a).normalize(), target.clone().sub(a).normalize())); }
+export function ik2(A, B, C, T, pole) {
   const S = wp(A), L1 = wp(B).distanceTo(S), L2 = wp(C).distanceTo(wp(B)), dv = T.clone().sub(S);
   const D = Math.max(1e-3, Math.min(dv.length(), L1 + L2 - 1e-3)), u = dv.normalize();
   const a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
@@ -155,7 +155,7 @@ function ik2(A, B, C, T, pole) {
   aim(B, C, S.clone().addScaledVector(u, D));
   const cw = C.getWorldQuaternion(new THREE.Quaternion()); rotWorld(C, endQ.multiply(cw.invert())); // keep the hand / foot's own world orientation from the clip
 }
-function bonesOf(g) {
+export function bonesOf(g) {
   if (g.userData.fitBones) return g.userData.fitBones;
   const B = {}, want = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
   g.traverse((o) => { if (!o.isBone) return; for (const w of [...want, 'LeftToeBase', 'RightToeBase']) if (!B[w] && new RegExp(`(^|rig|:)${w}$`).test(o.name)) B[w] = o; });
@@ -163,7 +163,7 @@ function bonesOf(g) {
 }
 const FIT = ['Spine', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
 const FOOT_PITCH = 0.6; // rad: ankle -> ball-of-foot line points this far below horizontal, which leaves the sole about flat (slight toe-down) on the pedal / footrest
-function fitFoot(it, B, s, L, out, W, fwd, up, footDir) {
+export function fitFoot(it, B, s, L, out, W, fwd, up, footDir) {
   const d = it.def;
     // the BALL of the foot (ToeBase bone, ~3 cm above the sole) goes on the pedal / footrest top; the ankle target is worked back from it along a near-flat foot
     let ball;

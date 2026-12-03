@@ -20,11 +20,13 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { reviewPlay, reviewPlayOne, reviewUnpin, setPostAnim } from './characterAnim.js';
-import { createVehicles, updateVehicles, seatActor, fitRider, measureContact, bakeRider, attachBaked, VEHICLES } from './compareVehicles.js';
+import { createVehicles, updateVehicles, seatActor, fitRider, measureContact, bakeRider, attachBaked, VEHICLES, placePedals as placePedalsH } from './compareVehicles.js';
 import { applyVariant, DRIVER_VARIANTS, RIDER_VARIANTS, SEAT_VARIANTS } from './charVariants.js';
 import { applyWoman, womanSpec, WOMAN_FILES } from './womenBystanders.js';
 import { applyKid, kidSpec, KID_FILES } from './kidsBystanders.js';
 import { applyMan, manSpec, MAN_FILES } from './menBystanders.js';
+import { createHeroes, updateHeroes, createSeatTest, seatPose, bonesOf as heroBones } from './compareHeroes.js';
+// 3 Dec: 'Heroes & pets' (man, woman, thief, dog, cat, cow at real size, walking in place) and 'Hero seat' (hero man / woman posed on the bicycle and the motorbike) views: src/compareHeroes.js
 // 3 Dec: Men button: the two men bystander bases in 6 looks (pool slots 0-5: m35, m55 alternating)
 const MEN_VARIANTS = Array.from({ length: 6 }, (_, i) => { const base = i % 2 ? 'm55' : 'm35'; return { id: `m${i}`, label: `MAN ${base === 'm55' ? '55' : '35'} #${i}`, file: MAN_FILES[base].file, h: MAN_FILES[base].h, man: manSpec(i, base) }; });
 // 3 Dec: Kids button: the two child bystander bases in 6 looks (pool slots 0-5: girl, boy alternating)
@@ -39,7 +41,7 @@ const VIEWER = { x: 604.2, z: -120.6 }; // ~5.4 m from the middle, to the side
 // Same idea as walkRef in src/characterAnim.js. Review clips play at 1x, so speed = stride length / cycle time.
 const STRIDE = { aunty: { walk: 0.546, walk_plain: 0.546 }, sm: { walk: 0.914, gesture_swagger: 0.934 } }; // m/s
 const TURN_K = 9; // yaw closes ~96% of a half turn in 0.35 s (smooth ease-out, about 0.4 s for 180 degrees)
-const CLIPS = [['Idle', 'idle'], ['Walk', 'walk'], ['Walk plain', 'walk_plain'], ['Swagger', 'gesture_swagger'], ['Laugh', 'gesture_laugh'], ['Wave', 'gesture_wave'], ['Call', 'gesture_call'], ['Greet', 'gesture_greet'], ['Run', 'run'], ['Cheer', 'gesture_cheer'], ['Jump', 'gesture_jump'], ['Look', 'gesture_lookaround'], ['All', 'both'], ['Face Daughter', 'face_daughter'], ['Face Aunty', 'face_aunty'], ['Face Didi', 'face_didi'], ['Face Uncle', 'face_sm'], ['Face Milkman', 'face_milkman'], ['Face Cyber boy', 'face_cyber'], ['Face Darzi', 'face_darzi'], ['Face Halwai', 'face_halwai'], ['Face Kirana', 'face_kirana'], ['Face Pehelwan', 'face_pehelwan'], ['Face Kulfiwala', 'face_kulfiwala'], ['Face Sabziwala', 'face_sabziwala'], ['Face Nai', 'face_nai'], ['Face Rascal', 'face_rascal'], ['Face Bystander', 'face_bystander'], ['Face Chowkidar', 'face_chowkidar'], ['Drivers', 'view_drivers'], ['Women', 'view_women'], ['Kids', 'view_kids'], ['Men', 'view_men'], ['Riders', 'view_riders'], ['Sit/Drive', 'sitdrive'], ['Vehicles', 'view_vehicles'], ['Baked riders', 'view_baked'], ['Face Auto', 'face_veh_auto'], ['Face Tractor', 'face_veh_tractor'], ['Face Bike', 'face_veh_bike'], ['Face Cycle', 'face_veh_cycle'], ['Face Cart', 'face_veh_cart'], ['Studio light', 'studio']];
+const CLIPS = [['Idle', 'idle'], ['Walk', 'walk'], ['Walk plain', 'walk_plain'], ['Swagger', 'gesture_swagger'], ['Laugh', 'gesture_laugh'], ['Wave', 'gesture_wave'], ['Call', 'gesture_call'], ['Greet', 'gesture_greet'], ['Run', 'run'], ['Cheer', 'gesture_cheer'], ['Jump', 'gesture_jump'], ['Look', 'gesture_lookaround'], ['All', 'both'], ['Face Daughter', 'face_daughter'], ['Face Aunty', 'face_aunty'], ['Face Didi', 'face_didi'], ['Face Uncle', 'face_sm'], ['Face Milkman', 'face_milkman'], ['Face Cyber boy', 'face_cyber'], ['Face Darzi', 'face_darzi'], ['Face Halwai', 'face_halwai'], ['Face Kirana', 'face_kirana'], ['Face Pehelwan', 'face_pehelwan'], ['Face Kulfiwala', 'face_kulfiwala'], ['Face Sabziwala', 'face_sabziwala'], ['Face Nai', 'face_nai'], ['Face Rascal', 'face_rascal'], ['Face Bystander', 'face_bystander'], ['Face Chowkidar', 'face_chowkidar'], ['Drivers', 'view_drivers'], ['Heroes & pets', 'view_heroes'], ['Hero seat', 'view_heroseat'], ['Women', 'view_women'], ['Kids', 'view_kids'], ['Men', 'view_men'], ['Riders', 'view_riders'], ['Sit/Drive', 'sitdrive'], ['Vehicles', 'view_vehicles'], ['Baked riders', 'view_baked'], ['Face Auto', 'face_veh_auto'], ['Face Tractor', 'face_veh_tractor'], ['Face Bike', 'face_veh_bike'], ['Face Cycle', 'face_veh_cycle'], ['Face Cart', 'face_veh_cart'], ['Studio light', 'studio']];
 // face view: camera at eye level on his face; A/D or arrows orbit, W/S zoom, Escape (or any other button) leaves
 const BOTH_ORBIT = -0.2; // 26 Nov: the straight-on two-shot of the 13-actor row puts the camera against the Gupta store wall (half the frame black); 0.2 rad round to the other side shows the whole row, Nai beside the store
 const ROW_SHIFT = 6; // 26 Nov: 16-actor row (Bystander, Chowkidar added 27 Nov) slid 6 m toward TV Aunty so Nai and Rascal stand clear of the Gupta store stall (camera aims at the mean head position, so it follows)
@@ -98,13 +100,13 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     actors.push(a);
     assetSlots.resolveOne(slot).catch(() => {}); a.spec = spec; a.slot = slot; // the model is picked up by the poll in update() as soon as it exists (the resolve promise is not relied on)
   });
-  window.__compare = { get uncles() { return actors.map((a) => a.g); }, get vehicles() { return vitems; }, get vActors() { return actors.filter((a) => a.row2); },
+  window.__compare = { heroApi: { get items() { return heroes; }, focus(id, y) { hFocus = id; hFocusY = y == null ? null : y; }, orbit(a) { orbit = a; }, dist(d) { dist = d; }, swap(b) { hSwap = !!b; }, speed(id, v) { const h = (heroes || []).find((q) => q.def.id === id); if (h) h.speed = v; }, get seat() { return seatTest; } }, get uncles() { return actors.map((a) => a.g); }, get vehicles() { return vitems; }, get vActors() { return actors.filter((a) => a.row2); },
     bakeVehicle(id) { const it = (vitems || []).find((q) => q.def.id === id), a = it && actors.find((q) => q.key === it.def.who); return it && a && a.vHips ? bakeRider(it.root, a.g) : null; }, // 3 Dec: traffic task 5 (tools/vehicle-bake.mjs)
     bakeActor(key) { const a = actors.find((q) => q.key === key); return a && a.acc ? bakeRider(a.g, a.g) : null; },
     freezeCrank(id, ang) { const it = (vitems || []).find((q) => q.def.id === id); if (it) it.freezeCrank = ang; },
     actorKeys() { return actors.map((a) => [a.key, !!a.acc, a.g.visible]); },
     contact() { return (vitems || []).map((it) => { const a = actors.find((q) => q.key === it.def.who); return a && a.g.visible ? measureContact(it, a.g) : { id: it.def.id, missing: true }; }); } }; // 2 Dec: contact-rule measurement (cm), read-only // read-only debug handle (compare mode only): uncle.getObjectByName(...).userData.charLOD.mixer
-  let vitems = null, baked = false, vFace = null, fitted = false, fitN = 0, clip = 'idle', face = 'both', orbit = BOTH_ORBIT, dist = BOTH_DIST; // starts in the eye-level two-shot
+  let heroes = null, seatTest = null, hFocus = null, hFocusY = null, hSwap = false, vitems = null, baked = false, vFace = null, fitted = false, fitN = 0, clip = 'idle', face = 'both', orbit = BOTH_ORBIT, dist = BOTH_DIST; // starts in the eye-level two-shot
   setPostAnim(() => { // 2 Dec: after the mixers: IK hands onto the grips, feet onto the footrests / pedals
     if (view !== 'vehicles' || !vitems || baked) return;
     for (const it of vitems) { const a = actors.find((q) => q.key === it.def.who); if (a && a.vHips && a.g.visible) { try { fitRider(it, a.g); } catch (e) { console.warn('[fitRider]', e); } } }
@@ -157,6 +159,11 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
       if (id === 'view_vehicles' || baked) { face = 'vall'; dist = vallDist(); vFace = null; } else { face = 'veh'; vFace = vitems.find((x) => `face_veh_${x.def.id}` === id); dist = VFACE_START; }
       mark(id); return;
     }
+    if (id === 'view_heroes' || id === 'view_heroseat') { // 3 Dec: heroes & pets row / hero seat test, own camera (A/D orbit, W/S zoom)
+      if (!heroes) heroes = createHeroes(scene);
+      if (id === 'view_heroseat' && !seatTest) seatTest = createSeatTest(scene);
+      view = id === 'view_heroes' ? 'heroes' : 'heroseat'; clip = 'idle'; lineup = false; keys.clear(); camRig.update = () => {}; face = 'heroes'; orbit = 0; hFocus = null; dist = id === 'view_heroes' ? 11 : 5.5; mark(id); return;
+    }
     if (id.startsWith('face_')) {
       view = 'all'; clip = 'idle'; reviewPlay('idle'); // everybody stands still
       face = actors.find((a) => `face_${a.key}` === id); orbit = 0; dist = FACE_START;
@@ -190,7 +197,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     const walking = clip === 'walk' || clip === 'walk_plain' || clip === 'gesture_swagger';
     if (face) {
       const k = (n) => keys.has(n);
-      const range = face === 'both' ? BOTH_RANGE : (face === 'veh' || face === 'vall') ? VRANGE : FACE_DIST;
+      const range = face === 'both' ? BOTH_RANGE : face === 'heroes' ? [0.25, 60] : (face === 'veh' || face === 'vall') ? VRANGE : FACE_DIST;
       orbit += ((k('d') || k('ArrowRight') ? 1 : 0) - (k('a') || k('ArrowLeft') ? 1 : 0)) * ORBIT_RATE * dt;
       if (face === 'both' && !fitted) { const sh = actors.filter(shown); dist = fitDist(); if (sh.every((a) => a.head) && ++fitN > 4) fitted = true; } // refit while the variants are still loading
       dist = Math.min(range[1], Math.max(range[0], dist + ((k('s') || k('ArrowDown') ? 1 : 0) - (k('w') || k('ArrowUp') ? 1 : 0)) * ZOOM_RATE * dt));
@@ -225,6 +232,20 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
         camera.position.set(sw.x + Math.sin(ang) * dist, sw.y + 0.25, sw.z + Math.cos(ang) * dist); camera.lookAt(sw.x, sw.y + 0.1, sw.z);
       }
     } else if (vitems) updateVehicles(vitems, dt, { x: 0, z: 0 }, { x: 0, z: 1 }, groundAt, false);
+    if (heroes && (view === 'heroes' || view === 'heroseat')) { // 3 Dec: heroes & pets row / seat test
+      const hb = { x: CENTRE.x + ux * VEH_DEPTH, z: CENTRE.z + uz * VEH_DEPTH }, HT = { x: uz, z: -ux }, fy = Math.atan2(ux, uz);
+      if (view === 'heroes') { for (const h of heroes) { if (h.pose) { h.pose = false; if (h.walk && h.idle) { h.idle.stop(); h.walk.play(); } } } updateHeroes(heroes, dt, hb, HT, groundAt, fy); if (seatTest) seatTest.veh.forEach((v) => { v.root.visible = false; }); }
+      else if (seatTest) {
+        const [cyc, bik] = ['cycle', 'bike'].map((id) => seatTest.veh.find((v) => v.def.id === id)), man = heroes.find((h) => h.def.id === 'man'), wom = heroes.find((h) => h.def.id === 'woman');
+        for (const h of heroes) h.root.visible = false;
+        [[cyc, -1.6], [bik, 1.6]].forEach(([v, along]) => { if (!v || !v.model) return; /* the loader snaps the model in WORLD coordinates: the root must stay at the origin until it has loaded */ const x = hb.x + HT.x * along, z = hb.z + HT.z * along; v.root.position.set(x, groundAt(x, z, 0), z); v.root.rotation.y = Math.atan2(HT.x, HT.z); v.root.visible = !!v.model; v.crankA = 0; v.root.updateMatrixWorld(true); placePedalsH(v); });
+        [[hSwap ? wom : man, cyc], [hSwap ? man : wom, bik]].forEach(([h, v]) => {
+          if (!h || !h.model || !v || !v.model) return;
+          if (!h.pose) { h.pose = true; if (h.walk) h.walk.stop(); if (h.idle) h.idle.play(); h.idle && (h.idle.paused = true, h.idle.time = 0); }
+          h.root.visible = true; h.pivot.position.y = 0; h.root.position.copy(v.root.position); const B = heroBones(h.model); if (B) try { seatPose(v, h.root, h.model, h.mixer, B); } catch (e) { console.warn('[seatPose]', e); }
+        });
+      }
+    }
     const two = face === 'both' && lineup;
     for (const a of actors) { // 2 Dec: apply each variant once its model is in (one per frame)
       if (!a.row2 || a.acc) continue;
@@ -265,7 +286,12 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
       if (!face && dBody <= 3) a.lbl.visible = false;
       a.lbl.scale.set(dl * 0.12, dl * 0.03, 1); // fixed small size on screen, whatever the distance
     }
-    if (inV) { /* camera set above */ } else if (face === 'both') { // 25 Nov: locked eye-level two-shot from the first frame, pitch 0 (never looks down); the normal follow camera is a no-op (camRig.update replaced)
+    if (inV) { /* camera set above */ } else if (face === 'heroes') { // 3 Dec: side-on camera, eye level; hFocus = one hero (e.g. a pet) close up
+      const hb = { x: CENTRE.x + ux * VEH_DEPTH, z: CENTRE.z + uz * VEH_DEPTH }, HT = { x: uz, z: -ux };
+      const f = hFocus && heroes && heroes.find((h) => h.def.id === hFocus);
+      if (f) { f.root.getWorldPosition(tmpV); tmpV.y += (hFocusY != null ? hFocusY : f.def.h * 0.6); } else { tmpV.set(hb.x + HT.x * (view === 'heroseat' ? 0 : -0.4), groundAt(hb.x, hb.z, 0) + (view === 'heroseat' ? 0.9 : 0.85), hb.z + HT.z * (view === 'heroseat' ? 0 : -0.4)); }
+      const ang = Math.atan2(ux, uz) + orbit; camera.position.set(tmpV.x + Math.sin(ang) * dist, tmpV.y + (f ? 0 : 0.5 + dist * 0.05), tmpV.z + Math.cos(ang) * dist); camera.lookAt(tmpV);
+    } else if (face === 'both') { // 25 Nov: locked eye-level two-shot from the first frame, pitch 0 (never looks down); the normal follow camera is a no-op (camRig.update replaced)
       const hs = actors.filter(shown).map(headOf);
       {
         if (hs.every(Boolean)) { tmpV.set(0, 0, 0); for (const h of hs) { h.getWorldPosition(tmp2); tmpV.add(tmp2); } tmpV.multiplyScalar(1 / hs.length); tmpV.y += 0.1; } // eye level, between the two faces
