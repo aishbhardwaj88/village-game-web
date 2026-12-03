@@ -17,14 +17,14 @@ const LAT = [0, 0.3, 0.6, 0.9, 1.3, 1.8, 2.5, 3.5];
 const grid = new Map(), people = new Set();
 const key = (cx, cz) => cx * 73856093 ^ cz * 19349663;
 const chk = (typeof window !== 'undefined') ? (window.__crowdCheck = window.__crowdCheck || { insideCollider: 0, pairsUnder05: 0, vehicleOverlaps: 0, frames: 0, avgMs: 0, maxMs: 0, people: 0 }) : { insideCollider: 0, pairsUnder05: 0, vehicleOverlaps: 0, frames: 0, avgMs: 0, maxMs: 0, people: 0 };
-let nextId = 1, msSum = 0, stepMs = 0, vehs = [], vehStamp = -1, pl = null;
+let frame = 0, nextId = 1, msSum = 0, stepMs = 0, vehs = [], vehStamp = -1, pl = null;
 
 /** a person handle: x, z (current), vx, vz, dl (lateral shift), slow (0..1 speed factor), turn (reverse request) */
 export function person(group) { return { id: nextId++, group: group || 0, x: 0, z: 0, hx: 0, hz: 0, dl: 0, slow: 1, turn: false, blockT: 0, on: false, cell: null, yaw: 0 }; }
 function cellOf(x, z) { return key(Math.floor(x / CELL), Math.floor(z / CELL)); }
-export function register(p, x, z) { p.x = x; p.z = z; p.on = true; people.add(p); const k = cellOf(x, z); p.cell = k; let a = grid.get(k); if (!a) grid.set(k, (a = [])); a.push(p); }
+export function register(p, x, z) { p.seen = frame; p.x = x; p.z = z; p.on = true; people.add(p); const k = cellOf(x, z); p.cell = k; let a = grid.get(k); if (!a) grid.set(k, (a = [])); a.push(p); }
 export function update(p, x, z) {
-  p.x = x; p.z = z; const k = cellOf(x, z); if (k === p.cell) return;
+  p.seen = frame; p.x = x; p.z = z; const k = cellOf(x, z); if (k === p.cell) return;
   const o = grid.get(p.cell); if (o) { const i = o.indexOf(p); if (i >= 0) o.splice(i, 1); }
   let a = grid.get(k); if (!a) grid.set(k, (a = [])); a.push(p); p.cell = k;
 }
@@ -126,9 +126,12 @@ function step0(p, tx, tz, nx, nz, pathOff, roadHalf, hx, hz, dt, snap) {
 }
 
 // ---- acceptance counters -----------------------------------------------------------------------------------------------------------------------
-let frame = 0;
 export function endFrame() {
-  const t0 = performance.now(); frame++; chk.frames = frame; chk.people = people.size; loadVehicles();
+  const t0 = performance.now(); frame++; chk.frames = frame; loadVehicles();
+  // stale handles: a person nobody has moved for 30 frames belongs to a pool that was dropped or rebuilt (its owner stopped updating it without remove()).
+  // It is invisible but would still block others and stand inside colliders that streamed in later: drop it (3 Dec: 37 such ghosts, ~10 insideCollider/frame).
+  for (const p of people) if (frame - (p.seen || 0) > 30) { remove(p); chk.staleDropped = (chk.staleDropped || 0) + 1; }
+  chk.people = people.size;
   for (const p of people) {
     if (circleHitsAnyBox({ x: p.x, z: p.z }, 0.25, staticBoxesNear(p.x, p.z, 1))) { chk.insideCollider++; chk.last = { id: p.id, g: p.group, x: +p.x.toFixed(1), z: +p.z.toFixed(1), dl: +p.dl.toFixed(2), slow: +p.slow.toFixed(2), blockT: +p.blockT.toFixed(1), ver: colliderStats.builds, boxes: staticBoxesNear(p.x, p.z, 1).filter((b) => circleHitsAnyBox({ x: p.x, z: p.z }, 0.25, [b])).map((b) => [b.minX, b.maxX, b.minZ, b.maxZ, !!b.auto, b.tag || b.name || ''].join(',')).slice(0, 2) }; }
     if (vehs.length && vehHit(p.x, p.z, 0)) chk.vehicleOverlaps++;
