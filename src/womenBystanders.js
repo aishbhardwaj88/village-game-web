@@ -117,9 +117,19 @@ function headInfo(r) {
   let bz = 9, by = 0.9; for (let i = 0; i < r.n; i++) { const x = r.pts[i * 3], y = r.pts[i * 3 + 1], z = r.pts[i * 3 + 2]; if (Math.abs(x - hb.x) < 0.035 && y > hb.y - 0.03 && y < hb.y + 0.08 && z < bz) { bz = z; by = y; } }
   // ears: widest points at about eye height, middle of the head depth
   let ex = 0, ez = 0; for (let i = 0; i < r.n; i++) { const y = r.pts[i * 3 + 1], z = r.pts[i * 3 + 2]; if (Math.abs(y - (hb.y + 0.035)) < 0.008 && Math.abs(z - hb.z - 0.01) < 0.03) { const ax = Math.abs(r.pts[i * 3] - hb.x); if (ax > ex) { ex = ax; ez = z; } } }
-  // face front profile: bindi at the brow line (~6 cm, model units, above the head bone), nose pin at the side of the nose
-  const by0 = hb.y + 0.058, bfz = front(r, hb.x, by0, 0.008, 0.004) ?? hb.z + 0.08, ny = hb.y + 0.026, nfz = front(r, hb.x + 0.011, ny, 0.004, 0.004) ?? hb.z + 0.08;
-  r.head = { hb, bun: new THREE.Vector3(hb.x, by, bz), ear: { x: ex, z: ez, y: hb.y + 0.028 }, bindi: new THREE.Vector3(hb.x, by0, bfz), nose: new THREE.Vector3(hb.x + 0.011, ny, nfz) };
+  // 3 Dec: bindi measured on the real surface by ray-casting the rest-pose triangles: face centre = silhouette midline of the forehead, y from the crown (head ~21 cm tall: eyes at half, brow +1 cm, bindi +1 cm more), z + normal = first hit from the front
+  const by0b = hb.y + 0.058, ny = hb.y + 0.026;
+  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(r.pts, 3)); if (r.mesh.geometry.index) rg.setIndex(r.mesh.geometry.index);
+  const rm = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), rc = new THREE.Raycaster(), o = new THREE.Vector3(), dn = new THREE.Vector3(0, 0, -1);
+  const hit = (x, y) => { o.set(x, y, 1); rc.set(o, dn); const h = rc.intersectObject(rm, false); return h.length ? h[0] : null; };
+  let crown = hb.y + 0.115; for (let i = 0; i < r.n; i++) { const y = r.pts[i * 3 + 1]; if (y > crown - 0.03 && y > hb.y + 0.05 && Math.abs(r.pts[i * 3] - hb.x) < 0.03 && Math.abs(r.pts[i * 3 + 2] - hb.z) < 0.07) crown = Math.max(crown, y); }
+  // face centre: midpoint of the head silhouette at forehead height
+  const yb = crown - 0.05; let lo = 9, hi = -9; for (let x = hb.x - 0.08; x <= hb.x + 0.08; x += 0.002) { const h = hit(x, yb); if (h && h.point.z > hb.z - 0.02) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }
+  const cx = hi > lo ? (lo + hi) / 2 : hb.x, by0 = Math.min(Math.max(crown - 0.052, hb.y + 0.045), hb.y + 0.075);
+  const bh = hit(cx, by0), bnorm = new THREE.Vector3(0, 0, 1);
+  if (bh) { bnorm.copy(bh.face.normal); if (bnorm.z < 0) bnorm.negate(); }
+  const bpos = bh ? bh.point.clone() : new THREE.Vector3(cx, by0, hb.z + 0.08), nh = hit(cx + 0.011, ny);
+  r.head = { hb, bun: new THREE.Vector3(hb.x, by, bz), ear: { x: ex, z: ez, y: hb.y + 0.028 }, bindi: bpos, bindiN: bnorm, faceX: cx, crown, nose: new THREE.Vector3(cx + 0.011, ny, nh ? nh.point.z : hb.z + 0.08) };
   return r.head;
 }
 export function wristInfo(r, side) {
@@ -138,7 +148,7 @@ const accMaterial = () => accMat || (accMat = new THREE.MeshStandardMaterial({ v
 
 function headGeo(r, spec) {
   const h = headInfo(r), parts = [];
-  { const s = 0.0042 * spec.bindi.size, g = new THREE.CylinderGeometry(s, s, 0.0012, 12); g.rotateX(Math.PI / 2); g.translate(h.bindi.x, h.bindi.y, h.bindi.z + 0.0006); parts.push(colored(g, spec.bindi.color)); }
+  { const s = 0.0020 + 0.0009 * Math.min(1, Math.max(0, (spec.bindi.size - 0.7) / 0.6)), g = new THREE.CylinderGeometry(s, s, 0.0012, 16); g.rotateX(Math.PI / 2); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), h.bindiN)); const p = h.bindi.clone().addScaledVector(h.bindiN, 0.0006 + 0.00016); g.translate(p.x, p.y, p.z); parts.push(colored(g, spec.bindi.color)); } // diameter 6-9 mm (1 unit ~ 1.55 m), flush on the skin along its normal, 1 mm proud
   if (spec.gajra) { // ring of small jasmine buds round the bun, axis along the head's depth
     const R = 0.024, n = 16; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, g = new THREE.IcosahedronGeometry(0.0055 + (i % 3) * 0.0008, 0); g.translate(h.bun.x + Math.cos(a) * R, h.bun.y + Math.sin(a) * R, h.bun.z + 0.012); parts.push(colored(g, i % 5 === 0 ? '#e8edd2' : '#f6f4ec')); }
   }
@@ -146,9 +156,17 @@ function headGeo(r, spec) {
   if (spec.nosePin) { const g = new THREE.IcosahedronGeometry(0.0022, 0); g.translate(h.nose.x, h.nose.y, h.nose.z + 0.0005); parts.push(colored(g, GOLD)); }
   return mergeGeometries(parts.map(strip));
 }
+function armWrist(r, side) { // 3 Dec: wrist radius from arm-weighted skin only (the saree / hip share this mesh)
+  const w = wristInfo(r, side); if (!w) return null;
+  const sk = r.mesh.skeleton, si = r.mesh.geometry.attributes.skinIndex, sw = r.mesh.geometry.attributes.skinWeight; if (!si || !sw) return { ...w, rad: 0.0165 };
+  const ids = sk.bones.map((b) => { const n = b.name.replace(/^mixamorig:?/, ''); return n === `${side}Hand` || n === `${side}ForeArm`; }), ds = [], V = new THREE.Vector3();
+  for (let i = 0; i < r.n; i++) { let t = 0; for (let k = 0; k < 4; k++) if (ids[si.getComponent(i, k)]) t += sw.getComponent(i, k); if (t < 0.5) continue; V.set(r.pts[i * 3], r.pts[i * 3 + 1], r.pts[i * 3 + 2]).sub(w.c); const a = V.dot(w.dir); if (Math.abs(a) > 0.012) continue; ds.push(V.addScaledVector(w.dir, -a).length()); }
+  ds.sort((a, b) => a - b); const m = ds.length ? ds[Math.floor(ds.length * 0.75)] : 0.0165;
+  return { ...w, rad: Math.min(Math.max(m, 0.013), 0.021) };
+}
 function bangleGeo(r, side, hex) {
-  const w = wristInfo(r, side); if (!w) return null; const parts = [], q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), w.dir);
-  for (let k = 0; k < 4; k++) { const g = new THREE.TorusGeometry(w.rad + 0.004, 0.0018, 5, 16); g.applyQuaternion(q); const p = w.c.clone().addScaledVector(w.dir, -0.004 * k); g.translate(p.x, p.y, p.z); parts.push(colored(g, k === 1 ? GOLD : hex)); }
+  const w = armWrist(r, side); if (!w) return null; const parts = [], q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), w.dir);
+  for (let k = 0; k < 4; k++) { const g = new THREE.TorusGeometry(w.rad + 0.0018 + 0.0012, 0.0012, 6, 20); g.applyQuaternion(q); const p = w.c.clone().addScaledVector(w.dir, -0.0032 * k); g.translate(p.x, p.y, p.z); parts.push(colored(g, k === 1 ? GOLD : hex)); } // inner radius = wrist + ~2 mm, tube ~2 mm radius, stacked 5 mm apart
   return mergeGeometries(parts.map(strip));
 }
 
