@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 205: no-op, missions 399/0/3. Temple+sabzi front already decided 2 Dec (NEEDS_YOU, status decided); load-size cut is her call (open); no other item unblocked.
+Last updated: 3 Dec, run 206: no-op, missions 399/0/3 (npm ci needed in fresh container). No new commits on origin; temple+sabzi decided 2 Dec, load cut is her call (open), gh denied.
 Same calendar day as run 203/204 (38 min after 204) - no gh/CC0 retest (already
 confirmed blocked today, run 203). No new commits since run 204 (HEAD 0b389d3) -
 nothing else to re-check. No code change, no-op.
