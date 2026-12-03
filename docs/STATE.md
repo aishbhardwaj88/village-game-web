@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 246: no-op, same as 245 (not re-tested, same-day repeat
+Last updated: 3 Dec, run 247: no-op, same as 246 (items settled, see handoff line 39). gh denied, CI unconfirmable.
 barred by Project rule). Temple/sabzi fronts already decided 2 Dec (NEEDS_YOU 122);
 load size cut and unsliced land-layer are her call/parked. gh denied, CI unconfirmable.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
