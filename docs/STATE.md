@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 221: no-op, same blockers, 31st straight no-op hour. missions 399/0/3.
+Last updated: 3 Dec, run 222: no-op, same blockers, 32nd straight. missions 399/0/3. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load cut and land slices her call.
 Fresh container, HEAD was detached, reset to origin/main cleanly (no lost
 commits), npm ci rerun. gh/CC0/browser not re-tested this run (same-day rule,
 already confirmed blocked run 203+). NEEDS_YOU.md re-scanned end to end, no
