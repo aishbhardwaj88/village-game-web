@@ -1,0 +1,134 @@
+/**
+ * 3 Dec: CROWD. One registry of every moving person (women, men, kids bystanders + the player) so people never walk through objects or each other.
+ * Owner: "People are crossing from objects and from each other, which is not possible in real life."
+ * - 4 m spatial hash: register / update / remove / query(x, z, r).
+ * - step(p, tx, tz, nx, nz, ...) takes the ideal spot on the path (tx, tz), the path's left normal (nx, nz) and the walking direction, and returns the
+ *   nearest CLEAR spot sideways (lateral offsets, nearest first, preferring the walker's LEFT = India). Clear = no static collider (src/collision.js),
+ *   no roaming vehicle box (window.__traffic.vehicles), >= MIN_GAP from every other person. The lateral shift is smoothed (no snapping).
+ *   If nothing is clear: hold still (slow = 0); blocked for long: p.turn = true (caller reverses its direction).
+ *   A person ahead in the same direction on the same line slows the follower (p.slow).
+ * - Vehicles within VEH_NEAR m: people stay off the carriageway (|offset| >= half road width + 0.2) and never overlap a vehicle box.
+ * - window.__crowdCheck = { insideCollider, pairsUnder05, vehicleOverlaps, frames, avgMs, maxMs, people }, accumulated per frame over all people.
+ */
+import { STATIC_COLLIDERS, staticBoxesNear, circleHitsAnyBox, colliderStats } from './collision.js';
+
+const CELL = 4, R = 0.35, MIN_GAP = 0.6, VEH_NEAR = 15, STATIC_R = 0.4;
+const LAT = [0, 0.3, 0.6, 0.9, 1.3, 1.8, 2.5, 3.5];
+const grid = new Map(), people = new Set();
+const key = (cx, cz) => cx * 73856093 ^ cz * 19349663;
+const chk = (typeof window !== 'undefined') ? (window.__crowdCheck = window.__crowdCheck || { insideCollider: 0, pairsUnder05: 0, vehicleOverlaps: 0, frames: 0, avgMs: 0, maxMs: 0, people: 0 }) : { insideCollider: 0, pairsUnder05: 0, vehicleOverlaps: 0, frames: 0, avgMs: 0, maxMs: 0, people: 0 };
+let nextId = 1, msSum = 0, stepMs = 0, vehs = [], vehStamp = -1, pl = null;
+
+/** a person handle: x, z (current), vx, vz, dl (lateral shift), slow (0..1 speed factor), turn (reverse request) */
+export function person(group) { return { id: nextId++, group: group || 0, x: 0, z: 0, hx: 0, hz: 0, dl: 0, slow: 1, turn: false, blockT: 0, on: false, cell: null, yaw: 0 }; }
+function cellOf(x, z) { return key(Math.floor(x / CELL), Math.floor(z / CELL)); }
+export function register(p, x, z) { p.x = x; p.z = z; p.on = true; people.add(p); const k = cellOf(x, z); p.cell = k; let a = grid.get(k); if (!a) grid.set(k, (a = [])); a.push(p); }
+export function update(p, x, z) {
+  p.x = x; p.z = z; const k = cellOf(x, z); if (k === p.cell) return;
+  const o = grid.get(p.cell); if (o) { const i = o.indexOf(p); if (i >= 0) o.splice(i, 1); }
+  let a = grid.get(k); if (!a) grid.set(k, (a = [])); a.push(p); p.cell = k;
+}
+export function remove(p) { if (!p.on) return; p.on = false; people.delete(p); const o = grid.get(p.cell); if (o) { const i = o.indexOf(p); if (i >= 0) o.splice(i, 1); } p.cell = null; p.blockT = 0; p.turn = false; }
+const _q = [];
+/** people within r of (x, z), reused array (the player is included as a handle with group -1) */
+export function query(x, z, r) {
+  _q.length = 0; const r2 = r * r;
+  for (let gx = Math.floor((x - r) / CELL); gx <= Math.floor((x + r) / CELL); gx++) for (let gz = Math.floor((z - r) / CELL); gz <= Math.floor((z + r) / CELL); gz++) {
+    const a = grid.get(key(gx, gz)); if (!a) continue;
+    for (const q of a) { const dx = q.x - x, dz = q.z - z; if (dx * dx + dz * dz <= r2) _q.push(q); }
+  }
+  if (pl) { const dx = pl.x - x, dz = pl.z - z; if (dx * dx + dz * dz <= r2) _q.push(pl); }
+  return _q;
+}
+const plH = { id: 0, group: -1, x: 0, z: 0, hx: 0, hz: 0, on: true };
+export function setPlayer(x, z) { if (x === undefined) { pl = null; return; } plH.x = x; plH.z = z; pl = plH; }
+
+// ---- static clearness, cached per 0.25 m cell until the collider list is rebuilt -------------------------------------------------------------
+let cacheVer = -1; const cache = new Map();
+function staticClear(x, z) {
+  if (colliderStats.builds !== cacheVer || STATIC_COLLIDERS.length !== cache._n) { cache.clear(); cacheVer = colliderStats.builds; cache._n = STATIC_COLLIDERS.length; }
+  const k = Math.round(x * 4) * 100003 + Math.round(z * 4); let v = cache.get(k);
+  if (v === undefined) { v = !circleHitsAnyBox({ x, z }, STATIC_R, staticBoxesNear(x, z, STATIC_R + 1)); if (cache.size > 40000) cache.clear(); cache.set(k, v); }
+  return v;
+}
+
+// ---- vehicles ---------------------------------------------------------------------------------------------------------------------------------
+function loadVehicles() {
+  const now = performance.now(); if (now - vehStamp < 8) return; vehStamp = now; vehs.length = 0;
+  const src = typeof window !== 'undefined' && window.__traffic && window.__traffic.vehicles;
+  const list = typeof src === 'function' ? src() : src; if (!list) return;
+  for (const v of list) {
+    const px = v.pos ? v.pos.x : v.x, pz = v.pos ? v.pos.z : v.z; if (px === undefined) continue;
+    const h = v.heading !== undefined ? v.heading : (v.yaw || 0);
+    vehs.push({ x: px, z: pz, s: Math.sin(h), c: Math.cos(h), hl: (v.halfLen || 1) , hw: (v.halfWid || 0.5), speed: v.speed || 0 });
+  }
+}
+function vehHit(x, z, margin) { for (const v of vehs) { const dx = x - v.x, dz = z - v.z; if (dx * dx + dz * dz > 100) continue; const lx = dx * v.c - dz * v.s, lz = dx * v.s + dz * v.c; if (Math.abs(lx) < v.hw + margin && Math.abs(lz) < v.hl + margin) return true; } return false; }
+function vehNear(x, z) { for (const v of vehs) { const dx = x - v.x, dz = z - v.z; if (dx * dx + dz * dz < VEH_NEAR * VEH_NEAR) return true; } return false; }
+
+// ---- the step ---------------------------------------------------------------------------------------------------------------------------------
+function peopleClear(p, x, z, gap) { for (const q of query(x, z, gap)) if (q !== p) return false; return true; }
+function ok(p, x, z, lat, roadHalf, vnear) {
+  if (!staticClear(x, z)) return false;
+  if (vehs.length && vehHit(x, z, 0.45)) return false;
+  if (vnear && Math.abs(lat) < roadHalf + 0.2) return false;
+  return true;
+}
+const out = { x: 0, z: 0, yaw: 0, ok: true };
+/**
+ * p: person; (tx, tz) ideal spot; (nx, nz) unit left normal of the path forward direction at that spot; pathOff: signed lateral offset of the ideal spot from the
+ * centreline along n; roadHalf: half road width; (hx, hz) unit walking direction. Returns out {x, z, yaw, ok}; ok=false when nothing was clear (held / spawn rejected).
+ */
+export function step(p, tx, tz, nx, nz, pathOff, roadHalf, hx, hz, dt, snap) {
+  const t0 = performance.now(); stepMs -= 0; const r = step0(p, tx, tz, nx, nz, pathOff, roadHalf, hx, hz, dt, snap); stepMs += performance.now() - t0; return r;
+}
+function step0(p, tx, tz, nx, nz, pathOff, roadHalf, hx, hz, dt, snap) {
+  loadVehicles();
+  const vnear = vehs.length > 0 && vehNear(tx, tz);
+  // candidate order: nearest to the ideal spot, the walker's LEFT first on ties (walker's left = n * sign(walking dir . path fwd) ; the caller passes n already for the walker)
+  let best = null, bestDl = 0, wantDl = p.dl;
+  const tryDl = (dl) => {
+    const x = tx + nx * dl, z = tz + nz * dl; if (!ok(p, x, z, pathOff + dl, roadHalf, vnear)) return false;
+    const nb = query(x, z, MIN_GAP); for (const q of nb) if (q !== p && Math.hypot(q.x - x, q.z - z) < MIN_GAP) return false;
+    best = { x, z }; bestDl = dl; return true;
+  };
+  // hysteresis: keep the current shift if it is still clear AND nobody is within 1.4 m on the ideal spot (so we relax back after passing)
+  const crowded = query(tx, tz, 1.4).some((q) => q !== p);
+  let found = false;
+  if (!crowded && tryDl(0)) found = true;
+  else for (const m of LAT) { if (m === 0 && !crowded) continue; if (tryDl(m)) { found = true; break; } if (m && tryDl(-m)) { found = true; break; } if (m === 0 && tryDl(0)) { found = true; break; } }
+  wantDl = found ? bestDl : p.dl;
+  let fx, fz, ox, oz;
+  if (snap) { p.dl = wantDl; ox = tx + nx * p.dl; oz = tz + nz * p.dl; out.ok = found; }
+  else {
+    const prevDl = p.dl; p.dl += (wantDl - p.dl) * Math.min(1, dt * 3);
+    ox = tx + nx * p.dl; oz = tz + nz * p.dl;
+    // final guard on the SMOOTHED spot: hard clear (no overlap with any collider, vehicle, person under 0.5 m); else go straight to the chosen clear spot, else hold
+    if (!ok(p, ox, oz, pathOff + p.dl, roadHalf, vnear) || !peopleClear(p, ox, oz, 0.5)) {
+      if (found) { p.dl = wantDl; ox = best.x; oz = best.z; } else { p.dl = prevDl; ox = p.x; oz = p.z; }
+    }
+    out.ok = found;
+  }
+  // slow: a person ahead (same direction, on my line) within 1.1 m -> the follower slows; nothing clear -> stop
+  let slow = found ? 1 : 0;
+  if (found) for (const q of query(ox, oz, 1.2)) { if (q === p) continue; const dx = q.x - ox, dz = q.z - oz, ahead = dx * hx + dz * hz, side = Math.abs(dx * -hz + dz * hx); if (ahead > 0 && ahead < 1.2 && side < 0.55 && q.group !== -2) { slow = Math.min(slow, 0.35 + 0.5 * (ahead / 1.2)); } }
+  p.slow += (slow - p.slow) * Math.min(1, dt * 5);
+  if (!found && !snap) { p.blockT += dt; if (p.blockT > 1.5) { p.turn = true; p.blockT = 0; } } else if (found) p.blockT = Math.max(0, p.blockT - dt);
+  // yaw: path direction blended with the sideways movement
+  const lv = dt > 0 ? Math.max(-1.2, Math.min(1.2, (ox - p.x) * nx + (oz - p.z) * nz) / dt) : 0;
+  out.yaw = Math.atan2(hx + nx * lv * 0.6, hz + nz * lv * 0.6);
+  p.hx = hx; p.hz = hz; out.x = ox; out.z = oz;
+  return out;
+}
+
+// ---- acceptance counters -----------------------------------------------------------------------------------------------------------------------
+let frame = 0;
+export function endFrame() {
+  const t0 = performance.now(); frame++; chk.frames = frame; chk.people = people.size; loadVehicles();
+  for (const p of people) {
+    if (circleHitsAnyBox({ x: p.x, z: p.z }, 0.15, staticBoxesNear(p.x, p.z, 1))) chk.insideCollider++;
+    if (vehs.length && vehHit(p.x, p.z, 0)) chk.vehicleOverlaps++;
+    for (const q of query(p.x, p.z, 0.5)) if (q !== p && q !== pl && q.id > p.id && Math.hypot(q.x - p.x, q.z - p.z) < 0.5) chk.pairsUnder05++;
+  }
+  const ms = stepMs + performance.now() - t0; stepMs = 0; msSum += ms; chk.avgMs = +(msSum / frame).toFixed(3); if (ms > chk.maxMs) chk.maxMs = +ms.toFixed(3);
+}

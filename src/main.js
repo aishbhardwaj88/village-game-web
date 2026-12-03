@@ -5,6 +5,7 @@ import { onNewRoad } from './layout/roadClear.js';
 import { registerPilotVehicles } from './pilotVehicles.js';
 import { createRoamingTraffic } from './roamingTraffic.js';
 import { createWomenBystanders } from './womenBystanders.js';
+import * as crowdMod from './crowd.js'; // 3 Dec: crowd registry + avoidance
 import { createKidsBystanders } from './kidsBystanders.js';
 import { createMenBystanders } from './menBystanders.js'; // 3 Dec: men bystanders walking far from the player // 3 Dec: child bystanders in small groups near the school, pond and houses // 2 Dec: women bystanders roaming far from the player // 26 Nov: autos, bikes, bicycles roam the roads
 import { registerVillageVehicles } from './villageVehicles.js';
@@ -3287,9 +3288,11 @@ if (!DBG_OFF.has('props3d')) {
       const _qm = performance.now();
       { const _q = performance.now(); bazaarLife.update(dt); pAdd('bazaarLife', performance.now() - _q); }
       if (roaming) { try { roaming.update(dt); } catch (e) { roaming = null; console.warn('[roaming_traffic]', e); } }
+      try { crowdMod.setPlayer(player.position.x, player.position.z); } catch (e) { /* crowd is optional */ }
       if (women) { try { women.update(dt); } catch (e) { women = null; console.warn('[women]', e); } }
       if (men) { try { men.update(dt); } catch (e) { men = null; console.warn('[men]', e); } }
       if (kids) { try { kids.update(dt); } catch (e) { kids = null; console.warn('[kids]', e); } }
+      try { crowdMod.endFrame(); } catch (e) { /* counters only */ }
 
       // Idle-breathing/walk-cycle rock (src/characters.js) for the three
       // characters that actually move or stand around (halwai's own

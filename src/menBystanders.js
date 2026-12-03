@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { applyCharLight, flatFaceLight } from './characterLight.js';
+import * as crowd from './crowd.js'; // 3 Dec: people never overlap objects, vehicles or each other
 import { buildRoamPaths, pointAt } from './roamingTraffic.js';
 import { rng, measure, wristInfo, colored, strip } from './womenBystanders.js';
 import { buildMoustache, buildGamchha } from './charVariants.js';
@@ -152,7 +153,7 @@ export function createMenBystanders(scene, { getPlayer, getCamera, groundAt }) {
     const idle = clip(/idle/i), walk = clip(/walk/i);
     for (const x of [idle, walk]) { x.play(); x.time = Math.random() * x.getClip().duration; }
     outer.visible = false; scene.add(outer); cullable(body);
-    return { outer, body, acc, mixer, idle, walk, wW: 1, yaw: 0, accOn: true };
+    return { cw: crowd.person(1), outer, body, acc, mixer, idle, walk, wW: 1, yaw: 0, accOn: true };
   }
   function cullable(body) {
     body.updateMatrixWorld(true);
@@ -166,19 +167,23 @@ export function createMenBystanders(scene, { getPlayer, getCamera, groundAt }) {
       if (!canSwap({ x: c.x, y: groundAt(c.x, c.z), z: c.z }, 3)) continue; // never spawn where anyone can see it
       Object.assign(g, { path, s, dir: Math.random() < 0.5 ? 1 : -1, side: Math.random() < 0.5 ? 1 : -1, speed: 1.0 + Math.random() * 0.25, stopT: 0, nextStop: 8 + Math.random() * 18, on: true, yielded: false, step: 0 });
       g.offset = Math.min(g.path.w / 2 + 0.6, 4.5);
-      g.members.forEach((m) => { m.outer.visible = true; }); place(g, 0, true); return true;
+      g.members.forEach((m) => { m.outer.visible = true; }); if (!place(g, 0, true)) { g.members.forEach((m) => { crowd.remove(m.cw); m.outer.visible = false; }); g.on = false; continue; } return true;
     }
     return false;
   }
   function place(g, dt, snap) {
+    let allOk = true;
     g.members.forEach((m, k) => {
       const s = g.s - g.dir * (k * 0.35), p = g.path, c = pointAt(p, s), b = pointAt(p, s + 1.5 * g.dir), q = pointAt(p, s - 1.5 * g.dir);
       let fx = b.x - q.x, fz = b.z - q.z; const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
-      const off = (g.offset + g.step) * g.side + (k ? 0.75 : 0) * g.side, x = c.x + fz * off, z = c.z - fx * off, want = Math.atan2(fx, fz);
+      const off = (g.offset + g.step) * g.side + (k ? 0.75 : 0) * g.side, ix = c.x + fz * off, iz = c.z - fx * off;
+      if (!m.cw.on) crowd.register(m.cw, ix, iz);
+      const r = crowd.step(m.cw, ix, iz, fz, -fx, off, p.w / 2, fx, fz, dt, snap), x = r.x, z = r.z, want = r.yaw; crowd.update(m.cw, x, z); if (!r.ok) allOk = false;
       let dy = want - m.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
       m.yaw = snap ? want : m.yaw + dy * Math.min(1, dt * 4);
       m.outer.position.set(x, groundAt(x, z), z); m.outer.rotation.y = m.yaw;
     });
+    return allOk;
   }
   let fwd = null, lastPl = null;
   function update(dt) {
@@ -191,7 +196,7 @@ export function createMenBystanders(scene, { getPlayer, getCamera, groundAt }) {
       if (!g.members) { if (!tpls.m35 || !tpls.m55) continue; g.members = g.bases.map((b, k) => makeMan(b, g.slots[k])); }
       if (!g.on) { g.cool -= dt; if (g.cool <= 0 && !spawn(g, pl, fwd)) g.cool = 2; if (!g.on) continue; }
       const c = pointAt(g.path, g.s), d = Math.hypot(c.x - pl.x, c.z - pl.z);
-      if (d > DESPAWN && canSwap({ x: c.x, y: groundAt(c.x, c.z), z: c.z }, 3)) { notePop('man', c, 3); g.on = false; g.members.forEach((m) => { m.outer.visible = false; }); g.cool = 1 + Math.random() * 3; continue; }
+      if (d > DESPAWN && canSwap({ x: c.x, y: groundAt(c.x, c.z), z: c.z }, 3)) { notePop('man', c, 3); g.members.forEach((m) => crowd.remove(m.cw)); g.on = false; g.members.forEach((m) => { m.outer.visible = false; }); g.cool = 1 + Math.random() * 3; continue; }
       act += g.members.length;
       // keep clear: inside KEEP_AWAY stop, step aside ~0.8 m and idle (face along the lane); walk on once the player is past RESUME
       if (groups.indexOf(g) % 2 === 0) { // type A: turns and walks away early (from ~25 m), own pace, never stops for the player
@@ -201,7 +206,7 @@ export function createMenBystanders(scene, { getPlayer, getCamera, groundAt }) {
       let moving = false;
       if (g.yielded) { /* idle at the side */ } else if (g.stopT > 0) g.stopT -= dt;
       else {
-        g.s += g.dir * g.speed * dt; moving = true; g.nextStop -= dt;
+        const cs = Math.min(...g.members.map((m) => m.cw.slow)); if (g.members.some((m) => m.cw.turn)) { g.dir = -g.dir; g.members.forEach((m) => { m.cw.turn = false; }); } g.s += g.dir * g.speed * cs * dt; moving = cs > 0.15; g.nextStop -= dt;
         const atAnchor = Math.hypot(c.x - g.a.x, c.z - g.a.z) < PAUSE_R;
         if (g.s <= 0 || g.s >= g.path.len) { g.s = Math.max(0, Math.min(g.path.len, g.s)); g.dir = -g.dir; g.stopT = 2 + Math.random() * 3; }
         else if ((g.nextStop <= 0 || (atAnchor && g.nextStop < 4)) ) { g.stopT = atAnchor ? 8 + Math.random() * 10 : 3 + Math.random() * 5; g.nextStop = 12 + Math.random() * 25; } // chatting near the tea stall / store / chaupal

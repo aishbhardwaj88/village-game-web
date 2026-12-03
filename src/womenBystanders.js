@@ -17,6 +17,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { applyCharLight, flatFaceLight } from './characterLight.js';
 import { buildRoamPaths, pointAt } from './roamingTraffic.js';
+import * as crowd from './crowd.js'; // 3 Dec: people never overlap objects, vehicles or each other
 
 export const WOMAN_FILES = { w35: { file: 'bys_w35', h: 1.55 }, w50: { file: 'bys_w50', h: 1.52 } };
 const POOL = 10, SPAWN_MIN = 46, SPAWN_MAX = 80, DESPAWN = 95, KEEP_AWAY = 16, RESUME = 18, TURN_AT = 25, ACC_FAR = 35, WALK_REF = 1.05;
@@ -222,7 +223,7 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
     const mixer = new THREE.AnimationMixer(body), idle = mixer.clipAction(t.clips.find((c) => /idle/i.test(c.name))), walk = mixer.clipAction(t.clips.find((c) => /walk/i.test(c.name)));
     idle.play(); walk.play(); idle.time = Math.random() * idle.getClip().duration; walk.time = Math.random() * walk.getClip().duration;
     outer.visible = false; scene.add(outer); cullable(body);
-    return { i, yielded: false, step: 0, key, outer, body, acc, mixer, idle, walk, w: 1, on: false, path: null, s: 0, dir: 1, side: 1, speed: 1, stopT: 0, nextStop: 20, yaw: 0, accOn: true, cool: i * 1.5 };
+    return { cw: crowd.person(0), i, yielded: false, step: 0, key, outer, body, acc, mixer, idle, walk, w: 1, on: false, path: null, s: 0, dir: 1, side: 1, speed: 1, stopT: 0, nextStop: 20, yaw: 0, accOn: true, cool: i * 1.5 };
   }
   function spawn(a, pl, fwd) {
     for (let tries = 0; tries < 12; tries++) {
@@ -230,17 +231,20 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
       if (d < SPAWN_MIN || d > SPAWN_MAX) continue;
       if (!canSwap({ x: c.x, y: groundAt(c.x, c.z), z: c.z }, 2.5)) continue; // never spawn where anyone can see it
       Object.assign(a, { path, s, dir: Math.random() < 0.5 ? 1 : -1, side: Math.random() < 0.5 ? 1 : -1, speed: 0.85 + Math.random() * 0.35, stopT: 0, nextStop: 12 + Math.random() * 25, on: true });
-      a.yielded = false; a.step = 0; a.offset = Math.min(path.w / 2 + 0.5, 4.5); a.outer.visible = true; place(a, 0, true); return true;
+      a.yielded = false; a.step = 0; a.offset = Math.min(path.w / 2 + 0.5, 4.5); a.outer.visible = true; if (!place(a, 0, true)) { crowd.remove(a.cw); a.on = false; a.outer.visible = false; continue; } return true;
     }
     return false;
   }
   function place(a, dt, snap) {
     const p = a.path, c = pointAt(p, a.s), b = pointAt(p, a.s + 1.5 * a.dir), q = pointAt(p, a.s - 1.5 * a.dir);
     let fx = b.x - q.x, fz = b.z - q.z; const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
-    const off = (a.offset + a.step) * a.side, x = c.x + fz * off, z = c.z - fx * off, want = Math.atan2(fx, fz);
+    const off = (a.offset + a.step) * a.side, ix = c.x + fz * off, iz = c.z - fx * off;
+    if (!a.cw.on) crowd.register(a.cw, ix, iz);
+    const r = crowd.step(a.cw, ix, iz, fz, -fx, off, p.w / 2, fx, fz, dt, snap), x = r.x, z = r.z, want = r.yaw; crowd.update(a.cw, x, z);
     let dy = want - a.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
     a.yaw = snap ? want : a.yaw + dy * Math.min(1, dt * 3);
     a.outer.position.set(x, groundAt(x, z), z); a.outer.rotation.y = a.yaw;
+    return r.ok;
   }
   let fwd = null, lastPl = null;
   function update(dt) {
@@ -253,7 +257,7 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
     for (const a of pool) {
       if (!a.on) { a.cool -= dt; if (a.cool <= 0) { if (!spawn(a, pl, fwd)) a.cool = 2; } if (!a.on) continue; }
       P.copy(a.outer.position); const d = Math.hypot(P.x - pl.x, P.z - pl.z);
-      if (d > DESPAWN && canSwap(P, 2.5)) { notePop('woman', P, 2.5); a.on = false; a.outer.visible = false; a.cool = 1 + Math.random() * 3; continue; }
+      if (d > DESPAWN && canSwap(P, 2.5)) { notePop('woman', P, 2.5); crowd.remove(a.cw); a.on = false; a.outer.visible = false; a.cool = 1 + Math.random() * 3; continue; }
       act++;
       // keep clear: inside KEEP_AWAY stop, step aside ~0.8 m and idle (face along the lane); walk on once the player is past RESUME
       if (a.i % 2 === 0) { // type A: turns and walks away early (from ~25 m), own pace, never stops for the player
@@ -262,7 +266,7 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
       a.step += ((a.yielded ? 0.8 : 0) - a.step) * Math.min(1, dt * 2);
       let moving = false;
       if (a.yielded) { /* idle at the side */ } else if (a.stopT > 0) { a.stopT -= dt; } else {
-        a.s += a.dir * a.speed * dt; moving = true; a.nextStop -= dt;
+        if (a.cw.turn) { a.dir = -a.dir; a.cw.turn = false; } a.s += a.dir * a.speed * a.cw.slow * dt; moving = a.cw.slow > 0.15; a.nextStop -= dt;
         if (a.s <= 0 || a.s >= a.path.len) { a.s = Math.max(0, Math.min(a.path.len, a.s)); a.dir = -a.dir; a.stopT = 2 + Math.random() * 4; }
         else if (a.nextStop <= 0) { a.stopT = 3 + Math.random() * 7; a.nextStop = 15 + Math.random() * 30; }
       }
