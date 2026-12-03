@@ -1,0 +1,209 @@
+// Lane graph for roaming traffic (3 Dec, traffic plan task 2). Pure maths, no browser, no three.js.
+// Built only from the road data (getRoads via buildRoamPaths), so it follows any future map change: no coordinates live here.
+//  - every road end, T (an end meeting another road's side) and X (two roads crossing) becomes a NODE;
+//  - each road is split at its nodes into segments; each segment gets two DIRECTED lanes, offset to the LEFT of travel (India drives
+//    on the left) by a quarter of the road width;
+//  - lanes stop short of a node by its junction radius; at the node, short cubic connector curves join every incoming lane to every
+//    outgoing lane (straight / left / right). A lane never flips direction mid-road;
+//  - a dead end (node with one road) gets a turnaround connector: a U-shaped loop inside the road's width at the very end.
+// API (for task 3):
+//   buildLaneGraph(roads?) -> { nodes, lanes, roadLanes, connectors }
+//   node:  { id, x, z, radius, type: 'X' | 'T' | 'Y' | 'join' | 'end', tEnds, roads: [roadId], incoming: [lane], outgoing: [lane] }
+//   lane:  { id, kind: 'road' | 'connector', roadId, dir, from: node, to: node, pts: [[x,z]], cum, len, width, next: [lane], turn }
+//          road lane: next = connector lanes at lane.to (pick one); connector: turn = 'straight'|'left'|'right'|'uturn', next = [road lane]
+//   sampleLane(lane, s) -> { x, z, tx, tz, yaw }   (yaw: forward = (sin yaw, cos yaw), same convention as roamingTraffic laneAt)
+//   nodeOf(lane, end)  -> lane.from (end 0) or lane.to (end 1)
+//   nearestLane(graph, x, z, { yaw, kind }) -> { lane, s, dist } ; lanesNear(graph, x, z, r) -> [{ lane, s, dist }]
+import { buildRoamPaths } from './roamingTraffic.js';
+
+const MERGE = 7;          // m: crossing / end events closer than this are one node
+const T_TOL = 3;          // m: a road end this far beyond another road's edge still counts as meeting it
+const STEP = 1;           // m: lane sample spacing
+const JOIN_R = 2.5;       // m: junction radius of a plain two-road join (bend)
+
+const P = (path, s) => { // centreline point at arc length s
+  s = Math.max(0, Math.min(path.len, s));
+  let i = 1; while (i < path.cum.length - 1 && path.cum[i] < s) i++;
+  const a = path.pts[i - 1], b = path.pts[i], seg = path.cum[i] - path.cum[i - 1] || 1, t = (s - path.cum[i - 1]) / seg;
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+};
+function project(path, x, z) { // nearest centreline point: { s, d }
+  let best = { s: 0, d: 1e9 };
+  for (let i = 1; i < path.pts.length; i++) {
+    const a = path.pts[i - 1], b = path.pts[i], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2));
+    const d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+    if (d < best.d) best = { s: path.cum[i - 1] + t * Math.sqrt(L2), d };
+  }
+  return best;
+}
+function segX(a, b, c, d) { // segment intersection params or null
+  const r0 = b[0] - a[0], r1 = b[1] - a[1], q0 = d[0] - c[0], q1 = d[1] - c[1], den = r0 * q1 - r1 * q0;
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((c[0] - a[0]) * q1 - (c[1] - a[1]) * q0) / den, u = ((c[0] - a[0]) * r1 - (c[1] - a[1]) * r0) / den;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? { t, u } : null;
+}
+const cumOf = (pts) => { const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return c; };
+
+/** Position and heading on a lane at arc length s (clamped). */
+export function sampleLane(lane, s) {
+  s = Math.max(0, Math.min(lane.len, s));
+  let i = 1; while (i < lane.cum.length - 1 && lane.cum[i] < s) i++;
+  const a = lane.pts[i - 1], b = lane.pts[i], seg = lane.cum[i] - lane.cum[i - 1] || 1, t = (s - lane.cum[i - 1]) / seg;
+  const tx = (b[0] - a[0]) / seg, tz = (b[1] - a[1]) / seg;
+  return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, tx, tz, yaw: Math.atan2(tx, tz) };
+}
+export const nodeOf = (lane, end) => (end ? lane.to : lane.from);
+
+/** Round every polyline corner with a quadratic fillet (up to FILLET m each side) so lanes offset from it never fold back. */
+const FILLET = 6;
+function smoothPath(p) {
+  const src = p.pts, closed = src.length > 2 && src[0][0] === src.at(-1)[0] && src[0][1] === src.at(-1)[1], pts = [src[0]];
+  for (let i = 1; i < src.length - 1; i++) {
+    const a = src[i - 1], b = src[i], c = src[i + 1], l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    const d = Math.min(FILLET, l1 * 0.45, l2 * 0.45);
+    if (d < 0.2) { pts.push(b); continue; }
+    const p0 = [b[0] + (a[0] - b[0]) * d / l1, b[1] + (a[1] - b[1]) * d / l1], p2 = [b[0] + (c[0] - b[0]) * d / l2, b[1] + (c[1] - b[1]) * d / l2];
+    for (let k = 0; k <= 8; k++) { const t = k / 8, u = 1 - t; pts.push([u * u * p0[0] + 2 * u * t * b[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * b[1] + t * t * p2[1]]); }
+  }
+  pts.push(src.at(-1));
+  void closed; // a closed loop keeps its seam corner; the seam is a node, where connectors take over
+  const cum = cumOf(pts);
+  return { ...p, pts, cum, len: cum.at(-1), rawPts: src };
+}
+
+export function buildLaneGraph(roads) {
+  const paths = buildRoamPaths(roads).map(smoothPath);
+  // 1. events: road ends, X crossings, T meetings. ev = { pi, s, x, z, end }
+  const ev = [];
+  paths.forEach((p, pi) => { ev.push({ pi, s: 0, x: p.pts[0][0], z: p.pts[0][1], end: true }); ev.push({ pi, s: p.len, x: p.pts.at(-1)[0], z: p.pts.at(-1)[1], end: true }); });
+  for (let i = 0; i < paths.length; i++) for (let j = i + 1; j < paths.length; j++) {
+    const A = paths[i], B = paths[j];
+    for (let a = 1; a < A.pts.length; a++) for (let b = 1; b < B.pts.length; b++) {
+      const h = segX(A.pts[a - 1], A.pts[a], B.pts[b - 1], B.pts[b]); if (!h) continue;
+      const sa = A.cum[a - 1] + h.t * (A.cum[a] - A.cum[a - 1]), sb = B.cum[b - 1] + h.u * (B.cum[b] - B.cum[b - 1]), q = P(A, sa);
+      ev.push({ pi: i, s: sa, x: q[0], z: q[1] }, { pi: j, s: sb, x: q[0], z: q[1] });
+    }
+  }
+  paths.forEach((A, i) => [0, A.len].forEach((sEnd) => { // T: an end of A meets B's side
+    const e = P(A, sEnd);
+    paths.forEach((B, j) => {
+      if (i === j) return;
+      const pr = project(B, e[0], e[1]); if (pr.d > B.w / 2 + T_TOL) return;
+      const q = P(B, pr.s); ev.push({ pi: j, s: pr.s, x: q[0], z: q[1] });
+    });
+  }));
+  // 2. cluster events into nodes (union-find on distance, plus same-road closeness)
+  const par = ev.map((_, i) => i), find = (i) => (par[i] === i ? i : (par[i] = find(par[i])));
+  for (let i = 0; i < ev.length; i++) for (let j = i + 1; j < ev.length; j++) {
+    const a = ev[i], b = ev[j];
+    if (Math.hypot(a.x - b.x, a.z - b.z) < MERGE || (a.pi === b.pi && Math.abs(a.s - b.s) < MERGE)) par[find(i)] = find(j);
+  }
+  const groups = new Map(); ev.forEach((e, i) => { const r = find(i); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(e); });
+  const nodes = [];
+  for (const g of groups.values()) {
+    // prefer interior (through-road) points for the node position: that is where the crossing really is
+    const inner = g.filter((e) => !e.end), src = inner.length ? inner : g;
+    const node = { id: nodes.length, x: src.reduce((t, e) => t + e.x, 0) / src.length, z: src.reduce((t, e) => t + e.z, 0) / src.length, roads: [], at: new Map(), incoming: [], outgoing: [] };
+    for (const e of g) { // one s per road at this node (average if several)
+      const k = node.at.get(e.pi) || { sum: 0, n: 0, end: false }; k.sum += e.s; k.n++; k.end = k.end || !!e.end; node.at.set(e.pi, k);
+    }
+    nodes.push(node);
+  }
+  // closed loops: the same road's two ends in one node -> split at both s = 0 and s = len (handled below via per-road stops)
+  // 3. per road: sorted stops (node, s)
+  const stops = paths.map(() => []);
+  for (const n of nodes) for (const [pi, k] of n.at) {
+    const p = paths[pi], s = k.sum / k.n;
+    if (p.pts[0][0] === p.pts.at(-1)[0] && p.pts[0][1] === p.pts.at(-1)[1] && (s < MERGE || s > p.len - MERGE)) { stops[pi].push({ n, s: 0 }, { n, s: p.len }); continue; }
+    stops[pi].push({ n, s: Math.max(0, Math.min(p.len, s)) });
+  }
+  // node type and radius
+  for (const n of nodes) {
+    let through = 0, ends = 0, hw = 0;
+    for (const [pi, k] of n.at) { const p = paths[pi], s = k.sum / k.n, loop = p.pts[0][0] === p.pts.at(-1)[0] && p.pts[0][1] === p.pts.at(-1)[1];
+      if (!loop && (s < 0.5 || s > p.len - 0.5)) ends++; else through++; hw = Math.max(hw, p.w / 2); n.roads.push(p.id); }
+    const arms = through * 2 + ends;
+    n.arms = arms;
+    n.type = arms === 1 ? 'end' : arms === 2 ? 'join' : ends === 0 ? 'X' : through >= 1 ? 'T' : 'Y';
+    n.tEnds = through >= 1 ? ends : 0; // road ends meeting another road's side
+    n.radius = arms === 1 ? hw : arms === 2 ? JOIN_R : hw + 1.5;
+    delete n.at;
+  }
+  // 4. road lanes per segment, trimmed by the node radii
+  const lanes = [], roadLanes = [];
+  const mk = (o) => { o.id = lanes.length; o.next = []; lanes.push(o); return o; };
+  paths.forEach((p, pi) => {
+    const st = stops[pi].sort((a, b) => a.s - b.s);
+    const off = p.w / 4;
+    for (let k = 1; k < st.length; k++) {
+      const A = st[k - 1], B = st[k]; if (B.s - A.s < 0.5) continue;
+      let ra = A.n.radius, rb = B.n.radius; const room = B.s - A.s - 2;
+      if (ra + rb > room) { const f = Math.max(0.1, room) / (ra + rb); ra *= f; rb *= f; }
+      for (const dir of [1, -1]) {
+        const s0 = A.s + ra, s1 = B.s - rb, pts = [];
+        const n = Math.max(2, Math.ceil((s1 - s0) / STEP) + 1);
+        for (let i = 0; i < n; i++) {
+          const s = dir > 0 ? s0 + (s1 - s0) * i / (n - 1) : s1 - (s1 - s0) * i / (n - 1);
+          const c = P(p, s), a = P(p, s - 0.5 * dir), b = P(p, s + 0.5 * dir);
+          let fx = b[0] - a[0], fz = b[1] - a[1]; const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
+          pts.push([c[0] + fz * off, c[1] - fx * off]); // left of travel
+        }
+        const lane = mk({ kind: 'road', roadId: p.id, dir, from: dir > 0 ? A.n : B.n, to: dir > 0 ? B.n : A.n, pts, cum: cumOf(pts), width: p.w, segS: [A.s, B.s] });
+        lane.len = lane.cum.at(-1); lane.twin = null; roadLanes.push(lane);
+        lane.from.outgoing.push(lane); lane.to.incoming.push(lane);
+      }
+      const L = roadLanes.slice(-2); L[0].twin = L[1]; L[1].twin = L[0];
+    }
+  });
+  // 5. connectors at every node
+  const connectors = [];
+  const bez = (p0, t0, p3, t3, k) => {
+    const c1 = [p0[0] + t0[0] * k, p0[1] + t0[1] * k], c2 = [p3[0] - t3[0] * k, p3[1] - t3[1] * k], pts = [];
+    const n = Math.max(4, Math.ceil(Math.hypot(p3[0] - p0[0], p3[1] - p0[1]) / 0.5) + 6);
+    for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t;
+      pts.push([u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p3[1]]); }
+    return pts;
+  };
+  for (const n of nodes) for (const a of n.incoming) for (const b of n.outgoing) {
+    const isU = b === a.twin;
+    if (isU && n.type !== 'end') continue; // U-turns only at a true dead end
+    const ea = sampleLane(a, a.len), sb = sampleLane(b, 0), p0 = [ea.x, ea.z], p3 = [sb.x, sb.z];
+    const t0 = [ea.tx, ea.tz], t3 = [sb.tx, sb.tz];
+    const cross = t0[0] * t3[1] - t0[1] * t3[0], dot = t0[0] * t3[0] + t0[1] * t3[1];
+    // left of forward (fx, fz) is (fz, -fx): a turn to the left has t3 . left(t0) > 0
+    const leftness = t3[0] * t0[1] - t3[1] * t0[0];
+    const turn = isU ? 'uturn' : dot > Math.cos(Math.PI / 6) ? 'straight' : leftness > 0 ? 'left' : 'right';
+    const d = Math.hypot(p3[0] - p0[0], p3[1] - p0[1]);
+    const k = isU ? Math.max(1.2, a.width * 0.45) : Math.max(0.5, d * (turn === 'straight' ? 0.35 : 0.5));
+    const pts = bez(p0, t0, p3, t3, k);
+    const c = mk({ kind: 'connector', roadId: null, dir: 0, from: n, to: n, pts, cum: cumOf(pts), width: Math.min(a.width, b.width), turn, src: a, dst: b, cross });
+    c.len = c.cum.at(-1); c.next = [b]; a.next.push(c); connectors.push(c);
+  }
+  for (const n of nodes) { n.incoming = n.incoming.slice(); n.outgoing = n.outgoing.slice(); }
+  return { nodes, lanes, roadLanes, connectors, paths };
+}
+
+/** All lanes within r metres of (x, z): [{ lane, s, dist }], nearest first. Linear scan over lane samples (a few thousand points). */
+export function lanesNear(graph, x, z, r = 5, kind = null) {
+  const out = [];
+  for (const lane of graph.lanes) {
+    if (kind && lane.kind !== kind) continue;
+    let best = null;
+    for (let i = 1; i < lane.pts.length; i++) {
+      const a = lane.pts[i - 1], b = lane.pts[i], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)), d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+      if (!best || d < best.dist) best = { lane, s: lane.cum[i - 1] + t * Math.sqrt(L2), dist: d };
+    }
+    if (best && best.dist <= r) out.push(best);
+  }
+  return out.sort((p, q) => p.dist - q.dist);
+}
+/** Nearest lane to (x, z); with yaw given, only lanes heading within 90 deg of it. Road lanes only unless kind is null. */
+export function nearestLane(graph, x, z, { yaw = null, kind = 'road', r = 1e9 } = {}) {
+  for (const h of lanesNear(graph, x, z, r, kind)) {
+    if (yaw === null) return h;
+    const q = sampleLane(h.lane, h.s); if (Math.sin(yaw) * q.tx + Math.cos(yaw) * q.tz > 0) return h;
+  }
+  return null;
+}
