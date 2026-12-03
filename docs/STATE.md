@@ -1,11 +1,12 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 222: no-op, same blockers, 32nd straight. missions 399/0/3. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load cut and land slices her call.
-Fresh container, HEAD was detached, reset to origin/main cleanly (no lost
-commits), npm ci rerun. gh/CC0/browser not re-tested this run (same-day rule,
-already confirmed blocked run 203+). NEEDS_YOU.md re-scanned end to end, no
-new her-replies. No notification sent this run (one already sent run 220 for
-the same stale escalation - would be a duplicate). LAST_FULL_PASS=3362c4f
-(outside shallow history; Tier 2 browser checks die after Play).
+Last updated: 3 Dec, run 223: no-op, same blockers, 33rd straight. missions 399/0/3.
+Temple/sabzi decided 2 Dec, no hard-coded moved coords, load cut and land slices her
+call. Fresh container, clean checkout from origin/main (64d60f2), no lost commits,
+no detach issue this run. gh/CC0/browser not re-tested this run (same-day rule,
+already confirmed blocked run 203+). NEEDS_YOU.md re-scanned end to end, no new
+her-replies. No notification sent this run (one already sent run 220 for the same
+stale escalation - would be a duplicate). LAST_FULL_PASS=3362c4f (outside shallow
+history; Tier 2 browser checks die after Play).
 ## Current state
 - LOOKS LIST (1-8) settled/parked: 1 wall variety=materials.js MIX_GROUPS/
   pickMixVariant; 2 chauraha overlap=none found, needs her building names;
@@ -26,8 +27,8 @@ the same stale escalation - would be a duplicate). LAST_FULL_PASS=3362c4f
 - Perf-ride JSON stale 21 Nov (software GL can't re-measure); tmp/check404b.mjs
   covers error/404 instead. public/assets 187MB+ vs 56MB cap - characters
   (134MB) parked.
-- handoff.md at 691 lines (run 207 rebuild was 631 + ~14 runs since) - not yet
-  past the 3-day archive trigger, no action needed this run.
+- handoff.md at 691 lines - not yet past the 3-day archive trigger, no action
+  needed this run.
 ## Next items
 1. Watch for her reply (phone notification sent run 140 + run 220); gh/CC0
    confirmed blocked as of run 203 - retest only after a real days-long gap.
@@ -41,4 +42,4 @@ the same stale escalation - would be a duplicate). LAST_FULL_PASS=3362c4f
   on software-GL CPU - short script covers error/404 instead. `gh` denied by
   the Bash permission layer every run since ~185 - CI can't be confirmed here.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed at 140 and 220):
-  same 3 blockers every run, 31+ consecutive no-ops now - already open, no dup.
+  same 3 blockers every run, 33+ consecutive no-ops now - already open, no dup.
