@@ -907,3 +907,5 @@ No code change, no agents used (nothing to delegate).
 - Sonnet medium x5 (crowd, shops and capsules, riders and whites, gallery, walker lo)
 - Sonnet low x1 (last capsules and licence records)
 - Haiku low x1 (this note)
+
+**3 Dec (scheduled run 240, no code change):** temple/sabzi as drawn (decided 2 Dec), no hard-coded moved-place coords left; pre-Play 10.7 MB and land layers remain her call (NEEDS_YOU). missions-check 399/0/3, build:unchecked pass. gh denied, Actions not checkable.

@@ -1,6 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 239: no-op again, same 3 blockers (gh denied, CC0 403, no real
-browser). Nothing retested this run - see A6/efficiency.md, don't repeat audits.
+Last updated: 3 Dec, run 240: no-op, same blockers (gh denied, CC0 403, no real
+browser). missions 399/0/3, build:unchecked pass. Temple/sabzi already as drawn.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
