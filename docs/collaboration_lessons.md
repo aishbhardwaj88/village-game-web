@@ -162,3 +162,4 @@ bilingual signboard). Rule: before writing ANY place prompt, read
   be fine, but its position has never actually been verified. Any solid added without a
   places[] back-reference silently escapes every layout check this way - worth a look
   before trusting "0 failures" to mean every built thing was tested.
+3 Dec: never send the owner a download link without opening it and confirming the download button and licence first (two unverified links annoyed her).

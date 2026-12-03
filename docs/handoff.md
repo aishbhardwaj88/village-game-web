@@ -765,3 +765,33 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   run 232/234). NEEDS_YOU.md scanned end to end, no new her-reply. missions
   399/0/3. Not re-sending meta-escalation (dup, open since run 109/140/220).
   No agents used.
+
+## 3 Dec 2026: bystanders, riders, traffic and crowd
+
+- **New seated riders:** `seatrider.glb` (bike/cycle), `autodriver.glb`, `tractordriver.glb`
+- **Contact helper:** `window.__compare.contact()`
+- **Bystanders live:**
+  - Women `bys_w35` / `bys_w50`, 10 roaming
+  - Kids `bys_girl8` / `bys_boy10`, 9
+  - Men `bys_m35` / `bys_m55`, 8
+- **Variety in code:** `src/womenBystanders.js`, `src/kidsBystanders.js`, `src/menBystanders.js`
+- **Fixes:** bindi/bangle fix `02cae34`, moustache fix `04d6816`
+- **Traffic/crowd plan** (one Fable advisor run, owner requested):
+  - `src/canSwap.js`: no in-view pops (`6493557`)
+  - `src/laneGraph.js`: `a4f105e`, test `tools/lane-graph-check.mjs`
+  - Lane traffic with junction tokens: `6e3e210`, sim `tools/traffic-sim.mjs`
+  - `src/crowd.js` avoidance: `71d3edd`
+- **Open:**
+  - People inside colliders (Opus fixing)
+  - Queue behind a standing player
+  - Drivers on moving vehicles (bake in progress)
+  - Owners beside parked vehicles (in progress)
+  - Kids' backpack: owner must download Sketchfab "School Backpack" by MadeByYeshe (CC-BY)
+  - 2 young adults await face picks
+  - Load time ~50 s (assets 159 MB vs 90 MB budget)
+- **Agents run 3 Dec** (owner allowed more than 3 today):
+  - Fable x1, medium: diagnose traffic/crowd (owner explicitly asked)
+  - Opus, medium: lane graph, collider/queue fix, kids/men integration, moustache-free fits
+  - Sonnet, medium: Gemini/Tripo builds, pops fix, traffic rules, crowd, bindi/bangles, moustaches, riders bake, parked owners, loading fix
+  - Haiku, low: this log
+- **Tripo credits 3 Dec:** women 160, kids 160, men 160 (+60 failed rig earlier); balance ~9,160
