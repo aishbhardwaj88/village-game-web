@@ -1,9 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 235: no-op, missions 399/0/3, nothing unblocked. gh
-denied (not re-tested, confirmed run 234). CC0 not re-tested (same-day rule,
-run 232 already found both blocked; next retest only after a real days-long
-gap). handoff.md archive trigger checked: nothing older than ~4 days in it,
-no move needed yet.
+Last updated: 3 Dec, run 236: no-op, missions 399/0/3, temple+sabzi already decided 2 Dec, rest needs browser or her call. gh denied.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
