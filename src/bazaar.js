@@ -514,9 +514,11 @@ function bazaarFrontLayout() {
   const run = (c, x0, x1, y, z, kinds, designs, { s = 1, opt = false, lean = 0 } = {}) => {
     let x = c + x0, k = Math.floor(rnd() * 3);
     while (x < c + x1) {
-      const kind = kinds[k % kinds.length], design = designs[(k + Math.floor(k / 2)) % designs.length];
-      const vv = k % 3; put({ kind, design, v: vv, x, y, z: z + (rnd() - 0.5) * 0.04, ry: face(), rx: lean, s: s * (0.95 + rnd() * 0.12) }, opt);
-      x += (KIND_W[kind] ?? itemSize(kind, { v: vv }).w) * s * 1.02; k++;
+      // 3 Dec (art director: too repetitive): seeded jitter in offset, yaw, lean and scale (+-12%), clustered spacing (tight, loose, a wider gap), ~12% of slots left bare
+      const kind = kinds[k % kinds.length], design = designs[(k + Math.floor(k / 2)) % designs.length], vv = Math.floor(rnd() * 3), q = rnd(), q2 = rnd(), sc = s * (0.88 + rnd() * 0.24);
+      const w = (KIND_W[kind] ?? itemSize(kind, { v: vv }).w) * sc;
+      if (q > 0.12 && Math.floor((x - c) / 0.55) % 9 !== Math.floor(rnd() * 9) % 9) put({ kind, design, v: vv, x: x + (rnd() - 0.5) * 0.02, y, z: z + (rnd() - 0.5) * 0.06, ry: face() + (rnd() - 0.5) * 0.3, rx: lean, rz: q2 < 0.3 ? (rnd() - 0.5) * 0.34 : 0, s: sc }, opt);
+      x += q2 < 0.3 ? w * 0.9 : q2 > 0.82 ? w * 1.02 + 0.04 + (q2 - 0.82) * 0.8 : w * 1.02; k++;
     }
   };
   const box = (w, h, d, x, y, z, tint, ry = 0) => boxes.push({ w, h, d, x, y, z, tint, ry });
@@ -528,7 +530,7 @@ function bazaarFrontLayout() {
     box(3.6, 0.04, 0.3, c, 1.3, F + 0.55, tint); box(3.6, 0.04, 0.3, c, 1.72, F + 0.5, tint);
   };
   /** strings hanging from the awning underside */
-  const hang = (c, designs, cnt = 5, s = 0.9) => { for (let k = 0; k < cnt; k++) put({ kind: 'sachets', design: designs[k % designs.length], x: c - 1.6 + k * (3.2 / (cnt - 1)), y: 3.22, z: F - 1.05 + (k % 2) * 0.12, ry: P + (rnd() - 0.5) * 0.25, s }, true); };
+  const hang = (c, designs, cnt = 5, s = 0.9) => { for (let k = 0; k < cnt; k++) put({ kind: 'sachets', design: designs[k % designs.length], x: c - 1.6 + k * (3.2 / (cnt - 1)) + (rnd() - 0.5) * 0.3, y: 3.22 - rnd() * 0.08, z: F - 1.05 + (k % 2) * 0.12 + (rnd() - 0.5) * 0.1, ry: P + (rnd() - 0.5) * 0.4, s: s * (0.88 + rnd() * 0.24) }, true); };
   const woodA = 0xb08a5c, woodB = 0x9a7a50, woodC = 0xc29a68, wood = PALETTE.woodTrim;
   const heap = (c, z, y, w, d, kinds, count, s0 = 1.2) => { for (let i = 0; i < count; i++) { const kind = kinds[Math.floor(rnd() * kinds.length)]; put({ kind, design: D[kind], x: c + (rnd() - 0.5) * (w - 0.1), y: y + (i > count * 0.7 ? 0.06 : 0), z: z + (rnd() - 0.5) * (d - 0.1), ry: rnd() * 6.28, rz: kind === 'brinjal' ? 0 : (rnd() - 0.5) * 0.4, s: s0 * (0.9 + rnd() * 0.25) }, i > count * 0.6); } };
   const pz = F - 0.7; // pavement crates, just past the step, inside the awning's posts

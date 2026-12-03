@@ -67,12 +67,13 @@ export function stockTradeOf(name) {
 export function stockLite(P, trade, g) {
   if (!STOCKED.has(trade)) return false;
   const { x0, x1, zBack, yFloor, yCeil } = g;
+  PSET = PICSET[trade] ?? [PICOF[trade] ?? PIC.pack, PIC.medicine, PIC.steel]; CUR = trade.length * 7 + g.seed * 13 + Math.round(g.x1 * 10);
   const w = x1 - x0 - 0.2, cx = (x0 + x1) / 2, bands = 3, top = Math.min(yCeil - yFloor - 0.35, 2.15), sh = (top - 0.3) / bands, pic = PICOF[trade] ?? PIC.pack;
   for (let l = 0; l < bands; l++) {
     const y = yFloor + 0.3 + l * sh;
     W_(P, cx, y, zBack + 0.24, w, 0.03, 0.4);
-    const hq = Math.min(sh - 0.05, 0.45), cnt = Math.max(1, Math.round((w - 0.1) / (hq * 2))), ww = (w - 0.1) / cnt;
-    for (let i = 0; i < cnt; i++) putPicture(P, pic, cx - (w - 0.1) / 2 + ww * (i + 0.5), y + 0.015 + hq / 2, zBack + 0.1, ww, hq); // the trade's printed shelf picture instead of coloured blocks
+    const hq = Math.min(sh - 0.05, 0.45);
+    picStrip(P, cx - (w - 0.1) / 2, w - 0.1, y + 0.015 + hq / 2, zBack + 0.1, hq, l * 17 + 3); // the trade's printed shelf pictures (varied per bay) instead of coloured blocks
   }
   frontLite(P, trade, g);
   return true;
@@ -87,10 +88,17 @@ const lift = (hex) => {
   if (v === undefined) { _lc.set(hex); _lc.r = Math.min(1, _lc.r * 1.25); _lc.g = Math.min(1, _lc.g * 1.25); _lc.b = Math.min(1, _lc.b * 1.25); v = _lc.getHex(); _lifted.set(hex, v); }
   return v;
 };
+let DB = 1, DF = 1; // 3 Dec: separate densities for the shelf walls (DB) and for the counter + otla display (DF), so the budget thins the back first
 let DENS = 1; // 0..1: share of shelf items drawn; the budget loop in stockInterior lowers it until the shop's stock fits TRI_BUDGET
 let CUR = 0; // seed of the shop being stocked (backing-band colours)
+let LVB = 0; // 3 Dec: per shelf level 0..1 bias, so one level favours one band of the trade's vocabulary (a level of switch plates, a level of bulbs) instead of the same mix everywhere
+// 3 Dec (art director: too repetitive): every placement below is jittered with a seeded hash (stable between loads, different per shop and trade). Zone density: the shelf wall behind the
+// counter thins first when a shop is over its triangle budget, the counter and the otla display (what the player sees first) thin last.
+const effBack = () => DB, effFront = () => DF;
+const spacing = (w, q) => (q < 0.3 ? w * 0.88 : q > 0.8 ? w + 0.04 + (q - 0.8) * 0.8 : w + (q - 0.5) * 0.02); // clusters (tight, slightly overlapping), loose runs and wider gaps instead of one pitch
+const emptyAt = (a, k, salt = 0) => hash1(CUR + salt + k * 0.37, 5.5) < 0.05 || hash1(CUR + salt * 0.7 + Math.floor(a / 0.55) * 3.7, 77) < 0.07; // ~12% of slots bare: single misses plus whole bare patches
 const hash1 = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
-export const TRI_BUDGET = 4000; // triangles of stock per shop (her 2 Dec cap)
+export const TRI_BUDGET = 3900; // triangles of stock per shop (her 2 Dec cap was 4000; 3 Dec: 3900 so the denser counter and otla display still total less than before)
 // cylinder: <= 6 sides on small items and ONE square cap quad instead of a fan (the stock cylinders were 32 triangles each, now 14)
 function cyl(P, mat, cx, cy0, cz, r0, r1, h, color, seg, cap, matrix = null) {
   const r = Math.max(r0, r1), sg = Math.min(seg, r <= 0.05 ? 5 : r <= 0.12 ? 6 : 8);
@@ -123,6 +131,28 @@ const PICOF = {
   mobile: PIC.phones, cyber: PIC.phones, hardware: PIC.tools, cycle: PIC.tools, tractor: PIC.tools, smith: PIC.tools, carpenter: PIC.tools,
 };
 let CURPIC = null; // shelf picture of the shop being stocked (PICOF[trade] or the kirana pack picture)
+// 3 Dec: each trade draws its shelf wall from a small set of pictures (its own first, then related ones), a different one per bay, each cropped to a random window and mirrored at random.
+const PICSET = {
+  bangle: [PIC.bangles, PIC.cosmetics, PIC.phones], watch: [PIC.bangles, PIC.phones, PIC.cosmetics], jeweller: [PIC.bangles, PIC.cosmetics, PIC.stationery], optician: [PIC.bangles, PIC.cosmetics, PIC.phones],
+  toy: [PIC.toys, PIC.stationery, PIC.pack], gift: [PIC.toys, PIC.cosmetics, PIC.steel], plastic: [PIC.toys, PIC.steel, PIC.pack], cloth: [PIC.cloth, PIC.shoes, PIC.cosmetics], tailor: [PIC.cloth, PIC.stationery, PIC.shoes],
+  bag: [PIC.cloth, PIC.shoes, PIC.toys], utensil: [PIC.steel, PIC.pack, PIC.bangles], pooja: [PIC.steel, PIC.bangles, PIC.pack], electrical: [PIC.electrical, PIC.tools, PIC.phones, PIC.electrical],
+  medical: [PIC.medicine, PIC.cosmetics, PIC.pack], stationery: [PIC.stationery, PIC.toys, PIC.cosmetics], photo: [PIC.stationery, PIC.electrical, PIC.toys], footwear: [PIC.shoes, PIC.cloth, PIC.toys],
+  cosmetics: [PIC.cosmetics, PIC.medicine, PIC.bangles], barber: [PIC.cosmetics, PIC.medicine, PIC.pack], mobile: [PIC.phones, PIC.electrical, PIC.stationery], cyber: [PIC.phones, PIC.electrical, PIC.stationery],
+  hardware: [PIC.tools, PIC.electrical, PIC.steel], cycle: [PIC.tools, PIC.electrical, PIC.steel], tractor: [PIC.tools, PIC.steel, PIC.pack], smith: [PIC.tools, PIC.steel, PIC.electrical], carpenter: [PIC.tools, PIC.electrical, PIC.stationery],
+};
+let PSET = [0];
+/** A run of shelf-picture tiles along one level: random tile widths, a different picture per bay (the shop's first picture ~50%), random crop window and mirror. ry = 0: along x at z; else along z at x. */
+function picStrip(P, a0, len, y, fixed, hq, salt, ry = 0) {
+  const cnt = Math.max(1, Math.round(len / (hq * 2))), h = (i, k) => hash1(CUR + salt * 3.1 + i * 5.3, k), ws = [];
+  let tot = 0;
+  for (let i = 0; i < cnt; i++) { const v = 0.78 + 0.44 * h(i, 1); ws.push(v); tot += v; }
+  let a = a0;
+  for (let i = 0; i < cnt; i++) {
+    const ww = (len * ws[i]) / tot, r = h(i, 2), pic = PSET[Math.min(PSET.length - 1, r < 0.5 ? 0 : r < 0.8 ? 1 : 2)], fw = 0.78 + 0.22 * h(i, 3), off = (1 - fw) * h(i, 4);
+    putPicture(P, pic, ry ? fixed : a + ww / 2, y, ry ? a + ww / 2 : fixed, ww, hq, ry, { a: off, b: off + fw, flip: h(i, 5) < 0.5 });
+    a += ww;
+  }
+}
 const keep = (k, min = 0.3) => DENS >= 1 || hash1(CUR + k * 17.3, 5) < Math.max(DENS, min); // decorative fixtures thin with DENS too (floor stacks, hung pots, garlands), never below `min`
 const GP = (P, kind, o, x, y, z, ry = 0, s = 1, rx = 0, rz = 0) => putItem(P, kind, o, x, y, z, ry, s, rx, rz);
 function shelves(P, xa, xb, z, y0, levels, sh, deep = 0.4) {
@@ -131,20 +161,22 @@ function shelves(P, xa, xb, z, y0, levels, sh, deep = 0.4) {
   for (let i = 0; i < n; i++) W_(P, xa + 0.025 + (i * (xb - xa - 0.05)) / (n - 1), y0 + (levels * sh) / 2, z, 0.05, levels * sh, deep, 0x6a4e34);
   // the packed back row: a printed picture of the trade's goods on every level (always drawn, so a shelf never reads bare where DENS thins the loose items)
   if (CURPIC !== null) {
-    const hq = Math.min(sh - 0.05, 0.45), len = xb - xa - 0.08, cnt = Math.max(1, Math.round(len / (hq * 2))), ww = len / cnt;
-    for (let l = 0; l < levels; l++) for (let i = 0; i < cnt; i++) putPicture(P, CURPIC, xa + 0.04 + ww * (i + 0.5), y0 + l * sh + 0.015 + hq / 2, z - 0.15, ww, hq);
+    const hq = Math.min(sh - 0.05, 0.45), len = xb - xa - 0.08;
+    for (let l = 0; l < levels; l++) picStrip(P, xa + 0.04, len, y0 + l * sh + 0.015 + hq / 2, z - 0.15, hq, l * 17 + 1);
   }
 }
-/** Fill x from xa to xb with items; pick(k) -> { w, draw(xc) }. DENS thins the loose items (the pitch is kept, so gaps show the printed back row). */
-function row(xa, xb, pick, maxN = 60) {
+/** Fill x from xa to xb with items; pick(k) -> { w, draw(xc) }. Clustered spacing, bare patches; DENS thins the loose items by zone (zf: 'back' | 'front'). */
+function row(xa, xb, pick, maxN = 60, zf = 'back') {
   let x = xa;
   for (let k = 0; k < maxN; k++) {
     const it = pick(k);
     if (x + it.w > xb) break;
-    if (DENS >= 1 || hash1(x * 31 + CUR, k) < DENS) it.draw(x + it.w / 2);
-    x += it.w;
+    const e = zf === 'front' ? effFront() : effBack();
+    if (!emptyAt(x - xa, k, x0hash(xa)) && (e >= 1 || hash1(x * 31 + CUR, k) < e)) it.draw(x + it.w / 2);
+    x += spacing(it.w, hash1(x * 13.1 + CUR, k * 7 + 2));
   }
 }
+const x0hash = (xa) => Math.round(xa * 10) * 1.3;
 
 // ----------------------------------------------------------------------------------------------- the trade vocabularies (real items)
 const DES = {
@@ -165,7 +197,7 @@ const TOOLS = {
 };
 /** What one slot of a trade's shelf holds. front = the small items of the front lip. */
 function specFor(trade, r, front = false) {
-  const t = r(3), v = V4(r), pick = (a) => a[Math.floor(r(5) * a.length)];
+  const t = r(14) < 0.4 ? (LVB + r(3) * 0.3) % 1 : r(3), v = V4(r), pick = (a) => a[Math.floor(r(5) * a.length)]; // 40% of a level's slots come from the band of the vocabulary that level favours
   switch (trade) {
     case 'kirana2': case 'ration': case 'chakki': case 'seeds2': {
       if (front) return SP(pick(['salt', 'tea', 'soap', 'biscuit']), r);
@@ -206,8 +238,9 @@ function specFor(trade, r, front = false) {
       return { kind: 'tumbler', o: { v: m }, n: 3, dy: 0.088 };
     }
     case 'hardware': case 'electrical': case 'cycle': case 'tractor': case 'smith': case 'carpenter': {
-      const set = TOOLS[trade], kind = set[Math.floor(r(5) * set.length)];
-      return { kind, o: kind === 'tubelightL' ? { len: 0.4 } : { v }, ...(kind === 'nails' ? { n: 1 } : {}) };
+      const set = TOOLS[trade], kind = r(14) < 0.45 ? set[(Math.floor(LVB * set.length) + Math.floor(r(5) * 3)) % set.length] : set[Math.floor(r(5) * set.length)]; // a level favours three of the trade's pieces
+      if (kind === 'switchPlate') return { kind, o: { v }, ...(r(8) < 0.4 ? { n: 2 + Math.floor(r(9) * 2), dy: 0.03 } : {}) }; // plates stacked in twos and threes
+      return { kind, o: kind === 'tubelightL' ? { len: 0.3 + r(9) * 0.25 } : { v }, ...(kind === 'nails' ? { n: 1 } : {}) };
     }
     case 'footwear': {
       if (front) return { kind: 'chappal', o: { v } };
@@ -263,15 +296,30 @@ function specFor(trade, r, front = false) {
   }
 }
 const SPEC_Y = { wristWatch: -0.06, bangleBunch: 0 };
-/** Scale and footprint width of a spec in a slot of height hmax. */
+/** Scale and footprint width of a spec in a slot of height hmax (3 Dec: +-12% per item, capped so it still fits the level). */
 function fitSpec(sp, hmax, r) {
-  const z = itemSize(sp.kind, sp.o || {}), n = sp.n || 1, stackH = z.h + (n - 1) * (sp.dy ?? 0.04), s = Math.min(sp.s ?? 1, hmax / stackH) * (0.94 + r(1) * 0.12);
+  const z = itemSize(sp.kind, sp.o || {}), n = sp.n || 1, stackH = z.h + (n - 1) * (sp.dy ?? 0.04), s = Math.min((sp.s ?? 1) * (0.88 + r(1) * 0.24), (hmax / stackH) * (0.88 + r(12) * 0.12));
   return { s, w: z.w * s + (sp.gap ?? 0.014), z };
 }
-/** Draw a spec stood on y at (x, z); stacks go up by dy. */
+const NO_TIP = new Set(['kurta', 'shirt', 'saree', 'dupatta', 'sachets', 'garland', 'bangleBunch', 'clothStack', 'bolt', 'phoneStand', 'wristWatch', 'wallClock', 'sack', 'sweetsTray', 'tyre', 'tyreFlat', 'teaGlass', 'kettle', 'degchi', 'bangleBox', 'thali', 'notebooks', 'bagItem', 'chappal', 'shoe', 'bell', 'tubeRing', 'wireCoil', 'cableBundle', 'basket', 'matka', 'milkCan']);
+/** Draw a spec stood on y at (x, z); stacks go up by dy. 3 Dec: seeded jitter in position, yaw and lean; ~6% of tall items are toppled on their side; ~7% get a second one leaning on them. */
 function drawSpec(P, sp, s, x, y, z, rotJitter = 0, ryBase = 0) {
-  const n = sp.n || 1, dy = (sp.dy ?? 0.04) * s;
-  for (let q = 0; q < n; q++) GP(P, sp.kind, sp.o || {}, x + (q % 2 ? 0.004 : 0), y + q * dy + (SPEC_Y[sp.kind] ?? 0) * s, z, ryBase + (sp.ry ?? 0) + rotJitter + q * 0.05, s, sp.rx ?? 0);
+  const n = sp.n || 1, dy = (sp.dy ?? 0.04) * s, kind = sp.kind, o = sp.o || {};
+  const h1 = hash1(x * 53.1 + CUR, z * 17.7 + y * 3.3), h2 = hash1(h1 * 91.7 + 1.3, x + z), h3 = hash1(h2 * 37.1 + 2.9, 7.7), sz = itemSize(kind, o);
+  const ry = ryBase + (sp.ry ?? 0) + rotJitter + (h2 - 0.5) * 0.4, c = Math.cos(ry), sn = Math.sin(ry);
+  x += (h1 - 0.5) * 0.03 * c; z += (h1 - 0.5) * 0.03 * -sn + (h2 - 0.5) * 0.05 * c; // small offsets, never a perfect pitch, staggered in depth
+  const base = y + (SPEC_Y[kind] ?? 0) * s;
+  if (n === 1 && !NO_TIP.has(kind) && h3 < 0.06 && sz.h > sz.w * 1.1) { // toppled on its side
+    const sg = h1 < 0.5 ? -1 : 1, dx = sg * sz.h * s * 0.5;
+    GP(P, kind, o, x + dx * c, base + sz.w * s * 0.5, z - dx * sn, ry, s, 0, sg * Math.PI / 2);
+    return;
+  }
+  const lean = h3 < 0.32 && !NO_TIP.has(kind) ? (h1 - 0.5) * 0.34 : 0, lift = Math.abs(lean) * sz.w * s * 0.5;
+  for (let q = 0; q < n; q++) GP(P, kind, o, x + (q % 2 ? 0.004 : 0), base + lift + q * dy, z, ry + q * 0.05, s, sp.rx ?? 0, lean);
+  if (n === 1 && h3 > 0.93 && !NO_TIP.has(kind) && sz.h < 0.3) { // a second one leaning on the first
+    const dx = sz.w * s * 0.55;
+    GP(P, kind, o, x + dx * c, base + 0.01, z - dx * sn + 0.025, ry + 0.3, s * 0.95, 0, -0.42);
+  }
 }
 
 /**
@@ -300,16 +348,20 @@ function stockBase(P, trade, g) {
     Iron(P, cxC, cy + h, cz, cw - 0.08, 0.02, 0.5, 0x9a9a98);
   };
   /** a row of specs along x on a line (y, z); fn(k, r) -> spec (defaults to this trade's vocabulary) */
-  const SR = (a0, a1, y, z, hmax, fn = null, salt = 0, ryBase = 0) => row(a0, a1, (k) => {
-    const r = (i) => rnd(tk + salt * 3 + k * 13, i), sp = (fn || ((kk, rr) => specFor(trade, rr, false)))(k, r), f = fitSpec(sp, hmax, r);
-    return { w: f.w, draw: (xc) => drawSpec(P, sp, f.s, xc, y, z + (r(7) - 0.5) * 0.04, (r(2) - 0.5) * 0.25, ryBase) };
-  });
+  const SR = (a0, a1, y, z, hmax, fn = null, salt = 0, ryBase = 0) => {
+    LVB = hash1(tk + salt * 0.31, 9); // this level's favoured band
+    return row(a0, a1, (k) => {
+      const r = (i) => rnd(tk + salt * 3 + k * 13, i), sp = (fn || ((kk, rr) => specFor(trade, rr, false)))(k, r), f = fitSpec(sp, hmax, r);
+      return { w: f.w, draw: (xc) => drawSpec(P, sp, f.s, xc, y, z + (r(7) - 0.5) * 0.04, (r(2) - 0.5) * 0.25, ryBase) };
+    }, 60, salt >= 700 ? 'front' : 'back');
+  };
   /** the standard shelf wall: planks, the printed back row, and the trade's real items on every level */
   const std = (lv = levels, lsh = sh) => {
     shelves(P, xa, xb, zs, yFloor + 0.3, lv, lsh);
     for (let l = 0; l < lv; l++) SR(xa + 0.08, xb - 0.08, sy(l, lsh), zs + 0.03, lsh - 0.06, null, l * 50);
   };
-  const cRows = (front2 = true, hmax = 0.34) => { SR(cxa, cxb, cy, cz - 0.08, hmax, null, 700); if (front2) SR(cxa, cxb, cy, cz + 0.13, hmax * 0.7, (k, r) => specFor(trade, r, true), 800); };
+  // 3 Dec: the counter top is filled in three lines (a tall back line, a middle line, a low front lip) so the first thing the player sees is busy
+  const cRows = (front2 = true, hmax = 0.34) => { if (CURPIC !== null) picStrip(P, cxa - 0.05, cxb - cxa + 0.1, cy + 0.15, cz - 0.23, 0.3, 61); /* packed back row of the counter: printed pictures, 2 triangles a tile */ SR(cxa, cxb, cy, cz - 0.17, hmax * 1.25, null, 700); SR(cxa, cxb, cy, cz - 0.02, hmax, null, 710); if (front2) SR(cxa, cxb, cy, cz + 0.15, hmax * 0.7, (k, r) => specFor(trade, r, true), 800); };
   const rail = (x, y, z0, z1) => Iron(P, x, y, (z0 + z1) / 2, 0.03, 0.03, z1 - z0, 0x8a8a8c);
 
   switch (trade) {
@@ -531,13 +583,14 @@ function densify(P, trade, g) {
   const fill = (u, a0, a1, yBase, lv, lsh, lines, salt) => {
     for (let l = 0; l < lv; l++) {
       const y = yBase + l * lsh + 0.015;
+      LVB = hash1(tag + salt + l * 5.3, 3);
       lines.forEach(([dz, front], li) => {
         let a = a0, k = 0;
         while (k < 80) {
-          const r = (i) => rnd(tag + salt + li * 131 + l * 17, k * 9 + i), sp = specFor(trade, r, front), f = fitSpec(sp, lsh - 0.05, r);
+          const r = (i) => rnd(tag + salt + li * 131 + l * 17, k * 9 + i), sp = specFor(trade, r, front), f = fitSpec(sp, lsh - 0.05, r), e = effBack();
           if (a + f.w > a1) break;
-          if (r(11) > 0.04 && (DENS >= 1 || hash1(tag + salt + l * 17 + a * 40, k) < DENS)) u.draw(sp, f.s, a + f.w / 2, y, dz, r);
-          a += f.w; k++;
+          if (!emptyAt(a - a0, k, salt * 7 + l * 31 + li * 3) && (e >= 1 || hash1(tag + salt + l * 17 + a * 40, k) < e)) u.draw(sp, f.s, a + f.w / 2, y, dz, r);
+          a += spacing(f.w, r(13)); k++;
         }
       });
     }
@@ -545,9 +598,9 @@ function densify(P, trade, g) {
   const back = mk(zs, false);
   const lines = DENSE_LINES[trade] || [[-0.13, false], [0.0, false], [0.15, true]];
   if (trade === 'kirana2') fill(back, x0 + 0.18, x1 - 0.18, yFloor + 0.3, levels, sh, lines, 1);
-  else fill(back, x0 + 0.18, x1 - 0.18, yFloor + 0.3, levels, sh, [[-0.14, false], [0.17, true]], 1); // existing front row stays; back row + front lip added
+  else fill(back, x0 + 0.18, x1 - 0.18, yFloor + 0.3, levels, sh, [[0.17, true]], 1); // 3 Dec: only the front lip is added (the second row behind the first was hidden, its triangles go to the counter and the otla display)
   // hanging strips of sachets (grocery, tea) and charger cards (mobile) under the upper planks, front edge, spaced wide (84 triangles each)
-  if (['kirana2', 'dhaba2', 'mobile', 'cyber'].includes(trade)) for (let l = 1; l <= Math.min(levels, 2); l++) for (let a = x0 + 0.4; a < x1 - 0.4; a += 0.9 / Math.max(0.2, DENS)) {
+  if (['kirana2', 'dhaba2', 'mobile', 'cyber'].includes(trade)) for (let l = 1; l <= Math.min(levels, 2); l++) for (let a = x0 + 0.4; a < x1 - 0.4; a += 0.9 / Math.max(0.35, DF)) {
     const rr = rnd(tag + l * 5, a * 13), des = trade === 'mobile' || trade === 'cyber' ? D.chargerBox : DES.sachets[Math.floor(rr * 4)];
     GP(P, 'sachets', { d: des }, a, yFloor + 0.3 + l * sh - 0.015, zs + 0.2, (rr - 0.5) * 0.3, 0.75 + rr * 0.2);
   }
@@ -557,15 +610,17 @@ function densify(P, trade, g) {
     const sbx = x0 + 0.22, slv = Math.max(3, levels - 1), ssh = (top - 0.3) / slv, u = mk(sbx, true);
     for (let l = 0; l <= slv; l++) W_(P, sbx, yFloor + 0.3 + l * ssh, (zA + zB) / 2, 0.36, 0.03, zB - zA);
     for (const zz of [zA + 0.025, zB - 0.025]) W_(P, sbx, yFloor + 0.3 + (slv * ssh) / 2, zz, 0.36, slv * ssh, 0.05, 0x6a4e34);
-    if (CURPIC !== null) { const hq = Math.min(ssh - 0.05, 0.45), len = zB - zA - 0.1, cnt = Math.max(1, Math.round(len / (hq * 2))), ww = len / cnt; for (let l = 0; l < slv; l++) for (let i = 0; i < cnt; i++) putPicture(P, CURPIC, sbx - 0.15, yFloor + 0.3 + l * ssh + 0.015 + hq / 2, zA + 0.05 + ww * (i + 0.5), ww, hq, Math.PI / 2); }
+    if (CURPIC !== null) { const hq = Math.min(ssh - 0.05, 0.45), len = zB - zA - 0.1; for (let l = 0; l < slv; l++) picStrip(P, zA + 0.05, len, yFloor + 0.3 + l * ssh + 0.015 + hq / 2, sbx - 0.15, hq, l * 17 + 9, Math.PI / 2); }
     fill(u, zA + 0.08, zB - 0.08, yFloor + 0.3, slv, ssh, [[-0.07, false], [0.08, true]], 2);
   }
   // counter: a second row of stock behind and in front of the existing one
-  let a = cxC - cw / 2 + 0.1; const a1 = cxC + cw / 2 - 0.1, cu = { draw: (sp, s, aa, y, dz, r) => drawSpec(P, sp, s, aa, y, cz + dz + 0.17, (r(2) - 0.5) * 0.25, 0) };
-  for (let k = 0; k < 40; k++) {
-    const r = (i) => rnd(tag + 77, k * 9 + i), sp = specFor(trade, r, k % 3 === 0), f = fitSpec(sp, 0.2, r);
+  let a = cxC - cw / 2 + 0.1; const a1 = cxC + cw / 2 - 0.1, a00 = a, cu = { draw: (sp, s, aa, y, dz, r) => drawSpec(P, sp, s, aa, y, cz + dz + 0.17, (r(2) - 0.5) * 0.25, 0) };
+  LVB = hash1(tag + 77, 3);
+  for (let k = 0; k < 40; k++) { // the counter's extra lip line (3 Dec: clustered, random mix, zone density = front)
+    const r = (i) => rnd(tag + 77, k * 9 + i), sp = specFor(trade, r, k % 3 === 0), f = fitSpec(sp, 0.2, r), e = effFront();
     if (a + f.w > a1) break;
-    if (DENS >= 1 || hash1(tag + k * 7, a * 31) < Math.max(0.25, DENS)) cu.draw(sp, f.s, a + f.w / 2, cy, 0, r); a += f.w;
+    if (!emptyAt(a - a00, k, 91) && (e >= 1 || hash1(tag + k * 7, a * 31) < e)) cu.draw(sp, f.s, a + f.w / 2, cy, 0.05, r);
+    a += spacing(f.w, r(13));
   }
 }
 const DENSE_LINES = { kirana2: [[-0.13, false], [0.0, false], [0.15, true]] };
@@ -586,25 +641,27 @@ function frontDisplay(P, trade, g) {
   const r = (i, k) => hash1(tag + i * 17, k);
   // hanging goods: a rail, then a style per trade
   Iron(P, cx, hy, zh, w - 0.4, 0.015, 0.015, 0x6a6a6c);
-  const step = ({ cloth: 0.46, pots: 0.4, buckets: 0.42, tyres: 0.75, bags: 0.5, tools: 0.3, shoes: 0.3, bulbs: 0.3, bangles: 0.3, balloons: 0.34, garlands: 0.4, cards: 0.45, strips: 0.5, sachets: 0.5 }[style] || 0.4) / Math.max(0.2, DENS);
-  const cord = (a, len) => Iron(P, a, hy - len / 2, zh, 0.004, len, 0.004, 0x8a8a8c);
-  for (let a = x0 + 0.3, k = 0; a < x1 - 0.25; a += step, k++) {
-    const rr = r(k, 3), v = Math.floor(rr * 3.99);
+  const step = ({ cloth: 0.46, pots: 0.4, buckets: 0.42, tyres: 0.75, bags: 0.5, tools: 0.3, shoes: 0.3, bulbs: 0.3, bangles: 0.3, balloons: 0.34, garlands: 0.4, cards: 0.45, strips: 0.5, sachets: 0.5 }[style] || 0.4) / Math.max(0.35, DF);
+  let vj = 0, hk = hy; // 3 Dec: each hanging piece drops to its own height (+-6 cm), is offset and spaced at random
+  const cord = (a, len) => Iron(P, a, hy - (len - vj) / 2, zh, 0.004, len - vj, 0.004, 0x8a8a8c);
+  for (let a = x0 + 0.3 + r(0, 1) * 0.15, k = 0; a < x1 - 0.25; a += step * (0.7 + 0.7 * r(k, 9)), k++) {
+    const rr = r(k, 3), v = Math.floor(rr * 3.99); vj = (r(k, 8) - 0.5) * 0.12; hk = hy + vj;
+    if (r(k, 4) < 0.07) continue; // the odd gap on the rail
     switch (style) {
-      case 'cloth': GP(P, k % 3 === 2 ? 'saree' : k % 3 ? 'kurta' : 'shirt', { v }, a, hy - 0.012, zh, (rr - 0.5) * 0.3); break;
-      case 'pots': cord(a, 0.34); GP(P, k % 2 ? 'lota' : 'degchi', { v: k % 3 ? 0 : 2 }, a, hy - 0.5, zh, 0, 1.2); break;
-      case 'buckets': cord(a, 0.3); GP(P, k % 2 ? 'mug' : 'bucket', { v }, a, hy - 0.5, zh, 0, 1.0); break;
-      case 'balloons': cord(a, 0.3 + rr * 0.1); GP(P, 'ball', { v }, a, hy - 0.5 - rr * 0.1, zh, 0, 1.0); break;
-      case 'shoes': GP(P, 'chappal', { v: v + k }, a, hy - 0.18, zh, 0, 1, Math.PI / 2); cord(a, 0.05); break; // pairs hung heel-up, footbeds to the street
-      case 'bags': cord(a, 0.2); GP(P, 'bagItem', { v }, a, hy - 0.58, zh, (rr - 0.5) * 0.4, 1.1); break;
-      case 'bulbs': cord(a, 0.3 + rr * 0.1); GP(P, 'bulb', {}, a, hy - 0.3 - rr * 0.1, zh, 0, 1.3, Math.PI); break;
-      case 'tyres': GP(P, 'tyre', { d: D.tyre }, a, hy - 0.62, zh, 0, 0.9); break;
-      case 'tools': cord(a, 0.1); GP(P, ['hammer', 'spanner', 'screwdriver', 'saw'][k % 4], { v }, a, hy - 0.5, zh, 0, 1.2, 0, k % 4 === 3 ? 0 : 0); break;
-      case 'bangles': for (let q = 0; q < 3; q++) GP(P, 'bangleBunch', { v: (v + q) % 4 }, a, hy - 0.1 - q * 0.1, zh, 0, 1); break;
-      case 'garlands': GP(P, 'garland', {}, a, hy - 0.02, zh, 0, 1.3); break;
-      case 'cards': GP(P, 'sachets', { d: D.chargerBox }, a, hy, zh, (rr - 0.5) * 0.3, 0.9); break;
-      case 'strips': GP(P, 'sachets', { d: [D.medWhite, D.medGreen, D.sachet][v % 3] }, a, hy, zh, (rr - 0.5) * 0.3, 0.9); break;
-      default: GP(P, 'sachets', { d: DES.sachets[Math.floor(rr * 4)] }, a, hy, zh, (rr - 0.5) * 0.3, 0.9); // a strip of snack sachets
+      case 'cloth': GP(P, rr > 0.72 ? 'saree' : rr > 0.36 ? 'kurta' : 'shirt', { v }, a, hk - 0.012, zh, (rr - 0.5) * 0.3); break;
+      case 'pots': cord(a, 0.34); GP(P, rr > 0.5 ? 'lota' : 'degchi', { v: rr > 0.8 ? 2 : 0 }, a, hk - 0.5, zh, 0, 1.2); break;
+      case 'buckets': cord(a, 0.3); GP(P, k % 2 ? 'mug' : 'bucket', { v }, a, hk - 0.5, zh, 0, 1.0); break;
+      case 'balloons': cord(a, 0.3 + rr * 0.1); GP(P, 'ball', { v }, a, hk - 0.5 - rr * 0.1, zh, 0, 1.0); break;
+      case 'shoes': GP(P, 'chappal', { v: v + k }, a, hk - 0.18, zh, 0, 1, Math.PI / 2); cord(a, 0.05); break; // pairs hung heel-up, footbeds to the street
+      case 'bags': cord(a, 0.2); GP(P, 'bagItem', { v }, a, hk - 0.58, zh, (rr - 0.5) * 0.4, 1.1); break;
+      case 'bulbs': cord(a, 0.3 + rr * 0.1); GP(P, 'bulb', {}, a, hk - 0.3 - rr * 0.1, zh, 0, 1.3, Math.PI); break;
+      case 'tyres': GP(P, 'tyre', { d: D.tyre }, a, hk - 0.62, zh, 0, 0.9); break;
+      case 'tools': cord(a, 0.1); GP(P, ['hammer', 'spanner', 'screwdriver', 'saw'][k % 4], { v }, a, hk - 0.5, zh, 0, 1.2, 0, k % 4 === 3 ? 0 : 0); break;
+      case 'bangles': for (let q = 0; q < 3; q++) GP(P, 'bangleBunch', { v: (v + q) % 4 }, a, hk - 0.1 - q * 0.1, zh, 0, 1); break;
+      case 'garlands': GP(P, 'garland', {}, a, hk - 0.02, zh, 0, 1.3); break;
+      case 'cards': GP(P, 'sachets', { d: D.chargerBox }, a, hk, zh, (rr - 0.5) * 0.3, 0.9); break;
+      case 'strips': GP(P, 'sachets', { d: [D.medWhite, D.medGreen, D.sachet][v % 3] }, a, hk, zh, (rr - 0.5) * 0.3, 0.9); break;
+      default: GP(P, 'sachets', { d: DES.sachets[Math.floor(rr * 4)] }, a, hk, zh, (rr - 0.5) * 0.3, 0.9); // a strip of snack sachets
     }
   }
   if (fd < 0.22) return; // a platform too shallow for a table: hanging goods only
@@ -613,31 +670,33 @@ function frontDisplay(P, trade, g) {
   W_(P, cx, yFloor + 0.3, zc, tw, 0.6, fd * 0.96, 0x7a5a3a, { skip: ['ny'] });
   W_(P, cx, ty - 0.01, zc, tw + 0.04, 0.03, fd, WOOD, { skip: ['ny'] });
   const row2 = (xa, xb, yb, z, hmax, salt, lines) => lines.forEach(([dz, front], li) => {
-    let a = xa, k = 0;
+    let a = xa, k = 0; LVB = hash1(tag + salt, 3.3);
     while (k < 60) {
-      const rr = (i) => hash1(tag + salt + li * 131, k * 9 + i), sp = specFor(trade, rr, front), f = fitSpec(sp, hmax, rr);
+      const rr = (i) => hash1(tag + salt + li * 131, k * 9 + i), sp = specFor(trade, rr, front), f = fitSpec(sp, hmax, rr), e = effFront();
       if (a + f.w > xb) break;
-      if (rr(11) > 0.03 && (dn >= 1 || hash1(tag + a * 40, k) < dn)) drawSpec(P, sp, f.s, a + f.w / 2, yb, z + dz, (rr(2) - 0.5) * 0.25, 0);
-      a += f.w; k++;
+      if (!emptyAt(a - xa, k, salt * 3 + li * 11) && (e >= 1 || hash1(tag + a * 40, k) < e)) drawSpec(P, sp, f.s, a + f.w / 2, yb, z + dz, (rr(2) - 0.5) * 0.25, 0);
+      a += spacing(f.w, rr(13)); k++;
     }
   });
-  row2(tx0 + 0.06, tx1 - 0.06, ty + 0.005, zc, 0.3, 5, [[-fd * 0.2, false], [fd * 0.24, true]]);
+  if (CURPIC !== null) picStrip(P, tx0 + 0.06, tx1 - tx0 - 0.12, ty + 0.005 + 0.16, zc - fd * 0.44, 0.32, 62); // the printed packed row at the back of the otla table
+  row2(tx0 + 0.06, tx1 - 0.06, ty + 0.005, zc, 0.3, 5, [[-fd * 0.32, false], [0, false], [fd * 0.32, true]]); // 3 Dec: three lines on the otla table
   if (w < 3.6) return;
   for (const sd of [-1, 1]) { // a tall rack at each end
     const rx = sd < 0 ? x0 + 0.42 : x1 - 0.42, rw = 0.56, lv = 3, rsh = 0.45, ry0 = yFloor + 0.12;
     for (const px of [rx - rw / 2, rx + rw / 2]) W_(P, px, ry0 + (lv * rsh) / 2, zc, 0.04, lv * rsh, fd * 0.9, 0x6a4e34, { skip: ['ny'] });
     for (let l = 0; l <= lv; l++) W_(P, rx, ry0 + l * rsh, zc, rw, 0.03, fd * 0.9, WOOD, { skip: ['ny'] });
-    for (let l = 0; l < lv; l++) row2(rx - rw / 2 + 0.05, rx + rw / 2 - 0.05, ry0 + l * rsh + 0.015, zc, rsh - 0.06, 20 + l + (sd > 0 ? 7 : 0), [[0, false]]);
+    if (CURPIC !== null) for (let l = 0; l < lv; l++) picStrip(P, rx - rw / 2 + 0.05, rw - 0.1, ry0 + l * rsh + 0.015 + (rsh - 0.06) / 2, zc - fd * 0.4, Math.min(rsh - 0.06, 0.4), 63 + l + (sd > 0 ? 7 : 0)); // each rack level backed by a printed row
+    for (let l = 0; l < lv; l++) row2(rx - rw / 2 + 0.05, rx + rw / 2 - 0.05, ry0 + l * rsh + 0.015, zc, rsh - 0.06, 20 + l + (sd > 0 ? 7 : 0), fd > 0.3 ? [[-fd * 0.2, false], [fd * 0.22, true]] : [[0, false]]);
   }
 }
 /** Mid-distance threshold: the trade's printed shelf picture hung on the rail and stood on the crate bank (a handful of quads). */
 function frontLite(P, trade, g) {
   const { x0, x1, yFloor } = g, { fd, w, cx, zc, hy, zh } = frontFrame(g), pic = PICOF[trade] ?? PIC.pack;
-  for (let a = x0 + 0.6, k = 0; a < x1 - 0.5 && k < 4; a += (w - 1.1) / 3, k++) putPicture(P, pic, a, hy - 0.2, zh, 0.7, 0.35);
+  for (let a = x0 + 0.6, k = 0; a < x1 - 0.5 && k < 4; a += (w - 1.1) / 3, k++) putPicture(P, PSET[k % PSET.length] ?? pic, a, hy - 0.2, zh, 0.7, 0.35, 0, { a: 0.1 * (k % 3), b: 0.9 + 0.033 * (k % 3), flip: k % 2 === 1 });
   if (fd < 0.22) return;
   const tw = Math.min(w * 0.62, 3.2);
   W_(P, cx, yFloor + 0.31, zc, tw, 0.62, fd * 0.96, 0x7a5a3a, { skip: ['ny'] });
-  for (let k = 0; k < 2; k++) putPicture(P, pic, cx - tw / 4 + k * tw / 2, yFloor + 0.62 + 0.17, zc + fd * 0.3, tw / 2 - 0.05, 0.34);
+  for (let k = 0; k < 2; k++) putPicture(P, PSET[(k + 1) % PSET.length] ?? pic, cx - tw / 4 + k * tw / 2, yFloor + 0.62 + 0.17, zc + fd * 0.3, tw / 2 - 0.05, 0.34, 0, { a: 0.05 + 0.1 * k, b: 0.95 - 0.1 * k, flip: k === 1 });
 }
 
 const triCount = (P) => { let n = 0; for (const b of P.m.values()) n += b.idx.length / 3; return n; };
@@ -652,23 +711,28 @@ const rollback = (P, snap) => { for (const [m, b] of [...P.m]) { const s = snap.
 export function stockInterior(P, trade, g) {
   if (!STOCKED.has(trade)) return false;
   CUR = trade.length * 7 + g.seed * 13 + Math.round(g.x1 * 10);
-  CURPIC = PICOF[trade] ?? PIC.pack;
+  CURPIC = PICOF[trade] ?? PIC.pack; PSET = PICSET[trade] ?? [CURPIC, PIC.medicine, PIC.steel]; // kirana-type shops: the pack picture first, then medicine and steel
   const snap = snapOf(P), t0 = triCount(P);
   let done = false;
-  const attempt = (d) => { DENS = d; done = stockBase(P, trade, g); if (done && DENSE.has(trade)) densify(P, trade, g); if (done) frontDisplay(P, trade, g); return triCount(P) - t0; };
-  // at most four draws: full; if over budget, the floor (DENS 0.03) to learn the fixed part; then an interpolated DENS; one safety step down
-  let n = attempt(1);
-  if (n > TRI_BUDGET) {
+  const attempt = (db, df) => { DB = db; DF = df; DENS = Math.max(db, df * 0.85); done = stockBase(P, trade, g); if (done && DENSE.has(trade)) densify(P, trade, g); if (done) frontDisplay(P, trade, g); const nn = triCount(P) - t0; return nn; };
+  // 3 Dec (art director: fill the counter and the otla first): the front keeps its full density and the shelf walls thin to fit TRI_BUDGET; only when the front alone is over does it thin too.
+  let df = 1, a = attempt(0.03, 1); // front at full density, shelf walls at the floor
+  for (let i = 0; i < 5 && a > TRI_BUDGET; i++) { rollback(P, snap); df *= 0.72; a = attempt(0.03, df); }
+  if (a > TRI_BUDGET) { rollback(P, snap); df = 0.03; attempt(0.03, df); } // the floor always fits
+  else if (df >= 1) { // the front fits whole: give the shelf walls whatever budget is left
     rollback(P, snap);
-    const full = n, lo = attempt(0.03);
-    if (lo < TRI_BUDGET) {
-      rollback(P, snap);
-      const d = Math.max(0.03, 0.03 + ((TRI_BUDGET - lo) / Math.max(1, full - lo)) * 0.97 * 0.92);
-      n = attempt(d);
-      if (n > TRI_BUDGET) { rollback(P, snap); attempt(Math.max(0.03, d * 0.6)); }
+    let n = attempt(1, 1);
+    if (n > TRI_BUDGET) {
+      let db = Math.max(0.03, 0.03 + ((TRI_BUDGET - a) / Math.max(1, n - a)) * 0.97 * 0.9);
+      for (let i = 0; i < 4; i++) {
+        rollback(P, snap); n = attempt(db, 1);
+        if (n <= TRI_BUDGET) break;
+        db = i === 3 ? 0.03 : Math.max(0.03, db * 0.8);
+      }
+      if (n > TRI_BUDGET) { rollback(P, snap); attempt(0.03, 1); }
     }
   }
-  DENS = 1;
+  DENS = 1; DB = 1; DF = 1;
   return done;
 }
 

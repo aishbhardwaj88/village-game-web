@@ -215,7 +215,7 @@ function cableBundle(o) { // coiled white cable, a plug block and a USB end
   const c = new THREE.TorusGeometry(0.045, 0.004, 3, 8); c.rotateX(Math.PI / 2);
   return join([part(c.translate(0, 0.01, 0), m_(MINI.plasticSheet), Q(o.v === 2 ? 0 : 1)), box(0.032, 0.04, 0.022, 0.06, 0.02, 0, m_(MINI.plasticSheet), Q(1)), box(0.012, 0.008, 0.02, -0.06, 0.004, 0.02, m_(MINI.plasticSheet), Q(2))]);
 }
-const bulb = () => join([lathe([[0.0, 0.025], [0.012, 0.025], [0.026, 0.05], [0.03, 0.075], [0.022, 0.1], [0.008, 0.108], [0, 0.108]], 6, m_(MINI.bulbSheet), Q(0)), cylP(0.014, 0.014, 0.025, 6, 0, 0.0125, 0, m_(MINI.bulbSheet), Q(1))]);
+const bulb = () => join([lathe([[0.0, 0.025], [0.012, 0.025], [0.026, 0.05], [0.03, 0.075], [0.022, 0.1], [0.008, 0.108], [0, 0.108]], 6, m_(MINI.bulbSheet), Q(0)), cylP(0.014, 0.014, 0.025, 6, 0, 0.0125, 0, m_(MINI.bulbSheet), Q(1), [0, 0, 0], true)]); // 3 Dec: the screw cap is an open tube (the bottom is never seen), 84 triangles
 function tubelight(o) { const L = o.len ?? 1.2; return join([cylP(0.017, 0.017, L, 6, 0, 0.017, 0, m_(MINI.bulbSheet), Q(2), [0, 0, Math.PI / 2]), box(0.03, 0.04, 0.04, -L / 2, 0.017, 0, m_(MINI.bulbSheet), Q(3)), box(0.03, 0.04, 0.04, L / 2, 0.017, 0, m_(MINI.bulbSheet), Q(3))]); }
 function wireCoil(o) { const t = () => { const g = new THREE.TorusGeometry(0.07, 0.013, 3, 10); g.rotateX(Math.PI / 2); return g; }; return join([part(t().translate(0, 0.013, 0), m_(MINI.wireSheet), Q(o.v ?? 0)), part(t().translate(0, 0.039, 0), m_(MINI.wireSheet), Q(o.v ?? 0))]); }
 const switchPlate = () => join([box(0.08, 0.08, 0.012, 0, 0.04, 0, m_(MINI.plasticSheet), Q(1)), box(0.018, 0.03, 0.008, -0.018, 0.04, 0.008, m_(MINI.plasticSheet), Q(2)), box(0.018, 0.03, 0.008, 0.018, 0.04, 0.008, m_(MINI.plasticSheet), Q(2))]);
@@ -339,10 +339,13 @@ export function putItem(P, kind, o, x, y, z, ry = 0, s = 1, rx = 0, rz = 0) {
   return n / 3;
 }
 /** A flat printed shelf picture (256x128 design) standing against a wall: a quad facing +z, centre (x, y, z), size w x h, optional yaw. 2 triangles. */
-export function putPicture(P, pic, x, y, z, w, h, ry = 0) {
+export function putPicture(P, pic, x, y, z, w, h, ry = 0, win = null) {
+  // 3 Dec: win = { a, b, flip } crops the picture to the u window [a, b] (fractions of its width) and optionally mirrors it, so one painted cell yields many different looking tiles
   const { u0, u1, v0, v1 } = designUV(PIC_BASE + pic), B = P._get('goods'), base = B.pos.length / 3;
+  let ua = u0, ub = u1;
+  if (win) { const du = u1 - u0, lo = u0 + du * win.a, hi = u0 + du * win.b; ua = win.flip ? hi : lo; ub = win.flip ? lo : hi; }
   const c = Math.cos(ry), s = Math.sin(ry);
-  for (const [dx, dy, u, v] of [[-w / 2, -h / 2, u0, v0], [w / 2, -h / 2, u1, v0], [w / 2, h / 2, u1, v1], [-w / 2, h / 2, u0, v1]]) { B.pos.push(x + dx * c, y + dy, z - dx * s); B.nor.push(s, 0, c); B.uv.push(u, v); B.col.push(1, 1, 1); }
+  for (const [dx, dy, u, v] of [[-w / 2, -h / 2, ua, v0], [w / 2, -h / 2, ub, v0], [w / 2, h / 2, ub, v1], [-w / 2, h / 2, ua, v1]]) { B.pos.push(x + dx * c, y + dy, z - dx * s); B.nor.push(s, 0, c); B.uv.push(u, v); B.col.push(1, 1, 1); }
   B.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
   return 2;
 }
