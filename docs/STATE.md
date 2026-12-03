@@ -1,5 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 230 (scheduled head-of-engineering list): temple/sabzi fronts already decided 2 Dec (AS_DRAWN, no change); mandi/khalihan/mela/paani_tanki/bhatta use anchors+local boxes, no world literals found by grep; load 10.7 MB and unsliced land layer still need browser or her call. missions 399/0/3, build:unchecked ok. gh denied, Actions not checkable here.
+Last updated: 3 Dec, run 231: no-op, 40th+ straight. gh + CC0 network
+re-tested directly this run (not since 225/227): both still blocked, same
+result. handoff.md archive trigger checked: nothing older than ~4 days
+sitting in it, no move needed yet.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
@@ -17,11 +20,11 @@ after Play on this container's SwiftShader software GL).
 - Perf-ride JSON stale 21 Nov (software GL can't re-measure); tmp/check404b.mjs
   covers error/404 instead. public/assets 187MB+ vs 56MB cap - characters
   (134MB) parked.
-- handoff.md growing past 710 lines - not yet past the 3-day archive trigger,
-  re-check the trigger date next time it's touched.
+- handoff.md past 740 lines - checked run 231, nothing older than ~4 days in
+  it yet, so no archive move due; re-check again once entries age past 3 days.
 ## Next items
 1. Watch for her reply (phone notification sent run 140 + run 220); gh/CC0
-   confirmed blocked again run 225/227 - next retest only after a real
+   confirmed blocked again run 231 - next retest only after a real
    days-long gap, not every run.
 2. If a real code task ever unblocks (her reply, a Settings>Capabilities
    change, or a cross-scope OK), do that before the no-op log line.
@@ -35,4 +38,4 @@ after Play on this container's SwiftShader software GL).
   on software-GL CPU - short script covers error/404 instead. `gh` denied by
   the Bash permission layer every run since ~185 - CI can't be confirmed here.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed at 140 and 220):
-  same 3 blockers every run, 38+ consecutive no-ops now - already open, no dup.
+  same 3 blockers every run, 40+ consecutive no-ops now - already open, no dup.

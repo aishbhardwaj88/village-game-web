@@ -729,3 +729,14 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
 
 ## Run 230 (3 Dec)
 - List run: temple/sabzi decided 2 Dec, no code change; moved-place coords are anchor-driven (grep, no literals); load size + land layer gated (browser / her call). missions 399/0/3, build ok. gh denied. No agents.
+
+## Run 231 (3 Dec)
+- No-op, 40th+ straight. Clean checkout origin/main (490da9f), npm ci fresh.
+  LOOKS LIST 1-8 already settled/parked and reported (run ~140) - not
+  re-reported. BACKLOG [ACTIVE] all still gated: real-browser work (Tier-2
+  crashes this container), CC0 network, her taste call, or shops-worker
+  cross-scope. Re-tested gh + CC0 network directly (not done since run
+  225/227): both still blocked, same as STATE.md recorded. handoff.md
+  checked for the 3-day archive trigger - all entries dated within last 4
+  days, nothing to move yet. Not re-sending meta-escalation (dup, open since
+  run 109/140/220). No agents used.
