@@ -1,6 +1,5 @@
 # State - rewritten every run, max 40 lines
 Last updated: 3 Dec, run 244: no-op. missions 399/0/3, build:unchecked pass (fresh container, npm ci). gh denied again, CI unconfirmable. Temple/sabzi already as drawn.
-already as drawn.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
