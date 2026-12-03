@@ -5,7 +5,8 @@
  * A small pool (MAX_ACTIVE) spawns on road polylines SPAWN_MIN..SPAWN_MAX m from the player and despawns past DESPAWN m, so the cost far
  * away is one distance check per vehicle. Each follows a road centreline on its LEFT (LANE_OFFSET m, India drives on the left), eases
  * round corners, picks a joining road (or turns round) at the end, brakes to a stop when the player or another roaming vehicle is within
- * BRAKE_DIST m ahead and resumes, and despawns after STUCK_S seconds stopped. Never rams, never pushes the player.
+ * (3 Dec) Vehicles now drive the lane graph (src/laneGraph.js) through createTrafficCore below: car-following, one claim token per junction,
+ * overtake only into a clear opposite lane. They are never deleted for being stuck; only canSwap recycling removes them. Never rams the player.
  * Models load lazily, one GLB request per file, the first time that file is picked (call createRoamingTraffic AFTER Play); clones share
  * geometry and materials. Bikes/bicycles/mopeds take VEHICLE_PAINT colours (src/vehicleVariants.js); autos and tuk tuks are never recoloured.
  * Riders/drivers are the existing villager builder (src/characters.js buildVillager), scaled and lowered to the seat, pooled and reused.
@@ -13,6 +14,7 @@
  * The pure path maths (buildRoamPaths, laneAt) is exported so tools/roaming-check.mjs tests exactly what runs in the game.
  */
 import { canSwap, notePop } from './canSwap.js';
+import { buildLaneGraph, sampleLane } from './laneGraph.js';
 import * as THREE from 'three';
 import { getRoads } from './layout/layout.js';
 import { VEHICLE_PAINT, applyVehicleColour } from './vehicleVariants.js';
@@ -22,8 +24,7 @@ import { createVehicleShadowSet, vehicleSurfaceY } from './vehicleContactShadow.
 export const LANE_OFFSET = 1.2;
 export const ROAM_KINDS = new Set(['highway', 'road', 'lane']);
 export const MIN_ROAD_WIDTH = 3.5;
-const MAX_ACTIVE = 8, SPAWN_MIN = 46, SPAWN_MAX = 85, DESPAWN = 90, BRAKE_DIST = 6, STUCK_S = 12, SHADOW_NEAR = 0;
-const JOIN_TOL = 4; // m: a road whose end lies this close to our end is a joining road
+const MAX_ACTIVE = 8, SPAWN_MIN = 46, SPAWN_MAX = 85, DESPAWN = 90, SHADOW_NEAR = 0;
 
 // file, length (m, as the parked ones in villageVehicles.js), width, which model axis is long (x: nose +x, needs -90 deg), speed range m/s, seat [y, z, scale]
 const KINDS = {
@@ -69,6 +70,160 @@ export function laneAt(path, s, dir, offset = LANE_OFFSET) {
   return { x: c.x + fz * offset, z: c.z - fx * offset, cx: c.x, cz: c.z, yaw: Math.atan2(fx, fz) }; // left of forward (fx, fz) is (fz, -fx)
 }
 
+// ---------------------------------------------------------------- traffic core (pure, no browser: tools/traffic-sim.mjs runs exactly this)
+// Vehicles drive the lane graph (src/laneGraph.js): lane + s, a short route plan (lane chain with random connectors), car-following on the
+// plan, one claim token per junction node (first come first served, small priority to the wider road, exit lane must have room for the
+// whole vehicle), overtaking of a long-stopped vehicle only when the opposite lane is clear, and a watchdog against deadlock.
+const TC = { GAP: 2, HEAD: 1, DECEL: 3.5, MAXDEC: 7, ACC: 2, LOOK: 50, REQ: 14, GRANT: 10, WD: 10, EDGE: 0.4, LAT_SPEED: 1.6, OT_CLEAR: 20, MAIN_BONUS: 2 };
+export function createTrafficCore(graph, rnd) {
+  const vehicles = [], ns = new Map(); let clock = 0, uid = 0;
+  const stats = { watchdog: 0, grants: 0, overtakes: 0 };
+  const st = (n) => { let s = ns.get(n.id); if (!s) { s = { holder: null, queue: [], node: n }; ns.set(n.id, s); } return s; };
+  const widest = (n) => Math.max(...n.incoming.map((l) => l.width));
+  function pickConn(lane, hl) {
+    const opts = lane.next; if (!opts.length) return null;
+    const nonU = opts.filter((c) => c.turn !== 'uturn'), pool = nonU.length ? nonU : opts, roomy = pool.filter((c) => c.dst.len > 2 * hl + 3), pl = roomy.length ? roomy : pool;
+    let tot = 0; const w = pl.map((c) => { const x = c.turn === 'straight' ? 3 : 1.5; tot += x; return x; });
+    let r = rnd() * tot; for (let i = 0; i < pl.length; i++) { if (r < w[i]) return pl[i]; r -= w[i]; }
+    return pl[pl.length - 1];
+  }
+  function extend(v) {
+    let rem = -v.s; for (const l of v.plan) rem += l.len;
+    while (rem < TC.LOOK && v.plan.length < 8) { const last = v.plan[v.plan.length - 1], nx = last.kind === 'road' ? pickConn(last, v.hl) : last.next[0]; if (!nx) break; v.plan.push(nx); rem += nx.len; }
+  }
+  function place(v, snap) {
+    const q = sampleLane(v.lane, v.s);
+    v.x = q.x - q.tz * v.lat; v.z = q.z + q.tx * v.lat; v.tyaw = q.yaw; // right of forward (sin, cos) is (-cos, sin)
+    if (snap) v.yaw = q.yaw;
+  }
+  /** Add a vehicle on a road lane at s if there is room (no vehicle within 9 m by centre, same lane clear). Returns the vehicle or null. */
+  function tryAdd(spec, lane, s) {
+    if (lane.kind !== 'road' || lane.len < spec.len + 3 || s < spec.len / 2 + 0.5 || s > lane.len - spec.len / 2 - 0.5) return null;
+    const q = sampleLane(lane, s);
+    for (const o of vehicles) { if (Math.hypot(o.x - q.x, o.z - q.z) < 9) return null; }
+    const v = { id: uid++, spec, lane, s, plan: [lane], speed: Math.min(2, spec.cruise), cruise: spec.cruise, hl: spec.len / 2, hw: spec.wid / 2, lat: 0, latTarget: 0, overtake: null,
+      holds: null, qnode: null, stopT: 0, x: 0, z: 0, yaw: 0, tyaw: 0, dyaw: 0 };
+    extend(v); place(v, true); vehicles.push(v); return v;
+  }
+  function release(v) { if (v.holds) { const s = st(v.holds); if (s.holder === v) s.holder = null; v.holds = null; } }
+  function remove(v) {
+    release(v); for (const s of ns.values()) s.queue = s.queue.filter((e) => e.v !== v);
+    for (const o of vehicles) if (o.overtake === v) o.overtake = null;
+    const i = vehicles.indexOf(v); if (i >= 0) vehicles.splice(i, 1);
+  }
+  /** nearest obstacle ahead along the plan: { free (bumper gap, m), speed } or null */
+  function leader(v) {
+    let best = null, off = -v.s;
+    for (let i = 0; i < v.plan.length && off < TC.LOOK; i++) {
+      const L = v.plan[i];
+      for (const o of vehicles) {
+        if (o === v || o === v.overtake) continue;
+        let d = null, os = o.speed;
+        if (o.lane === L) { d = off + o.s; if (i === 0 && (o.s < v.s || (o.s === v.s && o.id < v.id))) d = null; }
+        else if (L.twin && o.lane === L.twin && ((i === 0 && v.lat > 0.15) || o.lat > 0.15)) { d = off + (L.len - o.s); os = 0; } // one of us is out in the opposite lane
+        if (d === null || d <= 0 || d > TC.LOOK) continue;
+        const free = d - o.hl - v.hl;
+        if (!best || free < best.free) best = { free, speed: os, o };
+      }
+      off += L.len;
+    }
+    return best;
+  }
+  const hasFront = (v) => { for (const o of vehicles) if (o !== v && o !== v.overtake && o.lane === v.lane && o.s > v.s) return true; return false; };
+  function roomOK(v, node) {
+    const exit = v.plan[2]; if (!exit) return false;
+    for (const o of vehicles) {
+      if (o === v) continue;
+      if (o.lane.kind === 'connector' && o.lane.from === node) return false;
+      if (o.lane === exit && o.s - o.hl < 2 * v.hl + 2.5) return false;
+      if (o.lane.kind === 'road' && o.lane.from === node && o.s < o.hl + 3) return false;
+    }
+    return true;
+  }
+  function tryOvertake(v, lead) {
+    const L = v.lane; if (v.overtake || v.lat > 0.05 || !L.twin || L.kind !== 'road' || v.holds || !lead || !lead.o || lead.o.lane !== L) return;
+    const o = lead.o; if (lead.free > 5 || o.speed > 0.3 || o.stopT < 3 || o.holds || o.lane.len - o.s - o.hl < 30 || o.qnode) return;
+    const lo = v.s - 8, hi = o.s + o.hl + TC.OT_CLEAR + 5;
+    for (const w of vehicles) {
+      if (w === v || w === o) continue;
+      if (w.lane === L.twin) { const e = L.len - w.s; if (e > lo && e < hi) return; }
+      if (w.lane === L && w.s > o.s && w.s < hi + 10) return;
+    }
+    v.overtake = o; v.latTarget = L.width / 2; stats.overtakes++;
+  }
+  function step(dt, playerPos) {
+    clock += dt;
+    // 1. queue up at the junction ahead
+    for (const v of vehicles) {
+      const L = v.lane;
+      if (L.kind !== 'road' || v.holds || v.qnode === L.to) continue;
+      if (v.qnode) { const s = st(v.qnode); s.queue = s.queue.filter((e) => e.v !== v); v.qnode = null; }
+      if (L.len - v.s - v.hl < TC.REQ && hasFront(v) === false) { st(L.to).queue.push({ v, t: clock }); v.qnode = L.to; }
+    }
+    // 2. grant tokens: first come first served, the wider road gets a small head start
+    for (const s of ns.values()) {
+      if (s.holder || !s.queue.length) continue;
+      const wide = widest(s.node), key = (e) => e.t - (e.v.lane.width >= wide ? TC.MAIN_BONUS : 0);
+      for (const e of s.queue.slice().sort((a, b) => key(a) - key(b))) {
+        const v = e.v; if (v.holds || v.lane.to !== s.node || v.lane.len - v.s - v.hl > TC.GRANT || !roomOK(v, s.node)) continue;
+        s.holder = v; v.holds = s.node; v.qnode = null; s.queue = s.queue.filter((q) => q !== e); stats.grants++; break;
+      }
+    }
+    // 3. drive
+    for (const v of vehicles) {
+      extend(v);
+      const lead = leader(v); let target = v.cruise;
+      const cap = (free, ls, gap) => { // speed that still lets us stop within the free distance
+        const ex = free - gap; return Math.sqrt(Math.max(0, ls * ls + 2 * TC.DECEL * Math.max(0, ex)));
+      };
+      if (lead) {
+        const des = TC.GAP + TC.HEAD * v.speed, ex = lead.free - des;
+        const follow = ex >= 0 ? lead.speed + 0.7 * ex : Math.max(0, lead.speed + 1.2 * ex);
+        target = Math.min(target, follow, cap(lead.free, lead.speed, 0.8));
+      }
+      const L = v.lane;
+      if (L.kind === 'road' && v.plan[1]) {
+        const dEdge = L.len - v.s - v.hl, turn = v.plan[1].turn, vt = turn === 'straight' ? 99 : turn === 'uturn' ? 1.6 : 2.4;
+        if (v.holds !== L.to) target = Math.min(target, dEdge - TC.EDGE < 0.15 ? 0 : cap(dEdge, 0, TC.EDGE));
+        else if (vt < 99) target = Math.min(target, Math.sqrt(vt * vt + 2 * TC.DECEL * Math.max(0, dEdge)));
+      } else if (L.kind === 'connector') target = Math.min(target, L.turn === 'straight' ? target : L.turn === 'uturn' ? 1.8 : 2.6);
+      if (playerPos) { // never ram the player
+        const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), dx = playerPos.x - v.x, dz = playerPos.z - v.z, a = dx * fx + dz * fz;
+        if (a > 0 && a < 7 + v.hl && Math.abs(dx * fz - dz * fx) < 1.5) target = Math.min(target, a < 3 + v.hl ? 0 : cap(a - v.hl, 0, 2));
+      }
+      if (v.overtake) { // keep going past the stopped one, then pull back in
+        const o = v.overtake;
+        if (!vehicles.includes(o) || o.lane !== v.lane || v.s - v.hl > o.s + o.hl + 2.5) { v.overtake = null; v.latTarget = 0; }
+      } else tryOvertake(v, lead);
+      const a = Math.max(-TC.MAXDEC, Math.min(TC.ACC, (target - v.speed) / (target < v.speed ? 0.25 : 0.6)));
+      v.speed = Math.max(0, v.speed + a * dt); if (target <= 0 && v.speed < 0.05) v.speed = 0;
+      v.stopT = v.speed < 0.1 ? v.stopT + dt : 0;
+      v.lat += Math.max(-TC.LAT_SPEED * dt, Math.min(TC.LAT_SPEED * dt, v.latTarget - v.lat));
+      const s0 = v.s; v.s += v.speed * dt;
+      if (L.kind === 'road' && v.plan[1] && v.holds !== L.to) { const lim = Math.max(s0, L.len - v.hl - 0.05); if (v.s > lim) { v.s = lim; v.speed = 0; } } // hard gate: never into a junction without its token
+      while (v.s >= v.lane.len && v.plan.length > 1) {
+        v.s -= v.lane.len; v.plan.shift(); v.lane = v.plan[0];
+        if (v.lane.kind === 'connector') { v.lat = 0; v.latTarget = 0; v.overtake = null; }
+      }
+      if (v.s > v.lane.len) v.s = v.lane.len;
+      place(v, false);
+      v.dyaw = wrapA(v.tyaw - v.yaw); v.yaw += v.dyaw * Math.min(1, dt * 8);
+    }
+    // 4. release tokens once the tail has cleared the junction; watchdog
+    for (const v of vehicles) if (v.holds) {
+      const L = v.lane, node = v.holds;
+      if (L.kind === 'road' && L.from === node && v.s >= Math.min(v.hl + 0.2, L.len * 0.6)) release(v);
+      else if (!(L.kind === 'road' && L.from === node) && !(L.kind === 'connector' && L.from === node) && L.to !== node) release(v);
+    }
+    for (const s of ns.values()) {
+      if (!s.holder || !s.queue.some((e) => clock - e.t > TC.WD)) continue;
+      if (s.holder.speed < 0.1) { release(s.holder); stats.watchdog++; for (const e of s.queue) e.t = Math.max(e.t, clock - TC.WD + 3); }
+    }
+  }
+  return { vehicles, step, tryAdd, remove, stats, st, get clock() { return clock; } };
+}
+const wrapA = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+
 // ---------------------------------------------------------------- runtime
 const wrap = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 const HEX = (file) => { const p = VEHICLE_PAINT[`${file}.glb`]; return p && p.mode !== 'none' ? p.palette : null; };
@@ -81,15 +236,15 @@ const RIDERS = [ // buildVillager options (existing figure builder), cycled
 ];
 
 export function createRoamingTraffic(scene, { getPlayer, groundAt }) {
-  const paths = buildRoamPaths();
-  const totalLen = paths.reduce((s, p) => s + p.len, 0);
+  const graph = buildLaneGraph(), core = createTrafficCore(graph, (() => { let sd = 90210; return () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }; })());
+  const tr = { vehicles: [], core }; if (typeof window !== 'undefined') window.__traffic = tr;
   const root = new THREE.Group(); root.name = 'roaming_traffic'; scene.add(root);
   const models = new Map(); // file -> { state: 'loading' | 'ready' | 'failed', tpl }
   const riderFree = []; let riderMade = 0, buildVillagerFn = null;
   const active = [];
   const shadowSet = createVehicleShadowSet(MAX_ACTIVE + 4, 'roaming_vehicle_shadows'); root.add(shadowSet.mesh); // one draw call for every roaming vehicle's blob
   const shadowSlots = Array.from({ length: MAX_ACTIVE + 4 }, (_, i) => i); // free instance slots
-  const loaded = new Set(); let lastError = null, lastPP = null, fwd = null; // fwd: player's recent heading (x, z), the view direction proxy
+  const loaded = new Set(); let lastError = null;
   if (typeof window !== 'undefined') window.__roaming = { active: () => active.length, loaded: () => [...loaded], get lastError() { return lastError; } };
   let spawnT = 0, clock = 0;
   let seed = 90210;
@@ -138,27 +293,28 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt }) {
     return null;
   }
   function randomSpot(pp) {
-    const wts = paths.map((p) => (BUSY.test(String(p.id)) ? 3 : 1)), wsum = wts.reduce((x, y) => x + y, 0);
+    const lanes = graph.roadLanes, wts = lanes.map((l) => l.len * (BUSY.test(String(l.roadId)) ? 3 : 1)), wsum = wts.reduce((x, y) => x + y, 0);
     for (let tries = 0; tries < 40; tries++) {
-      let r = rnd() * wsum, pi = 0;
-      for (; pi < paths.length - 1; pi++) { if (r < wts[pi]) break; r -= wts[pi]; }
-      const path = paths[pi];
-      const s = 4 + rnd() * Math.max(1, path.len - 8), dir = rnd() < 0.5 ? 1 : -1, q = laneAt(path, s, dir), dx = q.x - pp.x, dz = q.z - pp.z, d = Math.hypot(dx, dz);
+      let r = rnd() * wsum, li = 0;
+      for (; li < lanes.length - 1; li++) { if (r < wts[li]) break; r -= wts[li]; }
+      const lane = lanes[li]; if (lane.len < 8) continue;
+      const s = 3 + rnd() * (lane.len - 6), q = sampleLane(lane, s), d = Math.hypot(q.x - pp.x, q.z - pp.z);
       if (d < SPAWN_MIN || d > SPAWN_MAX) continue;
       if (!canSwap({ x: q.x, y: groundAt(q.x, q.z), z: q.z }, 5)) continue; // spawn only outside the frustum and beyond 45 m
       if (d > 80 && rnd() < 0.5) continue; // weight toward 25-80 m
       if (d < 25 && rnd() < 0.6) continue;
-      if (active.some((v) => Math.hypot(v.x - q.x, v.z - q.z) < 9)) continue;
-      return { path, s, dir, q };
+      return { lane, s };
     }
     return null;
   }
   function spawn(pp) {
-    if (!paths.length) return;
+    if (!graph.roadLanes.length) return;
     const file = pickFile(); if (!file) return;
     if (!shadowSlots.length) return;
     const spot = randomSpot(pp); if (!spot) return;
-    const K = KINDS[file], rider = takeRider(); if (!rider) return;
+    const K = KINDS[file], cruise = K.speed[0] + rnd() * (K.speed[1] - K.speed[0]);
+    const cv = core.tryAdd({ len: K.len, wid: K.wid, cruise }, spot.lane, spot.s); if (!cv) return;
+    const rider = takeRider(); if (!rider) { core.remove(cv); return; }
     const model = models.get(file).tpl.clone(true); // shares geometry and materials
     const hexes = HEX(file);
     if (hexes && K.cat !== 'auto') applyVehicleColour(model, `${file}.glb`, hexes[Math.floor(rnd() * hexes.length)]);
@@ -166,68 +322,36 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt }) {
     holder.name = `roam_${file}`; holder.add(sway); sway.add(model);
     rider.position.set(0, K.seat[0], K.seat[1]); rider.scale.setScalar(K.seat[2]); sway.add(rider);
     root.add(holder);
-    const q = spot.q;
-    const v = { file, K, holder, sway, model, rider, path: spot.path, s: spot.s, dir: spot.dir, x: q.x, z: q.z, yaw: q.yaw, ex: 0, ez: 0, speed: 0,
-      slot: shadowSlots.pop(), cruise: K.speed[0] + rnd() * (K.speed[1] - K.speed[0]), stopT: 0, phase: rnd() * 6.28, shadows: true };
+    const v = { cv, file, K, holder, sway, model, rider, slot: shadowSlots.pop(), phase: rnd() * 6.28, shadows: true };
     setShadows(v, false);
-    const sy = vehicleSurfaceY(groundAt, v.x, v.z);
-    holder.position.set(v.x, sy, v.z); holder.rotation.y = v.yaw; shadowSet.place(v.slot, v.x, sy, v.z, v.yaw, K.len, K.wid);
+    const sy = vehicleSurfaceY(groundAt, cv.x, cv.z);
+    holder.position.set(cv.x, sy, cv.z); holder.rotation.y = cv.yaw; shadowSet.place(v.slot, cv.x, sy, cv.z, cv.yaw, K.len, K.wid);
     active.push(v);
   }
   function remove(i) {
-    const v = active[i]; shadowSet.hide(v.slot); shadowSlots.push(v.slot); root.remove(v.holder); v.sway.remove(v.rider); riderFree.push(v.rider); active.splice(i, 1);
-  }
-  // end of the polyline: take a joining road at random, else turn round (the lane flips with the direction)
-  function nextRoad(v) {
-    const endS = v.dir > 0 ? v.path.len : 0, e = pointAt(v.path, endS), opts = [];
-    for (const p of paths) {
-      if (p === v.path) continue;
-      const a = p.pts[0], b = p.pts[p.pts.length - 1];
-      if (Math.hypot(a[0] - e.x, a[1] - e.z) < JOIN_TOL) opts.push({ path: p, s: 0.5, dir: 1 });
-      else if (Math.hypot(b[0] - e.x, b[1] - e.z) < JOIN_TOL) opts.push({ path: p, s: p.len - 0.5, dir: -1 });
-    }
-    const o = opts.length ? opts[Math.floor(rnd() * opts.length)] : null;
-    if (o) { v.path = o.path; v.s = o.s; v.dir = o.dir; } else { v.dir = -v.dir; v.s = endS + v.dir * 0.5; }
+    const v = active[i]; core.remove(v.cv); shadowSet.hide(v.slot); shadowSlots.push(v.slot); root.remove(v.holder); v.sway.remove(v.rider); riderFree.push(v.rider); active.splice(i, 1);
   }
 
   function update(dt) {
-    if (!(dt > 0) || !paths.length) return;
+    if (!(dt > 0) || !graph.roadLanes.length) return;
     dt = Math.min(dt, 0.1); clock += dt;
     const pl = getPlayer && getPlayer(); const pp = pl ? (pl.position || pl) : null;
     if (!pp) return;
-    if (lastPP) { const mx = pp.x - lastPP.x, mz = pp.z - lastPP.z, ml = Math.hypot(mx, mz); if (ml > 0.02) fwd = { x: mx / ml, z: mz / ml }; }
-    lastPP = { x: pp.x, z: pp.z };
     spawnT -= dt;
     if (spawnT <= 0) { spawnT = active.length < MAX_ACTIVE ? 0.35 : 0.7; if (active.length < MAX_ACTIVE) spawn(pp); }
+    core.step(dt, pp);
     for (let i = active.length - 1; i >= 0; i--) {
-      const v = active[i], dp = Math.hypot(v.x - pp.x, v.z - pp.z);
-      if (dp > DESPAWN && canSwap({ x: v.x, y: v.holder.position.y, z: v.z }, 5)) { notePop('vehicle', { x: v.x, y: v.holder.position.y, z: v.z }, 5); remove(i); continue; } // never deleted for being stuck or while anyone can see it
-      const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
-      let blocked = false;
-      const ahead = (ox, oz) => { const dx = ox - v.x, dz = oz - v.z, a = dx * fx + dz * fz; return a > 0 && a < BRAKE_DIST && Math.abs(dx * fz - dz * fx) < 1.5; };
-      if (ahead(pp.x, pp.z)) blocked = true;
-      else for (const o of active) if (o !== v && ahead(o.x, o.z)) { blocked = true; break; }
-      // corner slow-down from the heading change still to come
-      const lead = laneAt(v.path, v.s + v.dir * 4, v.dir), turn = Math.min(1, Math.abs(wrap(lead.yaw - v.yaw)) / 0.9);
-      const target = blocked ? 0 : v.cruise * (1 - 0.45 * turn);
-      v.speed += Math.max(-6 * dt, Math.min(3 * dt, target - v.speed));
-      v.stopT = v.speed < 0.1 && blocked ? v.stopT + dt : 0;
-      v.s += v.dir * v.speed * dt;
-      if (v.s <= 0 || v.s >= v.path.len) {
-        const oldX = v.x, oldZ = v.z; nextRoad(v);
-        const q = laneAt(v.path, v.s, v.dir); v.ex = oldX - q.x; v.ez = oldZ - q.z; // glide across the joint instead of popping
-      }
-      const q = laneAt(v.path, v.s, v.dir), k = Math.exp(-dt * 5);
-      v.ex *= k; v.ez *= k;
-      v.x = q.x + v.ex; v.z = q.z + v.ez;
-      v.yaw += wrap(q.yaw - v.yaw) * Math.min(1, dt * 6);
-      const g = vehicleSurfaceY(groundAt, v.x, v.z); // terrain or the drawn road surface, whichever is higher (the road lies 2 to 7 cm above groundAt)
-      v.holder.position.set(v.x, g, v.z); v.holder.rotation.y = v.yaw; shadowSet.place(v.slot, v.x, g, v.z, v.yaw, v.K.len, v.K.wid);
-      const moving = Math.min(1, v.speed / 3), lean = v.K.cat === 'cycle' ? 0.03 : 0.012;
-      v.sway.rotation.z = Math.sin(clock * 2.6 + v.phase) * lean * moving - wrap(q.yaw - v.yaw) * 0.25 * moving * (v.K.cat === 'auto' ? 0.15 : 1);
+      const v = active[i], c = v.cv, dp = Math.hypot(c.x - pp.x, c.z - pp.z);
+      if (dp > DESPAWN && canSwap({ x: c.x, y: v.holder.position.y, z: c.z }, 5)) { notePop('vehicle', { x: c.x, y: v.holder.position.y, z: c.z }, 5); remove(i); continue; } // never deleted for being stuck or while anyone can see it
+      const g = vehicleSurfaceY(groundAt, c.x, c.z); // terrain or the drawn road surface, whichever is higher (the road lies 2 to 7 cm above groundAt)
+      v.holder.position.set(c.x, g, c.z); v.holder.rotation.y = c.yaw; shadowSet.place(v.slot, c.x, g, c.z, c.yaw, v.K.len, v.K.wid);
+      const moving = Math.min(1, c.speed / 3), lean = v.K.cat === 'cycle' ? 0.03 : 0.012;
+      v.sway.rotation.z = Math.sin(clock * 2.6 + v.phase) * lean * moving - c.dyaw * 0.25 * moving * (v.K.cat === 'auto' ? 0.15 : 1);
       v.sway.rotation.x = Math.sin(clock * 5.1 + v.phase) * 0.008 * moving;
       setShadows(v, dp < SHADOW_NEAR - (v.shadows ? 0 : 3));
     }
+    tr.vehicles.length = 0; // for the pedestrian task: oriented footprints of every roaming vehicle (heading: forward = (sin, cos))
+    for (const v of active) tr.vehicles.push({ pos: { x: v.cv.x, z: v.cv.z }, heading: v.cv.yaw, halfLen: v.cv.hl, halfWid: v.cv.hw, speed: v.cv.speed });
   }
   return { update, active };
 }
