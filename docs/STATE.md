@@ -1,9 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 207: no-op, missions 399/0/3 (npm ci needed in fresh
-container). No new commits on origin since run 204 (HEAD 0994527); temple+sabzi
-decided 2 Dec, load cut is her call (open), gh denied, no gh/CC0 retest today
-(already confirmed blocked run 203). No code change, but did the overdue
-handoff.md archive (see below).
+Last updated: 3 Dec, run 209: no-op, missions 399/0/3, build:unchecked EXIT:0,
+no regression (npm ci needed in fresh container, HEAD was detached, reset to
+origin/main cleanly - no lost commits). temple+sabzi decided 2 Dec, load cut
+is her call (open), gh denied (same-day rule, not re-tested). No code change.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play).
 ## Current state
 - LOOKS LIST (1-8) settled/parked: 1 wall variety=materials.js MIX_GROUPS/

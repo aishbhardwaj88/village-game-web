@@ -1,4 +1,9 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 209 (3 Dec): no-op, missions 399/0/3, build:unchecked EXIT:0, no regression.
+  LOOKS LIST 1-8 and BACKLOG [ACTIVE] re-scanned: all settled/parked already
+  (per STATE.md) or blocked on her taste call, CC0 network, real browser, gh,
+  or shops-worker scope. gh still denied (not re-tested, same-day rule).
+  Nothing newly unblocked. No code change, no agents.
 - Run 208 (3 Dec): no-op, missions 399/0/3, build:unchecked EXIT:0. No new commits; temple/sabzi decided 2 Dec, load cut is her call, gh denied (CI unverified). Nothing newly unblocked.
 - Run 207 (3 Dec): no-op, missions 399/0/3. Fresh container synced clean to
   origin/main at 0994527. npm ci rerun, build:unchecked EXIT:0. gh still
