@@ -1,9 +1,9 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 234: no-op, missions 399/0/3, nothing unblocked. gh denied.
-(no code touched). gh/CC0 NOT re-tested this run (same-day rule - run 232
-already retested and found both still blocked; next retest only after a real
-days-long gap). handoff.md archive trigger checked: nothing older than ~4 days
-sitting in it, no move needed yet.
+Last updated: 3 Dec, run 235: no-op, missions 399/0/3, nothing unblocked. gh
+denied (not re-tested, confirmed run 234). CC0 not re-tested (same-day rule,
+run 232 already found both blocked; next retest only after a real days-long
+gap). handoff.md archive trigger checked: nothing older than ~4 days in it,
+no move needed yet.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
@@ -15,17 +15,18 @@ after Play on this container's SwiftShader software GL).
   7 double-fetch fixed, map-ship slimmed, rest [PAUSED-MAP]; 8 missions
   399/0/3, 0 console errors/404s proven run 135.
 - BACKLOG.md [ACTIVE] items all still need real-browser work (Tier-2 post-
-  Play), CC0 network, her taste call, or shops-worker/her cross-scope OK
-  (landLayout.js consumer swap). GAME_COMPLETE.md says game is done -
-  everything open is optional polish.
+  Play), CC0 network, her taste call, or shops-worker/her cross-scope OK.
+  landLayout.js: data-reconcile half already done (24 Nov, re-confirmed run
+  235); only the shopsPlace.js consumer swap is parked. GAME_COMPLETE.md says
+  game is done - everything open is optional polish.
 - Perf-ride JSON stale 21 Nov (software GL can't re-measure); tmp/check404b.mjs
   covers error/404 instead. public/assets 187MB+ vs 56MB cap - characters
   (134MB) parked.
-- handoff.md past 740 lines - checked run 231, nothing older than ~4 days in
+- handoff.md past 760 lines - checked run 235, nothing older than ~4 days in
   it yet, so no archive move due; re-check again once entries age past 3 days.
 ## Next items
 1. Watch for her reply (phone notification sent run 140 + run 220); gh/CC0
-   confirmed blocked again run 231 - next retest only after a real
+   confirmed blocked again run 232/234 - next retest only after a real
    days-long gap, not every run.
 2. If a real code task ever unblocks (her reply, a Settings>Capabilities
    change, or a cross-scope OK), do that before the no-op log line.
@@ -39,4 +40,4 @@ after Play on this container's SwiftShader software GL).
   on software-GL CPU - short script covers error/404 instead. `gh` denied by
   the Bash permission layer every run since ~185 - CI can't be confirmed here.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed at 140 and 220):
-  same 3 blockers every run, 40+ consecutive no-ops now - already open, no dup.
+  same 3 blockers every run, 44+ consecutive no-ops now - already open, no dup.
