@@ -795,3 +795,57 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   - Sonnet, medium: Gemini/Tripo builds, pops fix, traffic rules, crowd, bindi/bangles, moustaches, riders bake, parked owners, loading fix
   - Haiku, low: this log
 - **Tripo credits 3 Dec:** women 160, kids 160, men 160 (+60 failed rig earlier); balance ~9,160
+
+## 3 Dec 2026: downloaded 3D models placed (commit 61df81d)
+
+**Stage 1: shop items, mannequins, bags, mats**
+- 31 models, 10.5k triangles total, +0.65 MB
+- New file: `src/shopModels.js` (4 chunk meshes)
+- `tools/ingest-shop-model.mjs` extended
+- About 60% of shops have door mats
+- Houses: 172 door mats, 25 bags, 10 clotheslines
+- 11 school backpacks
+
+**Stage 2: nature**
+- 32 models, +2.2 MB, all loaded after Play
+- New file: `src/natureModels.js`
+- `?nonature=1` switches it off for A/B checks
+- Placed:
+  - 7 acacia, 24 bamboo, 11 date
+  - 17 goats, 1 horse, 6 buffaloes, 10 chickens
+  - Temple pots and flowers, field crops, pond lotus
+- Skipped: mango, eggplant, onion, hibiscus, jasmine, yard wheat clump, barns
+
+**Stage 3: props**
+- Placed: 4 bicycles, 1 wooden well, 2 bull carts with yoked bulls
+- New file: `src/propModels.js`
+- Skipped: Yamaha RX100 (brand), Vespa and moped (brand, Vespa author TODO), cranes
+
+**Stage 4: vendors**
+- Placed: 5 carts (ice cream, pani puri, bhel, chaat, fruit)
+- Each cart under 8k triangles and 170 KB
+- Own canvas signs in `src/vendorSigns.js`
+- Skipped: Mexican ice cream cart (brand), 62 MB pani puri cart
+- Older procedural ice cream cart at the school gate stays (her decision)
+
+**Credits**
+- Root `CREDITS.md` created
+- `docs/CREDITS.md` and `tools/licence-records.json` merged (+42 records)
+- In-game credits list regenerated
+
+**Numbers**
+- `public/assets` 205 MB to 209 MB (56 MB cap raised, load time deferred by her)
+- `dist` about 169 MB
+- Before Play: 13 MB, unchanged
+
+**Not verified**
+- Live fps and first-load time
+- Live look of carts, wells and bicycles
+- `regression-check` (headless browser crashes in the container)
+
+**Agents**
+- Earlier, 2 Dec: Fable x1 for review
+- Today: Sonnet medium x4 (stages 1 to 4)
+- Today: Sonnet low x1 (live check)
+- Today: Haiku low x2 (shirt print, this note)
+- No Opus, no Fable today
