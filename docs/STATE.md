@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 237: no-op again, same 3 blockers (gh denied, CC0 403, no real
+Last updated: 3 Dec, run 239: no-op again, same 3 blockers (gh denied, CC0 403, no real
 browser). Nothing retested this run - see A6/efficiency.md, don't repeat audits.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
@@ -24,7 +24,7 @@ after Play on this container's SwiftShader software GL).
 ## Next items
 1. Watch for her reply (phone notification sent run 140 + run 220); gh/CC0
    confirmed blocked again run 232/234 - next retest only after a real
-   days-long gap, not every run.
+   days-long gap, not every run. Still same day (3 Dec) as of run 239.
 2. If a real code task ever unblocks (her reply, a Settings>Capabilities
    change, or a cross-scope OK), do that before the no-op log line.
 3. Per attached Claude.ai Project instruction, this loop should not keep
