@@ -938,3 +938,17 @@ No code change, no agents used (nothing to delegate).
   already settled/reported, not re-sent. Did not re-test gh/CC0/browser - run 245
   confirmed same today, repeating is the audit the Project rule bars. No code
   touched; wrote this line only, ended inside 2 min.
+
+## 4 Dec 2026 (overnight, morning report)
+Pushed overnight (all build:unchecked exit 0, instant checks pass; NONE seen live):
+- Bus (verge by mandi) and one train coach (CC BY, flat colour, look verdict in NEEDS_YOU).
+- Electric poles and wires (100 poles, 81 spans, +3 calls). Plants: marigold 33, rose 35, tulsi 9 (stand-in models).
+- Hero shops: chemist shelves, dairy pails and matkas; trade check covers all six.
+- Repainted vehicles: 2 pickups, 1 open truck, 2 scooters, 1 old motorbike (parked, 8 calls after merge). Derbi skipped.
+- Loaded carts: 5 loads, 4 parked, 1 roaming loaded tractor rig (no roaming bullock carts).
+- Road signs (8, +1 call). Seated customers on dhaba and tea benches (11). Vendor trade ids pass outfits.
+- Shadow culling beyond 60 m plus debug panel main/shadow split (risk: tick cost on weak devices; revert 79beff2 if it hitches).
+- Narrow shop boards squarer; renderOK gate uses allSettled (black-screen fix).
+NOT pushed: posters v2 (waiting for "push posters").
+NOT done: school desks/blackboard and pigeons (Mac link dropped), real trees (neem/peepal missing), animals (her picks), Continue spawn uses opening point not saved position (save.js comment stale).
+Agents (all Sonnet, medium effort; no Haiku, Opus or Fable used): posters v2, bus and train, performance measure, brand vehicle repaint (+ mesh merge follow-up), electric poles, plants, hero shops, loaded carts, school/road signs, seated keepers, shadow culling, signage. Why: independent build work, Sonnet is the default.
