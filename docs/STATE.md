@@ -1,8 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 212: no-op, same blockers, missions 399/0/3.
+Last updated: 3 Dec, run 213: no-op, same blockers.
 Fresh container, HEAD was detached, reset to origin/main cleanly (no lost
-commits). gh/CC0 already retested run 203 today (same-day rule - not
-re-tested again). NEEDS_YOU.md re-scanned end to end, no new her-replies.
+commits). gh re-confirmed denied this run (CC0/browser not re-tested,
+same-day rule). NEEDS_YOU.md re-scanned end to end, no new her-replies.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play).
 ## Current state
 - LOOKS LIST (1-8) settled/parked: 1 wall variety=materials.js MIX_GROUPS/
