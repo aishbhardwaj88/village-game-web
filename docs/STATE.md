@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 225: no-op, same blockers, 35th straight. Re-tested
+Last updated: 3 Dec, run 226: no-op, missions 399/0/3, gh still denied, 36th straight. Re-tested
 gh and CC0 network this run (not same-day-skipped) - both still blocked, no
 new her-reply. All list items decided or her call.
 Temple/sabzi decided 2 Dec, no hard-coded moved coords, load cut and land slices her
