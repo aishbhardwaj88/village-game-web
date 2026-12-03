@@ -1,17 +1,15 @@
 # State - rewritten every run, max 40 lines
-Last updated: 2 Dec, run 202: no-op, build clean, missions 399/0/3, same blockers.
-blockers unchanged (gh denied, no browser, load size her call). No new commits since
-run 200 - nothing to re-check. Fresh container again (node_modules missing, HEAD
-detached but == origin/main) - npm ci rerun, build:unchecked EXIT:0 and missions-check
-399/0/3 both pass, same budget-cap advisories as always, no regression. gh/CC0 network
-not re-tested (already tested today, run 185 - no same-day retest). No code change,
-no-op.
-- Run 185 was the last real retest of gh (denied) and CC0 network (polyhaven.com
-  timeout) - both still blocked as of today. Don't retest again same day.
-- Runs 178-201: same pattern every hour - no human commits/NEEDS_YOU replies since 27
+Last updated: 3 Dec, run 203: no-op, build clean, missions 399/0/3, same blockers.
+New calendar day since run 202 (2 Dec) - retested gh and CC0 network once: gh still
+denied by the Bash permission layer, polyhaven.com still resets (exit 56) at the
+agent proxy. Both unchanged from run 185's test. No new commits since run 202 (HEAD
+be7943f) - nothing else to re-check. No code change, no-op.
+- Run 185 was the last real retest before today - both still blocked as of today
+  (run 203). Don't retest again same day.
+- Runs 178-203: same pattern every hour - no human commits/NEEDS_YOU replies since 27
   Nov map-lock / 2 Dec temple-front decision. Interactive-chat/other-worker commits
   landing on main each hour are out of this loop's scope, not re-reviewed beyond a
-  clean-build sanity check (none landed between run 200 and 201).
+  clean-build sanity check (none landed between run 202 and 203).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play).
 ## Current state
 - LOOKS LIST (1-8) settled/parked: 1 wall variety=materials.js MIX_GROUPS/
@@ -29,11 +27,11 @@ LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after
 - Perf-ride JSON stale 21 Nov (7.1-7.2s, over budget) - re-measure dies here
   (software GL); tmp/check404b.mjs (run 135) covers error/404 instead.
 - public/assets 187MB+ vs 56MB cap - all characters (134MB), parked. handoff.md
-  over 1830 lines, overdue archive (next real code commit only).
+  over 1840 lines, overdue archive (next real code commit only).
 ## Next items
 1. handoff.md archive pass - inside the next real code commit, not alone.
 2. Watch for her reply (phone notification sent once, run 140); gh/CC0
-   confirmed blocked as of run 185 - retest only after a real days-long gap.
+   confirmed blocked as of run 203 - retest only after a real days-long gap.
 3. If a real code task ever unblocks, do that before the no-op log line.
 ## Known about this container
 - Fresh/not fresh varies by firing (node_modules, shallow history, HEAD
@@ -42,5 +40,5 @@ LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after
   on software-GL CPU - short script covers error/404 instead.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed at 140): same
   3 blockers every run - don't re-file, don't re-push. This hourly loop has
-  now logged ~22+ consecutive no-op runs on the same 3 blockers; she already
+  now logged ~24+ consecutive no-op runs on the same 3 blockers; she already
   has that escalation open in NEEDS_YOU.md, no new one needed.
