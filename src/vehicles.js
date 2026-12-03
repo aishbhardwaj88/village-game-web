@@ -7,6 +7,7 @@ import { buildBovineGeometry, createHideMaterial } from './animals.js';
 import { STATIC_COLLIDERS, orientedBoxOverlapsAnyBox } from './collision.js';
 import { followGround, sceneOfObj } from './moverGround.js';
 import { pAdd } from './perfProbe.js';
+import { registerPlayerVehicles } from './parkedOwners.js';
 
 /**
  * Kitbash vehicles built to Places V1/vehicles/LAYOUT.md's exact measurements (queue
@@ -1087,6 +1088,7 @@ export class Vehicle {
   }
 
   update(dt, input) {
+    this._lastUpdate = performance.now(); // src/parkedOwners.js: update() runs only while the player is on board
     const p = this.preset;
     this._time += dt;
 
@@ -1299,6 +1301,7 @@ export function spawnVehicles(scene) {
   cart.addToScene(scene);
   vehicles.push(cart);
 
+  registerPlayerVehicles(vehicles); // src/parkedOwners.js: someone stands beside each while it is parked
   registerVehicleModels({ tractor, trolley, bike }); // real models stream in after Play (src/vehicleModels.js)
   return vehicles;
 }

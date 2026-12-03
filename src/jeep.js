@@ -5,6 +5,7 @@ import { floatGeometry } from './pots.js';
 import { ANCHORS } from './anchors.js';
 import { batchPlaceModelWhenRooted } from './placeBatch.js';
 import { requestColliderRebuild } from './collision.js';
+import { registerOwner } from './parkedOwners.js'; // 3 Dec: someone stands beside the parked jeep
 
 /**
  * THE OLD JEEP (docs/VILLAGE_VOCABULARY.md section 13): the Blender model from tools/blender/build_jeep.py, an open-top
@@ -88,6 +89,7 @@ export function createJeep(scene) {
       mesh.castShadow = true; mesh.receiveShadow = true;
       group.add(mesh);
     }
+    JEEP_SPOTS.forEach((sp, i) => { if (sp.at === 'world') registerOwner({ id: `owner_jeep_${i}`, x: sp.x, z: sp.z, yaw: sp.yaw, halfL: 1.7, halfW: 0.85, persistent: true }); });
     batchPlaceModelWhenRooted(group, 'jeep');
     requestColliderRebuild();
     if (typeof window !== 'undefined') window.__jeep = { boxes, meshes: group.children.length };

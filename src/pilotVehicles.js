@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { colliderBoxFromTransform } from './collision.js';
 import { registerPropSite } from './propGate.js';
 import { addThelaSign } from './thelaSign.js';
+import { registerOwner } from './parkedOwners.js'; // 3 Dec: review-only pilot vehicles also get someone beside them
 
 export const PILOT_VEHICLES = [
   { file: 'auto_rickshaw', x: 610.35, z: 45.6, yaw: 1.2, length: 2.65 },
@@ -55,5 +56,6 @@ function buildPilotVehicles(gltfs, group, groundAt) {
     const w = size.x * k, d = size.z * k;
     holder.userData.colliderBoxes = [colliderBoxFromTransform(w, d, new THREE.Matrix4().makeRotationY(v.yaw).setPosition(v.x, 0, v.z))];
     group.add(holder);
+    registerOwner({ id: `owner_pilot_${v.file}`, x: v.x, z: v.z, yaw: v.yaw, halfL: d / 2, halfW: w / 2, holder });
   });
 }

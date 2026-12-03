@@ -17,6 +17,7 @@ import { addThelaSign } from './thelaSign.js';
 import { applyVehicleColour } from './vehicleVariants.js';
 import { frontFix, fitLen, footOffsetY } from './vehicleFit.js';
 import { createVehicleShadowSet, vehicleSurfaceY } from './vehicleContactShadow.js';
+import { initParkedOwners, registerOwner } from './parkedOwners.js'; // 3 Dec: a person stands beside every parked vehicle
 
 export const VILLAGE_VEHICLES = [
   { file: 'old_tractor', x: 614, z: -225.2, yaw: -3.108, hex: 0xb3261e, length: 3.2 }, // Our khet, wheat track edge
@@ -78,6 +79,7 @@ function clusters() {
 }
 
 export function registerVillageVehicles(scene, groundAt) {
+  initParkedOwners(scene, groundAt);
   clusters().forEach((c, i) => registerPropSite({
     name: `village_vehicles_${i}`, gateRadius: 0, center: { x: c.x, z: c.z }, extent: c.extent,
     items: c.files.map((f) => ({ url: `assets/vehicles_free/${f}.glb`, size: Math.max(...c.list.filter((v) => v.file === f).map((v) => v.length)) })),
@@ -116,5 +118,6 @@ function buildCluster(c, gltfs, group, groundAt) {
     // collider: length x width along the heading (world yaw = heading, the box is built in the heading frame)
     holder.userData.colliderBoxes = [colliderBoxFromTransform(WIDTH[v.file] || 1.4, L(v), new THREE.Matrix4().makeRotationY(v.yaw).setPosition(v.x, 0, v.z))];
     group.add(holder);
+    registerOwner({ id: `owner_${v.file}_${vi}`, x: v.x, z: v.z, yaw: v.yaw, halfL: L(v) / 2, halfW: (WIDTH[v.file] || 1.4) / 2, holder, skip: v.file === 'trailer_pack' });
   });
 }

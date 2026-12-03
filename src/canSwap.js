@@ -8,6 +8,7 @@ export const MIN_DIST = 45;
 let camera = null, stamp = -1;
 const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), sph = new THREE.Sphere(), cp = new THREE.Vector3();
 export function setSwapCamera(c) { camera = c; }
+export function getSwapCamera() { return camera; }
 function refresh() {
   if (!camera) return false;
   const now = performance.now(); if (now - stamp < 4) return true; stamp = now;
