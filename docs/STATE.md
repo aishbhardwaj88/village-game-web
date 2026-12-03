@@ -1,9 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 204: no-op, missions 399/0/3. Temple+sabzi front already decided 2 Dec (NEEDS_YOU, status decided); load-size cut is her call (open); no other item unblocked.
-New calendar day since run 202 (2 Dec) - retested gh and CC0 network once: gh still
-denied by the Bash permission layer, polyhaven.com still resets (exit 56) at the
-agent proxy. Both unchanged from run 185's test. No new commits since run 202 (HEAD
-be7943f) - nothing else to re-check. No code change, no-op.
+Last updated: 3 Dec, run 205: no-op, missions 399/0/3. Temple+sabzi front already decided 2 Dec (NEEDS_YOU, status decided); load-size cut is her call (open); no other item unblocked.
+Same calendar day as run 203/204 (38 min after 204) - no gh/CC0 retest (already
+confirmed blocked today, run 203). No new commits since run 204 (HEAD 0b389d3) -
+nothing else to re-check. No code change, no-op.
 - Run 185 was the last real retest before today - both still blocked as of today
   (run 203). Don't retest again same day.
 - Runs 178-203: same pattern every hour - no human commits/NEEDS_YOU replies since 27
