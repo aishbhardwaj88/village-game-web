@@ -23,5 +23,10 @@ shop stock by trade, dhaba furniture, sparse plants, 4.8k posters + one flag, ve
 13. Far signage boards from earlier chats, hard refresh/black screen after Continue/?debug items.
 14. Morning report: what changed, before/after, agents list (model, effort, why), what is unverified.
 
+## Her decisions (4 Dec, answered)
+- Bus and train: YES, both (agent running)
+- Real mango/neem/peepal trees: YES, but keep load time low (agent running, budget 6 MB, 60k tris, 6 draw calls)
+- Brand-risk vehicles (Tata, Eicher, Yamaha, Vespa etc): REPAINT, then place (queue item: remove logos/brand colours, then place)
+
 ## Known unverified
 Nothing but the first live pass seen. regression-check.js times out in container (software GL), not a real failure.
