@@ -48,8 +48,19 @@ function roadDepth(roads, x, z) {
   return worst;
 }
 
+function mainRoadNear(roads, x, z, r) {
+  if (!roads || !roads.segs) return false;
+  for (const s of roads.segs) {
+    if (s.kind !== 'highway' && s.kind !== 'road') continue;
+    if (x < Math.min(s.a[0], s.b[0]) - r - s.half || x > Math.max(s.a[0], s.b[0]) + r + s.half || z < Math.min(s.a[1], s.b[1]) - r - s.half || z > Math.max(s.a[1], s.b[1]) + r + s.half) continue;
+    const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], L2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - s.a[0]) * dx + (z - s.a[1]) * dz) / L2));
+    if (Math.hypot(x - s.a[0] - dx * t, z - s.a[1] - dz * t) - s.half <= r) return true;
+  }
+  return false;
+}
 const lc = (s) => String(s || '').toLowerCase();
-const CIVIC_IDS = new Set(['sVaccinate', 'cvVaccineShield', 'cvBetiPadhao', 'sEqualChild', 'cvEqualBanner', 'cvLiteracy']);
+const SLOGANS = new Set(['cvPlantTree', 'cvLiteracy', 'cvEqualBanner', 'cvKeepGate', 'cvNoDump']); // the five she could not find: 8 copies each, pinned near spawn, main road, school, panchayat
 const ANIMAL_IDS = new Set(['sMissingCow', 'ppMissGoat', 'ppMissDog', 'ppMissCalf', 'sHelpDairy']);
 const SHOP_ADS = {
   muFreshMilk: /dairy|milk|lassi|dudh/, muCyclePuncture: /puncture|cycle/,
@@ -64,14 +75,17 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
   const stats = { boxes: boxes.length };
 
   // ---- places by role ----
-  const grp = { civic: [], school: [], bazaar: [], animal: [] };
+  const grp = { civic: [], school: [], bazaar: [], animal: [], pan: [], sch: [] };
   for (const p of ctx.places || []) {
     const n = lc(p.name);
     if (/panchayat|school|anganwadi|library/.test(n)) grp.civic.push(p);
     if (/primary school/.test(n)) grp.school.push(p);
+    if (/panchayat/.test(n)) grp.pan.push(p);
+    if (/school|anganwadi/.test(n)) grp.sch.push(p);
     if (/bazaar|bus adda|mela ground|chaupal/.test(n)) grp.bazaar.push(p);
     if (/dudh dairy|gaushala|cattle/.test(n)) grp.animal.push(p);
   }
+  const minD = (list, x, z) => list.reduce((m, p) => Math.min(m, Math.hypot(p.x - x, p.z - z)), 1e9);
   const near = (list, x, z, r) => list.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 <= r * r);
 
   // ---- spatial grid of boxes for the "nothing standing in front" test ----
@@ -138,213 +152,207 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
         isShop: b.kind === 'shop', shopName: lc(b.name), ids: new Set(), hasPainted: false,
         civic: near(grp.civic, ox, oz, 60), school40: roadFacing && near(grp.school, ox, oz, 40),
         bazaar: near(grp.bazaar, ox, oz, 90), animal: near(grp.animal, ox, oz, 60),
-        sun: Math.max(0, nx * 0.7071 - nz * 0.7071),
+        sun: Math.max(0, nx * 0.7071 - nz * 0.7071), reserved: [], mainRoad: roadFacing && mainRoadNear(roads, ox, oz, 12),
+        schoolD: minD(grp.sch, ox, oz), panD: minD(grp.pan, ox, oz), nearSchool: roadFacing && minD(grp.sch, ox, oz) <= 120,
       });
     }
   }
   stats.walls = walls.length; stats.usableM = Math.round(walls.reduce((t, w) => t + w.usable, 0));
   stats.roadFacingWalls = walls.filter((w) => w.roadFacing).length;
 
-  // ---- anchors (cluster regions) ----
-  let anchors = [];
-  for (const wl of walls) {
+  // ---- 4 Dec (POSTERS-ORDER): painted designs first (big, reserved spans), then thief wanted, then pasted paper ----
+  const WALL_H = ctx.wallHeight ?? 3.1, TOP_CLEAR = 0.1;
+  const SPAWN = ctx.spawn || [608.0, -121.5];
+  const D2 = (x, z, p) => Math.hypot(x - p[0], z - p[1]);
+  const ids = Object.keys(cells || {}).sort();
+  const info = {};
+  for (const id of ids) {
+    const c = cells[id], painted = c.treatment === 'painted';
+    const neon = !!c.neon || /^sNeon|^nv/.test(id);
+    const film = /movie|film/.test(lc(c.kind)) || /^sFilm|^ppFilm/.test(id);
+    const wt = /^wt[A-Z]/.test(id);
+    let quota;
+    if (wt) quota = 0; // placed by the thief pass: 25 in total
+    else if (painted) quota = SLOGANS.has(id) ? 8 : Math.round(R(5, 8));
+    else quota = id === 'sWantedThief' ? 8 : Math.round(R(15, 20));
+    info[id] = { c, painted, neon, film, wt, quota };
+  }
+  const count = {}; ids.forEach((id) => (count[id] = 0));
+  const out = []; // placements, built directly
+  const pushP = (id, wl, left, right, bottom, w, h, roll, layer) => {
+    const t = (left + right) / 2, f = info[id];
+    out.push({
+      id, cx: wl.ox + wl.tx * t + wl.nx * OFFSET, cz: wl.oz + wl.tz * t + wl.nz * OFFSET,
+      bottomY: wl.y + bottom, nx: wl.nx, nz: wl.nz, w, h, rollRad: roll,
+      bright: R(0.9, 1.08), warm: rng(), fade: Math.min(1, R(0.05, 0.3) + wl.sun * R(0.3, 0.6)), rain: !f.painted && rng() < 0.25,
+      layer, treatment: f.c.treatment, roadFacing: wl.roadFacing,
+    });
+    count[id]++; wl.ids.add(id);
+  };
+
+  // ---- A. painted ----
+  const minScale = (c) => (c.cls === 'paintedPortrait' || c.cls === 'mural') ? Math.min(1, Math.max(1.1 / c.w, 1.7 / c.h)) : c.cls === 'paintedBanner' ? Math.min(1, Math.max(2.0 / c.w, 0.8 / c.h)) : 0.85;
+  const paintedFits = (id, wl) => { // best interval + scale for this design on this wall, or null
+    const c = info[id].c, top = (wl.b.h ?? WALL_H) - TOP_CLEAR, smin = minScale(c);
+    let best = null;
     for (const iv of wl.ivs) {
-      const L = iv.t1 - iv.t0;
-      let cur;
-      const fromRight = rng() < 0.4;
-      const rw0 = Math.min(L, R(3.6, 7.5)); /* 4 Dec: wider clusters */
-      if (L <= 6) {
-        // single cluster, snapped near a corner/end (never centred)
-        const left = fromRight ? iv.t1 - rw0 - R(0, 0.3) : iv.t0 + R(0, 0.3);
-        anchors.push(mkAnchor(wl, Math.max(iv.t0, left), Math.min(iv.t1, Math.max(iv.t0, left) + rw0), iv.t1));
-        continue;
+      const L = iv.t1 - iv.t0, s = Math.min(1, (top - 0.8) / c.h, (L - 0.3) / c.w);
+      if (s >= smin - 1e-6 && (!best || L > best.L)) best = { iv, L, s };
+    }
+    return best;
+  };
+  const special = (id, wl) => {
+    if (id === 'cvSchoolAhead') return wl.nearSchool;
+    if (SHOP_ADS[id]) return wl.isShop;
+    if (id === 'muShopSale') return wl.isShop;
+    if (HOUSE_ONLY.has(id) || id === 'sBewareDog') return !wl.isShop;
+    return true;
+  };
+  const REGIONS = {
+    spawn: (wl, k) => D2(wl.ox, wl.oz, SPAWN) <= 75 * k,
+    main: (wl) => wl.mainRoad,
+    school: (wl, k) => wl.nearSchool && D2(wl.ox, wl.oz, wl.schoolPt || SPAWN) < 1e9 && wl.schoolD <= 70 * k,
+    panchayat: (wl, k) => wl.panD <= 70 * k,
+    road: () => true,
+  };
+  const SEQ = ['spawn', 'spawn', 'main', 'main', 'school', 'panchayat', 'road', 'road'];
+  const paintedOrder = ids.filter((id) => info[id].painted).sort((p, q) => (SLOGANS.has(q) ? 1 : 0) - (SLOGANS.has(p) ? 1 : 0) || (special(q, { isShop: true, nearSchool: true }) ? 0 : 1) - (special(p, { isShop: true, nearSchool: true }) ? 0 : 1));
+  const placedAt = {}; ids.forEach((id) => (placedAt[id] = []));
+  for (const id of paintedOrder) {
+    const f = info[id], c = f.c;
+    for (let k = 0; k < f.quota; k++) {
+      const region = SLOGANS.has(id) ? SEQ[k % SEQ.length] : 'road';
+      let picked = null;
+      for (let relax = 0; relax < 4 && !picked; relax++) { // relax: radius x1.0 / 1.6 / 2.6 / any; then spacing and road-facing
+        const kk = [1, 1.6, 2.6, 9][relax], spacing = [40, 25, 12, 0][relax];
+        for (const needRoad of [true, false]) {
+          const pool = walls.filter((wl) => !wl.hasPainted && !wl.ids.has(id) && (!needRoad || wl.roadFacing) && wl.maxIv >= c.w * minScale(c) + 0.3
+            && special(id, wl) && REGIONS[region](wl, kk) && !placedAt[id].some((q) => D2(wl.ox, wl.oz, q) < spacing));
+          const fit = [];
+          for (const wl of pool) { const ft = paintedFits(id, wl); if (ft) fit.push({ wl, ft }); }
+          if (fit.length) { picked = fit[Math.floor(rng() * fit.length)]; break; }
+        }
       }
-      cur = fromRight ? iv.t0 + R(0, 3) : iv.t0 + R(0, 0.4);
-      while (cur < iv.t1 - 1.2) {
-        const rw = Math.min(iv.t1 - cur, R(3.6, 7.5));
-        anchors.push(mkAnchor(wl, cur, cur + rw, iv.t1));
-        cur += R(4, 6.5); // 4 Dec: denser clusters
+      if (!picked && SHOP_ADS[id]) { // shop ad with no matching shop kind left: any shop wall
+        const fit = []; for (const wl of walls) if (wl.isShop && !wl.hasPainted && !wl.ids.has(id)) { const ft = paintedFits(id, wl); if (ft) fit.push({ wl, ft }); }
+        if (fit.length) picked = fit[Math.floor(rng() * fit.length)];
       }
+      if (!picked) break;
+      const { wl, ft } = picked, s = ft.s, w = c.w * s, h = c.h * s;
+      const bottom = Math.min(R(0.8, 1.2), (wl.b.h ?? WALL_H) - TOP_CLEAR - h);
+      const left = R(ft.iv.t0 + 0.15, Math.max(ft.iv.t0 + 0.15, ft.iv.t1 - 0.15 - w));
+      pushP(id, wl, left, left + w, Math.max(0.8, bottom), w, h, 0, 0);
+      wl.hasPainted = true; wl.reserved.push([left - 0.3, left + w + 0.3]);
+      placedAt[id].push([wl.ox, wl.oz]);
     }
   }
+  const painted = out.length;
+  // free intervals after the reserved painted spans
+  for (const wl of walls) {
+    if (!wl.reserved.length) continue;
+    const nv = [];
+    for (const iv of wl.ivs) {
+      let segs = [[iv.t0, iv.t1]];
+      for (const [r0, r1] of wl.reserved) segs = segs.flatMap(([a, b]) => (r1 <= a || r0 >= b) ? [[a, b]] : [[a, Math.min(b, r0)], [Math.max(a, r1), b]]).filter(([a, b]) => b - a > 0.05);
+      for (const [a, b] of segs) if (b - a >= 0.6) nv.push({ t0: a, t1: b });
+    }
+    wl.ivs = nv; wl.usable = nv.reduce((t, v) => t + v.t1 - v.t0, 0); wl.maxIv = nv.length ? Math.max(...nv.map((v) => v.t1 - v.t0)) : 0;
+  }
+
+  // ---- anchors for paper (cluster regions) over the remaining free intervals ----
+  let anchors = [];
   function mkAnchor(wl, r0, r1, ivEnd) { return { ivEnd, wl, r0, r1, cursor: r0 + R(0, 0.15), items: [], last: null, painted: false, roadFacing: wl.roadFacing }; }
-  // hidden walls get ~35% of clusters (doubled 26 Nov)
-  const roadA = anchors.filter((a) => a.roadFacing), hidA = anchors.filter((a) => !a.roadFacing);
-  const keepHid = Math.min(hidA.length, Math.round((roadA.length * 0.6) / 0.4));
-  for (let i = hidA.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [hidA[i], hidA[j]] = [hidA[j], hidA[i]]; }
-  anchors = roadA.concat(hidA.slice(0, keepHid));
+  for (const wl of walls) for (const iv of wl.ivs) {
+    const L = iv.t1 - iv.t0;
+    if (L <= 6) { const fromRight = rng() < 0.4, rw0 = Math.min(L, R(3.6, 7.5)); const left = fromRight ? iv.t1 - rw0 : iv.t0; anchors.push(mkAnchor(wl, left, left + rw0, iv.t1)); continue; }
+    let cur = iv.t0 + R(0, 0.4);
+    while (cur < iv.t1 - 1.2) { const rw = Math.min(iv.t1 - cur, R(3.6, 7.5)); anchors.push(mkAnchor(wl, cur, cur + rw, iv.t1)); cur += R(4, 6.5); }
+  }
+  stats.anchorsAll = anchors.length;
+  const sh = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  // pool: pasted demand / 2.9 clusters, 88% on road-facing walls
+  const pastedTotal = ids.reduce((t, id) => t + (info[id].painted ? 0 : info[id].quota), 0) + 25;
+  const wantA = Math.ceil(pastedTotal / 2.9), roadA = sh(anchors.filter((a) => a.roadFacing)), hidA = sh(anchors.filter((a) => !a.roadFacing));
+  const nHid = Math.min(hidA.length, Math.round(wantA * 0.12));
+  anchors = roadA.slice(0, wantA - nHid).concat(hidA.slice(0, nHid));
+  const spare = roadA.slice(wantA - nHid).concat(hidA.slice(nHid)); // used only if a design cannot reach 3 copies
   anchors.sort((a, b) => walls.indexOf(a.wl) - walls.indexOf(b.wl) || a.r0 - b.r0);
   stats.anchors = anchors.length;
 
-  // ---- ids, eligibility, quotas ----
-  const ids = Object.keys(cells || {}).filter((id) => id !== 'sWantedThief').sort();
-  const info = {};
-  for (const id of ids) {
-    const c = cells[id];
-    const painted = c.treatment === 'painted';
-    const neon = !!c.neon || /^sNeon|^nv/.test(id);
-    const film = /movie|film/.test(lc(c.kind)) || /^sFilm|^ppFilm/.test(id);
-    info[id] = { c, painted, neon, film, quota: painted ? 40 : Math.round(R(80, 120)) /* 4 Dec x3 */ };
-  }
-  // keep only as many clusters as demand needs (about 2.8 posters each) so clusters really are 2-4 strong;
-  // shop/school walls with special ads stay in the pool
-  {
-    const D0 = ids.reduce((a, id) => a + info[id].quota, 0), want = Math.ceil(D0 / 4.2);
-    if (anchors.length > want) {
-      const special = (a) => a.wl.school40 || a.wl.bazaar || a.wl.animal || (a.wl.isShop && Object.values(SHOP_ADS).some((re) => re.test(a.wl.shopName)));
-      const sp = anchors.filter(special), rest = anchors.filter((a) => !special(a));
-      for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-      const firstOf = new Set(), seenW = new Set();
-      for (const a of anchors) if (!seenW.has(a.wl)) { seenW.add(a.wl); firstOf.add(a); } // every wall keeps one anchor
-      const keep = new Set(sp); firstOf.forEach((a) => keep.add(a));
-      for (const a of rest.filter((x) => !keep.has(x))) if (keep.size < want) keep.add(a);
-      anchors = anchors.filter((a) => keep.has(a));
-      anchors.sort((a, b) => walls.indexOf(a.wl) - walls.indexOf(b.wl) || a.r0 - b.r0);
-    }
-    stats.anchorsUsed = anchors.length;
-  }
-  function eligible(id, wl) {
-    const f = info[id];
-    if (wl.ids.has(id)) return false;
-    if (f.painted && (wl.hasPainted || wl.maxIv < 2.2 || wl.usable < 2.2)) return false;
-    if (f.painted && count[id] >= 14 && wl.maxIv < 6) return false; // 6th-8th copies only on large blank walls
-    if (CIVIC_IDS.has(id)) return wl.civic;
-    if (id === 'cvSchoolAhead') return wl.school40;
-    if (f.neon || f.film) return wl.bazaar;
-    if (ANIMAL_IDS.has(id)) return wl.animal;
-    if (SHOP_ADS[id]) return wl.isShop && SHOP_ADS[id].test(wl.shopName);
-    if (HOUSE_ONLY.has(id)) return !wl.isShop;
-    if (id === 'muShopSale') return wl.isShop;
-    return true;
-  }
-  const count = {};
-  const cand = {};
-  for (const id of ids) cand[id] = anchors.filter((a) => eligible(id, a.wl));
-  // even scale-down when demand exceeds capacity (est. 2.6 posters per cluster)
-  const D = ids.reduce((a, id) => a + (cand[id].length ? info[id].quota : 0), 0);
-  const C = anchors.length * 4.2;
-  const scale = Math.min(1, (0.9 * C) / Math.max(1, D));
-  for (const id of ids) info[id].target = Math.max(1, Math.round(info[id].quota * scale));
-  stats.scale = +scale.toFixed(3);
-
-  // ---- try to add one poster to an anchor ----
-  const sunFade = (wl) => Math.min(1, R(0.05, 0.3) + wl.sun * R(0.3, 0.6));
-  function tryAdd(a, id) {
+  function tryAdd(a, id, force) {
     const f = info[id], c = f.c, wl = a.wl;
-    if (a.painted || a.items.length >= 10) return false;
-    if (f.painted && a.items.length) return false;
+    if (a.items.length >= 10 || wl.ids.has(id)) return false;
     const sc = R(0.92, 1.08), w = c.w * sc, h = c.h * sc;
     let roll = 0;
-    if (!f.painted && rng() >= 0.55) roll = (R(3, 12) * Math.PI / 180) * (rng() < 0.5 ? -1 : 1);
-    const ar = Math.abs(roll), ew = w * Math.cos(ar) + h * Math.sin(ar);
-    let left, bottom;
-    if (!a.items.length) left = a.cursor;
-    else {
-      const p = a.last;
-      left = p.right + R(0.03, 0.1); /* 4 Dec: no overlapping posters */
-    }
-    if (f.painted) { bottom = R(0.7, 1.0); left = Math.min(left, a.r1 - ew); if (left < a.r0 - 0.05) return false; }
-    else {
-      if (a.last) {
-        let dlt = R(0.10, 0.25) * (rng() < 0.5 ? -1 : 1), b = a.last.bottom + dlt;
-        if (b < 1.0 || b > 1.6) b = a.last.bottom - dlt;
-        bottom = Math.max(1.0, Math.min(1.6, b));
-      } else bottom = R(1.0, 1.6);
-    }
-    if (left + ew > a.r1 + 0.05) return false;
+    if (rng() >= 0.55) roll = (R(3, 12) * Math.PI / 180) * (rng() < 0.5 ? -1 : 1);
+    const ar = Math.abs(roll), ew = w * Math.cos(ar) + h * Math.sin(ar), eh = w * Math.sin(ar) + h * Math.cos(ar);
+    const left = a.items.length ? a.last.right + R(0.03, 0.1) : a.cursor;
+    let bottom;
+    if (a.last) { const dlt = R(0.10, 0.25) * (rng() < 0.5 ? -1 : 1); let b = a.last.bottom + dlt; if (b < 1.0 || b > 1.6) b = a.last.bottom - dlt; bottom = Math.max(1.0, Math.min(1.6, b)); } else bottom = R(1.0, 1.6);
+    if (bottom + (eh + h) / 2 > (wl.b.h ?? WALL_H) - TOP_CLEAR) bottom = Math.max(1.0, (wl.b.h ?? WALL_H) - TOP_CLEAR - (eh + h) / 2);
+    if (left + ew > a.r1 + 0.05 && !(force && left + ew <= a.ivEnd + 0.05)) return false;
     const it = { id, w, h, roll, ew, left, right: left + ew, bottom, layer: a.items.length };
-    a.items.push(it); a.last = it; a.cursor = it.right;
-    if (f.painted) a.painted = true;
-    wl.ids.add(id); if (f.painted) wl.hasPainted = true;
+    a.items.push(it); a.last = it; a.cursor = it.right; wl.ids.add(id);
     return true;
   }
+  const commit = () => { for (const a of anchors.concat(spare)) { for (const it of a.items) if (!it.done) { it.done = true; pushP(it.id, a.wl, it.left, it.right, it.bottom, it.w, it.h, it.roll, Math.min(3, it.layer)); } } };
 
-  // ---- fill: round-robin, narrowest ids first ----
-  const order = ids.slice().sort((p, q) => cand[p].length - cand[q].length);
-  const paintedAt = {}; ids.forEach((id) => { count[id] = 0; paintedAt[id] = []; });
+  // ---- B. thief wanted: 25 across the village, by zone ----
+  const wtIds = ids.filter((id) => info[id].wt);
+  const ZONES = [
+    ['bus adda', /bus adda|bus shelter/], ['bazaar', /bazaar/], ['shop front', null], ['chaupal', /chaupal/], ['panchayat', /panchayat/],
+    ['mango orchard', /mango|orchard|baagh/], ['dairy and poultry area', /cooperative|godown|dairy|gaushala|cattle|poultry|egg/], ['school', /school|anganwadi/],
+    ['post office and ration', /post office|ration/], ['tea stall', /tea stall/], ['main road', null],
+  ];
+  const zonePts = (re) => (ctx.places || []).filter((p) => re.test(lc(p.name))).map((p) => [p.x, p.z]);
+  const wtAt = [];
+  stats.wantedZones = {};
+  if (wtIds.length) for (let i = 0; i < 25; i++) {
+    const id = wtIds[i % wtIds.length], [zn, re] = ZONES[i % ZONES.length], pts = re ? zonePts(re) : [];
+    let done = false;
+    for (let relax = 0; relax < 4 && !done; relax++) {
+      const rad = [50, 90, 160, 1e9][relax], sep = [30, 20, 10, 0][relax];
+      let pool = anchors.filter((a) => a.r1 - a.cursor >= 1.0 && !a.wl.ids.has(id) && a.items.length <= 3 && (a.roadFacing || relax >= 2)
+        && (zn === 'shop front' ? a.wl.isShop : zn === 'main road' ? a.wl.mainRoad : pts.some((p) => D2(a.wl.ox, a.wl.oz, p) <= rad))
+        && !wtAt.some((q) => D2(a.wl.ox, a.wl.oz, q) < sep));
+      sh(pool);
+      for (const a of pool) if (tryAdd(a, id)) { wtAt.push([a.wl.ox, a.wl.oz]); stats.wantedZones[zn] = (stats.wantedZones[zn] || 0) + 1; done = true; break; }
+    }
+  }
+
+  // ---- C. pasted paper: round-robin, soft preferences (film/neon near bazaar, animal notices near dairy) ----
+  const pref = (id) => { const f = info[id]; if (f.neon || f.film) return (wl) => wl.bazaar; if (ANIMAL_IDS.has(id)) return (wl) => wl.animal; if (id === 'ppAnnualDay') return (wl) => wl.civic; return null; };
+  const pasted = ids.filter((id) => !info[id].painted && !info[id].wt);
   const dead = new Set();
   let progress = true;
   while (progress) {
     progress = false;
-    for (const id of order) {
-      if (dead.has(id) || count[id] >= info[id].target) continue;
-      const list = cand[id], f = info[id];
-      let done = false;
-      for (let att = 0; att < 300 && !done; att++) {
-        // clumping: prefer a cluster that already has 1-3 posters
-        let a = list[Math.floor(rng() * list.length)];
-        if (!f.painted) for (let k = 0; k < 10; k++) {
-          if (a.items.length >= 1 && a.items.length <= 4 && a.r1 - a.cursor > 0.6 && !a.painted) break;
-          a = list[Math.floor(rng() * list.length)];
-        }
-        if (!a || !eligible(id, a.wl)) continue;
-        if (f.painted) {
-          const mx = a.wl.ox + a.wl.tx * (a.r0 + a.r1) / 2, mz = a.wl.oz + a.wl.tz * (a.r0 + a.r1) / 2;
-          if (paintedAt[id].some((p) => (p[0] - mx) ** 2 + (p[1] - mz) ** 2 < 500)) continue; /* 4 Dec: ~22 m spacing for repeated murals */
-          if (tryAdd(a, id)) { paintedAt[id].push([mx, mz]); done = true; }
-        } else if (tryAdd(a, id)) done = true;
+    for (const id of pasted) {
+      if (dead.has(id) || count[id] + pendingCount(id) >= info[id].quota) continue;
+      const pf = pref(id); let done = false;
+      for (let att = 0; att < 250 && !done; att++) {
+        let a = anchors[Math.floor(rng() * anchors.length)];
+        for (let k = 0; k < 10; k++) { if (a.items.length >= 1 && a.items.length <= 4 && a.r1 - a.cursor > 0.6) break; a = anchors[Math.floor(rng() * anchors.length)]; }
+        if (pf && att < 120 && !pf(a.wl) && rng() < 0.7) continue;
+        if (tryAdd(a, id)) done = true;
       }
-      if (done) { count[id]++; progress = true; } else dead.add(id);
+      if (done) progress = true; else dead.add(id);
     }
   }
+  function pendingCount(id) { let n = 0; for (const a of anchors) for (const it of a.items) if (it.id === id) n++; return n; }
+  // safety: every design at least 3 copies, force into any free space incl. spare clusters
+  for (const id of ids) {
+    if (info[id].wt) continue;
+    let have = count[id] + pendingCount(id);
+    for (const a of sh(anchors.concat(spare).slice())) { if (have >= 3) break; if (!info[id].painted && tryAdd(a, id, true)) have++; }
+  }
+  commit();
 
-  // ---- pass 2: any wall still bare gets a poster (least-used eligible id first) ----
-  for (const a of anchors) {
-    if (a.items.length || a.wl.ids.size) continue;
-    if (!a.wl.roadFacing && rng() < 0.4) continue; // ~40% of the hidden back walls stay bare
-    const pool = ids.filter((id) => !info[id].painted && count[id] < info[id].target * 5 && eligible(id, a.wl)).sort((p, q) => count[p] / info[p].target - count[q] / info[q].target);
-    for (const id of pool.slice(0, 6)) if (tryAdd(a, id)) { count[id]++; break; }
-  }
-
-  // ---- pass 3 (4 Dec, x3 order): top up every cluster that still has room with the least-used eligible designs ----
-  // gap anchors: any free run of a wall interval no cluster covers becomes a new cluster (hidden walls keep ~half bare)
-  {
-    const byWall = new Map();
-    for (const a of anchors) { if (!byWall.has(a.wl)) byWall.set(a.wl, []); byWall.get(a.wl).push(a); }
-    const extra = [];
-    for (const [wl, list] of byWall) {
-      for (const iv of wl.ivs) {
-        const inIv = list.filter((a) => a.r0 >= iv.t0 - 0.01 && a.r0 <= iv.t1 + 0.01).sort((p, q) => p.r0 - q.r0);
-        let cur = iv.t0;
-        const gaps = [];
-        for (const a of inIv) { const end = a.items.length ? Math.max(a.r1, a.items[a.items.length - 1].right) : a.r1; if (a.r0 - cur >= 1.4) gaps.push([cur, a.r0 - 0.25]); cur = Math.max(cur, end + 0.25); }
-        if (iv.t1 - cur >= 1.4) gaps.push([cur, iv.t1]);
-        for (const [g0, g1] of gaps) { if (!wl.roadFacing && rng() < 0.25) continue; extra.push(mkAnchor(wl, g0, g1, g1)); }
-      }
-    }
-    for (const a of extra) anchors.push(a);
-    anchors.sort((p, q) => walls.indexOf(p.wl) - walls.indexOf(q.wl) || p.r0 - q.r0);
-  }
-  for (let ai = 0; ai < anchors.length; ai++) {
-    const a = anchors[ai];
-    if (a.painted) continue;
-    const nx2 = anchors[ai + 1]; // anchors are sorted by wall then position: grow into the free run up to the next cluster
-    a.r1 = nx2 && nx2.wl === a.wl ? Math.max(a.r1, Math.min(a.ivEnd, nx2.r0 - 0.25)) : Math.max(a.r1, a.ivEnd);
-    for (let k = 0; k < 10 && a.items.length < 10; k++) {
-      const pool = ids.filter((id) => !info[id].painted && eligible(id, a.wl)).sort((p, q) => count[p] - count[q]);
-      let ok = false;
-      for (const id of pool) if (tryAdd(a, id)) { count[id]++; ok = true; break; }
-      if (!ok) break;
-    }
-  }
-
-  // ---- emit ----
-  const placements = [];
-  let clusters = 0, roadClusters = 0;
-  for (const a of anchors) {
-    if (!a.items.length) continue;
-    clusters++; if (a.roadFacing) roadClusters++;
-    const wl = a.wl;
-    for (const it of a.items) {
-      const t = (it.left + it.right) / 2, f = info[it.id];
-      placements.push({
-        id: it.id, cx: wl.ox + wl.tx * t + wl.nx * OFFSET, cz: wl.oz + wl.tz * t + wl.nz * OFFSET,
-        bottomY: wl.y + it.bottom, nx: wl.nx, nz: wl.nz, w: it.w, h: it.h, rollRad: it.roll,
-        bright: R(0.9, 1.08), warm: rng(), fade: sunFade(wl), rain: !f.painted && rng() < 0.25,
-        layer: Math.min(3, it.layer), treatment: f.c.treatment, roadFacing: wl.roadFacing,
-      });
-    }
-  }
+  // ---- emit (placements already built in `out`) ----
+  const placements = out.slice();
+  const used = anchors.filter((a) => a.items.length);
+  let clusters = used.length, roadClusters = used.filter((a) => a.roadFacing).length;
+  stats.painted = painted;
   // 4 Dec: boxes that abut or overlap share a wall plane; drop any poster that overlaps one already kept on the same plane
   {
     const ext = (p) => { const ca = Math.abs(Math.cos(p.rollRad || 0)), sa = Math.abs(Math.sin(p.rollRad || 0)); return [p.w * ca + p.h * sa, p.w * sa + p.h * ca]; };
@@ -366,11 +374,10 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
     stats.droppedOverlap = dropped;
   }
   const per = {}; ids.forEach((id) => (per[id] = 0)); placements.forEach((p) => per[p.id]++);
-  stats.perId = per; stats.targets = Object.fromEntries(ids.map((id) => [id, info[id].target]));
+  stats.perId = per; stats.quota = Object.fromEntries(ids.map((id) => [id, info[id].quota]));
   stats.wallsWithPosters = new Set(placements.map((p) => p.cx.toFixed(2) + '|' + p.cz.toFixed(2) + '|' + p.nx.toFixed(2) + p.nz.toFixed(2))).size && walls.filter((w) => w.ids.size).length;
   stats.placed = placements.length; stats.clusters = clusters; stats.roadClusters = roadClusters;
   stats.roadFacingPlaced = placements.filter((p) => p.roadFacing).length;
   stats.avgPerCluster = clusters ? +(placements.length / clusters).toFixed(2) : 0;
-  stats.noEligibleWall = ids.filter((id) => !cand[id].length);
   return { placements, stats };
 }

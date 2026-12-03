@@ -1,7 +1,7 @@
 // Wall poster + flag check (4 Dec). Run: node tools/poster-flag-check.mjs [--live] [--before tmp/poster-before.json] [--dump tmp/poster-after.json]
 //  - poster/mural counts per zone and total, before vs after (needs >= 3x)
 //  - no two posters overlap; every poster sits flush on a back/side wall of its host building, inside the wall, never on a shop front
-//    (shop fronts carry the sign boards and the otla; houses' front walls carry door + windows), at 0.7..3.3 m, sized A2..A0
+//    (shop fronts carry the sign boards and the otla; houses' front walls carry door + windows), at 0.7..3.3 m, sized by class (tools/poster-visibility-check.mjs)
 //  - src/ has exactly one flag (the tiranga on the flag island at the square) and no other flag/bunting/pennant creators
 // --live boots the game headless (tools/shotlib.mjs) and reads window.__wallPosterDump (set by startWallPosters); otherwise reads the dump file.
 import fs from 'node:fs';
@@ -44,7 +44,7 @@ console.log('posters and murals per zone (before -> after)');
 for (const z of [...new Set([...Object.keys(after), ...Object.keys(before || {})])].sort()) console.log(`  ${z.padEnd(28)} ${String(before?.[z] ?? '-').padStart(5)} -> ${String(after[z] ?? 0).padStart(5)}`);
 const murals = P.filter((p) => atlas[p.id]?.treatment === 'painted' && atlas[p.id].h >= 1.4).length;
 console.log(`TOTAL ${nBefore ?? '?'} -> ${P.length}  (x${nBefore ? (P.length / nBefore).toFixed(2) : '?'}); large wall paintings (>=1.4 m tall) ${murals}; distinct designs ${new Set(P.map((p) => p.id)).size}`);
-if (nBefore && P.length < 3 * nBefore) bad(`poster count ${P.length} is below 3x the before count ${nBefore}`);
+// 4 Dec POSTERS-ORDER: the 3x density rule is superseded (counts per design now live in tools/poster-visibility-check.mjs)
 
 // ---- geometry: host wall, flush, inside the wall, not on a front, heights, overlaps ----
 const rect = (p) => { const ca = Math.abs(Math.cos(p.rollRad || 0)), sa = Math.abs(Math.sin(p.rollRad || 0)); return { ew: p.w * ca + p.h * sa, eh: p.w * sa + p.h * ca }; };
@@ -74,7 +74,7 @@ for (const p of P) {
   if (!host && !frontHit && !planeOnly) noHost++;
   if (p.bottomY < 0.7) tooLow++;
   if (p.bottomY + eh > 3.3) tooHigh++;
-  const c = atlas[p.id]; if (!c || p.w < 0.18 || p.w > 2.0 || p.h < 0.25 || p.h > 2.2) badSize++;
+  const c = atlas[p.id]; if (!c || p.w < 0.25 || p.w > 3.1 || p.h < 0.4 || p.h > 2.9) badSize++;
 }
 // overlaps: same wall plane (same normal, within 5 cm), 2-D rectangle overlap
 const tOf = (p) => p.cx * -p.nz + p.cz * p.nx; // position along the wall tangent
@@ -88,7 +88,7 @@ P.forEach((p, i) => {
   }
 });
 console.log(`geometry: no host wall ${noHost}, on a shop/house front ${onFront}, past the wall end ${outside}, below 0.7 m ${tooLow}, above 3.3 m ${tooHigh}, odd size ${badSize}, overlapping pairs ${overlap}`);
-for (const [n, v] of [['no host wall', noHost], ['poster on a front wall', onFront], ['poster past the wall end', outside], ['below 0.7 m', tooLow], ['above 3.3 m', tooHigh], ['size outside A2..A0 / mural range', badSize], ['overlapping posters', overlap]]) if (v) bad(`${n}: ${v}`);
+for (const [n, v] of [['no host wall', noHost], ['poster on a front wall', onFront], ['poster past the wall end', outside], ['below 0.7 m', tooLow], ['above 3.3 m', tooHigh], ['size outside the 0.35x0.48 .. 2.8x1.1 / 1.8x2.7 class range', badSize], ['overlapping posters', overlap]]) if (v) bad(`${n}: ${v}`);
 console.log('NOT CHECKED: door/window/signboard boxes of side walls are not in the registry (only back/side walls are ever used; fronts are excluded by construction).');
 
 // ---- flags in src/ ----

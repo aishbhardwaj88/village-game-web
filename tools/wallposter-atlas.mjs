@@ -1,20 +1,54 @@
-// Output files: page0.webp page1.webp page2.webp page3.webp page4.webp page5.webp page6.webp page7.webp page8.webp (in public/assets/posters/wall/)
+// Output files: page0.webp ... pageN.webp (in public/assets/posters/wall/)
 import sharp from 'sharp';
 import fs from 'fs';
 import path from 'path';
-const SRC = '/mnt/user-data/uploads/inbox/Wall posters/cutouts/';
+const SRC = '/mnt/user-data/uploads/inbox/Wall posters/';
 const OUT = 'public/assets/posters/wall/';
 const PS = 1024, G = 4;
-const rows = fs.readFileSync(SRC + 'cutout-index.md', 'utf8').split('\n').filter(l => /^\| \d+_.*\.webp/.test(l));
+const rows = fs.readFileSync(SRC + 'cutouts/cutout-index.md', 'utf8').split('\n').filter(l => /^\| \d+_.*\.webp/.test(l));
+// 4 Dec (POSTERS-ORDER): size classes in real metres, aspect ratio of the cutout kept. Painted = on the wall, pasted = paper.
+// pixels per metre differ per class so 62 designs fit about 12 pages of 1024 and under 3 MB.
+const PPM = { paintedPortrait: 270, paintedBanner: 270, mural: 215, house: 320, shop: 320, paper: 350, wide: 370, missing: 520, classified: 520, wanted: 370 };
+const sizeOf = (cls, ar) => {
+  switch (cls) {
+    case 'paintedPortrait': return [2.15 * ar, 2.15];
+    case 'paintedBanner': return [2.8, 2.8 / ar];
+    case 'mural': return [2.7 * ar, 2.7];
+    case 'house': return ar < 1 ? [1.5 * ar, 1.5] : [1.7, 1.7 / ar]; // wide house marks capped at 1.7 m, a 2.8 m name plate would be silly
+    case 'shop': return ar < 1 ? [1.5 * ar, 1.5] : [1.7, 1.7 / ar];
+    case 'paper': return [1.1 * ar, 1.1];
+    case 'wide': return [1.8, 1.8 / ar];
+    case 'missing': return [0.64 * ar, 0.64];
+    case 'classified': return [0.48 * ar, 0.48];
+    case 'wanted': return [1.0 * ar, 1.0];
+  }
+};
+const clsOf = (kind, painted, ar) => {
+  if (/wanted thief/.test(kind)) return 'wanted';
+  if (painted) {
+    if (/folk mural/.test(kind)) return ar < 1 ? 'mural' : 'paintedBanner';
+    if (/house marking/.test(kind)) return 'house';
+    if (/shop wall advert/.test(kind)) return 'shop';
+    return ar < 1 ? 'paintedPortrait' : 'paintedBanner';
+  }
+  if (/missing animal/.test(kind)) return 'missing';
+  if (/classified/.test(kind)) return 'classified';
+  return ar < 1 ? 'paper' : 'wide';
+};
 let items = [];
 for (const l of rows) {
   const c = l.split('|').map(s => s.trim());
   const file = c[1];
-  if (file.startsWith('10_')) continue;
   const id = file.replace(/\.webp$/, '').split('_').pop();
-  const [w, h] = c[5].split('x').map(s => parseFloat(s));
-  const ppm = h < 0.5 ? 520 : 300;
-  items.push({ id, file, kind: c[2], treatment: c[3].startsWith('pasted') ? 'pasted' : 'painted', neon: /neon/.test(c[3]), w, h, pw: Math.round(w * ppm), ph: Math.round(h * ppm) });
+  const [pxw, pxh] = c[4].split('x').map(Number), ar = pxw / pxh;
+  const painted = !c[3].startsWith('pasted');
+  const cls = clsOf(c[2], painted, ar), [w, h] = sizeOf(cls, ar), ppm = PPM[cls];
+  items.push({ id, file: 'cutouts/' + file, kind: c[2], treatment: painted ? 'painted' : 'pasted', neon: /neon/.test(c[3]), cls, w: +w.toFixed(3), h: +h.toFixed(3), pw: Math.round(w * ppm), ph: Math.round(h * ppm) });
+}
+for (const f of fs.readdirSync(SRC + 'wanted-thief/cutouts').filter(f => f.endsWith('.webp'))) {
+  const m = await sharp(SRC + 'wanted-thief/cutouts/' + f).metadata(), ar = m.width / m.height;
+  const [w, h] = sizeOf('wanted', ar), ppm = PPM.wanted;
+  items.push({ id: f.replace(/\.webp$/, '').split('_').pop(), file: 'wanted-thief/cutouts/' + f, kind: 'wanted thief', treatment: 'pasted', neon: false, cls: 'wanted', w: +w.toFixed(3), h: +h.toFixed(3), pw: Math.round(w * ppm), ph: Math.round(h * ppm) });
 }
 items.sort((a, b) => b.ph - a.ph || b.pw - a.pw);
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -73,7 +107,7 @@ for (let pi = 0; pi < pages.length; pi++) {
   for (const { it, x, y } of placed) {
     const buf = await sharp(SRC + it.file).ensureAlpha().resize(it.pw, it.ph, { fit: 'fill' }).png().toBuffer();
     comps.push({ input: buf, left: x, top: y });
-    atlas.cells[it.id] = { page: pi, uv: uv(x, y, it.pw, it.ph), w: it.w, h: it.h, kind: it.kind, treatment: it.treatment, neon: it.neon };
+    atlas.cells[it.id] = { page: pi, uv: uv(x, y, it.pw, it.ph), w: it.w, h: it.h, kind: it.kind, treatment: it.treatment, neon: it.neon, cls: it.cls };
   }
   comps.push({ input: shadow, left: extras.shadow[0], top: extras.shadow[1] });
   comps.push({ input: streak, left: extras.streak[0], top: extras.streak[1] });
