@@ -19,9 +19,9 @@ for (let i = 0; i < 100; i++) { try { await fetch(BASE); break; } catch { await 
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 await page.goto(`${BASE}?layout=old&proof=1&shadows=follow`);
-await page.waitForSelector('#start-overlay.ready', { timeout: 300000 });
+await page.waitForSelector('#start-overlay.ready', { timeout: 1500000 });
 await page.evaluate(() => document.getElementById('play-btn').click());
-await page.waitForFunction(() => (window.__loadMarks || {}).firstRender, null, { timeout: 120000 });
+await page.waitForFunction(() => (window.__loadMarks || {}).firstRender, null, { timeout: 900000 });
 await page.evaluate(() => { try { window.__dopahar.dialogue._advanceFromInput(); } catch {} });
 await page.evaluate((v, dz) => { const a = window.__dopahar.ANCHORS[v], d = window.__dopahar; d.teleportPlayer(a.x, a.z + dz); }, view, dz).catch(() => {});
 await page.evaluate(([v, dz]) => { const a = window.__dopahar.ANCHORS[v]; window.__dopahar.teleportPlayer(a.x, a.z + dz); }, [view, dz]);

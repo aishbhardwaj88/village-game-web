@@ -2280,6 +2280,7 @@ async function main() {
   const REVIEW = /[?&]review=1/.test(location.search); // the test prop rows near x 600-612, z 27-58 are for review only, never loaded for players
   if (REVIEW && !DBG_OFF.has('vehicles')) registerPilotVehicles(propGround);
   if (!DBG_OFF.has('vehicles')) { try { registerVillageVehicles(scene, propGround); } catch (e) { console.warn('[village_vehicles]', e); } }
+  if (!DBG_OFF.has('vehicles') && isNewLayout()) import('./busTrain.js').then((m) => m.registerBusTrain(scene, propGround)).catch((e) => console.warn('[bus_train]', e)); // 4 Dec: generic bus on the highway verge + static LHB coach on the station track
 if (!DBG_OFF.has('props3d')) {
   try { registerFarmProps(scene, propGround); } catch (e) { console.warn('[placed_props_farm]', e); }
   try { registerNewProps(scene, propGround); } catch (e) { console.warn('[placed_props_new]', e); }

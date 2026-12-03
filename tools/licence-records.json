@@ -16,6 +16,34 @@
  "records": [
   {
    "match": [
+    "public/assets/vehicles_free/indian_bus.glb"
+   ],
+   "category": "credited",
+   "title": "Generic Indian bus",
+   "originalTitle": "Indian  Bus",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/indian-bus-67b7998f0f3341a8a96655f96adc1a77",
+   "author": "Parth (khatriparth)",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Generic Indian bus",
+   "evidence": "GLB asset.extras: author Parth, licence CC-BY-4.0, source https://sketchfab.com/3d-models/indian-bus-67b7998f0f3341a8a96655f96adc1a77. 4 Dec 2026: cab, dashboard, radio, gauges, steering wheel and the Portuguese-lettered destination and underfloor textures removed or baked to flat colour (no brand, operator or maker mark remains); seats removed, interior dark-glass panel added; one mesh, one vertex-coloured material, 19k tris, 0.17 MB. Body paint capped at luma 205."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_free/lhb_coach.glb"
+   ],
+   "category": "credited",
+   "title": "Static LHB train coach",
+   "originalTitle": "Exquisite 3D Indian LHB Train Model",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/exquisite-3d-indian-lhb-train-model-606e200f28c448c289f42c10738c3995",
+   "author": "lakshyasharma11052002",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Static LHB train coach",
+   "evidence": "GLB asset.extras: author lakshyasharma11052002, licence CC-BY-4.0, source https://sketchfab.com/3d-models/exquisite-3d-indian-lhb-train-model-606e200f28c448c289f42c10738c3995. 4 Dec 2026: model had no textures and no lettering (flat red and grey coach, no Indian Railways mark); baked to vertex colour, whites capped at luma 205; one mesh, one material, 12.5k tris, 0.08 MB."
+  },
+  {
+   "match": [
     "public/assets/textures/ground/*"
    ],
    "category": "credited",

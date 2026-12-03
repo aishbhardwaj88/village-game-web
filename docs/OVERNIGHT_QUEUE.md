@@ -8,7 +8,7 @@ shop stock by trade, dhaba furniture, sparse plants, 4.8k posters + one flag, ve
 - Second live pass (shader errors, player bike, shop whites, halwai, dhaba, flag, ?zones=1 ground)
 
 ## Queue in order (take the next one the moment a slot frees)
-0. POSTERS v2 (her order, tmp/order/POSTERS-ORDER.md): measure first, 58 final cutouts, painted vs pasted sizes, five slogans 6+ times, 25 thief wanted posters. DO NOT PUSH: work on local branch posters-v2 in a worktree, commit locally only, tell her in the morning.
+0. (DONE, unpushed, waiting for her word) POSTERS v2 (her order, tmp/order/POSTERS-ORDER.md): measure first, 58 final cutouts, painted vs pasted sizes, five slogans 6+ times, 25 thief wanted posters. DO NOT PUSH: work on local branch posters-v2 in a worktree, commit locally only, tell her in the morning.
 1. Fix anything the live pass shows (roll back a commit if a shader cap breaks shops or people).
 2. Ground zones: live pass saw sandy-orange verges at the gate with ?zones=1, a look call. Left OFF; her verdict in NEEDS_YOU.
 3. Performance: measure draw calls and triangles (live read 244-449 calls, 1.75-2.08M tris vs caps 150 and 400k). Find the top 5 costs, cut by merging/instancing/LOD, report numbers. Never thin detail silently.
