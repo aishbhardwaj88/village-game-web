@@ -12,7 +12,7 @@ import { putItem, putPicture, itemSize, PIC, D, realCount } from '../shopItems.j
 const rnd = (seed, k) => { const s = Math.sin(seed * 91.17 + k * 47.31) * 43758.5453; return s - Math.floor(s); };
 const BRIGHT = [0xc8402f, 0x2f6fb0, 0xe0a82a, 0x3a9a58, 0xd86aa0, 0xe07a2a, 0x7a4aa8, 0x2aa0a8];
 const MUTED = [0xb8654a, 0x5a7a9a, 0xc9a45a, 0x6a8a62, 0xa8708a, 0xc88a52, 0x7a6a9a, 0x5a9a9a];
-const STEEL = 0xc2c4c6, BRASS = 0xc4993a, COPPER = 0xb4683c, WHITE = 0xe8e4d8, PAPER = 0xd8cfb8, DARK = 0x3a3632, CREAM = 0xe6dcc0, WOOD = 0x8a6a4a;
+const STEEL = 0xc2c4c6, BRASS = 0xc4993a, COPPER = 0xb4683c, WHITE = 0xc0bbad, PAPER = 0xd8cfb8, DARK = 0x3a3632, CREAM = 0xdbd1b6, WOOD = 0x8a6a4a;
 
 /** Trades this module stocks (kiosk/cart kinds are in stockStall). */
 export const STOCKED = new Set(['bangle', 'watch', 'toy', 'cloth', 'utensil', 'electrical', 'medical', 'stationery', 'stationery2', 'footwear', 'bag', 'cosmetics',
@@ -484,7 +484,7 @@ function stockBase(P, trade, g) {
       return true;
     }
     case 'toy': {
-      std(); counter(0xe0d4b8);
+      std(); counter(0xdcd0b5);
       // balloons and plastic balls on strings from the ceiling
       for (let k = 0; k < 7; k++) {
         const bx = x0 + 0.5 + (k * (w - 1)) / 6, bz = zBack + 1.2 + (k % 2) * 0.7, by = yCeil - 0.55 - (k % 3) * 0.12;
@@ -517,8 +517,8 @@ function stockBase(P, trade, g) {
       return true;
     }
     case 'medical': {
-      std(); FUR('medicine shelf'); counter(0xdad4c6); gl(0.2); cRows(true, 0.2);
-      B(P, x1 - 0.3, yFloor + 0.55, zBack + 1.0, 0.5, 1.1, 0.5, 0xe8e8e4); // refrigerator
+      std(); FUR('medicine shelf'); counter(0xb3aea1); gl(0.2); cRows(true, 0.2);
+      B(P, x1 - 0.3, yFloor + 0.55, zBack + 1.0, 0.5, 1.1, 0.5, 0xc4beb0); // refrigerator
       return true;
     }
     case 'stationery': case 'stationery2': {
@@ -549,14 +549,14 @@ function stockBase(P, trade, g) {
     case 'optician': {
       std(3, sh * 1.1);
       B(P, cxC, yFloor + 1.45, zBack + 0.05, 0.9, 0.7, 0.02, 0xb8c8d0, { skip: null });
-      B(P, x0 + 0.04, yFloor + 1.5, zBack + 1.6, 0.012, 0.6, 0.45, 0xf0ece0, { skip: null }); for (let k = 0; k < 5; k++) B(P, x0 + 0.05, yFloor + 1.7 - k * 0.1, zBack + 1.6, 0.006, 0.03, 0.12 - k * 0.018, DARK, { skip: null }); // eye chart
+      B(P, x0 + 0.04, yFloor + 1.5, zBack + 1.6, 0.012, 0.6, 0.45, 0xc7c2b3, { skip: null }); for (let k = 0; k < 5; k++) B(P, x0 + 0.05, yFloor + 1.7 - k * 0.1, zBack + 1.6, 0.006, 0.03, 0.12 - k * 0.018, DARK, { skip: null }); // eye chart
       counter(0xd0c8b8); gl(0.14); cRows(true, 0.12);
       return true;
     }
     case 'mobile': case 'cyber': {
       std(); counter(0xd0c8b8); gl(0.12); cRows(true, 0.18);
       if (trade === 'mobile') rechargeBoard(P, x0 + 0.05, yFloor + 1.5, zBack + 0.95 + Math.min(1.0, (zFront - zBack) * 0.12));
-      if (trade === 'cyber') for (let k = 0; k < 2; k++) { const px = x0 + 0.5 + k * 1.1; W_(P, px, yFloor + 0.72, zBack + 0.7, 0.9, 0.04, 0.5); B(P, px, yFloor + 0.95, zBack + 0.7, 0.4, 0.3, 0.05, 0x1a1a22); B(P, px, yFloor + 0.95, zBack + 0.73, 0.35, 0.25, 0.004, 0x5a8ab0, { skip: null }); B(P, px, yFloor + 0.76, zBack + 0.95, 0.4, 0.02, 0.16, 0xd8d8d4); }
+      if (trade === 'cyber') for (let k = 0; k < 2; k++) { const px = x0 + 0.5 + k * 1.1; W_(P, px, yFloor + 0.72, zBack + 0.7, 0.9, 0.04, 0.5); B(P, px, yFloor + 0.95, zBack + 0.7, 0.4, 0.3, 0.05, 0x1a1a22); B(P, px, yFloor + 0.95, zBack + 0.73, 0.35, 0.25, 0.004, 0x5a8ab0, { skip: null }); B(P, px, yFloor + 0.76, zBack + 0.95, 0.4, 0.02, 0.16, 0xb6b1a3); }
       return true;
     }
     case 'plastic': {
@@ -580,7 +580,7 @@ function stockBase(P, trade, g) {
       return true;
     }
     case 'sweets2': case 'bakery': {
-      std(3, sh * 1.1); counter(0xe0d4b8); gl(0.2); cRows(true, 0.2);
+      std(3, sh * 1.1); counter(0xdcd0b5); gl(0.2); cRows(true, 0.2);
       if (trade === 'sweets2') for (let k = 0; k < 3; k++) GP(P, 'mithaiBox', {}, cxb - 0.15, cy + k * 0.05, cz + 0.17, 0.1 * k, 1); // a stack of sweet boxes
       return true;
     }
@@ -663,7 +663,7 @@ function stockBase(P, trade, g) {
 /** Trades that get the dense layer: back row, filled front row, a side-wall bay, hanging strips and more on the counter. */
 const DENSE = new Set(['kirana2', 'stationery2', 'cloth', 'tailor', 'mobile', 'cyber', 'utensil', 'hardware', 'electrical', 'seeds2', 'cycle', 'tractor', 'chakki', 'ration', 'smith', 'carpenter', 'footwear', 'toy', 'gift', 'plastic', 'stationery', 'cosmetics', 'medical', 'spices', 'pooja']);
 const tint = (c, f) => new THREE.Color(c).multiplyScalar(f).getHex();
-const PK = [0xc8402f, 0x2f6fb0, 0xe0a82a, 0x3a9a58, 0xd86aa0, 0xe07a2a, 0x7a4aa8, 0x2aa0a8, 0xe8e4d8];
+const PK = [0xc8402f, 0x2f6fb0, 0xe0a82a, 0x3a9a58, 0xd86aa0, 0xe07a2a, 0x7a4aa8, 0x2aa0a8, 0xc0bbad];
 
 function densify(P, trade, g) {
   const { x0, x1, zBack, zFront, yFloor, yCeil, seed } = g;
@@ -860,8 +860,8 @@ export function stockStall(P, kind, x0, x1, z, y, seed) {
       for (let q = 0; q < 6; q++) X(P, xb - 0.5 + (q % 3) * 0.06, y + 0.05 + Math.floor(q / 3) * 0.1, z - 0.1, 0.045, 0.85, 0x6a9a3a, 6);
       row(xa + 0.9, xb - 1.2, (k) => ({ w: 0.1, draw: (xc) => GP(P, 'teaGlass', { v: 1 }, xc, y, z + 0.1, 0, 1.1) })); return true;
     }
-    case 'news': row(xa, xb, (k) => ({ w: 0.3, draw: (xc) => { const n = 2 + (k % 3); for (let q = 0; q < n; q++) B(P, xc + (q - 1) * 0.015, y + 0.012 + q * 0.026, z - 0.06, 0.26, 0.024, 0.36, q % 2 ? 0xe8e4d8 : pal(k + q, [0xd8d0b8, 0xc8d8e0, 0xe8d8c8]), { ry: (q - 1) * 0.12 }); GP(P, 'notebooks', { n: 3, v: v(k) }, xc + 0.02, y, z + 0.16, 0.2, 0.9); } })); return true; // newsprint stacks and magazines
-    case 'gola': { B(P, xa + 0.3, y + 0.14, z, 0.5, 0.28, 0.4, 0xdce8f0); for (let q = 0; q < 7; q++) GP(P, 'bottle', { d: [D.sodaOrange, D.sodaLime, D.sodaCola][q % 3] }, xa + 0.75 + q * 0.12, y, z + 0.1, q, 0.8); return true; } // ice block and syrup bottles
+    case 'news': row(xa, xb, (k) => ({ w: 0.3, draw: (xc) => { const n = 2 + (k % 3); for (let q = 0; q < n; q++) B(P, xc + (q - 1) * 0.015, y + 0.012 + q * 0.026, z - 0.06, 0.26, 0.024, 0.36, q % 2 ? 0xc0bbad : pal(k + q, [0xd8d0b8, 0xc5d5dd, 0xddcebf]), { ry: (q - 1) * 0.12 }); GP(P, 'notebooks', { n: 3, v: v(k) }, xc + 0.02, y, z + 0.16, 0.2, 0.9); } })); return true; // newsprint stacks and magazines
+    case 'gola': { B(P, xa + 0.3, y + 0.14, z, 0.5, 0.28, 0.4, 0xc2bcae); for (let q = 0; q < 7; q++) GP(P, 'bottle', { d: [D.sodaOrange, D.sodaLime, D.sodaCola][q % 3] }, xa + 0.75 + q * 0.12, y, z + 0.1, q, 0.8); return true; } // ice block and syrup bottles
     case 'kulfi': items(0.26, (xc, k) => { GP(P, 'matka', {}, xc, y, z - 0.05, k, 1.1); GP(P, 'mug', { v: 0 }, xc, y + 0.26, z - 0.05, 0, 0.6); }); return true; // matkas with a cloth-red lid
     case 'corn': { for (let q = 0; q < 12; q++) X(P, xa + 0.2 + (q % 6) * 0.11, y + 0.06 + Math.floor(q / 6) * 0.1, z - 0.1, 0.045, 0.3, q % 3 ? 0xe8c63a : 0xd8d84a, 6); V(P, xb - 0.35, y, z + 0.05, 0.22, 0.2, 0.18, 0x2a2826, 8); return true; } // cobs and a coal brazier
     case 'chai': { GP(P, 'kettle', {}, xa + 0.3, y, z - 0.05, 0, 1.6); GP(P, 'degchi', { v: 2 }, xa + 0.75, y, z - 0.05, 0, 1.1); row(xa + 1.0, xb, (k) => ({ w: 0.09, draw: (xc) => { GP(P, 'teaGlass', { v: k % 2 }, xc, y, z + 0.12, 0, 1.1); if (k % 3 === 0) GP(P, 'jar', { d: D.toffeeJar }, xc, y, z - 0.1, k, 0.9); } })); return true; }

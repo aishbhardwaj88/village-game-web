@@ -10,6 +10,7 @@ import { PALETTE, WALL_TINT_STRENGTH } from './village.js';
 import { colliderBoxFromTransform } from './collision.js';
 import { createWideSignAtlas, mapFrontFaceToRow } from './signboards.js';
 import { HI_FAMILY } from './signPaint.js';
+import { capShopAlbedo } from './shopAlbedoCap.js'; // 4 Dec: small-shop goods atlas can never read lighter than #d8d2c2
 
 /**
  * Three small shops (docs/PARALLEL.md section E, her 6 Nov brief: "bookstall, CD shop, mithai shop"), along the main road
@@ -40,9 +41,9 @@ export const SHOPS = [
   { kind: 'book', x: 528.09, z: -48.91, ry: 0, sc: 1 },
 ];
 const SIGNS = {
-  book: { hi: 'अख़बार और किताबें', en: 'Newspapers and Books', bg: '#e9dcc0', fg: '#1f2a4a', border: '#2a3a66' },
-  cd: { hi: 'सीडी और कैसेट', en: 'CD and Cassette Shop', bg: '#e8e0cc', fg: '#5a1a18', border: '#6e2420' },
-  mithai: { hi: 'मिठाई की दुकान', en: 'Sweet Shop', bg: '#f0dfb8', fg: '#6e1a12', border: '#8a2a18' },
+  book: { hi: 'अख़बार और किताबें', en: 'Newspapers and Books', bg: '#e9dcc0', fg: '#1f2a4a', border: '#2a3a66' }, // white-ok: exterior signboard ground, not a shop interior
+  cd: { hi: 'सीडी और कैसेट', en: 'CD and Cassette Shop', bg: '#e8e0cc', fg: '#5a1a18', border: '#6e2420' }, // white-ok: exterior signboard ground, not a shop interior
+  mithai: { hi: 'मिठाई की दुकान', en: 'Sweet Shop', bg: '#f0dfb8', fg: '#6e1a12', border: '#8a2a18' }, // white-ok: exterior signboard ground, not a shop interior
 };
 const TILE = { brick: 1.2, tin: 0.8, plaster: 1.5, wood: 1.0, metal: 1.0, concrete: 1.0, tarpaulin: 1.0, jute: 0.5 };
 const rnd = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -76,7 +77,7 @@ function textLines(g, x, y, w, h, step, col) {
 function paintAtlas(g) {
   g.fillStyle = '#7a7268'; g.fillRect(0, 0, AW, AH);
   // newspaper front page: masthead, headline, photo, columns (paper never pure white)
-  g.fillStyle = '#e4dfd2'; g.fillRect(0, 0, 256, 320);
+  g.fillStyle = '#bcb7a9'; g.fillRect(0, 0, 256, 320);
   g.fillStyle = '#2a2826'; g.font = `700 40px ${HI_FAMILY}`; g.textAlign = 'center'; g.fillText('समाचार', 128, 46);
   g.fillRect(10, 56, 236, 3);
   g.font = `700 22px ${HI_FAMILY}`; g.fillText('गाँव में नई सड़क', 128, 86);
@@ -92,17 +93,17 @@ function paintAtlas(g) {
   mags.forEach(([c, t], i) => {
     const x = 320 + i * 128;
     g.fillStyle = c; g.fillRect(x, 0, 128, 176);
-    g.fillStyle = '#efe6d0'; g.font = `700 24px ${HI_FAMILY}`; g.textAlign = 'center'; g.fillText(t, x + 64, 30);
+    g.fillStyle = '#d9d1bd'; g.font = `700 24px ${HI_FAMILY}`; g.textAlign = 'center'; g.fillText(t, x + 64, 30);
     g.fillStyle = ['#d8b890', '#8ab070', '#e87a5a', '#c89878'][i]; g.fillRect(x + 14, 44, 100, 100);
     g.fillStyle = 'rgba(40,30,20,0.55)'; g.beginPath(); g.ellipse(x + 64, 108, 26, 34, 0, 0, 7); g.fill();
-    textLines(g, x + 12, 152, 104, 18, 6, '#efe6d0');
+    textLines(g, x + 12, 152, 104, 18, 6, '#d9d1bd');
     grain(g, x, 0, 128, 176, 16, 5 + i);
   });
   // school notebooks: plain covers with a white label box and ruled lines
   ['#2f5a8a', '#8a3a3a', '#3a7a5a', '#b88a3a'].forEach((c, i) => {
     const [x, y] = [[832, 0], [928, 0], [832, 128], [928, 128]][i];
     g.fillStyle = c; g.fillRect(x, y, 96, 128);
-    g.fillStyle = '#e6e0d0'; g.fillRect(x + 14, y + 52, 68, 40);
+    g.fillStyle = '#d7d1c2'; g.fillRect(x + 14, y + 52, 68, 40);
     g.fillStyle = '#5a5a5a'; for (let k = 0; k < 3; k++) g.fillRect(x + 18, y + 62 + k * 10, 60, 1);
     g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x, y, 8, 128);
     grain(g, x, y, 96, 128, 14, 9 + i);
@@ -112,7 +113,7 @@ function paintAtlas(g) {
   for (let i = 0; x < 1024; i++) {
     const w = 14 + (i % 3) * 2;
     g.fillStyle = `hsl(${(i * 47) % 360}, ${28 + (i % 4) * 9}%, ${34 + (i % 5) * 8}%)`; g.fillRect(x, 320, w, 96);
-    g.fillStyle = 'rgba(240,230,210,0.7)'; g.fillRect(x + 4, 330, w - 8, 30 + (i % 4) * 10);
+    g.fillStyle = 'rgba(217,208,190,0.7)'; g.fillRect(x + 4, 330, w - 8, 30 + (i % 4) * 10);
     g.fillStyle = 'rgba(20,20,20,0.5)'; g.fillRect(x, 320, 1, 96);
     x += w;
   }
@@ -131,7 +132,7 @@ function paintAtlas(g) {
     const gr = g.createLinearGradient(cx, cy, cx + 128, cy + 128); gr.addColorStop(0, `hsl(${hue},40%,35%)`); gr.addColorStop(1, `hsl(${(hue + 60) % 360},45%,60%)`);
     g.fillStyle = gr; g.fillRect(cx + 4, cy + 4, 120, 120);
     g.fillStyle = 'rgba(30,20,20,0.5)'; g.beginPath(); g.ellipse(cx + 64 + (i % 3 - 1) * 20, cy + 76, 22, 32, 0, 0, 7); g.fill();
-    g.fillStyle = 'rgba(240,230,210,0.8)'; g.fillRect(cx + 14, cy + 14, 60 + (i % 3) * 12, 9);
+    g.fillStyle = 'rgba(217,208,190,0.8)'; g.fillRect(cx + 14, cy + 14, 60 + (i % 3) * 12, 9);
     g.strokeStyle = '#1a1a1a'; g.lineWidth = 4; g.strokeRect(cx + 2, cy + 2, 124, 124);
   }
   grain(g, 0, 480, 512, 256, 14, 21);
@@ -141,7 +142,7 @@ function paintAtlas(g) {
     const gr = g.createLinearGradient(px, 480, px, 704); gr.addColorStop(0, a); gr.addColorStop(1, b);
     g.fillStyle = gr; g.fillRect(px, 480, 160, 224);
     g.fillStyle = 'rgba(20,15,10,0.6)'; g.beginPath(); g.ellipse(px + 55, 620, 30, 70, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(px + 108, 630, 26, 62, 0, 0, 7); g.fill();
-    g.fillStyle = 'rgba(245,235,210,0.85)'; g.fillRect(px + 20, 500, 120, 14); g.fillRect(px + 40, 520, 80, 8);
+    g.fillStyle = 'rgba(218,209,186,0.85)'; g.fillRect(px + 20, 500, 120, 14); g.fillRect(px + 40, 520, 80, 8);
     grain(g, px, 480, 160, 224, 20, 30 + i);
   });
   // speaker front: dark cone behind a mesh grille
@@ -158,9 +159,9 @@ function paintAtlas(g) {
   // sweets
   const blob = (x0, y0, base, dots, n, r) => { g.fillStyle = base; g.fillRect(x0, y0, 128, 128); for (let i = 0; i < n; i++) { g.fillStyle = dots[i % dots.length]; g.beginPath(); g.arc(x0 + Math.random() * 128, y0 + Math.random() * 128, r * (0.5 + Math.random()), 0, 7); g.fill(); } };
   blob(0, 736, '#d8882a', ['#e8a040', '#c0701e', '#f0b858'], 700, 3); // boondi laddoo
-  blob(128, 736, '#e6dcc4', ['#d8cdb2', '#f0e8d8', '#9ab070'], 160, 3); // barfi with pista
+  blob(128, 736, '#dad1ba', ['#d8cdb2', '#d8d0c2', '#9ab070'], 160, 3); // barfi with pista
   g.fillStyle = 'rgba(200,200,205,0.55)'; g.fillRect(150, 760, 80, 70); // silver varak
-  blob(256, 736, '#e8d8b8', ['#dccaa6', '#f0e4cc'], 120, 4); // kaju katli
+  blob(256, 736, '#dfd0b1', ['#dccaa6', '#dbd0ba'], 120, 4); // kaju katli
   g.fillStyle = 'rgba(205,205,210,0.5)'; g.fillRect(256, 736, 128, 128);
   blob(384, 736, '#d8761e', ['#e88e2a', '#b85a14', '#f0a040'], 260, 4); // jalebi
   blob(512, 736, '#4a2414', ['#5a2e18', '#3a1a0e', '#7a4a2a'], 200, 5); // gulab jamun
@@ -173,7 +174,7 @@ function paintAtlas(g) {
   g.strokeStyle = '#d8b050'; g.lineWidth = 4; g.strokeRect(10, 874, 236, 140);
   for (let i = 0; i < 12; i++) { g.beginPath(); g.arc(30 + (i % 6) * 40, 910 + Math.floor(i / 6) * 70, 10, 0, 7); g.stroke(); }
   // wall calendar: landscape picture + month grid
-  g.fillStyle = '#e6e0d2'; g.fillRect(256, 864, 128, 160);
+  g.fillStyle = '#bdb8aa'; g.fillRect(256, 864, 128, 160);
   g.fillStyle = '#6a9ab8'; g.fillRect(264, 872, 112, 50); g.fillStyle = '#7aa05a'; g.fillRect(264, 906, 112, 16);
   for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) { g.fillStyle = c === 0 ? '#a83a2a' : '#4a4a4a'; g.fillRect(266 + c * 15, 934 + r * 16, 9, 7); }
   grain(g, 256, 864, 128, 160, 14, 50);
@@ -190,9 +191,9 @@ function getGoodsTex() {
   return goodsTex;
 }
 let goodsMat = null;
-const getGoodsMat = () => goodsMat || (goodsMat = Object.assign(new THREE.MeshStandardMaterial({ map: getGoodsTex(), roughness: 0.82, metalness: 0, vertexColors: true }), { name: 'small_shop_goods' }));
+const getGoodsMat = () => goodsMat || (goodsMat = Object.assign(capShopAlbedo(new THREE.MeshStandardMaterial({ map: getGoodsTex(), roughness: 0.82, metalness: 0, vertexColors: true })), { name: 'small_shop_goods' }));
 let glassMat = null;
-const getGlassMat = () => glassMat || (glassMat = Object.assign(new THREE.MeshStandardMaterial({ color: 0xd8e4e0, transparent: true, opacity: 0.2, roughness: 0.06, metalness: 0.1, depthWrite: false }), { name: 'small_shop_glass' }));
+const getGlassMat = () => glassMat || (glassMat = Object.assign(new THREE.MeshStandardMaterial({ color: 0xbdb8aa, transparent: true, opacity: 0.2, roughness: 0.06, metalness: 0.1, depthWrite: false }), { name: 'small_shop_glass' }));
 
 // ---------------------------------------------------------------------------------------------------------------
 // geometry helpers: every piece is placed in the shop's local frame (x across the front, +z toward the road)
@@ -331,7 +332,7 @@ function buildBook(s, seed, signs, people) {
   // newspapers: folded stacks of different heights, top sheet printed, sheet edges on the sides
   for (let k = 0; k < 6; k++) {
     const h = 0.03 + rnd(seed + k * 7) * 0.07;
-    s.goods(atlasBoxGeo(0.36, h, 0.27, UV.edge, UV.edge, UV.news), -1.0 + k * 0.4, 0.89 + h / 2, 0.33 + (rnd(k) - 0.5) * 0.1, jit(0xf2ece0, k), (rnd(k + 2) - 0.5) * 0.18);
+    s.goods(atlasBoxGeo(0.36, h, 0.27, UV.edge, UV.edge, UV.news), -1.0 + k * 0.4, 0.89 + h / 2, 0.33 + (rnd(k) - 0.5) * 0.1, jit(0xc8c2b3, k), (rnd(k + 2) - 0.5) * 0.18);
   }
   // magazines fanned along the front edge
   for (let k = 0; k < 9; k++) s.goods(atlasBoxGeo(0.2, 0.006, 0.27, UV.edge, UV.edge, UV.mag[k % 4]), -1.05 + k * 0.26, 0.893 + (k % 2) * 0.004, 0.52, 0xffffff, (rnd(k + 9) - 0.5) * 0.3, 0, 0.08);
@@ -377,7 +378,7 @@ function buildCD(s, seed, signs, people) {
   // counter across the front with a glass-topped display of CDs
   s.box('wood', 2.2, 0.82, 0.5, -0.1, 0.18 + 0.41, D / 2 - 0.55, 0x6a5038);
   s.box('wood', 2.28, 0.04, 0.56, -0.1, 1.02, D / 2 - 0.55, 0x5a4230);
-  s.goods(atlasBoxGeo(1.9, 0.005, 0.44, UV.cdgrid, UV.plastic, UV.cdgrid), -0.1, 1.045, D / 2 - 0.55, 0xd8d8d8);
+  s.goods(atlasBoxGeo(1.9, 0.005, 0.44, UV.cdgrid, UV.plastic, UV.cdgrid), -0.1, 1.045, D / 2 - 0.55, 0xb6b1a4);
   s.glass(2.1, 0.012, 0.48, -0.1, 1.056, D / 2 - 0.55);
   // two-in-one deck and a speaker on the counter, loose cassettes
   s.goods(atlasBoxGeo(0.46, 0.19, 0.16, UV.deck, UV.plastic, UV.plastic), 0.45, 1.157, D / 2 - 0.62, 0xffffff, -0.15);
@@ -388,7 +389,7 @@ function buildCD(s, seed, signs, people) {
   s.goods(atlasBoxGeo(0.26, 0.38, 0.22, UV.speaker, UV.plastic), W / 2 - 0.25, 1.82, D / 2 + 0.35, 0xc8c0b0, -0.3, 0, 0.12);
   s.box('metal', 0.012, 1.7, 0.012, W / 2 - 0.12, 1.0 + 0.85 - 0.6, D / 2 + 0.02, 0x2a2a2a);
   // tube light on the back wall, a stool, the shopkeeper
-  s.box('metal', 1.2, 0.05, 0.06, 0.3, 2.35, back + 0.04, 0xd8d6cc);
+  s.box('metal', 1.2, 0.05, 0.06, 0.3, 2.35, back + 0.04, 0xb4afa2);
   s.box('wood', 0.34, 0.5, 0.34, -0.3, 0.43, -0.2, 0x7a5a3a);
   people.push({ site: s.site, lx: -0.3, lz: -0.2, h: 1.65, yaw: 0, tint: 0x4a6a6a });
   // tin awning
@@ -438,7 +439,7 @@ function buildMithai(s, seed, signs, people) {
   }
   for (let k = 0; k < 4; k++) s.goods(atlasBoxGeo(0.3, 0.08, 0.22, UV.box, UV.box, UV.box), 1.1, 0.27 + k * 0.081, back + 0.2, jit(0xffffff, k + 30, 0.1), (rnd(k + 40) - 0.5) * 0.2);
   s.goods(atlasBoxGeo(0.34, 0.44, 0.004, UV.cal, UV.board), 0.9, 2.2, back + 0.005, 0xffffff);
-  s.box('metal', 1.2, 0.05, 0.06, -0.4, 2.38, back + 0.04, 0xd8d6cc);
+  s.box('metal', 1.2, 0.05, 0.06, -0.4, 2.38, back + 0.04, 0xb4afa2);
   // the halwai behind the case
   people.push({ site: s.site, lx: -0.5, lz: -0.3, h: 1.62, yaw: 0, tint: 0x8a7a5a });
   // out front, right of the step: brick chulha and the big kadhai, jalebi frying in the oil, a jhara resting on the rim

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loadModel } from './villageProps.js';
+import { capShopAlbedo } from './shopAlbedoCap.js'; // 4 Dec: shop goods atlas can never read lighter than #d8d2c2 (canvas colours are capped too)
 import { itemGeo, paintItemCells } from './shopItems.js';
 
 /**
@@ -43,11 +44,11 @@ function getAtlas() {
       const grad = g.createLinearGradient(0, 0, 0, CELL); grad.addColorStop(0, bg1); grad.addColorStop(1, bg2);
       g.fillStyle = grad; g.fillRect(0, 0, CELL, CELL);
       g.fillStyle = accent; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(0, 30 + k * 18); g.bezierCurveTo(70, 5 + k * 18, 150, 55 + k * 18, CELL, 25 + k * 18); g.lineTo(CELL, 40 + k * 18); g.bezierCurveTo(150, 70 + k * 18, 70, 20 + k * 18, 0, 46 + k * 18); g.fill(); }
-      g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.ellipse(CELL / 2, 118, 104, 38, 0, 0, 7); g.fill();
+      g.fillStyle = 'rgba(215,209,193,.92)'; g.beginPath(); g.ellipse(CELL / 2, 118, 104, 38, 0, 0, 7); g.fill();
       text(title, CELL / 2, 108, 40, ink); text(sub, CELL / 2, 138, 22, ink, 700);
       hindi(hi, CELL / 2, 168, 22, ink);
       chip(60, 205, 26, 0.3); chip(110, 222, 22, -0.4); chip(160, 208, 28, 0.8); chip(205, 225, 21, 0.1);
-      text('NET WT 30 g', CELL / 2, 246, 14, 'rgba(255,255,255,.85)', 700);
+      text('NET WT 30 g', CELL / 2, 246, 14, 'rgba(215,209,193,.85)', 700);
     });
     // shelf-bay picture (cells 44+45, 512x256): four planks of generic packets, jars and tins, no brands. Drawn flat, sits on the back wall.
     cell(DESIGN.bayKirana, () => {
@@ -60,8 +61,8 @@ function getAtlas() {
         let x = 6, k = r * 3;
         while (x < CELL * 2 - 40) {
           const t = (k + r) % 3, c = cols[(k * 5 + r * 3) % 8], nm = names[(k * 3 + r) % 8], w = 34 + ((k * 7) % 3) * 6;
-          if (t === 0) { g.fillStyle = c; g.fillRect(x, y0 + 6, w, h - 6); g.fillStyle = 'rgba(255,255,255,.88)'; g.fillRect(x + 3, y0 + 16, w - 6, 20); text(nm[0], x + w / 2, y0 + 22, 8, '#222', 800); hindi(nm[1], x + w / 2, y0 + 31, 8, '#222'); }
-          else if (t === 1) { g.fillStyle = 'rgba(230,240,235,.85)'; g.fillRect(x + 2, y0 + 8, w - 4, h - 8); g.fillStyle = c; g.fillRect(x + 4, y0 + 22, w - 8, 18); g.fillStyle = '#c0392b'; g.fillRect(x, y0 + 2, w, 8); text(nm[0], x + w / 2, y0 + 31, 8, '#fff', 800); }
+          if (t === 0) { g.fillStyle = c; g.fillRect(x, y0 + 6, w, h - 6); g.fillStyle = 'rgba(215,209,193,.88)'; g.fillRect(x + 3, y0 + 16, w - 6, 20); text(nm[0], x + w / 2, y0 + 22, 8, '#222', 800); hindi(nm[1], x + w / 2, y0 + 31, 8, '#222'); }
+          else if (t === 1) { g.fillStyle = 'rgba(200,194,179,.85)'; g.fillRect(x + 2, y0 + 8, w - 4, h - 8); g.fillStyle = c; g.fillRect(x + 4, y0 + 22, w - 8, 18); g.fillStyle = '#c0392b'; g.fillRect(x, y0 + 2, w, 8); text(nm[0], x + w / 2, y0 + 31, 8, '#fff', 800); }
           else { g.fillStyle = '#b9bcc0'; g.fillRect(x + 2, y0 + 10, w - 4, h - 10); g.fillStyle = c; g.fillRect(x + 2, y0 + 4, w - 4, 8); hindi(nm[1], x + w / 2, y0 + 30, 9, '#222'); }
           x += w + 3; k++;
         }
@@ -70,61 +71,61 @@ function getAtlas() {
       g.fillStyle = '#8a6a4a'; g.fillRect(0, CELL - 14, CELL * 2, 14); // bottom strip: the sample plank is cut from here
     });
     pack(DESIGN.chipsRed, '#d6382b', '#9c1d18', 'CRUNCH', 'MASALA CHIPS', 'मसाला चिप्स', '#8a1410', '#f2c21e');
-    pack(DESIGN.chipsGreen, '#2e9e5b', '#17653a', 'CRISPY', 'SALTED CHIPS', 'नमकीन चिप्स', '#145a33', '#e9f5d0');
+    pack(DESIGN.chipsGreen, '#2e9e5b', '#17653a', 'CRISPY', 'SALTED CHIPS', 'नमकीन चिप्स', '#145a33', '#cdd8b7');
     pack(DESIGN.chipsBlue, '#2e86c1', '#195781', 'TANGY', 'TOMATO CHIPS', 'टमाटर चिप्स', '#143f66', '#f08a24');
     pack(DESIGN.namkeen, '#f2b01e', '#c4761a', 'MIXTURE', 'CHATPATA NAMKEEN', 'चटपटा नमकीन', '#7a2e0e', '#d9382b');
     const biscuit = (i, bg, ink, title, hi) => cell(i, () => {
       g.fillStyle = bg; g.fillRect(0, 0, CELL, CELL);
-      g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(0, 70, CELL, 110);
+      g.fillStyle = 'rgba(215,209,193,.9)'; g.fillRect(0, 70, CELL, 110);
       text(title, CELL / 2, 108, 30, ink); hindi(hi, CELL / 2, 150, 24, ink);
       for (let k = 0; k < 4; k++) { g.fillStyle = '#d9a45a'; g.beginPath(); g.arc(40 + k * 58, 212, 22, 0, 7); g.fill(); g.fillStyle = '#b57a30'; for (let d = 0; d < 6; d++) { g.beginPath(); g.arc(40 + k * 58 + Math.cos(d * 1.1) * 9, 212 + Math.sin(d * 1.1) * 9, 2.2, 0, 7); g.fill(); } }
-      text('NET WT 60 g', CELL / 2, 40, 16, 'rgba(255,255,255,.9)', 700);
+      text('NET WT 60 g', CELL / 2, 40, 16, 'rgba(215,209,193,.9)', 700);
     });
     biscuit(DESIGN.biscuitBlue, '#2c5fa8', '#1d3f7a', 'GLUCOSE', 'ग्लूकोज़ बिस्कुट');
     biscuit(DESIGN.biscuitOrange, '#e0782a', '#8a3b0a', 'COCONUT', 'नारियल कुकीज़');
     const soap = (i, bg, ink, title, hi) => cell(i, () => {
       g.fillStyle = bg; g.fillRect(0, 0, CELL, CELL);
-      g.fillStyle = 'rgba(255,255,255,.88)'; g.fillRect(14, 60, CELL - 28, 120);
+      g.fillStyle = 'rgba(215,209,193,.88)'; g.fillRect(14, 60, CELL - 28, 120);
       text(title, CELL / 2, 105, 38, ink); hindi(hi, CELL / 2, 150, 28, ink);
-      g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 6; g.strokeRect(8, 8, CELL - 16, CELL - 16);
+      g.strokeStyle = 'rgba(215,209,193,.8)'; g.lineWidth = 6; g.strokeRect(8, 8, CELL - 16, CELL - 16);
     });
     soap(DESIGN.soapGreen, '#3f9a4f', '#1c5a28', 'NEEM', 'नीम साबुन');
     soap(DESIGN.soapPink, '#dc6f93', '#8e2a4d', 'ROSE', 'गुलाब साबुन');
     soap(DESIGN.soapBlue, '#4a9bd0', '#1c527e', 'LIME', 'नींबू साबुन');
     cell(DESIGN.toffeeJar, () => { // jar body: glass tint, toffees in many colours, red lid on top
-      g.fillStyle = '#cfe3e0'; g.fillRect(0, 0, CELL, CELL);
+      g.fillStyle = '#bab5a7'; g.fillRect(0, 0, CELL, CELL);
       const cols = ['#d9382b', '#f2c21e', '#2e9e5b', '#e0509a', '#7b4fb0', '#f08a24', '#2e86c1'];
       for (let k = 0; k < 150; k++) { g.save(); g.translate(Math.random() * CELL, 70 + Math.random() * (CELL - 70)); g.rotate(Math.random() * 3); g.fillStyle = cols[k % cols.length]; g.fillRect(-8, -4, 16, 8); g.beginPath(); g.moveTo(-8, 0); g.lineTo(-14, -5); g.lineTo(-14, 5); g.fill(); g.beginPath(); g.moveTo(8, 0); g.lineTo(14, -5); g.lineTo(14, 5); g.fill(); g.restore(); }
-      g.fillStyle = 'rgba(230,245,242,.35)'; g.fillRect(10, 70, 26, CELL - 80);
+      g.fillStyle = 'rgba(203,197,182,.35)'; g.fillRect(10, 70, 26, CELL - 80);
       g.fillStyle = '#c0392b'; g.fillRect(0, 0, CELL, 64); g.fillStyle = '#8a2418'; g.fillRect(0, 56, CELL, 8);
     });
-    cell(DESIGN.sachet, () => { g.fillStyle = '#e8b930'; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#b0801a'; for (let k = 0; k < 14; k++) g.fillRect(0, k * 20, CELL, 4); g.fillStyle = '#fff6d0'; g.fillRect(24, 70, CELL - 48, 110); text('SHINE', CELL / 2, 108, 40, '#7a3a0a'); hindi('शैम्पू', CELL / 2, 150, 28, '#7a3a0a'); });
+    cell(DESIGN.sachet, () => { g.fillStyle = '#e8b930'; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#b0801a'; for (let k = 0; k < 14; k++) g.fillRect(0, k * 20, CELL, 4); g.fillStyle = '#dad2b2'; g.fillRect(24, 70, CELL - 48, 110); text('SHINE', CELL / 2, 108, 40, '#7a3a0a'); hindi('शैम्पू', CELL / 2, 150, 28, '#7a3a0a'); });
     const soda = (i, glass, label, ink, title, hi) => cell(i, () => { // bottle: top = glass + cap, middle = label, bottom = liquid-coloured glass
       g.fillStyle = glass; g.fillRect(0, 0, CELL, CELL);
-      g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(18, 0, 22, CELL);
+      g.fillStyle = 'rgba(215,209,193,.18)'; g.fillRect(18, 0, 22, CELL);
       g.fillStyle = '#c9ccd0'; g.fillRect(0, 0, CELL, 22);
       g.fillStyle = label; g.fillRect(0, 105, CELL, 95);
       text(title, CELL / 2, 138, 34, ink); hindi(hi, CELL / 2, 172, 22, ink);
     });
-    soda(DESIGN.sodaOrange, '#d97a1c', '#f7efe0', '#a8480a', 'ORANGE', 'संतरा');
-    soda(DESIGN.sodaLime, '#5aa860', '#f2f7e6', '#216b2c', 'LIME SODA', 'नींबू सोडा');
-    soda(DESIGN.sodaCola, '#3a1f12', '#f0e2d0', '#4a1f0c', 'COLA', 'कोला');
-    pack(DESIGN.tea, '#2f7d4a', '#174d2c', 'CHAI', 'STRONG TEA', 'कड़क चाय', '#124a28', '#f2e8b0');
-    cell(DESIGN.salt, () => { g.fillStyle = '#f2f2ee'; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#2a5ea8'; g.fillRect(0, 0, CELL, 60); g.fillRect(0, CELL - 50, CELL, 50); text('SALT', CELL / 2, 125, 50, '#1d3f7a'); hindi('नमक', CELL / 2, 175, 32, '#1d3f7a'); text('1 kg', CELL / 2, 28, 24, '#fff', 800); });
+    soda(DESIGN.sodaOrange, '#d97a1c', '#d7d0c3', '#a8480a', 'ORANGE', 'संतरा');
+    soda(DESIGN.sodaLime, '#5aa860', '#cec8b9', '#216b2c', 'LIME SODA', 'नींबू सोडा');
+    soda(DESIGN.sodaCola, '#3a1f12', '#dccfbe', '#4a1f0c', 'COLA', 'कोला');
+    pack(DESIGN.tea, '#2f7d4a', '#174d2c', 'CHAI', 'STRONG TEA', 'कड़क चाय', '#124a28', '#ddd4a1');
+    cell(DESIGN.salt, () => { g.fillStyle = '#ccc6b7'; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#2a5ea8'; g.fillRect(0, 0, CELL, 60); g.fillRect(0, CELL - 50, CELL, 50); text('SALT', CELL / 2, 125, 50, '#1d3f7a'); hindi('नमक', CELL / 2, 175, 32, '#1d3f7a'); text('1 kg', CELL / 2, 28, 24, '#fff', 800); });
     const med = (i, bg, band, ink, title, hi) => cell(i, () => { // strip-tablet carton: white/green box, coloured band, bilingual generic name
       g.fillStyle = bg; g.fillRect(0, 0, CELL, CELL);
       g.fillStyle = band; g.fillRect(0, 150, CELL, 70);
       text(title, CELL / 2, 92, title.length > 11 ? 24 : 34, ink); hindi(hi, CELL / 2, 130, 24, ink);
-      text('10 TABLETS', CELL / 2, 196, 26, '#dcd6c6', 800);
+      text('10 TABLETS', CELL / 2, 196, 26, '#d7d1c1', 800);
       g.fillStyle = 'rgba(0,0,0,.18)'; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(40 + k * 44, 40, 11, 0, 7); g.fill(); }
     });
-    med(DESIGN.medWhite, '#dcd6c6', '#2f6fa8', '#1d3f66', 'FEVER TABLETS', 'बुखार की गोली'); // 3 Dec: bg capped at #dcd6c6 (was #f4f4ee), generic words not a drug wordmark
-    med(DESIGN.medGreen, '#c9dcc0', '#3a8a4c', '#1c5a28', 'VITAMIN C', 'विटामिन सी');
+    med(DESIGN.medWhite, '#d7d1c1', '#2f6fa8', '#1d3f66', 'FEVER TABLETS', 'बुखार की गोली'); // 3 Dec: bg capped at #dcd6c6 (was #f4f4ee), generic words not a drug wordmark
+    med(DESIGN.medGreen, '#c7dabe', '#3a8a4c', '#1c5a28', 'VITAMIN C', 'विटामिन सी');
     cell(DESIGN.syrup, () => { // amber glass bottle: cap strip on top, cream label in the middle
       g.fillStyle = '#7a3f12'; g.fillRect(0, 0, CELL, CELL);
-      g.fillStyle = '#d8d8d0'; g.fillRect(0, 0, CELL, 24);
-      g.fillStyle = 'rgba(255,230,180,.25)'; g.fillRect(18, 24, 20, CELL);
-      g.fillStyle = '#f4ecd6'; g.fillRect(0, 95, CELL, 105);
+      g.fillStyle = '#b6b1a3'; g.fillRect(0, 0, CELL, 24);
+      g.fillStyle = 'rgba(230,207,162,.25)'; g.fillRect(18, 24, 20, CELL);
+      g.fillStyle = '#d8d1bd'; g.fillRect(0, 95, CELL, 105);
       text('COUGH', CELL / 2, 135, 34, '#5a2a0a'); hindi('खाँसी सिरप', CELL / 2, 172, 26, '#5a2a0a');
     });
     cell(DESIGN.phoneBox, () => { // keypad-phone retail carton: dark blue, phone silhouette, generic name
@@ -132,12 +133,12 @@ function getAtlas() {
       g.fillStyle = '#0c0f18'; g.beginPath(); g.roundRect(78, 56, 100, 160, 14); g.fill();
       g.fillStyle = '#6fa3b8'; g.fillRect(90, 70, 76, 44);
       g.fillStyle = '#c8ccd0'; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) g.fillRect(92 + c * 26, 126 + r * 24, 20, 16);
-      text('KEYPAD 2 SIM', CELL / 2, 38, 26, '#f2c21e'); hindi('मोबाइल फ़ोन', CELL / 2, 244, 24, '#ffffff');
+      text('KEYPAD 2 SIM', CELL / 2, 38, 26, '#f2c21e'); hindi('मोबाइल फ़ोन', CELL / 2, 244, 24, '#d7d1c1');
     });
     cell(DESIGN.chargerBox, () => {
-      g.fillStyle = '#e8e8e2'; g.fillRect(0, 0, CELL, CELL);
+      g.fillStyle = '#c3beaf'; g.fillRect(0, 0, CELL, CELL);
       g.fillStyle = '#2a8a5a'; g.fillRect(0, 0, CELL, 64);
-      text('CHARGER', CELL / 2, 46, 36, '#ffffff'); hindi('मोबाइल चार्जर', CELL / 2, 120, 26, '#1c3a2a');
+      text('CHARGER', CELL / 2, 46, 36, '#d7d1c1'); hindi('मोबाइल चार्जर', CELL / 2, 120, 26, '#1c3a2a');
       g.fillStyle = '#222'; g.fillRect(96, 150, 64, 56); g.fillStyle = '#999'; g.fillRect(108, 206, 12, 28); g.fillRect(136, 206, 12, 28);
     });
     cell(DESIGN.clothStripe, () => { // cloth bolt: woven stripes, warm madder-and-indigo
@@ -159,27 +160,27 @@ function getAtlas() {
     const seeded = (seed) => { let t = seed; Math.random = () => { t = (t * 16807) % 2147483647; return (t - 1) / 2147483646; }; };
     const realRandom = Math.random;
     seeded(4242);
-    cell(DESIGN.tomato, () => { const gr = g.createLinearGradient(0, 0, 0, CELL); gr.addColorStop(0, '#6e9a2e'); gr.addColorStop(0.18, '#d23a22'); gr.addColorStop(0.7, '#c42a1a'); gr.addColorStop(1, '#8e1a12'); g.fillStyle = gr; g.fillRect(0, 0, CELL, CELL); speckle(260, 'rgba(255,170,120,.18)', 3); speckle(160, 'rgba(70,0,0,.16)', 3); g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.ellipse(70, 110, 14, 34, 0.4, 0, 7); g.fill(); });
-    cell(DESIGN.onion, () => { g.fillStyle = '#b4607c'; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 40; k++) { g.fillStyle = k % 3 ? 'rgba(120,40,70,.28)' : 'rgba(235,190,200,.28)'; g.fillRect(k * 6.4 + Math.random() * 3, 0, 1.5 + Math.random() * 2.5, CELL); } g.fillStyle = '#c8a57a'; g.fillRect(0, 0, CELL, 22); speckle(120, 'rgba(255,230,230,.15)', 2); });
-    cell(DESIGN.potato, () => { g.fillStyle = '#b79463'; g.fillRect(0, 0, CELL, CELL); speckle(520, 'rgba(110,80,45,.28)', 4); speckle(300, 'rgba(235,210,165,.25)', 3); for (let k = 0; k < 9; k++) { g.fillStyle = 'rgba(70,45,25,.55)'; g.beginPath(); g.ellipse(Math.random() * CELL, Math.random() * CELL, 2.5, 1.6, Math.random() * 3, 0, 7); g.fill(); } });
-    cell(DESIGN.greens, () => { g.fillStyle = '#2f6a2a'; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 9; k++) { const x = 14 + k * 28; g.strokeStyle = 'rgba(190,225,140,.55)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, CELL); g.lineTo(x + (k % 2 ? 14 : -14), 0); g.stroke(); for (let j = 0; j < 7; j++) { g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + (k % 2 ? 2 : -2) * j, CELL - j * 36); g.lineTo(x + 26, CELL - j * 36 - 24); g.moveTo(x + (k % 2 ? 2 : -2) * j, CELL - j * 36); g.lineTo(x - 26, CELL - j * 36 - 24); g.stroke(); } } speckle(300, 'rgba(20,50,15,.25)', 3); speckle(200, 'rgba(150,200,90,.2)', 2); g.fillStyle = '#d9e0b8'; g.fillRect(0, CELL - 30, CELL, 30); });
-    cell(DESIGN.brinjal, () => { const gr = g.createLinearGradient(0, 0, CELL, 0); gr.addColorStop(0, '#2a0f3e'); gr.addColorStop(0.35, '#5a2a7a'); gr.addColorStop(0.5, '#7a4a9a'); gr.addColorStop(1, '#2a0f3e'); g.fillStyle = gr; g.fillRect(0, 0, CELL, CELL); speckle(120, 'rgba(255,255,255,.07)', 3); g.fillStyle = '#4f7a35'; g.fillRect(0, 0, CELL, 38); });
-    const bangle = (i, base, hi) => cell(i, () => { g.fillStyle = base; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? hi : 'rgba(255,255,255,.35)'; g.fillRect(0, k * 32 + 12, CELL, 5); } g.fillStyle = '#e3c25a'; for (let x = 8; x < CELL; x += 24) { g.beginPath(); g.arc(x, 128, 4, 0, 7); g.fill(); } g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0, 60, CELL, 8); speckle(180, 'rgba(255,255,255,.3)', 1.6); });
-    bangle(DESIGN.bangleRed, '#b8203f', '#e8c050'); bangle(DESIGN.bangleBlue, '#1f5fa8', '#d9e8f5'); bangle(DESIGN.bangleGreen, '#1f8a56', '#e8d068');
+    cell(DESIGN.tomato, () => { const gr = g.createLinearGradient(0, 0, 0, CELL); gr.addColorStop(0, '#6e9a2e'); gr.addColorStop(0.18, '#d23a22'); gr.addColorStop(0.7, '#c42a1a'); gr.addColorStop(1, '#8e1a12'); g.fillStyle = gr; g.fillRect(0, 0, CELL, CELL); speckle(260, 'rgba(255,170,120,.18)', 3); speckle(160, 'rgba(70,0,0,.16)', 3); g.fillStyle = 'rgba(215,209,193,.22)'; g.beginPath(); g.ellipse(70, 110, 14, 34, 0.4, 0, 7); g.fill(); });
+    cell(DESIGN.onion, () => { g.fillStyle = '#b4607c'; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 40; k++) { g.fillStyle = k % 3 ? 'rgba(120,40,70,.28)' : 'rgba(235,190,200,.28)'; g.fillRect(k * 6.4 + Math.random() * 3, 0, 1.5 + Math.random() * 2.5, CELL); } g.fillStyle = '#c8a57a'; g.fillRect(0, 0, CELL, 22); speckle(120, 'rgba(224,202,202,.15)', 2); });
+    cell(DESIGN.potato, () => { g.fillStyle = '#b79463'; g.fillRect(0, 0, CELL, CELL); speckle(520, 'rgba(110,80,45,.28)', 4); speckle(300, 'rgba(231,207,162,.25)', 3); for (let k = 0; k < 9; k++) { g.fillStyle = 'rgba(70,45,25,.55)'; g.beginPath(); g.ellipse(Math.random() * CELL, Math.random() * CELL, 2.5, 1.6, Math.random() * 3, 0, 7); g.fill(); } });
+    cell(DESIGN.greens, () => { g.fillStyle = '#2f6a2a'; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 9; k++) { const x = 14 + k * 28; g.strokeStyle = 'rgba(190,225,140,.55)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, CELL); g.lineTo(x + (k % 2 ? 14 : -14), 0); g.stroke(); for (let j = 0; j < 7; j++) { g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + (k % 2 ? 2 : -2) * j, CELL - j * 36); g.lineTo(x + 26, CELL - j * 36 - 24); g.moveTo(x + (k % 2 ? 2 : -2) * j, CELL - j * 36); g.lineTo(x - 26, CELL - j * 36 - 24); g.stroke(); } } speckle(300, 'rgba(20,50,15,.25)', 3); speckle(200, 'rgba(150,200,90,.2)', 2); g.fillStyle = '#d1d7b1'; g.fillRect(0, CELL - 30, CELL, 30); });
+    cell(DESIGN.brinjal, () => { const gr = g.createLinearGradient(0, 0, CELL, 0); gr.addColorStop(0, '#2a0f3e'); gr.addColorStop(0.35, '#5a2a7a'); gr.addColorStop(0.5, '#7a4a9a'); gr.addColorStop(1, '#2a0f3e'); g.fillStyle = gr; g.fillRect(0, 0, CELL, CELL); speckle(120, 'rgba(215,209,193,.07)', 3); g.fillStyle = '#4f7a35'; g.fillRect(0, 0, CELL, 38); });
+    const bangle = (i, base, hi) => cell(i, () => { g.fillStyle = base; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? hi : 'rgba(215,209,193,.35)'; g.fillRect(0, k * 32 + 12, CELL, 5); } g.fillStyle = '#e3c25a'; for (let x = 8; x < CELL; x += 24) { g.beginPath(); g.arc(x, 128, 4, 0, 7); g.fill(); } g.fillStyle = 'rgba(215,209,193,.55)'; g.fillRect(0, 60, CELL, 8); speckle(180, 'rgba(215,209,193,.3)', 1.6); });
+    bangle(DESIGN.bangleRed, '#b8203f', '#e8c050'); bangle(DESIGN.bangleBlue, '#1f5fa8', '#c6d4e0'); bangle(DESIGN.bangleGreen, '#1f8a56', '#e8d068');
     // Halwai sweets and fried snacks: a skin texture each (boondi bumps, syrup gloss, silver leaf, blistered pastry), no flat colour.
-    cell(DESIGN.laddoo, () => { g.fillStyle = '#e3a22a'; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 260; k++) { g.fillStyle = k % 3 ? 'rgba(255,214,110,.75)' : 'rgba(170,98,18,.55)'; g.beginPath(); g.arc(Math.random() * CELL, Math.random() * CELL, 4 + Math.random() * 5, 0, 7); g.fill(); } speckle(140, 'rgba(255,240,190,.4)', 2); });
+    cell(DESIGN.laddoo, () => { g.fillStyle = '#e3a22a'; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 260; k++) { g.fillStyle = k % 3 ? 'rgba(255,214,110,.75)' : 'rgba(170,98,18,.55)'; g.beginPath(); g.arc(Math.random() * CELL, Math.random() * CELL, 4 + Math.random() * 5, 0, 7); g.fill(); } speckle(140, 'rgba(223,210,166,.4)', 2); });
     cell(DESIGN.gulab, () => { const gr = g.createLinearGradient(0, 0, 0, CELL); gr.addColorStop(0, '#6a3014'); gr.addColorStop(0.5, '#3c1708'); gr.addColorStop(1, '#2a0f05'); g.fillStyle = gr; g.fillRect(0, 0, CELL, CELL); speckle(180, 'rgba(120,60,24,.35)', 4); g.fillStyle = 'rgba(255,200,140,.4)'; g.beginPath(); g.ellipse(70, 90, 22, 40, 0.5, 0, 7); g.fill(); g.fillStyle = 'rgba(255,170,90,.25)'; g.fillRect(0, 214, CELL, 6); });
-    cell(DESIGN.barfi, () => { g.fillStyle = '#eddcae'; g.fillRect(0, 0, CELL, CELL); speckle(220, 'rgba(196,160,96,.35)', 3); g.fillStyle = 'rgba(214,220,226,.82)'; g.fillRect(0, 0, CELL, 70); for (let k = 0; k < 40; k++) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(Math.random() * CELL, Math.random() * 70, 6 + Math.random() * 22, 2); } g.fillStyle = '#7a9a4a'; for (let k = 0; k < 14; k++) { g.beginPath(); g.ellipse(30 + (k % 5) * 48, 120 + Math.floor(k / 5) * 44, 9, 4, Math.random() * 3, 0, 7); g.fill(); } });
-    cell(DESIGN.jalebi, () => { const gr = g.createLinearGradient(0, 0, CELL, CELL); gr.addColorStop(0, '#f08a1c'); gr.addColorStop(1, '#c4520e'); g.fillStyle = gr; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 10; k++) { g.strokeStyle = k % 2 ? 'rgba(255,200,90,.55)' : 'rgba(150,50,6,.4)'; g.lineWidth = 7; g.beginPath(); g.arc(128, 128, 14 + k * 11, 0, 7); g.stroke(); } speckle(200, 'rgba(255,230,160,.35)', 2); });
+    cell(DESIGN.barfi, () => { g.fillStyle = '#e1d1a5'; g.fillRect(0, 0, CELL, CELL); speckle(220, 'rgba(196,160,96,.35)', 3); g.fillStyle = 'rgba(185,180,166,.82)'; g.fillRect(0, 0, CELL, 70); for (let k = 0; k < 40; k++) { g.fillStyle = 'rgba(215,209,193,.5)'; g.fillRect(Math.random() * CELL, Math.random() * 70, 6 + Math.random() * 22, 2); } g.fillStyle = '#7a9a4a'; for (let k = 0; k < 14; k++) { g.beginPath(); g.ellipse(30 + (k % 5) * 48, 120 + Math.floor(k / 5) * 44, 9, 4, Math.random() * 3, 0, 7); g.fill(); } });
+    cell(DESIGN.jalebi, () => { const gr = g.createLinearGradient(0, 0, CELL, CELL); gr.addColorStop(0, '#f08a1c'); gr.addColorStop(1, '#c4520e'); g.fillStyle = gr; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 10; k++) { g.strokeStyle = k % 2 ? 'rgba(255,200,90,.55)' : 'rgba(150,50,6,.4)'; g.lineWidth = 7; g.beginPath(); g.arc(128, 128, 14 + k * 11, 0, 7); g.stroke(); } speckle(200, 'rgba(232,209,145,.35)', 2); });
     cell(DESIGN.samosa, () => { g.fillStyle = '#a2601a'; g.fillRect(0, 0, CELL, CELL); speckle(420, 'rgba(90,44,8,.45)', 5); speckle(260, 'rgba(214,150,64,.4)', 4); for (let k = 0; k < 9; k++) { g.strokeStyle = 'rgba(100,52,10,.45)'; g.lineWidth = 3; g.beginPath(); g.moveTo(k * 30, 0); g.lineTo(k * 30 + 12, CELL); g.stroke(); } });
     // Dairy: a milk pouch, a ghee tin label and a curd-tub label (generic names, no brands).
-    cell(DESIGN.milk, () => { g.fillStyle = '#f4f1e8'; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#2b6cb0'; g.fillRect(0, 0, CELL, 62); g.fillRect(0, 194, CELL, 62); g.fillStyle = '#7fb3e0'; g.beginPath(); g.ellipse(CELL / 2, 128, 86, 40, 0, 0, 7); g.fill(); text('TONED MILK', CELL / 2, 40, 30, '#ffffff'); text('FRESH DAIRY', CELL / 2, 118, 28, '#12406e'); hindi('टोंड दूध', CELL / 2, 148, 26, '#12406e'); text('500 ml', CELL / 2, 226, 26, '#ffffff', 700); for (let y = 0; y < CELL; y += 4) { g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(0, y, CELL, 1); } });
-    cell(DESIGN.ghee, () => { const gr = g.createLinearGradient(0, 0, CELL, 0); gr.addColorStop(0, '#d9a41c'); gr.addColorStop(0.5, '#f2cd4e'); gr.addColorStop(1, '#b98710'); g.fillStyle = gr; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#fff6d8'; g.fillRect(0, 70, CELL, 120); text('PURE GHEE', CELL / 2, 108, 38, '#7a3a08'); hindi('शुद्ध घी', CELL / 2, 154, 30, '#7a3a08'); g.fillStyle = '#7a3a08'; g.fillRect(0, 60, CELL, 6); g.fillRect(0, 190, CELL, 6); text('1 kg', CELL / 2, 224, 26, '#5a2a04', 700); });
-    cell(DESIGN.dahi, () => { g.fillStyle = '#f7f4ea'; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#c0392b'; g.fillRect(0, 0, CELL, 54); g.fillRect(0, 202, CELL, 54); text('FRESH CURD', CELL / 2, 28, 28, '#ffffff'); text('DAHI', CELL / 2, 110, 56, '#8a1f14'); hindi('ताज़ा दही', CELL / 2, 164, 30, '#8a1f14'); text('400 g', CELL / 2, 230, 24, '#ffffff', 700); });
+    cell(DESIGN.milk, () => { g.fillStyle = '#ccc6b7'; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#2b6cb0'; g.fillRect(0, 0, CELL, 62); g.fillRect(0, 194, CELL, 62); g.fillStyle = '#7fb3e0'; g.beginPath(); g.ellipse(CELL / 2, 128, 86, 40, 0, 0, 7); g.fill(); text('TONED MILK', CELL / 2, 40, 30, '#d7d1c1'); text('FRESH DAIRY', CELL / 2, 118, 28, '#12406e'); hindi('टोंड दूध', CELL / 2, 148, 26, '#12406e'); text('500 ml', CELL / 2, 226, 26, '#d7d1c1', 700); for (let y = 0; y < CELL; y += 4) { g.fillStyle = 'rgba(215,209,193,.06)'; g.fillRect(0, y, CELL, 1); } });
+    cell(DESIGN.ghee, () => { const gr = g.createLinearGradient(0, 0, CELL, 0); gr.addColorStop(0, '#d9a41c'); gr.addColorStop(0.5, '#f2cd4e'); gr.addColorStop(1, '#b98710'); g.fillStyle = gr; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#d9d1b8'; g.fillRect(0, 70, CELL, 120); text('PURE GHEE', CELL / 2, 108, 38, '#7a3a08'); hindi('शुद्ध घी', CELL / 2, 154, 30, '#7a3a08'); g.fillStyle = '#7a3a08'; g.fillRect(0, 60, CELL, 6); g.fillRect(0, 190, CELL, 6); text('1 kg', CELL / 2, 224, 26, '#5a2a04', 700); });
+    cell(DESIGN.dahi, () => { g.fillStyle = '#cec8b9'; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#c0392b'; g.fillRect(0, 0, CELL, 54); g.fillRect(0, 202, CELL, 54); text('FRESH CURD', CELL / 2, 28, 28, '#d7d1c1'); text('DAHI', CELL / 2, 110, 56, '#8a1f14'); hindi('ताज़ा दही', CELL / 2, 164, 30, '#8a1f14'); text('400 g', CELL / 2, 230, 24, '#d7d1c1', 700); });
     // Barber and puncture shop: hair-oil and shampoo bottle labels, a striped cotton towel, a tyre with sidewall print and tread (generic names, no brands).
-    cell(DESIGN.hairOil, () => { g.fillStyle = '#e9d9a0'; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#1f6b3a'; g.fillRect(0, 0, CELL, 52); g.fillRect(0, 204, CELL, 52); g.fillStyle = '#f7f1d6'; g.beginPath(); g.ellipse(CELL / 2, 128, 96, 58, 0, 0, 7); g.fill(); text('AMLA', CELL / 2, 108, 50, '#1f5a30'); text('HAIR OIL', CELL / 2, 154, 30, '#7a3a08'); hindi('आंवला तेल', CELL / 2, 30, 26, '#ffffff'); text('200 ml', CELL / 2, 230, 24, '#ffffff', 700); });
-    cell(DESIGN.shampoo, () => { const gr = g.createLinearGradient(0, 0, 0, CELL); gr.addColorStop(0, '#f4f7f8'); gr.addColorStop(1, '#bfe0ea'); g.fillStyle = gr; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#2a7fa8'; g.fillRect(0, 0, CELL, 52); g.fillRect(0, 204, CELL, 52); g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.ellipse(CELL / 2, 124, 100, 54, 0, 0, 7); g.fill(); text('SILKY', CELL / 2, 108, 50, '#1f5f80'); text('SHAMPOO', CELL / 2, 150, 30, '#1f5f80'); hindi('शैम्पू', CELL / 2, 30, 28, '#ffffff'); text('100 ml', CELL / 2, 230, 24, '#ffffff', 700); });
-    cell(DESIGN.towel, () => { g.fillStyle = '#d4cfc2'; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? '#2f5d9a' : '#b8352b'; g.fillRect(0, 20 + k * 38, CELL, k % 2 ? 10 : 18); } for (let k = 0; k < 3000; k++) { g.fillStyle = k % 2 ? 'rgba(120,110,95,.10)' : 'rgba(255,255,255,.18)'; g.fillRect(Math.random() * CELL, Math.random() * CELL, 1, 1 + Math.random() * 3); } g.fillStyle = 'rgba(160,150,130,.5)'; for (let x = 0; x < CELL; x += 4) g.fillRect(x, 0, 1, 12); });
+    cell(DESIGN.hairOil, () => { g.fillStyle = '#e2d39b'; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#1f6b3a'; g.fillRect(0, 0, CELL, 52); g.fillRect(0, 204, CELL, 52); g.fillStyle = '#d7d2ba'; g.beginPath(); g.ellipse(CELL / 2, 128, 96, 58, 0, 0, 7); g.fill(); text('AMLA', CELL / 2, 108, 50, '#1f5a30'); text('HAIR OIL', CELL / 2, 154, 30, '#7a3a08'); hindi('आंवला तेल', CELL / 2, 30, 26, '#d7d1c1'); text('200 ml', CELL / 2, 230, 24, '#d7d1c1', 700); });
+    cell(DESIGN.shampoo, () => { const gr = g.createLinearGradient(0, 0, 0, CELL); gr.addColorStop(0, '#d0cabb'); gr.addColorStop(1, '#b9d9e3'); g.fillStyle = gr; g.fillRect(0, 0, CELL, CELL); g.fillStyle = '#2a7fa8'; g.fillRect(0, 0, CELL, 52); g.fillRect(0, 204, CELL, 52); g.fillStyle = 'rgba(215,209,193,.95)'; g.beginPath(); g.ellipse(CELL / 2, 124, 100, 54, 0, 0, 7); g.fill(); text('SILKY', CELL / 2, 108, 50, '#1f5f80'); text('SHAMPOO', CELL / 2, 150, 30, '#1f5f80'); hindi('शैम्पू', CELL / 2, 30, 28, '#d7d1c1'); text('100 ml', CELL / 2, 230, 24, '#d7d1c1', 700); });
+    cell(DESIGN.towel, () => { g.fillStyle = '#d4cfc2'; g.fillRect(0, 0, CELL, CELL); for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? '#2f5d9a' : '#b8352b'; g.fillRect(0, 20 + k * 38, CELL, k % 2 ? 10 : 18); } for (let k = 0; k < 3000; k++) { g.fillStyle = k % 2 ? 'rgba(120,110,95,.10)' : 'rgba(215,209,193,.18)'; g.fillRect(Math.random() * CELL, Math.random() * CELL, 1, 1 + Math.random() * 3); } g.fillStyle = 'rgba(160,150,130,.5)'; for (let x = 0; x < CELL; x += 4) g.fillRect(x, 0, 1, 12); });
     cell(DESIGN.tyre, () => { g.fillStyle = '#1b1b1a'; g.fillRect(0, 0, CELL, CELL); speckle(600, 'rgba(70,70,66,.55)', 2); for (let x = 0; x < CELL; x += 16) { g.fillStyle = 'rgba(8,8,8,.7)'; g.fillRect(x, 0, 6, CELL); } g.fillStyle = '#1b1b1a'; g.fillRect(0, 88, CELL, 80); speckle(240, 'rgba(90,90,84,.4)', 2); for (let k = 0; k < 4; k++) { text('TUBELESS', k * 64 + 32, 112, 12, 'rgba(210,210,200,.85)', 700); text('90/90-17', k * 64 + 32, 140, 12, 'rgba(210,210,200,.85)', 700); } });
     Math.random = realRandom;
     paintItemCells(g); // src/shopItems.js: mini cells (footwear, cloth, bangles, steel, tools ...) and trade shelf pictures
@@ -194,6 +195,7 @@ function getAtlas() {
   // uniformly across very different surfaces. Zeroed it.
   // 2 Dec: the stock sits in the shade of the shop opening and read near black from the street; a self-lit share of the painted colour lifts it (no extra draw call).
   const material = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.55, metalness: 0, emissive: 0xffffff, emissiveMap: texture, emissiveIntensity: 0.38 });
+  capShopAlbedo(material, 0.38);
   material.name = 'shop_goods';
   atlas = { texture, material };
   return atlas;

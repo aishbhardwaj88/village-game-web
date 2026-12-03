@@ -230,7 +230,7 @@ export function shopHouse({ W, D, H = 7, shutterDown = false, balcony = 'rail', 
   // ground floor walls (plaster; side walls exposed brick on some for variety)
   const brickMat = rnd(seed, 9) < 0.5 ? 'brick_b' : 'brick';
   const sideMat = rnd(seed, 1) < 0.35 ? brickMat : 'plaster';
-  for (const s of [-1, 1]) sideWall(P, sideMat, -D / 2, fz + t / 2, plinthH, gfTop, s * (W / 2 - t / 2), t, sideMat !== 'plaster' ? 0xe8ddd0 : 0xffffff);
+  for (const s of [-1, 1]) sideWall(P, sideMat, -D / 2, fz + t / 2, plinthH, gfTop, s * (W / 2 - t / 2), t, sideMat !== 'plaster' ? 0xe8ddd0 : 0xffffff); // white-ok: exterior brick/wall tint, not a shop interior surface
   wall(P, 'plaster', -W / 2 + t, W / 2 - t, plinthH, gfTop, -D / 2 + t / 2, t);
   // homeDoor (S7 fixes, the shopkeeper's home and godown): the family's own panelled door beside a narrower godown shutter
   const hdw = 0.95, hdh = 2.1, hdx = W / 2 - 0.32 - 0.6;
@@ -299,9 +299,9 @@ export function shop({ W, D, H = 3.6, front = 'shutter', shutterDown = false, tr
   const sideMat = rnd(seed, 2) < 0.5 ? brickMat : 'plaster';
   for (const s of [-1, 1]) {
     P.box(plMat, s * (W / 2 + 0.01), plinthH / 2, (fz - D / 2) / 2, 0.08, plinthH, fz + D / 2, { color: PLINTH });
-    sideWall(P, sideMat, -D / 2, fz + t / 2, plinthH, top, s * (W / 2 - t / 2), t, sideMat !== 'plaster' ? 0xe8ddd0 : 0xffffff);
+    sideWall(P, sideMat, -D / 2, fz + t / 2, plinthH, top, s * (W / 2 - t / 2), t, sideMat !== 'plaster' ? 0xe8ddd0 : 0xffffff); // white-ok: exterior brick/wall tint, not a shop interior surface
   }
-  wall(P, rnd(seed, 4) < 0.5 ? brickMat : 'plaster', -W / 2 + t, W / 2 - t, plinthH, top, -D / 2 + t / 2, t, [], 0xe8ddd0);
+  wall(P, rnd(seed, 4) < 0.5 ? brickMat : 'plaster', -W / 2 + t, W / 2 - t, plinthH, top, -D / 2 + t / 2, t, [], 0xe8ddd0); // white-ok: exterior brick/wall tint, not a shop interior surface
   const bays = Math.max(1, Math.round((W - 0.4) / (front === 'office' ? 3.2 : 3.4)));
   const bw = (W - 0.3) / bays, ops = [];
   for (let b = 0; b < bays; b++) {
@@ -449,9 +449,9 @@ export function shed({ W, D, H = 3.0, seed = 1, brickBack = false, lite = false 
   const nx = Math.max(2, Math.round(W / 3) + 1);
   for (let i = 0; i < nx; i++) for (const sz of [-1, 1]) {
     const x = -W / 2 + 0.15 + (i * (W - 0.3)) / (nx - 1);
-    P.box('brick', x, H / 2, sz * (D / 2 - 0.15), 0.3, H, 0.3, { color: 0xe8ddd0 });
+    P.box('brick', x, H / 2, sz * (D / 2 - 0.15), 0.3, H, 0.3, { color: 0xe8ddd0 }); // white-ok: exterior brick/wall tint, not a shop interior surface
   }
-  if (brickBack) wall(P, 'brick', -W / 2, W / 2, 0.16, H - 0.2, -D / 2 + 0.12, 0.23, [], 0xe8ddd0);
+  if (brickBack) wall(P, 'brick', -W / 2, W / 2, 0.16, H - 0.2, -D / 2 + 0.12, 0.23, [], 0xe8ddd0); // white-ok: exterior brick/wall tint, not a shop interior surface
   P.box('rust', 0, H, 0, W, 0.08, 0.08, { color: IRON });
   for (const sz of [-1, 1]) P.box('rust', 0, H - 0.04, sz * (D / 2 - 0.15), W, 0.08, 0.08, { color: IRON });
   const ribs = Math.round((W + 0.4) / 0.13);

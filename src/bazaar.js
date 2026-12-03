@@ -363,7 +363,7 @@ const CHOWK_SIGN_CELL_INDEX = 8;
 function drawBazaarSign(ctx, col, row, hi, en) {
   const x = col * SIGN_CELL_W;
   const y = row * SIGN_CELL_H;
-  ctx.fillStyle = '#f1e4c4';
+  ctx.fillStyle = '#f1e4c4'; // white-ok: exterior signboard cell, not a shop interior
   ctx.fillRect(x + 4, y + 4, SIGN_CELL_W - 8, SIGN_CELL_H - 8);
   ctx.strokeStyle = '#7a2a1a';
   ctx.lineWidth = 12;
@@ -794,7 +794,7 @@ export function buildBazaarInteriors() {
   const front = bazaarFrontLayout();
   for (const b of front.boxes) pushBox(b.w, b.h, b.d, b.x, b.y, b.z, b.tint, b.ry);
   for (const y of front.cyls) pushCyl(y.rt, y.rb, y.h, y.x, y.y, y.z, y.tint);
-  BAZAAR_UNITS.forEach((unit, idx) => { if (['kirana', 'medical', 'tailor', 'mobile'].includes(unit.trade)) pushBox(BAZAAR_UNIT_W - 0.75, 1.9, 0.02, bazaarUnitCx(idx), 1.85, backInnerZ + 0.15, 0xe6d9bd); });
+  BAZAAR_UNITS.forEach((unit, idx) => { if (['kirana', 'medical', 'tailor', 'mobile'].includes(unit.trade)) pushBox(BAZAAR_UNIT_W - 0.75, 1.9, 0.02, bazaarUnitCx(idx), 1.85, backInnerZ + 0.15, 0xddd0b5); });
   if (boxGeos.length) {
     const boxMat = texturedThickBox(1, 1, 1, 'wood', { tint: wood, tileSize: 1, roughness: 1 }).material;
     const boxMesh = new THREE.Mesh(mergeGeometries(boxGeos), boxMat);
@@ -1004,8 +1004,8 @@ export function buildChowkPlaza() {
     addTilted(0.42, 0.14, 0.035, 0, 0.54, -0.19, tint, ox, oz, rot, rake * 0.8);
     for (const lx of [-0.18, 0.18]) addTilted(0.035, 0.46, 0.035, lx, 0.6, -0.2, tint, ox, oz, rot, rake);
     for (const lx of [-0.18, 0.18]) {
-      addTilted(0.035, 0.42, 0.035, lx * 1.12, 0.205, 0.18, 0xdedad0, ox, oz, rot, -0.07, lx > 0 ? -0.06 : 0.06);
-      addTilted(0.035, 0.42, 0.035, lx * 1.12, 0.205, -0.17, 0xdedad0, ox, oz, rot, 0.07, lx > 0 ? -0.06 : 0.06);
+      addTilted(0.035, 0.42, 0.035, lx * 1.12, 0.205, 0.18, 0xb8b3a5, ox, oz, rot, -0.07, lx > 0 ? -0.06 : 0.06);
+      addTilted(0.035, 0.42, 0.035, lx * 1.12, 0.205, -0.17, 0xb8b3a5, ox, oz, rot, 0.07, lx > 0 ? -0.06 : 0.06);
     }
   });
 

@@ -33,4 +33,34 @@ for (const [f, only] of jobs) {
   });
 }
 console.log(bad ? `FAIL: ${bad} colour literal(s) lighter than #dcd6c6 in ${scanned} files` : `ok: no colour literal lighter than #dcd6c6 in ${scanned} files`);
-process.exit(bad ? 1 : 0);
+
+// 4 Dec (art director: white INSIDE shops is too bright, off-white only). Shop pass: every shop interior / stock file, colour literals (hex strings, 0x numbers, rgb()/rgba() canvas fills)
+// must be no lighter than #d8d2c2 (luma 209.97, same min-channel >= 150 "is it white-ish" test). 0xffffff as a NUMBER is the identity multiplier of a textured / vertex-coloured material
+// and is allowed only because those materials carry the shader cap (src/shopAlbedoCap.js, checked below); '#ffffff' strings and rgba(255,...) canvas fills are not allowed.
+// A line carrying `white-ok` is exempt (exterior wall tint / signboard, say why). Run alone: node tools/white-lint.mjs --shops
+export function shopLint() {
+  const SHOP_FILES = ['src/kit/shopsKit.js', 'src/kit/shopsStock.js', 'src/kit/shopsPlace.js', 'src/shopItems.js', 'src/shopGoods.js', 'src/shopModels.js', 'src/bazaar.js', 'src/smallShops.js'];
+  const SL = 0.299 * 0xd8 + 0.587 * 0xd2 + 0.114 * 0xc2 + 0.5;
+  const NEED_CAP = [['src/shopItems.js', /capShopAlbedo\(realMat/], ['src/shopGoods.js', /capShopAlbedo\(material/], ['src/smallShops.js', /capShopAlbedo\(new THREE\.MeshStandardMaterial/]];
+  let n = 0, sc = 0;
+  for (const [f, rx] of NEED_CAP) if (fs.existsSync(f) && !rx.test(fs.readFileSync(f, 'utf8'))) { n++; console.log(`${f}: shop atlas material has no shop albedo cap (${rx})`); }
+  const rx2 = /(?:#([0-9a-fA-F]{6})\b)|(?:\b0x([0-9a-fA-F]{6})\b)|(?:rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+))/g;
+  for (const f of SHOP_FILES) {
+    if (!fs.existsSync(f)) continue; sc++;
+    fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+      if (/white-ok/.test(line)) return;
+      const cm = line.match(/\s\/\/\s/), code = cm ? line.slice(0, cm.index) : line; // trailing comment = history, not code
+      let m; rx2.lastIndex = 0;
+      while ((m = rx2.exec(code))) {
+        let r, g, b;
+        if (m[3] !== undefined) { r = +m[3]; g = +m[4]; b = +m[5]; } else { const h = m[1] || m[2]; if (m[2] && h.toLowerCase() === 'ffffff') continue; r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16); }
+        const l = 0.299 * r + 0.587 * g + 0.114 * b;
+        if (l > SL && Math.min(r, g, b) >= 150) { n++; console.log(`${f}:${i + 1}: ${m[0]} luma ${l.toFixed(0)} > ${SL.toFixed(0)} (shop cap #d8d2c2)  ${line.trim().slice(0, 100)}`); }
+      }
+    });
+  }
+  console.log(n ? `FAIL: ${n} shop colour(s) lighter than #d8d2c2 in ${sc} files` : `ok: no shop colour literal lighter than #d8d2c2 in ${sc} files`);
+  return n;
+}
+const shopBad = shopLint();
+process.exit(bad || shopBad ? 1 : 0);
