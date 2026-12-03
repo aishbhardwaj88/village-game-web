@@ -46,7 +46,7 @@ export function setPlayer(x, z) { if (x === undefined) { pl = null; return; } pl
 // ---- static clearness, cached per 0.25 m cell until the collider list is rebuilt -------------------------------------------------------------
 let cacheVer = -1; const cache = new Map();
 function staticClear(x, z) {
-  if (colliderStats.builds !== cacheVer || STATIC_COLLIDERS.length !== cache._n) { cache.clear(); cacheVer = colliderStats.builds; cache._n = STATIC_COLLIDERS.length; }
+  const tn = performance.now(); if (colliderStats.builds !== cacheVer || STATIC_COLLIDERS.length !== cache._n || tn - (cache._t || 0) > 500) { cache.clear(); cacheVer = colliderStats.builds; cache._n = STATIC_COLLIDERS.length; cache._t = tn; } // 500 ms TTL: zone streaming adds colliders without bumping the build counter
   const k = Math.round(x * 4) * 100003 + Math.round(z * 4); let v = cache.get(k);
   if (v === undefined) { v = !circleHitsAnyBox({ x, z }, STATIC_R, staticBoxesNear(x, z, STATIC_R + 1)); if (cache.size > 40000) cache.clear(); cache.set(k, v); }
   return v;
@@ -70,7 +70,7 @@ function vehNear(x, z) { for (const v of vehs) { const dx = x - v.x, dz = z - v.
 function peopleClear(p, x, z, gap) { for (const q of query(x, z, gap)) if (q !== p) return false; return true; }
 function ok(p, x, z, lat, roadHalf, vnear) {
   if (!staticClear(x, z)) return false;
-  if (vehs.length && vehHit(x, z, 0.45)) return false;
+  if (vehs.length && vehHit(x, z, 0.7)) return false;
   if (vnear && Math.abs(lat) < roadHalf + 0.2) return false;
   return true;
 }
