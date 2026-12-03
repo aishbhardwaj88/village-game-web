@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 232: no-op, 41st straight. missions 399/0/3, build ok, gh still denied.
-re-tested directly this run (not since 225/227): both still blocked, same
-result. handoff.md archive trigger checked: nothing older than ~4 days
+Last updated: 3 Dec, run 233: no-op, 42nd+ straight. missions 399/0/3 unchanged
+(no code touched). gh/CC0 NOT re-tested this run (same-day rule - run 232
+already retested and found both still blocked; next retest only after a real
+days-long gap). handoff.md archive trigger checked: nothing older than ~4 days
 sitting in it, no move needed yet.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
