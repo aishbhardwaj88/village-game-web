@@ -715,3 +715,14 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
 
 ## Run 228 (3 Dec)
 - No-op: missions 399/0/3, build:unchecked ok. Pre-Play load not re-measurable (boot-profile page crash; budget figure is stale 21 Nov JSON). gh denied. No agents used.
+
+## Run 229 (3 Dec)
+- No-op, 39th straight. Clean checkout from origin/main (5b2298c, includes a
+  shops-worker commit since run 228, not mine to touch). LOOKS LIST 1-8
+  already settled/parked and reported (run ~140); BACKLOG [ACTIVE] all still
+  gated on real-browser work, CC0 network, her taste call, or shops-worker
+  scope - no new item unblocked. `gh --version` re-checked (tool-availability
+  check, not a same-day re-audit): still denied by Bash permission layer.
+  CC0/browser not re-tested (same-day rule, last run 225/227). NEEDS_YOU.md
+  scanned end to end, no new her-reply, no status changes. Not re-sending
+  meta-escalation (run 140+220, would be a dup). No agents used.

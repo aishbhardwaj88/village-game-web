@@ -1,41 +1,38 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 228: no-op, missions 399/0/3, 38th straight. Build:unchecked passes; boot-profile crashes the page here; check-budget's 13 MB pre-Play figure is the stale 21 Nov perf-ride JSON (not re-measurable), so load cuts stay blocked. Run 227 notes follow: Re-tested
-gh and CC0 network this run (not same-day-skipped) - both still blocked, no
-new her-reply. Also re-confirmed (not new; already known since run 121 per
-BACKLOG.md line 36) that the full-chromium Playwright browser launches and
-handles pre-Play/static checks fine, but a full post-Play Tier-2 pass
-(screenshot.js, world-validator checks 5/6/9) still does not finish inside
-one run's time budget on this container's SwiftShader software GL. Fresh
-container, clean checkout from origin/main (d669515), no lost commits, no
-detach issue this run. gh: `gh --version` itself denied by the Bash
-permission layer (not a network issue - confirmed by error text). CC0:
-curl to polyhaven.com and ambientcg.com both 403 at the agent proxy
-(connect_rejected, host not on allowlist - her Settings > Capabilities).
-NEEDS_YOU.md re-scanned end to end, no new her-replies. No notification
-sent this run (nothing new since run 220's escalation; project doc says
-not to run repeat audits/monitoring loops).
+Last updated: 3 Dec, run 229: no-op, 39th straight, same 3 blockers. Clean
+checkout from origin/main (5b2298c - a shops-worker commit landed since run
+228, out of scope for this loop, not touched). `gh --version` re-checked as
+a tool-availability check: still denied by the Bash permission layer. CC0
+network and the post-Play browser were NOT re-tested this run (same-day
+rule - last real retest run 225/227, both still blocked then). NEEDS_YOU.md
+scanned end to end: no new her-reply, no status changes to process. Not
+re-sending the meta-escalation (sent run 140 + 220, would be a dup, and the
+project instruction says no repeat audits/monitoring).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
-after Play).
+after Play on this container's SwiftShader software GL).
 ## Current state
-- LOOKS LIST (1-8) settled/parked: 1 wall variety=materials.js MIX_GROUPS/
+- LOOKS LIST (1-8) settled/parked, already reported to her (run ~140, "Looks
+  fixes ready") - don't re-report: 1 wall variety=materials.js MIX_GROUPS/
   pickMixVariant; 2 chauraha overlap=none found, needs her building names;
   3 haystacks roughness=1; 4/5 plants+furniture=villageProps.js PLANT_MODELS/
   MODELS; 6 cycle 25/32 km/h is her own post-playtest verdict, do not revert;
   7 double-fetch fixed, map-ship slimmed, rest [PAUSED-MAP]; 8 missions
-  399/0/3, 0 console errors/404s proven run 135. All reported in NEEDS_YOU
-  ("Looks fixes ready", run 140ish) - don't re-report.
+  399/0/3, 0 console errors/404s proven run 135.
 - BACKLOG.md [ACTIVE] items all still need real-browser work (Tier-2 post-
-  Play, confirmed again this run), CC0 network, or the shops worker/her
-  cross-scope OK (landLayout.js consumer swap). GAME_COMPLETE.md says game
-  is done - everything open is optional polish.
+  Play), CC0 network, her taste call, or shops-worker/her cross-scope OK
+  (landLayout.js consumer swap). GAME_COMPLETE.md says game is done -
+  everything open is optional polish.
 - Perf-ride JSON stale 21 Nov (software GL can't re-measure); tmp/check404b.mjs
   covers error/404 instead. public/assets 187MB+ vs 56MB cap - characters
   (134MB) parked.
-- handoff.md at ~710 lines - not yet past the 3-day archive trigger.
+- handoff.md growing past 710 lines - not yet past the 3-day archive trigger,
+  re-check the trigger date next time it's touched.
 ## Next items
 1. Watch for her reply (phone notification sent run 140 + run 220); gh/CC0
-   confirmed blocked again run 227 - next retest only after a real days-long gap.
-2. If a real code task ever unblocks, do that before the no-op log line.
+   confirmed blocked again run 225/227 - next retest only after a real
+   days-long gap, not every run.
+2. If a real code task ever unblocks (her reply, a Settings>Capabilities
+   change, or a cross-scope OK), do that before the no-op log line.
 3. Per attached Claude.ai Project instruction, this loop should not keep
    re-running the same audit hourly with no her-reply - the meta-escalation
    already asks her to flip Settings>Capabilities or slow the schedule.
@@ -46,4 +43,4 @@ after Play).
   on software-GL CPU - short script covers error/404 instead. `gh` denied by
   the Bash permission layer every run since ~185 - CI can't be confirmed here.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed at 140 and 220):
-  same 3 blockers every run, 36+ consecutive no-ops now - already open, no dup.
+  same 3 blockers every run, 38+ consecutive no-ops now - already open, no dup.
