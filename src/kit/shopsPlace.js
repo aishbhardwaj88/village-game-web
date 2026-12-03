@@ -135,8 +135,11 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
     const s = designSigns.get(near);
     if (s && opts.signName) {
       const schemeIdx = Math.floor(hash01(i, 9) * 14); // 14 paint schemes
-      const shapeIdx = Math.floor(hash01(i, 10) * SHAPES.length);
-      const cell = atlas.cell(opts.signName, schemeIdx, shapeIdx, layoutFor(i));
+      let shapeIdx = Math.floor(hash01(i, 10) * SHAPES.length);
+      let cell = null;
+      // 3 Dec: a narrow facade (kiosk, cart) with a thin fascia shape gave a 1.6 x 0.29 m board, unreadable from the lane; give it a squarer shape first (falls back to the first pick if that shelf is full)
+      if (s.w < 2.2 && shapeIdx < 2) { cell = atlas.cell(opts.signName, schemeIdx, 2, layoutFor(i)); if (cell) shapeIdx = 2; }
+      if (!cell) cell = atlas.cell(opts.signName, schemeIdx, shapeIdx, layoutFor(i));
       if (cell) {
         const aspect = CW / SHAPES[shapeIdx].ch;
         let h = Math.min(s.h * 1.7, Math.max(s.h * 0.55, s.w / aspect));
