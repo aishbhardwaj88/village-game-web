@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 203: no-op, build clean, missions 399/0/3, same blockers.
+Last updated: 3 Dec, run 204: no-op, missions 399/0/3. Temple+sabzi front already decided 2 Dec (NEEDS_YOU, status decided); load-size cut is her call (open); no other item unblocked.
 New calendar day since run 202 (2 Dec) - retested gh and CC0 network once: gh still
 denied by the Bash permission layer, polyhaven.com still resets (exit 56) at the
 agent proxy. Both unchanged from run 185's test. No new commits since run 202 (HEAD
