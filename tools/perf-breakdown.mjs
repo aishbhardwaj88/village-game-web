@@ -32,6 +32,8 @@ await page.evaluate(() => document.getElementById('play-btn').click());
 await page.waitForTimeout(Number(env.PLAYWAIT || 20000));
 if (env.TELEPORT) { await page.evaluate(([v, dz]) => { const a = window.__dopahar.ANCHORS[v]; window.__dopahar.teleportPlayer(a.x, a.z + dz); }, [view, dz]); }
 await page.waitForTimeout(Number(env.SETTLE || 5000));
+// Run the shadow-distance manager once now (it normally ticks from the render loop, which software GL barely runs); sets castShadow like play would.
+if (!env.NOFORCE) await page.evaluate(() => { const p = window.__perfS7; if (p && p.update) { p.update(true); } });
 // CENSUS: every visible object in the scene (no frustum test), so it is an upper bound of any one view.
 // calls = one per mesh (per material group); shadow = same objects when castShadow (the sun pass draws them again).
 const res = await page.evaluate((DETAIL) => {
@@ -51,6 +53,15 @@ const res = await page.evaluate((DETAIL) => {
   acc.__detail = det;
   return acc;
 }, env.DETAIL || '');
+// LIVE=1 only (can crash small containers on software GL): real draw calls of the next frames, main vs sun-shadow pass (renderer.info, shadowMap.render wrapped).
+const live = !env.LIVE ? null : await page.evaluate(() => new Promise((ok) => { const r = window.__dopahar.renderer, o = r.shadowMap.render.bind(r.shadowMap); let sh = 0, tot = 0, n = 0;
+  r.shadowMap.render = (...a) => { const c = r.info.render.calls; o(...a); sh += r.info.render.calls - c; };
+  const orig = r.info.reset ? null : null; const t0 = performance.now();
+  const loop = () => { tot += r.info.render.calls; n++; if (n < 30) requestAnimationFrame(loop); else { r.shadowMap.render = o; ok({ frames: n, shadowPerFrame: +(sh / n).toFixed(1), totalPerFrame: +(tot / n).toFixed(1) }); } };
+  requestAnimationFrame(loop); }));
+if (live) console.log('LIVE (current view, avg of ' + live.frames + ' frames): total ' + live.totalPerFrame + ' calls, shadow pass ' + live.shadowPerFrame + ', main ' + (live.totalPerFrame - live.shadowPerFrame).toFixed(1));
+const mgr = await page.evaluate(() => window.__perfS7 && window.__perfS7.shadows ? JSON.stringify(window.__perfS7.shadows) : 'no manager').catch(() => 'n/a');
+console.log('SHADOW MANAGER stats: ' + mgr);
 const detail = res.__detail; delete res.__detail;
 if (detail.length) { detail.sort((a, b) => b[3] - a[3]); console.log('DETAIL ' + env.DETAIL + ' (name | parent | material | tris | instances | S=casts | B/I)'); for (const r of detail.slice(0, Number(env.TOP || 40))) console.log(r.join(' | ')); }
 await browser.close(); stop();

@@ -72,7 +72,8 @@ const BLOB_MAX_DISTANCE = QUALITY.blobMaxDistance; // S7: 'full' 80, 'light' 50.
 const MIN_CASTER_M = QUALITY.shadowMinCasterM || 0; // S7 web: nothing smaller than this casts a real sun shadow (0 = no limit)
 const BLOB_SLOTS = QUALITY.blobMaxDistance > 50 ? 64 : 40; // S7: more room for blobs when characters show further out
 const RESCAN_MS = 2000; // full scene walk for new casters (zones stream in and out)
-const TICK_MS = 250; // distance test on the cached list
+const TICK_MS = 500; // distance test on the cached list (low rate: casters only flip when the player has moved a fair way)
+const HYST_M = 10; // a caster already casting keeps casting until it is this much further than the switch-on radius (no flicker at the edge)
 
 const _v = new THREE.Vector3();
 const _sph = new THREE.Sphere();
@@ -89,6 +90,28 @@ function casterSize(o) {
   o.updateWorldMatrix(true, false);
   _sc.setFromMatrixScale(o.matrixWorld);
   return (o.userData.casterSizeM = side * (o.isInstancedMesh ? 1 : Math.max(_sc.x, _sc.y, _sc.z)));
+}
+
+const _bs = new THREE.Sphere();
+/** BatchedMesh spans many places, so its own sphere is useless: it casts while ANY visible instance is within thr of (px, pz).
+ *  Reads the matrix texture's array directly (no allocation) and uses a conservative radius: sphere radius + centre offset, times the largest axis scale. */
+function batchNear(o, px, pz, thr) {
+  const info = o._instanceInfo, data = o._matricesTexture && o._matricesTexture.image && o._matricesTexture.image.data;
+  if (!info || !data || !o.getBoundingSphereAt) return true; // unknown layout: keep casting, never lose a shadow
+  const cache = o.userData.batchRadii || (o.userData.batchRadii = new Map());
+  o.updateWorldMatrix(true, false);
+  const w = o.matrixWorld.elements, ox = w[12], oz = w[14];
+  for (let i = 0; i < info.length; i++) {
+    const inf = info[i];
+    if (!inf || inf.active === false || inf.visible === false) continue;
+    let r = cache.get(inf.geometryIndex);
+    if (r === undefined) { r = o.getBoundingSphereAt(inf.geometryIndex, _bs) ? _bs.radius + _bs.center.length() : Infinity; cache.set(inf.geometryIndex, r); }
+    const k = i * 16;
+    const sx = Math.hypot(data[k], data[k + 1], data[k + 2]), sy = Math.hypot(data[k + 4], data[k + 5], data[k + 6]), sz = Math.hypot(data[k + 8], data[k + 9], data[k + 10]);
+    const m = r * Math.max(sx, sy, sz);
+    if (Math.hypot(data[k + 12] + ox - px, data[k + 14] + oz - pz) - m <= thr) return true;
+  }
+  return false;
 }
 
 function shownInScene(o) {
@@ -144,14 +167,16 @@ export function createShadowDistanceManager({ scene, sun, player, radius = SHADO
       let near;
       if (c.char) {
         o.getWorldPosition(_v);
-        near = Math.hypot(_v.x - px, _v.z - pz) <= charRadius;
+        near = Math.hypot(_v.x - px, _v.z - pz) <= charRadius + (o.castShadow ? 5 : 0);
       } else if (MIN_CASTER_M > 0 && casterSize(o) < MIN_CASTER_M) {
         near = false; // under 1 m: costs a shadow draw, adds nothing the eye reads
         tiny++;
+      } else if (o.isBatchedMesh) {
+        near = batchNear(o, px, pz, radius + (o.castShadow ? HYST_M : 0));
       } else {
         const bs = o.isInstancedMesh ? (o.boundingSphere || (o.computeBoundingSphere(), o.boundingSphere)) : (o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere));
         _sph.copy(bs).applyMatrix4(o.matrixWorld);
-        near = Math.hypot(_sph.center.x - px, _sph.center.z - pz) - _sph.radius <= radius;
+        near = Math.hypot(_sph.center.x - px, _sph.center.z - pz) - _sph.radius <= radius + (o.castShadow ? HYST_M : 0);
       }
       if (o.castShadow !== near) o.castShadow = near;
       if (near) casting++;
@@ -236,6 +261,6 @@ export function initPerfS7({ scene, sun, player }) {
   extendGroundForLayout(scene);
   const shadows = createShadowDistanceManager({ scene, sun, player });
   if (DYN.enabled) createDynamicResSentinel(scene);
-  if (typeof window !== 'undefined') window.__perfS7 = { shadows: shadows.stats, dynres: DYN, layout: currentLayout(), bounds: worldBounds() };
+  if (typeof window !== 'undefined') window.__perfS7 = { shadows: shadows.stats, update: shadows.update, enabled: shadows.enabled, dynres: DYN, layout: currentLayout(), bounds: worldBounds() };
   return { shadows };
 }
