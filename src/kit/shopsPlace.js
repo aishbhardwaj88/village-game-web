@@ -8,6 +8,7 @@ import { kitMaterials } from './landMaterials.js';
 import { labelKey, labelName, ringRect, matchPlace, hash01, makeRoadIndex } from './landLayout.js';
 import { PALETTE, WALL_TINT_STRENGTH } from '../village.js';
 import { stockTradeOf, stallGoodsOf } from './shopsStock.js';
+import { loadShopModels, shopModelsSettled, shopModelMaterial } from '../shopItems.js'; // 3 Dec: real 3D shop models (public/assets/shop_models), optional
 import { goodsMaterial } from '../shopGoods.js'; // shared goods atlas material (2 Dec)
 import { buildWallMuralsGen } from './wallMurals.js'; // S7 WIRING (integrator, signage)
 import { runSync, sliceGen } from './lateBuild.js';
@@ -48,7 +49,7 @@ const shopRectOf = (o) => SHOP_RECTS.rects[`${o.label}@${o.rings[0][0][0]},${o.r
 
 export function buildShops(map, opts = {}) { return runSync(buildShopsGen(map, opts)); }
 /** Same build, time-sliced (boot-CPU pass, 25 Nov): `ms` of work per turn, then back to the main thread. Identical output. */
-export function buildShopsAsync(map, opts = {}, ms = 4) { return sliceGen(buildShopsGen(map, opts), ms); }
+export function buildShopsAsync(map, opts = {}, ms = 4) { return sliceGen(buildShopsGen(map, { ...opts, waitModels: true }), ms); }
 // x/z bounding box [x0, z0, x1, z1] of a design's geometry (a { materialId: BufferGeometry } map)
 function nearBounds(geo) {
   const b = [1e9, 1e9, -1e9, -1e9];
@@ -68,7 +69,8 @@ function clampFar(geo, nb) {
   return geo;
 }
 
-function* buildShopsGen(map, { camera = null } = {}) {
+function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
+  if (waitModels && typeof document !== 'undefined') { loadShopModels(); const t0 = performance.now(); while (!shopModelsSettled() && performance.now() - t0 < 3000) yield; } // 3 Dec: let the optional real-model files (if any) arrive first, never more than 3 s
   const places = map.places;
   const roads = makeRoadIndex(map.roads);
   const kit = new BatchKit('s7_shops');
@@ -248,6 +250,7 @@ function* buildShopsGen(map, { camera = null } = {}) {
   group.name = 's7_shops';
   const mats = kitMaterials(['plaster', 'plaster_j', 'plaster_m', 'plaster_p', 'brick', 'brick_b', 'concrete', 'concrete_f', 'wood', 'rust', 'metal_shop', 'plaster_e', 'concrete_tiles_02']);
   mats.goods = typeof document !== 'undefined' ? goodsMaterial() : new THREE.MeshStandardMaterial({ roughness: 0.5 }); // 2 Dec: the shared goods atlas = ONE extra batched mesh (+1 draw call) for every shop's real-shaped stock
+  mats.goods3d = shopModelMaterial() || mats.goods; // only used when a model file replaced a kind: ONE more batched mesh for every shop together
   const bodies = kit.finalize(mats);
   group.add(bodies);
 

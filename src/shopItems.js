@@ -162,24 +162,55 @@ function bolt(o) { // a roll of cloth (printed side) with a tail of loose cloth;
   }
   return join(parts);
 }
+// 3 Dec (art director: the hanging clothes read as flat paper printouts): hung garments are now real volume. A lofted shell of elliptical rings
+// (front and back panels a few cm apart, soft folds at the hem), tube sleeves, a hook and a hanger bar. 100 to 135 triangles each, same atlas cells.
+function loft(rings, seg) { // rings [{ x, y, z, rx, rz, fold, ph }] top to bottom -> open smooth-shaded tube (outward normals)
+  const pos = [], idx = [];
+  for (const r of rings) for (let k = 0; k < seg; k++) { const a = (k / seg) * Math.PI * 2, f = 1 + (r.fold || 0) * Math.cos(3 * a + (r.ph || 0)); pos.push(r.x + Math.cos(a) * r.rx * f, r.y, r.z + Math.sin(a) * r.rz * f); }
+  for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < seg; k++) { const a = i * seg + k, b = i * seg + ((k + 1) % seg), c = (i + 1) * seg + k, d = (i + 1) * seg + ((k + 1) % seg); idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+/** Planar uv from the front: u across the garment, v up; the back panel samples a plain strip of the cloth (no placket or border motif on the back). */
+function garmentUV(g, W, H) {
+  const p = g.attributes.position, uv = new Float32Array(p.count * 2), c = (t) => Math.min(1, Math.max(0, t));
+  for (let i = 0; i < p.count; i++) { const u = p.getX(i) / W + 0.5; uv[i * 2] = p.getZ(i) >= 0 ? c(u) : 0.06 + 0.2 * c(u); uv[i * 2 + 1] = c((p.getY(i) + H + 0.025) / H); }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
+}
+const sleeve = (sx, pts, seg) => loft(pts.map(([x, y, r]) => ({ x: sx * x, y, z: 0, rx: r, rz: r * 0.9 })), seg);
 const GARMENT = {
-  kurta: { sheet: MINI.kurta, W: 0.44, H: 0.78, pts: [[0.4, 1], [0.5, 0.92], [0.6, 1], [0.78, 0.95], [1, 0.78], [0.97, 0.55], [0.8, 0.6], [0.8, 0.18], [0.86, 0], [0.14, 0], [0.2, 0.18], [0.2, 0.6], [0.03, 0.55], [0, 0.78], [0.22, 0.95]] },
-  shirt: { sheet: MINI.shirt, W: 0.5, H: 0.66, pts: [[0.38, 1], [0.5, 0.94], [0.62, 1], [0.8, 0.96], [1, 0.82], [0.93, 0.66], [0.82, 0.72], [0.82, 0.02], [0.18, 0.02], [0.18, 0.72], [0.07, 0.66], [0, 0.82], [0.2, 0.96]] },
+  kurta: { sheet: MINI.kurta, W: 0.47, H: 0.78, seg: 8,
+    rings: [{ y: -0.035, rx: 0.06, rz: 0.03 }, { y: -0.075, rx: 0.14, rz: 0.04 }, { y: -0.22, rx: 0.155, rz: 0.052, ph: 0.4 }, { y: -0.5, rx: 0.165, rz: 0.05, fold: 0.05, ph: 1.0 }, { y: -0.805, rx: 0.205, rz: 0.058, fold: 0.1, ph: 2.1 }],
+    sleeves: [[0.155, -0.1, 0.042], [0.19, -0.27, 0.038], [0.215, -0.45, 0.034]] },
+  shirt: { sheet: MINI.shirt, W: 0.5, H: 0.66, seg: 8,
+    rings: [{ y: -0.015, rx: 0.072, rz: 0.036 }, { y: -0.04, rx: 0.062, rz: 0.03 }, { y: -0.075, rx: 0.165, rz: 0.042 }, { y: -0.2, rx: 0.18, rz: 0.052, ph: 0.4 }, { y: -0.45, rx: 0.18, rz: 0.046, fold: 0.05, ph: 1.0 }, { y: -0.665, rx: 0.19, rz: 0.05, fold: 0.07, ph: 2.1 }],
+    sleeves: [[0.17, -0.09, 0.05], [0.215, -0.19, 0.046], [0.235, -0.27, 0.043]] },
 };
-function garment(kind, o) { // hung on a wooden hanger, origin = the hook top; flat printed cloth shape, slightly curved, both sides
+function garment(kind, o) { // hung on a wooden hanger, origin = the hook top; faces +z
   const G = GARMENT[kind], v = o.v ?? 0, parts = [];
-  const sh = new THREE.Shape(G.pts.map(([x, y]) => new THREE.Vector2(x, y))), g = new THREE.ShapeGeometry(sh), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setZ(i, 0.04 * (1 - (2 * p.getX(i) - 1) ** 2) * (0.4 + 0.6 * p.getY(i)));
-  g.scale(G.W, G.H, 1); g.translate(-G.W / 2, -G.H - 0.025, 0); g.computeVertexNormals();
-  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / G.W + 0.5, (p.getY(i) + G.H + 0.025) / G.H);
-  parts.push(doubleSided(part(g, m_(G.sheet), Q(v))), box(G.W * 0.8, 0.01, 0.014, 0, -0.02, 0, m_(MINI.wood), Q(0)), box(0.006, 0.05, 0.006, 0, 0.012, 0, m_(MINI.wood), Q(0)));
+  parts.push(part(garmentUV(loft(G.rings.map((r) => ({ x: 0, z: 0, ...r })), G.seg), G.W, G.H), m_(G.sheet), Q(v)));
+  for (const sx of [-1, 1]) parts.push(part(garmentUV(sleeve(sx, G.sleeves, 5), G.W, G.H), m_(G.sheet), Q(v)));
+  parts.push(box(0.15, 0.008, 0.012, 0, -0.05, 0, m_(MINI.wood), Q(0)), cylP(0.004, 0.004, 0.05, 3, 0, 0.0, 0, m_(MINI.wood), Q(0), [0, 0, 0], true));
   return join(parts);
 }
-function drape(kind, o) { // saree / dupatta: a long printed cloth hung over a rail or pole, gently waving, double sided
-  const sa = kind === 'saree', W = sa ? 0.5 : 0.34, H = sa ? 1.0 : 0.85, g = new THREE.PlaneGeometry(W, H, 2, sa ? 4 : 3), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setZ(i, 0.035 * Math.sin(p.getY(i) * 6 + p.getX(i) * 9));
-  g.translate(0, -H / 2, 0); g.computeVertexNormals();
-  return join([doubleSided(part(g, m_(sa ? MINI.saree : MINI.dupatta), Q(o.v ?? 0))), box(W * 1.04, 0.012, 0.02, 0, 0, 0, m_(MINI.wood), Q(0))]);
+function drape(kind, o) { // saree / dupatta: a long cloth folded over a rail: front and back sheets with soft pleats, rounded over the rail, closing toward the hem
+  const sa = kind === 'saree', W = sa ? 0.5 : 0.34, H = sa ? 1.0 : 0.85, cols = sa ? 6 : 5, r = 0.02, v = o.v ?? 0, ys = sa ? [0, -0.12, -0.5, -H] : [0, -0.18, -H];
+  const prof = []; // [y, zBase, wave amount] from the front hem up over the rail and down the back
+  for (const y of [...ys].reverse()) prof.push([y, 1, Math.min(1, -y / 0.5)]);
+  prof.push([r * 0.7, 0.7 * r, 0], [r, 0, 0], [r * 0.7, -0.7 * r, 0]);
+  for (const y of ys) prof.push([y, -1, Math.min(1, -y / 0.5)]);
+  const pos = [], uvs = [], idx = [], nR = prof.length;
+  prof.forEach(([y, zb, wv], j) => {
+    for (let i = 0; i <= cols; i++) {
+      const x = (i / cols - 0.5) * W, side = zb === 1 ? 1 : zb === -1 ? -1 : 0, open = side ? Math.min(1, -y / 0.12) : 0; // 0 at the rail, 1 once the sheets have fallen straight
+      const z = side ? side * (0.006 + (r - 0.006) * (1 - open) ** 1.5) + wv * 0.018 * Math.sin(i * 2.3 + (sa ? 0.7 : 0.2) + j * 0.9 + (side > 0 ? 0 : 2.1) + v) : zb;
+      pos.push(x, y, z); uvs.push(Math.min(1, Math.max(0, i / cols)), Math.min(1, Math.max(0, (y + H) / H)));
+    }
+  });
+  for (let j = 0; j < nR - 1; j++) for (let i = 0; i < cols; i++) { const a = j * (cols + 1) + i, b = a + 1, c = a + cols + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals();
+  return join([part(g, m_(sa ? MINI.saree : MINI.dupatta), Q(v)), box(W * 1.04, 0.012, 0.02, 0, 0, 0, m_(MINI.wood), Q(0))]);
 }
 function bangleSet(o) { // wooden cone stand with three glass bangles stacked on it
   const v = o.v ?? 0, parts = [cylP(0.012, 0.02, 0.2, 6, 0, 0.1, 0, m_(MINI.wood), Q(0))];
@@ -323,18 +354,97 @@ export function itemSize(kind, o = {}) {
 }
 export const itemTris = (kind, o = {}) => { const g = itemGeo(kind, o); return g ? g.attributes.position.count / 3 : 0; };
 
+// ------------------------------------------------------------------------------------------------ real 3D models (3 Dec pipeline)
+// Free CC0 / CC BY .glb models dropped into public/assets/shop_models/<kind>.glb (by tools/ingest-shop-model.mjs, which also writes manifest.json there) replace
+// the procedural item of the same kind in the shops: same size (fitted to the procedural item's largest dimension), one shared model atlas + material, one bucket
+// 'goods3d' = ONE extra batched mesh for every shop together (+1 draw call, and none at all while no model file exists). A missing file keeps the procedural item.
+export const MODEL_DIR = 'assets/shop_models/';
+/** model file kind -> the item kinds it replaces (a file named like an item kind replaces just that kind). */
+export const MODEL_ALIAS = { bangles: ['bangleSet', 'bangleBunch'], pot: ['degchi'], sandal: ['chappal'], utensil: ['degchi', 'lota', 'thali'] };
+const MODEL_HANGING = new Set(['kurta', 'shirt', 'saree', 'dupatta']); // origin = the hook top, so the model's top sits just above y 0
+const REAL = new Map(); // item kind -> { geo (non-indexed position, normal, uv), kind }
+const TINTS = [[1, 1, 1], [0.9, 0.93, 1], [1, 0.92, 0.9], [0.93, 1, 0.93]]; // colourway v of an item: a gentle tint on the model's own colours
+let realMat = null, realState = 'idle', realPromise = null;
+/** true once the model files (if any) have been read; the shop builder waits for this (with a time limit) so shops built later use the models. */
+export const shopModelsSettled = () => realState === 'done';
+export const shopModelMaterial = () => realMat;
+export const realModelKinds = () => [...REAL.keys()];
+
+/** entries [{ kind, scene }] (parsed glTF scenes, y up, front +z) -> the REAL map. Exported so tools can test it without a browser (no canvas: uv untouched, no material). */
+export function buildRealModels(entries) {
+  const loaded = entries.map(({ kind, scene }) => {
+    scene.updateMatrixWorld(true);
+    const meshes = [];
+    scene.traverse((o) => { if (o.isMesh && o.geometry?.attributes?.position) { const g = flat(o.geometry.clone()); g.applyMatrix4(o.matrixWorld); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); meshes.push({ g, mat: Array.isArray(o.material) ? o.material[0] : o.material }); } });
+    return { kind, meshes };
+  }).filter((e) => e.meshes.length);
+  if (!loaded.length) return;
+  const slots = new Map(); // material -> slot index
+  for (const e of loaded) for (const m of e.meshes) if (!slots.has(m.mat)) slots.set(m.mat, slots.size);
+  const canvasOK = typeof document !== 'undefined', ATLAS = 1024, grid = Math.max(1, Math.ceil(Math.sqrt(slots.size))), cw = Math.floor(ATLAS / grid);
+  let cx = null;
+  if (canvasOK) {
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = ATLAS; cx = canvas.getContext('2d'); cx.fillStyle = '#a0a0a0'; cx.fillRect(0, 0, ATLAS, ATLAS);
+    for (const [mat, i] of slots) {
+      const x = (i % grid) * cw, y = Math.floor(i / grid) * cw, img = mat?.map?.image;
+      if (img && (img.width || img.naturalWidth)) cx.drawImage(img, x, y, cw, cw); else { cx.fillStyle = mat?.color ? mat.color.getStyle() : '#a0a0a0'; cx.fillRect(x, y, cw, cw); }
+    }
+    const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4;
+    realMat = new THREE.MeshStandardMaterial({ map: texture, vertexColors: true, roughness: 0.85, metalness: 0, emissive: 0xffffff, emissiveMap: texture, emissiveIntensity: 0.3 }); realMat.name = 'shop_models';
+  }
+  for (const { kind, meshes } of loaded) {
+    const parts = meshes.map(({ g, mat }) => {
+      if (canvasOK) { // glTF v runs down the picture, the canvas texture is flipped: v' = 1 - (cellTop + v * cell) / atlas; clamped so nothing bleeds into a neighbour
+        const i = slots.get(mat), x0 = ((i % grid) * cw + 0.5) / ATLAS, y0 = (Math.floor(i / grid) * cw + 0.5) / ATLAS, k = (cw - 1) / ATLAS, uv = g.attributes.uv, c = (t) => Math.min(1, Math.max(0, t));
+        for (let j = 0; j < uv.count; j++) uv.setXY(j, x0 + c(uv.getX(j)) * k, 1 - (y0 + c(uv.getY(j)) * k));
+      }
+      for (const key of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(key)) g.deleteAttribute(key);
+      if (!g.attributes.normal) g.computeVertexNormals();
+      return g;
+    });
+    const geo = mergeGeometries(parts); geo.computeBoundingBox();
+    const served = MODEL_ALIAS[kind] || [kind], first = BUILD[served[0]]; if (!first) continue;
+    const ref = itemSize(served[0], {}), bb = geo.boundingBox, md = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z) || 1, s = Math.max(ref.w, ref.h, ref.d) / md;
+    const top = MODEL_HANGING.has(kind) ? 0.03 : 0, oy = top ? top - bb.max.y * s : -bb.min.y * s;
+    geo.applyMatrix4(new THREE.Matrix4().makeScale(s, s, s).setPosition(-(bb.min.x + bb.max.x) / 2 * s, oy, -(bb.min.z + bb.max.z) / 2 * s));
+    for (const k of served) REAL.set(k, geo);
+  }
+}
+/** Reads public/assets/shop_models/manifest.json and the models it lists; idempotent; never throws (a missing or broken file leaves the procedural item). */
+export function loadShopModels() {
+  if (realPromise) return realPromise;
+  realState = 'loading';
+  realPromise = (async () => {
+    try {
+      if (typeof document === 'undefined') return;
+      const { fetchModel, getGLTFLoader, assetUrl } = await import('./loaders.js');
+      const mf = await fetch(assetUrl(`${MODEL_DIR}manifest.json`)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const kinds = Object.keys(mf?.models || {}).filter((k) => BUILD[k] || MODEL_ALIAS[k]);
+      if (!kinds.length) return;
+      const loader = getGLTFLoader();
+      const entries = await Promise.all(kinds.map(async (kind) => {
+        try { const url = assetUrl(`${MODEL_DIR}${kind}.glb`), buf = await fetchModel(url); const gltf = await new Promise((res, rej) => loader.parse(buf, url.slice(0, url.lastIndexOf('/') + 1), res, rej)); return { kind, scene: gltf.scene }; }
+        catch (e) { console.warn(`[shopItems] model ${kind} skipped, procedural item stays`, e?.message || e); return null; }
+      }));
+      buildRealModels(entries.filter(Boolean));
+    } catch (e) { console.warn('[shopItems] shop models skipped', e?.message || e); } finally { realState = 'done'; }
+  })();
+  return realPromise;
+}
+if (typeof document !== 'undefined') setTimeout(loadShopModels, 800); // after the opening frames; shops wait on shopModelsSettled() with a time limit
+
 const _m = new THREE.Matrix4(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _n = new THREE.Matrix3();
-/** Adds one item to the Parts bucket 'goods' (the shared atlas material). Returns its triangle count. */
+/** Adds one item to the Parts bucket 'goods' (the shared atlas material), or 'goods3d' when a real model file replaces this kind. Returns its triangle count. */
 export function putItem(P, kind, o, x, y, z, ry = 0, s = 1, rx = 0, rz = 0) {
-  const g = itemGeo(kind, o || {});
+  const real = REAL.size ? REAL.get(kind) : null, g = real || itemGeo(kind, o || {});
   if (!g) return 0;
   _m.makeRotationFromEuler(_e.set(rx, ry, rz)).scale(_s.set(s, s, s)).setPosition(x, y, z);
   _n.getNormalMatrix(_m);
-  const B = P._get('goods'), p = g.attributes.position, nr = g.attributes.normal, uv = g.attributes.uv, base = B.pos.length / 3, n = p.count;
+  const B = P._get(real ? 'goods3d' : 'goods'), p = g.attributes.position, nr = g.attributes.normal, uv = g.attributes.uv, base = B.pos.length / 3, n = p.count, t = real ? TINTS[(o?.v ?? 0) % 4] : [1, 1, 1];
   for (let i = 0; i < n; i++) {
     _v.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(_m); B.pos.push(_v.x, _v.y, _v.z);
     _v.set(nr.getX(i), nr.getY(i), nr.getZ(i)).applyMatrix3(_n).normalize(); B.nor.push(_v.x, _v.y, _v.z);
-    B.uv.push(uv.getX(i), uv.getY(i)); B.col.push(1, 1, 1); B.idx.push(base + i);
+    B.uv.push(uv.getX(i), uv.getY(i)); B.col.push(t[0], t[1], t[2]); B.idx.push(base + i);
   }
   return n / 3;
 }
@@ -372,18 +482,21 @@ export function paintItemCells(g) {
   quads(MINI.shoeSheet, ['#1c1a19', '#5a3a20', '#e6e2d6', '#f0eee8'].map((c, i) => () => { R(0, 0, 64, 64, c); R(0, 0, 64, 16, 'rgba(255,255,255,.16)'); grain(64, 64, 70, i === 2 ? 'rgba(120,120,110,.3)' : 'rgba(255,255,255,.1)'); for (let x = 0; x < 64; x += 8) R(x, 28, 1, 8, 'rgba(0,0,0,.25)'); if (i === 3) for (let y = 6; y < 64; y += 9) R(0, y, 64, 2, 'rgba(0,0,0,.15)'); }));
 
   // ---- cloth: garments in four colourways, drawn in the normalised garment frame (u across, v up; 64 px quadrants)
-  const garmentQ = (id, cols, draw) => quads(id, cols.map((c, i) => () => { R(0, 0, 64, 64, c.bg); draw(c, i); }));
-  garmentQ(MINI.kurta, [{ bg: '#e8dfc8', ink: '#f8f4e8', hem: '#b8832e' }, { bg: '#3f6fa8', ink: '#e8eef6', hem: '#e0c060' }, { bg: '#c98a9a', ink: '#fbeee8', hem: '#7a2a40' }, { bg: '#6d8a58', ink: '#eef2dc', hem: '#d8c070' }], (c) => {
-    R(30, 4, 4, 30, c.ink); for (let k = 0; k < 5; k++) C(32, 10 + k * 5, 1.2, c.hem); R(0, 56, 64, 6, c.hem); R(0, 52, 64, 1.5, c.ink); R(9, 28, 6, 3, c.hem); R(49, 28, 6, 3, c.hem);
-    for (let k = 0; k < 7; k++) C(21 + k * 3.5, 6 + (k % 2) * 1.5, 1.2, c.ink);
-    grain(64, 64, 120, 'rgba(0,0,0,.08)'); for (let y = 0; y < 64; y += 2) R(0, y, 64, 0.5, 'rgba(0,0,0,.05)');
+  // 3 Dec: plain dyed cotton in muted real-shop colours (indigo, white, cream, maroon, muted green, mustard), a fine warp and weft weave and slubs, tonal trims. No bright prints.
+  const weave = () => { for (let y = 0; y < 64; y += 2) R(0, y, 64, 1, 'rgba(0,0,0,.05)'); for (let x = 0; x < 64; x += 2) R(x, 0, 1, 64, 'rgba(255,255,255,.04)'); grain(64, 64, 150, 'rgba(0,0,0,.06)', 1.2); grain(64, 64, 100, 'rgba(255,255,255,.07)', 1.2); for (let k = 0; k < 14; k++) R(rnd() * 56, rnd() * 64, 4 + rnd() * 6, 0.8, 'rgba(255,255,255,.1)'); };
+  const garmentQ = (id, cols, draw) => quads(id, cols.map((c, i) => () => { R(0, 0, 64, 64, c.bg); draw(c, i); weave(); }));
+  garmentQ(MINI.kurta, [{ bg: '#e2d8c0', hem: '#b09258' }, { bg: '#304566', hem: '#bda676' }, { bg: '#6a2a33', hem: '#b59a66' }, { bg: '#65795a', hem: '#d0c394' }], (c) => {
+    R(29, 4, 6, 28, 'rgba(255,255,255,.1)'); R(29, 4, 1, 28, 'rgba(0,0,0,.2)'); R(34, 4, 1, 28, 'rgba(0,0,0,.2)'); for (let k = 0; k < 5; k++) C(32, 9 + k * 5, 1.1, c.hem);
+    R(0, 57, 64, 3, c.hem); R(0, 61, 64, 1, 'rgba(0,0,0,.2)'); for (let k = 0; k < 9; k++) C(18 + k * 3.5, 5 + (k % 2) * 1.5, 0.9, c.hem + 'aa');
   });
-  garmentQ(MINI.shirt, [{ bg: '#d8dce6', ink: '#7a8aa8' }, { bg: '#e8e4d8', ink: '#4a6a8a' }, { bg: '#4a5f7a', ink: '#8aa0b8' }, { bg: '#b8c8b0', ink: '#6a8a60' }], (c) => {
-    for (let x = 0; x < 64; x += 8) R(x, 0, 2, 64, c.ink + '88'); for (let y = 0; y < 64; y += 8) R(0, y, 64, 2, c.ink + '66');
-    R(30, 4, 4, 60, 'rgba(0,0,0,.16)'); for (let k = 0; k < 6; k++) C(32, 8 + k * 8, 1.2, '#f4f0e4'); R(20, 0, 24, 5, 'rgba(255,255,255,.3)');
+  garmentQ(MINI.shirt, [{ bg: '#e6e3da', ink: '#b8bcc4' }, { bg: '#e0d6bc', ink: '#a89c80' }, { bg: '#34476a', ink: '#52668c' }, { bg: '#bf9538', ink: '#9a7424' }], (c, i) => {
+    if (i === 1 || i === 3) for (let x = 0; x < 64; x += 6) R(x, 0, 1, 64, c.ink + '66');
+    R(30, 4, 4, 60, 'rgba(0,0,0,.13)'); for (let k = 0; k < 6; k++) C(32, 8 + k * 8, 1.1, '#f0ecdf'); R(14, 0, 36, 5, 'rgba(255,255,255,.14)');
   });
-  quads(MINI.saree, [['#8a1f2f', '#e0b84a'], ['#1f5f6a', '#e8d098'], ['#c25a8a', '#f0e0b0'], ['#3f7a4a', '#d8b050']].map(([bg, ink]) => () => { R(0, 0, 64, 64, bg); R(0, 50, 64, 14, ink); R(0, 47, 64, 2, ink); for (let x = 0; x < 64; x += 8) { C(x + 4, 57, 2.4, bg); R(x, 36, 3, 8, ink + '88'); } for (let y = 0; y < 44; y += 9) for (let x = 4; x < 64; x += 16) C(x + (y % 18 ? 8 : 0), y + 4, 1.6, ink); grain(64, 64, 80, 'rgba(0,0,0,.07)'); }));
-  quads(MINI.dupatta, [['#d9407a', '#f4d060'], ['#e8a020', '#8a1f2f'], ['#3a6ab8', '#f2eee0'], ['#2f8a6a', '#f0d890']].map(([bg, ink]) => () => { R(0, 0, 64, 64, bg); for (let y = 6; y < 54; y += 8) for (let x = 5; x < 64; x += 8) C(x + (y % 16 ? 4 : 0), y, 1.8, ink); R(0, 54, 64, 10, ink); for (let x = 0; x < 64; x += 6) R(x, 56, 3, 6, bg); }));
+  const sareeQ = (bg, ink) => () => { R(0, 0, 64, 64, bg); R(0, 49, 64, 15, ink); R(0, 46, 64, 1.5, ink); R(0, 51, 64, 2, bg + 'cc'); R(0, 58, 64, 2, bg + 'cc'); for (let x = 0; x < 64; x += 6) { C(x + 3, 55, 1.6, bg); R(x, 38, 2, 6, ink + '55'); } for (let y = 4; y < 44; y += 10) for (let x = 5; x < 64; x += 14) C(x + (y % 20 ? 7 : 0), y, 1.1, ink + '66'); weave(); };
+  quads(MINI.saree, [sareeQ('#6a2431', '#b4964f'), sareeQ('#2b4a5e', '#c9b476'), sareeQ('#b78a2e', '#6a2431'), sareeQ('#4e6947', '#c4aa62')]);
+  const dupQ = (bg, ink) => () => { R(0, 0, 64, 64, bg); for (let y = 8; y < 52; y += 10) for (let x = 6; x < 64; x += 10) C(x + (y % 20 ? 5 : 0), y, 1.2, ink + '55'); R(0, 54, 64, 10, ink); R(0, 51, 64, 1.5, ink); for (let x = 0; x < 64; x += 5) R(x, 58, 2, 6, bg + 'bb'); weave(); };
+  quads(MINI.dupatta, [dupQ('#c39a36', '#6a2430'), dupQ('#6e2832', '#bfa263'), dupQ('#e4dac0', '#304566'), dupQ('#34496e', '#d6c89a')]);
   quads(MINI.clothStack, [['#b8423a', '#e8c868'], ['#2c3f6e', '#e8dcc0'], ['#6f7240', '#f0e3c0'], ['#e8dcc0', '#9a3a2a']].map(([bg, ink]) => () => { R(0, 0, 64, 64, bg); R(0, 0, 64, 7, ink); R(0, 57, 64, 7, ink); R(0, 0, 7, 64, ink); R(57, 0, 7, 64, ink); R(10, 10, 44, 1.5, ink); R(10, 52, 44, 1.5, ink); for (let x = 12; x < 54; x += 6) { C(x, 3.5, 1.4, bg); C(x, 60.5, 1.4, bg); } for (let y = 16; y < 50; y += 8) for (let x = 16; x < 50; x += 8) C(x, y, 1.3, ink); for (let y = 0; y < 64; y += 2) R(0, y, 64, 0.5, 'rgba(0,0,0,.06)'); }));
   quads(MINI.clothBolt, [() => { R(0, 0, 64, 64, '#f0e4d0'); for (let y = 6; y < 64; y += 14) for (let x = 6; x < 64; x += 14) { C(x, y, 4, '#b8423a'); C(x, y, 1.6, '#e8c868'); C(x + 7, y + 7, 2, '#3f6a3a'); } }, () => { R(0, 0, 64, 64, '#2c3f6e'); for (let y = 0; y < 64; y += 10) for (let x = 0; x < 64; x += 10) { R(x + 2, y + 2, 6, 6, '#e8e4d6'); R(x + 4, y + 4, 2, 2, '#2c3f6e'); } }, () => { R(0, 0, 64, 64, '#4a7a4a'); for (let x = 0; x < 64; x += 8) { R(x, 0, 3, 64, '#e8e0b8'); R(x + 5, 0, 1, 64, '#2a4a2a'); } }, () => { R(0, 0, 64, 64, '#e0a020'); for (let y = 6; y < 64; y += 12) for (let x = 6; x < 64; x += 12) { C(x, y, 3.6, '#8a2a1a'); C(x + 1.5, y - 2, 2, '#e0a020'); } }].map((f) => () => { f(); for (let y = 0; y < 64; y += 2) R(0, y, 64, 0.5, 'rgba(0,0,0,.08)'); }));
 

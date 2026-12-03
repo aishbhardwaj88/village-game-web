@@ -1,0 +1,70 @@
+#!/usr/bin/env node
+/**
+ * Ingest one free 3D model for a shop item (kurta, shirt, saree, dupatta, chappal, shoe, bangles, thali, pot, lota, basket, tyre, jar, sack ... any kind in src/shopItems.js).
+ * Usage: node tools/ingest-shop-model.mjs <model.glb|.gltf> <kind> "<Title> by <Author>, <CC0 | CC BY 4.0>, <source url>" [--budget 300] [--root <dir>]
+ * 1. Shrinks with tools/shrink.js (about 300 triangles, textures 512 px WebP, retried smaller until the file is under 0.3 MB) and refuses NC / ND / SA licences.
+ * 2. Copies it to <root>/public/assets/shop_models/<kind>.glb and lists it in that folder's manifest.json (the game reads only what the manifest lists).
+ * 3. Appends the credit row to <root>/docs/CREDITS.md and the licence record to <root>/tools/licence-records.json (replaced if the kind was ingested before).
+ * Model conventions: y up, front toward +z, ONE item (scaled to the procedural item's size, centred; hanging kinds hang from their top); no texture is fine; --root is for tests only.
+ */
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { resolve, join, dirname, basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { ITEM_KINDS, MODEL_ALIAS } from '../src/shopItems.js';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v; };
+const budget0 = parseInt(flag('--budget', '300'), 10), ROOT = resolve(flag('--root', join(HERE, '..')));
+const [input, kind, credit] = args;
+const die = (m) => { console.error('ingest-shop-model: ' + m); process.exit(1); };
+if (!input || !kind || !credit) die('usage: node tools/ingest-shop-model.mjs <model.glb> <kind> "<Title> by <Author>, <CC0|CC BY 4.0>, <url>" [--budget 300] [--root dir]');
+if (!existsSync(input)) die(`no such file: ${input}`);
+if (!ITEM_KINDS.includes(kind) && !MODEL_ALIAS[kind]) die(`unknown kind "${kind}". Kinds: ${[...ITEM_KINDS, ...Object.keys(MODEL_ALIAS)].join(', ')}`);
+
+// ---- licence text -> record fields
+const lic = /\bCC0\b/i.test(credit) ? 'CC0' : (credit.match(/CC[ -]?BY[ -]?((?:NC|ND|SA)[A-Z-]*)?[ -]?(\d\.\d)?/i) || []);
+if (/NC|ND|SA/i.test(lic[1] || '')) die(`licence "${lic[0]}" is not allowed (NC, ND and SA never; only CC0, CC BY 3.0 / 4.0).`);
+const licence = lic === 'CC0' ? 'CC0' : lic[0] ? `CC BY ${lic[2] || '4.0'}` : null;
+if (!licence || !['CC0', 'CC BY 4.0', 'CC BY 3.0'].includes(licence)) die('the credit text must name the licence: CC0, CC BY 4.0 or CC BY 3.0');
+const url = (credit.match(/https?:\/\/[^\s,)]+/) || [''])[0];
+const by = credit.match(/^\s*"?([^"]+?)"?\s+by\s+([^,(]+)/i), title = by ? by[1].trim() : basename(input).replace(/\.[^.]+$/, ''), author = by ? by[2].trim() : 'unknown';
+const source = !url ? 'unknown' : /sketchfab/.test(url) ? 'Sketchfab' : /polyhaven/.test(url) ? 'Poly Haven' : /poly\.pizza/.test(url) ? 'Poly Pizza' : /ambientcg/.test(url) ? 'ambientCG' : /kenney/.test(url) ? 'Kenney' : new URL(url).hostname;
+if (!url) console.warn('warning: no source url in the credit text (CC BY needs one)');
+
+// ---- shrink until it fits
+const work = join(tmpdir(), `shop_model_${process.pid}`); mkdirSync(work, { recursive: true });
+let budget = budget0, out = join(work, `${kind}.glb`), size = 0, tris = 0, tries = 0;
+for (; tries < 5; tries++) {
+  const r = spawnSync('node', [join(HERE, 'shrink.js'), resolve(input), out, String(budget), '0.02', '512'], { encoding: 'utf8', env: { ...process.env, TEX_Q: String(Math.max(40, 80 - tries * 10)) } });
+  if (r.status !== 0) die(`shrink failed:\n${r.stdout}${r.stderr}`);
+  size = statSync(out).size; tris = +(r.stdout.match(/\[after\] triangles=(\d+)/) || [0, 0])[1];
+  console.log(`try ${tries + 1}: budget ${budget} -> ${tris} triangles, ${(size / 1024).toFixed(0)} KB`);
+  if (size <= 300 * 1024 && tris <= budget0 * 1.25) break;
+  budget = Math.max(60, Math.round(budget * 0.75));
+}
+if (size > 300 * 1024) die(`still ${(size / 1024).toFixed(0)} KB after ${tries} tries; use a simpler model (limit 300 KB)`);
+
+// ---- install + manifest
+const dir = join(ROOT, 'public/assets/shop_models'); mkdirSync(dir, { recursive: true });
+copyFileSync(out, join(dir, `${kind}.glb`));
+const mpath = join(dir, 'manifest.json'), mf = existsSync(mpath) ? JSON.parse(readFileSync(mpath, 'utf8')) : { models: {} };
+mf.models = { ...(mf.models || {}), [kind]: { tris, bytes: size, licence, title } };
+mf.models = Object.fromEntries(Object.entries(mf.models).sort(([a], [b]) => (a < b ? -1 : 1)));
+writeFileSync(mpath, JSON.stringify(mf, null, 1) + '\n');
+
+// ---- credits + licence record
+const rel = `public/assets/shop_models/${kind}.glb`, today = new Date().toISOString().slice(0, 10), head = `## Shop model ${kind} (${today}), \`${rel}\``;
+const cpath = join(ROOT, 'docs/CREDITS.md'); mkdirSync(dirname(cpath), { recursive: true });
+let cred = existsSync(cpath) ? readFileSync(cpath, 'utf8') : '';
+cred = cred.replace(new RegExp(`\\n## Shop model ${kind} \\([^\\n]*\\n- [^\\n]*\\n`), '\n'); // re-ingest replaces its own section
+cred = cred.replace(/\s*$/, '\n') + `\n${head}\n- "${title}" by ${author}, ${licence}${url ? ` (${url})` : ''}. Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (${tris} triangles, 512 px WebP, ${(size / 1024).toFixed(0)} KB). Replaces the procedural ${kind} in the shops.\n`;
+writeFileSync(cpath, cred);
+const lpath = join(ROOT, 'tools/licence-records.json'); mkdirSync(dirname(lpath), { recursive: true });
+const reg = existsSync(lpath) ? JSON.parse(readFileSync(lpath, 'utf8')) : { allowedLicences: ['CC0', 'CC BY 4.0', 'CC BY 3.0'], records: [] };
+reg.records = reg.records.filter((r) => !(r.match || []).includes(rel));
+reg.records.push({ match: [rel], category: 'credited', title: `Shop model: ${title} (${kind})`, source, url, author, licence, creditsKey: `shop_models/${kind}.glb`, evidence: 'CREDITS.md row; shrunk to about 300 triangles and 512 px WebP by tools/ingest-shop-model.mjs' });
+if (!reg.records.some((r) => (r.match || []).includes('public/assets/shop_models/manifest.json'))) reg.records.push({ match: ['public/assets/shop_models/manifest.json'], category: 'self-made', title: 'Shop model list (manifest)', builder: ['tools/ingest-shop-model.mjs'], family: ['manifest'], madeFrom: [], licence: 'own work', evidence: 'Written by tools/ingest-shop-model.mjs; lists which shop item kinds have a real model file' });
+writeFileSync(lpath, JSON.stringify(reg, null, 2) + '\n');
+console.log(`installed ${rel} (${tris} triangles, ${(size / 1024).toFixed(0)} KB), manifest, CREDITS row and licence record written under ${ROOT}`);

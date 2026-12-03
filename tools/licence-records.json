@@ -5253,6 +5253,22 @@
         "tools/shrink.js"
       ],
       "evidence": "Tripo files m35_anim.glb / m55_anim.glb from the owner (3 Dec); Mixamo rig; morphs stripped, shrunk to 15k triangles, 1K WebP, clips renamed idle/walk"
+    },
+    {
+      "match": [
+        "public/assets/shop_models/manifest.json"
+      ],
+      "category": "self-made",
+      "title": "Shop model list (manifest)",
+      "builder": [
+        "tools/ingest-shop-model.mjs"
+      ],
+      "family": [
+        "manifest"
+      ],
+      "madeFrom": [],
+      "licence": "own work",
+      "evidence": "Written by tools/ingest-shop-model.mjs; lists which shop item kinds have a real model file (empty until the first model is ingested)"
     }
   ],
   "worthKnowing": [
