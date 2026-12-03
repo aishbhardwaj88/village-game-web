@@ -11,6 +11,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { colliderBoxFromTransform } from './collision.js';
 import { registerPropSite } from './propGate.js';
 import { createVehicleShadowSet, vehicleSurfaceY } from './vehicleContactShadow.js';
+import { addCartCargo } from './cartCargo.js'; // 4 Dec: loaded carts
 import { PM, BULL_CARTS, UNWIRED, UNWIRED_SIZES } from './propModelsData.js';
 
 const CART_LEN = 3.6, BULL_LEN = 1.9; // real lengths in m: cart bed + shafts, zebu nose to tail
@@ -44,6 +45,7 @@ function buildSet(c, gltfs, group, groundAt, idx) {
   let woodMat = null;
   cart.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; woodMat = woodMat || o.material; } });
   set.add(cartWrap);
+  addCartCargo(set, 'bull_cart', c.x, c.z, c.s); // some parked carts carry a load (src/cartCargo.js PARKED_LOADS)
   // bulls: two clones of the same skinned model (no mixer, so they stand in the bind pose), slightly different size and heading
   const ref = boxOf(bullG.scene), rs = ref.getSize(new THREE.Vector3());
   [-1, 1].forEach((side, n) => {

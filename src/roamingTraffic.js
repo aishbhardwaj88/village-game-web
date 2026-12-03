@@ -21,6 +21,7 @@ import { VEHICLE_PAINT, applyVehicleColour } from './vehicleVariants.js';
 import { footOffsetY, fitLen } from './vehicleFit.js';
 import { createVehicleDrivers } from './vehicleDrivers.js'; // 3 Dec: fitted seated drivers / riders (baked at load)
 import { createVehicleShadowSet, vehicleSurfaceY } from './vehicleContactShadow.js';
+import { RIG, makeRigTrolley, rigCargo, CARGO_KINDS } from './cartCargo.js'; // 4 Dec: roaming tractor + trolley rig, most carry a load (max one loaded at a time)
 
 export const LANE_OFFSET = 1.2;
 export const ROAM_KINDS = new Set(['highway', 'road', 'lane']);
@@ -34,11 +35,12 @@ export const KINDS = {
   moped:         { len: 1.5, wid: 0.7, axis: Math.PI, speed: [4, 6], seat: [0.03, -0.05, 0.9], cat: 'bike' },
   auto_rickshaw: { len: 2.6, wid: 1.4, axis: Math.PI, speed: [3, 5], seat: [-0.1, 0.55, 0.88], cat: 'auto' },
   tuk_tuk:       { len: 2.7, wid: 1.4, axis: 0, speed: [3, 5], seat: [-0.1, 0.55, 0.88], cat: 'auto' },
+  old_tractor:   { len: RIG.LEN, wid: 1.8, axis: 0, speed: [2.5, 3.5], seat: [0, 0, 1], cat: 'farm', rig: true }, // 4 Dec: tractor 3.2 m + trolley 3.4 m as one rigid rig (src/cartCargo.js RIG); wide rig, only on roads >= 4.4 m wide
 };
 // 3 Dec (owner: some moving vehicles carry passengers): [chance of 0, 1, 2 passengers] per kind; seats baked in src/vehicleDrivers.js (PAX). Bicycle / motorbike: driver only.
 export const PAX_ODDS = { auto_rickshaw: [0.3, 0.45, 0.25], tuk_tuk: [0.3, 0.45, 0.25], moped: [0.65, 0.35, 0] };
-const CATS = { cycle: ['bicycle'], bike: ['motorbike', 'moped'], auto: ['auto_rickshaw', 'tuk_tuk'] };
-const MIX = [['cycle', 0.35], ['bike', 0.30], ['auto', 0.35]];
+const CATS = { cycle: ['bicycle'], bike: ['motorbike', 'moped'], auto: ['auto_rickshaw', 'tuk_tuk'], farm: ['old_tractor'] };
+const MIX = [['cycle', 0.33], ['bike', 0.28], ['auto', 0.33], ['farm', 0.06]];
 const BUSY = /^(main_road|ring_road|cross_road|highway|.*bazaar.*|.*chauraha.*)/i; // roads with the most traffic character: weighted 3x
 const FRONT_CLEAR = 25; // m: never spawn inside the player's forward view cone closer than this
 
@@ -303,6 +305,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
       const fix = new THREE.Group(); // model axis fix, then centred and scaled, feet on y = 0
       m.scale.multiplyScalar(k); m.position.set(-ctr.x * k, footOffsetY(file, box.min.y, size.y, k), -ctr.z * k); // tyre contact on y 0, not Box3.min.y
       fix.add(m); fix.rotation.y = KINDS[file].axis;
+      if (KINDS[file].rig) { m.position.z += RIG.SHIFT; fix.add(await makeRigTrolley({ getGLTFLoader, fetchModel, assetUrl, exemptModelUrls }, fitLen, footOffsetY)); } // 4 Dec: tractor forward, trolley behind
       models.set(file, { state: 'ready', tpl: fix }); loaded.add(file);
     } catch (e) {
       console.warn('[roamingTraffic] model failed', file, e); lastError = `${file}: ${e && e.message || e}`;
@@ -328,7 +331,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     let r = rnd(), cat = MIX[MIX.length - 1][0];
     for (const [c, p] of MIX) { if (r < p) { cat = c; break; } r -= p; }
     const files = CATS[cat].slice().sort(() => rnd() - 0.5);
-    for (const f of files) if (ready(f)) return f; // loading or failed kinds are skipped; the others still spawn
+    for (const f of files) if (ready(f) && (drivers || !KINDS[f].rig)) return f; // loading or failed kinds are skipped; the others still spawn
     for (const c of Object.keys(CATS)) for (const f of CATS[c]) if (models.get(f) && models.get(f).state === 'ready' && (!drivers || drivers.ready(f))) return f; // nothing of this category yet: any loaded kind
     return null;
   }
@@ -353,6 +356,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     if (!shadowSlots.length) return;
     const spot = randomSpot(pp); if (!spot) return;
     const K = KINDS[file], cruise = K.speed[0] + rnd() * (K.speed[1] - K.speed[0]);
+    if (K.rig && spot.lane.width < 4.4) return; // the rig is wide: never on the narrow lanes
     const cv = core.tryAdd({ len: K.len, wid: K.wid, cruise }, spot.lane, spot.s); if (!cv) return;
     const rider = drivers ? drivers.make(file, rnd()) : takeRider(); if (!rider) { core.remove(cv); return; } // 3 Dec: fitted driver, vehicle frame
     const model = models.get(file).tpl.clone(true); // shares geometry and materials
@@ -360,11 +364,12 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     if (hexes && K.cat !== 'auto') applyVehicleColour(model, `${file}.glb`, hexes[Math.floor(rnd() * hexes.length)]);
     const holder = new THREE.Group(), sway = new THREE.Group();
     holder.name = `roam_${file}`; holder.add(sway); sway.add(model);
-    if (!drivers) { rider.position.set(0, K.seat[0], K.seat[1]); rider.scale.setScalar(K.seat[2]); } sway.add(rider);
+    if (!drivers) { rider.position.set(0, K.seat[0], K.seat[1]); rider.scale.setScalar(K.seat[2]); } else if (K.rig) rider.position.z += RIG.SHIFT; sway.add(rider); // rig: the driver sits on the tractor half
+    let cargo = null; if (K.rig && !active.some((a) => a.cargo) && rnd() < 0.8) { cargo = rigCargo(CARGO_KINDS[Math.floor(rnd() * CARGO_KINDS.length)], Math.floor(rnd() * 1000)); if (cargo) sway.add(cargo); } // at most ONE loaded roaming rig at a time
     const odds = PAX_ODDS[file]; let want = 0; if (odds && drivers) { const r = rnd(); want = r < odds[0] ? 0 : r < odds[0] + odds[1] ? 1 : 2; }
     const pax = want && drivers ? drivers.makePassengers(file, want) : []; for (const p of pax) sway.add(p); // shared baked geometry, vehicle frame
     root.add(holder);
-    const v = { cv, file, K, holder, sway, model, rider, pax, slot: shadowSlots.pop(), phase: rnd() * 6.28, shadows: true };
+    const v = { cv, file, K, holder, sway, model, rider, pax, cargo, slot: shadowSlots.pop(), phase: rnd() * 6.28, shadows: true };
     setShadows(v, false);
     const sy = vehicleSurfaceY(groundAt, cv.x, cv.z);
     holder.position.set(cv.x, sy, cv.z); holder.rotation.y = cv.yaw; shadowSet.place(v.slot, cv.x, sy, cv.z, cv.yaw, K.len, K.wid);

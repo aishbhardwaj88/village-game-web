@@ -18,6 +18,7 @@ import { applyVehicleColour } from './vehicleVariants.js';
 import { frontFix, fitLen, footOffsetY } from './vehicleFit.js';
 import { PM, PROP_VEHICLES } from './propModelsData.js';
 import { createVehicleShadowSet, vehicleSurfaceY, whenSurfaceReady } from './vehicleContactShadow.js';
+import { addCartCargo } from './cartCargo.js'; // 4 Dec: loaded trolleys
 import { initParkedOwners, registerOwner } from './parkedOwners.js'; // 3 Dec: a person stands beside every parked vehicle
 
 export const VILLAGE_VEHICLES = [
@@ -113,6 +114,7 @@ function buildCluster(c, gltfs, group, groundAt) {
     m.scale.multiplyScalar(k);
     m.position.set(-ctr.x * k, footOffsetY(v.file, box.min.y, size.y, k), -ctr.z * k); // tyre contact on y 0, not Box3.min.y (stray bits under the wheels)
     holder.add(m);
+    addCartCargo(holder, v.file, v.x, v.z); // 4 Dec: some parked trolleys carry a load (src/cartCargo.js PARKED_LOADS)
     if (v.file === 'thela_gadi') addThelaSign(holder).catch((e) => console.warn('[thelaSign]', e));
     if (v.hex !== undefined) applyVehicleColour(holder, `${v.file}.glb`, v.hex);
     const ry = v.yaw + frontFix(v.file);

@@ -22,6 +22,7 @@ export const TYPES = {
   motorbike: { def: () => vdef('bike'), riders: ['seat_bike', 'seat_cycle'] },
   moped: { def: () => over('bike', { seat: { x: 0, y: 0.95, z: -0.28 }, sit: { y: 0.815, z: -0.28, c: -0.28 }, grip: { x: 0.37, y: 1.0, z: 0.12 }, foot: { x: 0.17, y: 0.31, z: -0.03 }, pitch: 0.1 }), riders: ['seat_bike', 'seat_cycle'] }, // 3 Dec (rider-contact): len 1.5 frame, points measured from the baked moped (seat top 0.80-0.83 at z -0.15..-0.40, bar ends x 0.38-0.42 y 1.0 z 0.06-0.19, floorboard top 0.31 at |x| 0.12-0.21 z -0.4..0.06)
   auto_rickshaw: { def: () => over('auto', { seat: { x: 0, y: 0.92, z: 0.22 }, pitch: 0.15, arm: 1.3, grip: { x: 0.26, y: 0.90, z: 0.71 } }), riders: ['seat_auto'] }, // 3 Dec (rider-contact): the compare table's grip (z 0.52) hung in the air 30 cm from the vehicle; real bar ends measured x 0.15-0.34 y 0.81-0.95 z 0.67-0.76
+  old_tractor: { def: () => vdef('tractor'), riders: ['seat_tractor'] }, // 4 Dec: roaming tractor + trolley rig (src/cartCargo.js); fit values live in compareVehicles.js 'tractor'
   tuk_tuk: { def: () => over('auto', { seat: { x: 0, y: 0.89, z: 0.22 }, grip: { x: 0.27, y: 0.92, z: 0.70 }, foot: { x: 0.155, y: 0.24, z: 0.60 } }), riders: ['seat_auto'] },
 };
 // 3 Dec (owner: some moving vehicles carry passengers): passenger seats, baked exactly like the drivers (veh = the vehicle model the bake frame uses).
