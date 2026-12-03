@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 241: no-op, same blockers (gh denied, CC0 403, no real
-browser). Not re-tested (same day as run 239's retest, STATE.md says skip same-day
-retests). missions 399/0/3, build:unchecked pass. Temple/sabzi already as drawn.
+Last updated: 3 Dec, run 243: no-op, same blockers. gh + CC0-403 re-tested live this
+run (still denied/blocked); real-browser blocker not re-run, nothing changed to
+suspect it's fixed. missions 399/0/3 (run 240), build:unchecked pass. Temple/sabzi
+already as drawn.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
@@ -19,23 +20,18 @@ after Play on this container's SwiftShader software GL).
   game is done - everything open is optional polish.
 - Perf-ride JSON stale 21 Nov (software GL can't re-measure); tmp/check404b.mjs
   covers error/404 instead. public/assets 187MB+ vs 56MB cap - characters
-  (134MB) parked.
-- handoff.md past 760 lines - checked run 235, nothing older than ~4 days in
-  it yet, so no archive move due; re-check again once entries age past 3 days.
+  (134MB) parked. handoff.md past 900 lines, nothing older than ~4 days yet.
 ## Next items
-1. Watch for her reply (phone notification sent run 140 + run 220); gh/CC0
-   confirmed blocked again run 232/234 - next retest only after a real
-   days-long gap, not every run. Still same day (3 Dec) as of run 239.
+1. Watch for her reply (phone notification sent run 140 + 220). gh/CC0 cheap
+   to re-test each run (done run 243); real-browser check only if something
+   plausibly changed, per Project instruction against repeating full audits.
 2. If a real code task ever unblocks (her reply, a Settings>Capabilities
    change, or a cross-scope OK), do that before the no-op log line.
-3. Per attached Claude.ai Project instruction, this loop should not keep
-   re-running the same audit hourly with no her-reply - the meta-escalation
-   already asks her to flip Settings>Capabilities or slow the schedule.
 ## Known about this container
 - Fresh/not fresh varies by firing (node_modules, shallow history, HEAD
   detach - all handled routinely). Headless browser loads fine, 0 errors;
   post-Play/long-ride steps (perf-ride, validator 5/6/9, screenshot.js) die
   on software-GL CPU - short script covers error/404 instead. `gh` denied by
   the Bash permission layer every run since ~185 - CI can't be confirmed here.
-- Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed at 140 and 220):
-  same 3 blockers every run, 44+ consecutive no-ops now - already open, no dup.
+- Meta-escalation in NEEDS_YOU.md line 120 (~run 109, phone-pushed 140+220):
+  same 3 blockers every run, 100+ consecutive no-ops now - already open, no dup.

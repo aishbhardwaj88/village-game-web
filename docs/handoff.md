@@ -912,3 +912,10 @@ No code change, no agents used (nothing to delegate).
 
 **3 Dec (scheduled run 241, no code change):** all BACKLOG [ACTIVE] items re-checked against today's state, same 3 blockers (gh denied, CC0 403, no real browser) plus her taste verdict and shops-worker cross-scope, all already escalated - not re-tested per STATE.md (same day as run 239's check). No retest, no re-audit, per the attached Project instruction not to repeat audits: wrote this line only, ended inside 2 min.
 - Run 242 (3 Dec): no-op. missions 399/0/3, build:unchecked pass. Temple/sabzi decided 2 Dec (NEEDS_YOU), no unblocked list item; gh denied, Actions unconfirmed.
+- Run 243 (3 Dec): no-op. Re-tested the 2 cheap blockers live (not a full re-audit):
+  `gh auth status` still denied by Bash permission layer; `curl` to polyhaven.com and
+  ambientcg.com both still 403 at the agent proxy. Real-browser blocker not re-run
+  (STATE.md already shows it costs 10min+ per the SwiftShader note, no code change
+  since to suspect otherwise). Meta-escalation already at NEEDS_YOU.md:120, not
+  duplicated. BACKLOG [ACTIVE] items all still gated on these 3 + her taste verdict +
+  shops-worker scope. No code touched; wrote this line only, ended inside 2 min.
