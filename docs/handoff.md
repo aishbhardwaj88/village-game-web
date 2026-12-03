@@ -1,4 +1,7 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 220 (3 Dec): no-op, 30th straight. missions-check 399/0/3. gh still denied
+  by permission layer (CI unconfirmable). Temple/sabzi/moved coords already done;
+  load-size and land-layer slicing need browser/CC0 network. No code change.
 - Run 219 (3 Dec): no-op, 29th straight no-op hour. Fresh container, HEAD
   detached, reset clean to origin/main. Same-day rule: gh/CC0/browser not
   retested (confirmed blocked earlier today, run 203+). NEEDS_YOU.md and
