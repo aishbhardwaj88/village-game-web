@@ -1,5 +1,7 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 246: no-op. Temple/sabzi fronts already decided 2 Dec (NEEDS_YOU 122); load size cut and unsliced land-layer are her call/parked. missions-check 399/0/3, build:unchecked pass. gh denied, CI unconfirmable.
+Last updated: 3 Dec, run 246: no-op, same as 245 (not re-tested, same-day repeat
+barred by Project rule). Temple/sabzi fronts already decided 2 Dec (NEEDS_YOU 122);
+load size cut and unsliced land-layer are her call/parked. gh denied, CI unconfirmable.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state

@@ -933,3 +933,8 @@ No code change, no agents used (nothing to delegate).
   gh denied, CC0 sites still blocked at proxy (Bash permission denied), same 3 blockers
   as runs 109-244, already escalated (NEEDS_YOU.md:120). No code touched; ended inside
   2 min per Project instruction against repeat audits.
+- Run 246 (3 Dec): no-op. BACKLOG [ACTIVE] all still gated (her taste verdict,
+  CC0 403, broken real-browser Tier-2, shops-worker cross-scope); LOOKS LIST 1-8
+  already settled/reported, not re-sent. Did not re-test gh/CC0/browser - run 245
+  confirmed same today, repeating is the audit the Project rule bars. No code
+  touched; wrote this line only, ended inside 2 min.
