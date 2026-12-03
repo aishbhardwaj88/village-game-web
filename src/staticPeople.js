@@ -14,7 +14,7 @@
  * Node-safe: nothing touches the DOM or WebGL until startLoading() runs in a browser.
  */
 import * as THREE from 'three';
-import { groundAt as surfaceAt, settlingReleased } from './standOn.js';
+import { groundAt as surfaceAt, settlingReleased, lazyDue } from './standOn.js';
 
 export const BASES = [
   { key: 'm35', h: 1.72 }, { key: 'm55', h: 1.66 }, { key: 'w35', h: 1.56 }, { key: 'w50', h: 1.50 }, { key: 'girl8', h: 1.27 }, { key: 'boy10', h: 1.37 },
@@ -286,7 +286,7 @@ export function createStaticPeople(scene) {
     if (prev) prev.call(this, renderer, sc, camera, ...rest);
     if (!camera || !camera.position) return;
     frames++;
-    if (!started && frames > START_AFTER_FRAMES && settlingReleased()) { started = true; for (let i = 0; i < BASES.length; i++) needBase.add(i); loadMissing(); }
+    if (!started && lazyDue(frames, START_AFTER_FRAMES) && settlingReleased()) { started = true; for (let i = 0; i < BASES.length; i++) needBase.add(i); loadMissing(); }
     if (!loaded.size) return;
     // lift newly-near settle spots onto the surface under them (3 per frame)
     for (let k = 0, tries = 0; k < 3 && tries < 40 && spots.length; tries++) {
