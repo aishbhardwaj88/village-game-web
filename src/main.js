@@ -30,6 +30,7 @@ import { getActiveAtmosphere } from './atmosphere.js';
 import { buildHeroZone, schoolXZ, SCHOOL_YAW, houseXZ, houseInverseXZ, HOUSE_YAW, halwaiXZ, HALWAI_YAW, HOUSE_CENTER, SCHOOL_CENTER, HALWAI_CENTER, HOUSE_BLOCK, HOUSE_STAIRS, HOUSE_ROOF_Y, SCHOOL_ROOM, HOUSE_HAND_PUMP_POSITION, PALETTE, darken } from './village.js';
 import { BuildingKit } from './buildingKit.js';
 import { createWayfinding } from './wayfinding.js';
+import { afterReady } from './afterReady.js';
 import { createMapGates } from './mapGates.js';
 import { milestoneSites, createMilestone } from './milestones.js';
 import { roadLegs, spurLegs, roadAt } from './eastRoad.js';
@@ -519,6 +520,9 @@ async function main() {
   createWayfinding()
     .then((wf) => { scene.add(wf); initStaticColliders(scene); })
     .catch((err) => console.error('Failed to build the wayfinding signs', err));
+
+  // 3 Dec road signs (src/roadSigns.js): a few bilingual warning boards at the school zone and the chowk, built lazily after boot.
+  afterReady(() => import('./roadSigns.js').then((m) => m.createRoadSigns()).then((g) => { scene.add(g); initStaticColliders(scene); }).catch((err) => console.error('Failed to build the road signs', err)));
 
   // The map's "To the city" boards at the highway ends and the posts at the back-lane mouths (src/mapGates.js).
   createMapGates()
