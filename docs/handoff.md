@@ -953,3 +953,10 @@ Pushed overnight (all build:unchecked exit 0, instant checks pass; NONE seen liv
 NOT pushed: posters v2 (waiting for "push posters").
 NOT done: school desks/blackboard and pigeons (Mac link dropped), real trees (neem/peepal missing), animals (her picks), Continue spawn uses opening point not saved position (save.js comment stale).
 Agents (all Sonnet, medium effort; no Haiku, Opus or Fable used): posters v2, bus and train, performance measure, brand vehicle repaint (+ mesh merge follow-up), electric poles, plants, hero shops, loaded carts, school/road signs, seated keepers, shadow culling, signage. Why: independent build work, Sonnet is the default.
+- Run 248 (3 Dec): no-op. BACKLOG [ACTIVE] all still gated (her taste verdict,
+  CC0/gh denied, broken real-browser Tier-2, shops-worker cross-scope); LOOKS
+  LIST 1-8 already settled/reported, not re-sent. Re-tested gh (still denied,
+  consistent with known container limit) and BACKLOG for a new unblock - found
+  none. No code touched, no new push notification (already sent runs 140+220,
+  nothing has changed since). Wrote this line only, ended inside 2 min per
+  Project rule against repeat audits.

@@ -1,7 +1,7 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 247: no-op, same as 246 (items settled, see handoff line 39). gh denied, CI unconfirmable.
-barred by Project rule). Temple/sabzi fronts already decided 2 Dec (NEEDS_YOU 122);
-load size cut and unsliced land-layer are her call/parked. gh denied, CI unconfirmable.
+Last updated: 3 Dec, run 248: no-op, same as 246-247 (items settled, see handoff
+line 39). gh denied again, CI unconfirmable. Temple/sabzi fronts already decided
+2 Dec (NEEDS_YOU 122); load size cut and unsliced land-layer are her call/parked.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
@@ -21,9 +21,10 @@ after Play on this container's SwiftShader software GL).
   covers error/404 instead. public/assets 187MB+ vs 56MB cap - characters
   (134MB) parked. handoff.md past 900 lines, nothing older than ~4 days yet.
 ## Next items
-1. Watch for her reply (phone notification sent run 140 + 220). gh/CC0 cheap
-   to re-test each run (done run 243); real-browser check only if something
-   plausibly changed, per Project instruction against repeating full audits.
+1. Watch for her reply (phone notification already sent run 140 + 220, not
+   repeated since - nothing has changed). gh/CC0 cheap to re-test each run;
+   real-browser check only if something plausibly changed, per Project
+   instruction against repeating full audits.
 2. If a real code task ever unblocks (her reply, a Settings>Capabilities
    change, or a cross-scope OK), do that before the no-op log line.
 ## Known about this container
