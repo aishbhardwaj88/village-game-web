@@ -849,3 +849,9 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
 - Today: Sonnet low x1 (live check)
 - Today: Haiku low x2 (shirt print, this note)
 - No Opus, no Fable today
+
+## Run 237, 3 Dec
+No-op: all BACKLOG [ACTIVE] items still need real-browser checks, CC0 network, or her
+taste call (same 3 blockers since run ~109, meta-escalation already open in
+NEEDS_YOU.md). No retest this run per STATE.md (last tested run 232/234). No agents
+used (nothing to delegate).

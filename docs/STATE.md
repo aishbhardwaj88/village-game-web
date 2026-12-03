@@ -1,5 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 236: no-op, missions 399/0/3, temple+sabzi already decided 2 Dec, rest needs browser or her call. gh denied.
+Last updated: 3 Dec, run 237: no-op again, same 3 blockers (gh denied, CC0 403, no real
+browser). Nothing retested this run - see A6/efficiency.md, don't repeat audits.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
