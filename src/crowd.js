@@ -126,7 +126,7 @@ let frame = 0;
 export function endFrame() {
   const t0 = performance.now(); frame++; chk.frames = frame; chk.people = people.size; loadVehicles();
   for (const p of people) {
-    if (circleHitsAnyBox({ x: p.x, z: p.z }, 0.15, staticBoxesNear(p.x, p.z, 1))) { chk.insideCollider++; chk.last = { id: p.id, g: p.group, x: +p.x.toFixed(1), z: +p.z.toFixed(1), dl: +p.dl.toFixed(2), slow: +p.slow.toFixed(2), blockT: +p.blockT.toFixed(1), ver: colliderStats.builds, boxes: staticBoxesNear(p.x, p.z, 1).filter((b) => circleHitsAnyBox({ x: p.x, z: p.z }, 0.15, [b])).map((b) => [b.minX, b.maxX, b.minZ, b.maxZ, !!b.auto, b.tag || b.name || ''].join(',')).slice(0, 2) }; }
+    if (circleHitsAnyBox({ x: p.x, z: p.z }, 0.25, staticBoxesNear(p.x, p.z, 1))) { chk.insideCollider++; chk.last = { id: p.id, g: p.group, x: +p.x.toFixed(1), z: +p.z.toFixed(1), dl: +p.dl.toFixed(2), slow: +p.slow.toFixed(2), blockT: +p.blockT.toFixed(1), ver: colliderStats.builds, boxes: staticBoxesNear(p.x, p.z, 1).filter((b) => circleHitsAnyBox({ x: p.x, z: p.z }, 0.25, [b])).map((b) => [b.minX, b.maxX, b.minZ, b.maxZ, !!b.auto, b.tag || b.name || ''].join(',')).slice(0, 2) }; }
     if (vehs.length && vehHit(p.x, p.z, 0)) chk.vehicleOverlaps++;
     for (const q of query(p.x, p.z, 0.5)) if (q !== p && q !== pl && q.id > p.id && Math.hypot(q.x - p.x, q.z - p.z) < 0.5) chk.pairsUnder05++;
   }
