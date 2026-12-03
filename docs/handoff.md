@@ -726,3 +726,6 @@ her side (named in NEEDS_YOU.md's run-109 escalation). No agents, no busywork.
   CC0/browser not re-tested (same-day rule, last run 225/227). NEEDS_YOU.md
   scanned end to end, no new her-reply, no status changes. Not re-sending
   meta-escalation (run 140+220, would be a dup). No agents used.
+
+## Run 230 (3 Dec)
+- List run: temple/sabzi decided 2 Dec, no code change; moved-place coords are anchor-driven (grep, no literals); load size + land layer gated (browser / her call). missions 399/0/3, build ok. gh denied. No agents.

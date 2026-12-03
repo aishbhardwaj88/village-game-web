@@ -1,13 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 229: no-op, 39th straight, same 3 blockers. Clean
-checkout from origin/main (5b2298c - a shops-worker commit landed since run
-228, out of scope for this loop, not touched). `gh --version` re-checked as
-a tool-availability check: still denied by the Bash permission layer. CC0
-network and the post-Play browser were NOT re-tested this run (same-day
-rule - last real retest run 225/227, both still blocked then). NEEDS_YOU.md
-scanned end to end: no new her-reply, no status changes to process. Not
-re-sending the meta-escalation (sent run 140 + 220, would be a dup, and the
-project instruction says no repeat audits/monitoring).
+Last updated: 3 Dec, run 230 (scheduled head-of-engineering list): temple/sabzi fronts already decided 2 Dec (AS_DRAWN, no change); mandi/khalihan/mela/paani_tanki/bhatta use anchors+local boxes, no world literals found by grep; load 10.7 MB and unsliced land layer still need browser or her call. missions 399/0/3, build:unchecked ok. gh denied, Actions not checkable here.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
