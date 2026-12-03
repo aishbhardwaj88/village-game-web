@@ -1,4 +1,5 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 218 (3 Dec): no-op. Fresh container, HEAD detached, reset to origin/main. gh still denied, no node_modules (missions-check not runnable), no new her-replies in NEEDS_YOU. Temple/sabzi already decided 2 Dec; moved-place coords already packed. Same 3 blockers.
 - Run 217 (3 Dec): no-op. Fresh container, HEAD detached, reset clean to
   origin/main, npm ci rerun. NEEDS_YOU.md (123 lines, ~25 open items) and
   BACKLOG.md [ACTIVE] re-scanned: no new her-replies, nothing newly
