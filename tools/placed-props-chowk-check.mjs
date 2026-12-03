@@ -15,6 +15,7 @@ const evalLit = (src, name) => {
 const propSrc = txt('../src/placedPropsChowk.js');
 const prep = propSrc.replace(/const F = '[^']*', P = '[^']*';/, '').replace(/dir: F/g, "dir: 'F'").replace(/dir: P/g, "dir: 'P'");
 export const SIZES = evalLit(prep, 'SIZES');
+import { PROP_SIZES } from '../src/propModelsData.js'; Object.assign(SIZES, PROP_SIZES); // stage 3
 export const PLACED = evalLit(propSrc, 'PLACED');
 const vehSrc = txt('../src/villageVehicles.js');
 const vehicles = (0, eval)(vehSrc.match(/VILLAGE_VEHICLES = (\[[\s\S]*?\n\]);/)[1].replace(/\/\/.*$/gm, ''));
@@ -44,7 +45,7 @@ const placesSrc = JSON.parse(txt('../src/layout/mapData.json'));
 for (const p of placesSrc.places) if (/well|pump|water_spot|tubewell/.test(p.id)) WELLS.push({ n: p.id, x: p.x, z: p.z });
 for (const m of txt('../src/longWalks.js').matchAll(/kind: '(well|pump)', x: ([-\d.]+), z: ([-\d.]+)/g)) WELLS.push({ n: `longwalk_${m[1]}`, x: +m[2], z: +m[3] });
 { const hc = txt('../src/village.js').match(/HOUSE_CENTER = \{[^}]*x: ([-\d.]+)[^}]*z: ([-\d.]+)/); if (hc) WELLS.push({ n: 'house_pump', x: +hc[1] - 2.5, z: +hc[2] + 5.5 }); }
-const isWell = (f) => f === 'well_a' || f === 'well_c' || f === 'handpump';
+const isWell = (f) => f === 'well_a' || f === 'well_wood' || f === 'well_c' || f === 'handpump';
 const radius = (f) => Math.max(...SIZES[f].fp) / 2;
 const fpSamples = (f, x, z, yaw) => { // same sampling as vehicle-spots, any footprint [w, d]; depth runs along the heading
   const [W, L] = SIZES[f].fp; const fw = [Math.sin(yaw), Math.cos(yaw)], sd = [Math.cos(yaw), -Math.sin(yaw)], pts = [];

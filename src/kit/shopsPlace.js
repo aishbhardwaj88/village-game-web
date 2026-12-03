@@ -6,9 +6,10 @@ import { shopHouse, shop, kiosk, cart, shed, farBlock } from './shopsKit.js';
 import { SignAtlas, boardGeometry, signNameFor, SHAPES, CW, layoutFor } from './shopsSigns.js';
 import { kitMaterials } from './landMaterials.js';
 import { labelKey, labelName, ringRect, matchPlace, hash01, makeRoadIndex } from './landLayout.js';
-import { PALETTE, WALL_TINT_STRENGTH } from '../village.js';
+import { PALETTE, WALL_TINT_STRENGTH, schoolXZ, SCHOOL_CENTER, SCHOOL_ROOM, SCHOOL_ROOM_DOOR_X, SCHOOL_YAW } from '../village.js';
 import { stockTradeOf, stallGoodsOf } from './shopsStock.js';
-import { loadShopModels, shopModelsSettled, shopModelMaterial } from '../shopItems.js'; // 3 Dec: real 3D shop models (public/assets/shop_models), optional
+import { loadShopModels, shopModelsSettled, shopModelMaterial, realCount } from '../shopItems.js';
+import { planHouseProps, planSchoolProps, buildPropMeshes } from '../shopModels.js'; // 3 Dec stage 1: door mats, straw mats, bags, clotheslines at the houses and school bags at the school // 3 Dec: real 3D shop models (public/assets/shop_models), optional
 import { goodsMaterial } from '../shopGoods.js'; // shared goods atlas material (2 Dec)
 import { buildWallMuralsGen } from './wallMurals.js'; // S7 WIRING (integrator, signage)
 import { runSync, sliceGen } from './lateBuild.js';
@@ -289,9 +290,27 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
       e.ids.forEach((id, k) => { if (id >= 0) kit.setVisible(id, k === tier); });
     }
   };
+  // 3 Dec stage 1: the village-side model props (src/shopModels.js) are planned once the houses exist (NEW_HOUSES fills a little after the shops) and the model files have arrived,
+  // then merged into a few chunk meshes on the shared model atlas and added to this group outside the render pass. Costs nothing until then, nothing at all without model files.
+  let ps = 0, NH = null, pg = null;
+  const propsTick = (cam) => {
+    if (typeof document === 'undefined') return;
+    if (pg) pg.userData.update(cam);
+    if (ps === 0) { ps = 1; import('./houses.js').then((h) => { NH = h.NEW_HOUSES; ps = 2; }).catch(() => { ps = 9; }); }
+    else if (ps === 2 && NH.length && shopModelsSettled() && shopModelMaterial()) {
+      ps = 3;
+      setTimeout(() => {
+        try {
+          const sites = [...planHouseProps(NH, roads, report.rects || []), ...planSchoolProps(schoolXZ, SCHOOL_CENTER, SCHOOL_ROOM, SCHOOL_ROOM_DOOR_X, SCHOOL_YAW)];
+          pg = buildPropMeshes(sites); group.add(pg); group.userData.propsReport = pg.userData.report; lx = 1e9;
+        } catch (e) { console.warn('[shopModels] props skipped', e?.message || e); }
+        ps = 4;
+      }, 0);
+    }
+  };
   for (const b of kit.batches.values()) {
     const orig = b.bm.onBeforeRender.bind(b.bm);
-    b.bm.onBeforeRender = (renderer, scene, cam, geo, mat, grp) => { update(cam); orig(renderer, scene, cam, geo, mat, grp); };
+    b.bm.onBeforeRender = (renderer, scene, cam, geo, mat, grp) => { update(cam); propsTick(cam); orig(renderer, scene, cam, geo, mat, grp); };
   }
   if (camera) update(camera);
 

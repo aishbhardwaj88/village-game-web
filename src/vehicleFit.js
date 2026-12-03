@@ -11,6 +11,8 @@ export const VEHICLE_FIT = {
   willys_jeep: { len: 3.4, front: '-z' }, old_tractor: { len: 3.2, front: '+z' }, trailer_pack: { len: 3.4, front: '+z' },
   mini_truck: { len: 4.2, front: '+z' }, thela_gadi: { len: 2.4, front: '+x' }, thela_b: { len: 2.2, front: '+z' }, water_tanker: { len: 5, front: '+z', foot: 0.02 },
 };
+import { PROP_VEHICLES } from './propModelsData.js'; // stage 3 models (models_props)
+for (const [k, v] of Object.entries(PROP_VEHICLES)) VEHICLE_FIT[k] = { len: v.len, front: v.front };
 const ROT = { '+z': 0, '-z': Math.PI, '+x': -Math.PI / 2, '-x': Math.PI / 2 };
 export const frontFix = (file) => ROT[(VEHICLE_FIT[file] || { front: '+z' }).front];
 export const fitLen = (file, fallback) => (VEHICLE_FIT[file] ? VEHICLE_FIT[file].len : fallback);

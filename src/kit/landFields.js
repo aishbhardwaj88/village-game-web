@@ -6,6 +6,7 @@ import { cropTuftParts, buildCaneClumps, FIELD_CENTER, FIELD_SIZE } from '../fie
 import { labelKey, labelName, inRing, makeRoadIndex, hash01 } from './landLayout.js';
 import { loadRaw } from '../materials.js';
 import { yieldToMain } from './lateBuild.js';
+import { natureCropFor, addNatureCrops } from '../natureModels.js';
 
 /**
  * Fields, orchards floors and green strips of the approved map (?layout=new), as big painted ground patches:
@@ -198,6 +199,7 @@ export async function build(map, { camera = null } = {}) {
   const roads = makeRoadIndex(map.roads);
   const geos = [];
   const spots = { wheat: [], wheat_young: [], stubble: [], cane: [], sarson: [] };
+  const natSpots = {};
   const report = { fields: 0, orchards: 0, green: 0, byCrop: {}, plants: {} };
   let sliceT = performance.now(); // 26 Nov: every field/orchard/green patch (each with its own plant-row grid) in one task; yield every ~8 ms
   for (const o of map.objects) {
@@ -237,6 +239,20 @@ export async function build(map, { camera = null } = {}) {
           if (look.plant !== 'sarson' && Math.abs(across - Math.round(across)) > 0.3) continue; // rows, with walkable furrows between (mustard closes over its rows)
           if (hash01(jx * 1.3, jz * 0.7) < 0.18) continue; // gaps: a hand-sown row is never full
           spots[look.plant].push(look.plant === 'cane' ? [jx, jz] : [jx, jz, hf, tf]);
+        }
+      }
+    }
+    // stage 2: real downloaded crop models (wheat, maize, chilli plant, cabbage) in the same near-road band, thin grid, row-aligned (src/natureModels.js)
+    const nat = key === 'new_field' ? natureCropFor(name) : null;
+    if (nat) {
+      const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
+      for (let x = Math.min(...xs); x < Math.max(...xs); x += nat.step) {
+        for (let z = Math.min(...zs); z < Math.max(...zs); z += nat.step) {
+          const jx = x + (hash01(x, z) - 0.5) * nat.step * 0.7, jz = z + (hash01(z, x) - 0.5) * nat.step * 0.7;
+          if (hash01(jx * 1.9, jz * 0.8) > nat.keep) continue;
+          const cl = roads.clearance(jx, jz);
+          if (cl < 1.6 || cl > 12 || !inRing(ring, jx, jz) || inKhet(jx, jz)) continue;
+          (natSpots[nat.key] || (natSpots[nat.key] = [])).push({ x: jx, z: jz, yaw: nat.rows ? Math.PI / 2 - angle + (hash01(jz, jx) - 0.5) * 0.2 : hash01(jx, jz) * 6.28, scale: hf });
         }
       }
     }
@@ -281,6 +297,7 @@ export async function build(map, { camera = null } = {}) {
   if (spots.cane.length) { const m = buildCaneClumps(spots.cane); m.name = 's7_field_cane'; m.userData.noAutoCollider = true; nearPack(m, spots.cane.length); group.add(m); }
   for (const k in spots) report.plants[k] = spots[k].length;
   report.triangles = merged.index.count / 3;
+  addNatureCrops(group, natSpots);
   group.userData.report = report;
   return group;
 }

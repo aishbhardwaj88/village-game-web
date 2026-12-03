@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { colliderBoxFromTransform } from './collision.js';
 import { registerPropSite } from './propGate.js';
+import { PROP_SIZES } from './propModelsData.js';
 
 const F = 'assets/props_free/', P = 'assets/props_ph/';
 export const SIZES = {
@@ -55,6 +56,7 @@ export const SIZES = {
   lantern_01: { dir: P, len: 0.23, dim: 'long', fp: [0.12, 0.1] },
   watering_can_metal_01: { dir: P, len: 0.45, dim: 'long', fp: [0.19, 0.45] },
 };
+Object.assign(SIZES, PROP_SIZES); // stage 3: well_wood (models_props)
 
 // file, x, z, yaw (heading, radians), s (size jitter), on (stands on the stool / fire pit at the same x,z)
 export const PLACED = [
@@ -103,7 +105,7 @@ export const PLACED = [
   { file: 'watering_can', x: 527.07, z: 57.68, yaw: 2.403, s: 1.02 },
   { file: 'handpump', x: 482.25, z: -41.06, yaw: 4.595, s: 0.94 },
   { file: 'bucket', x: 481.47, z: -39.66, yaw: 5.139, s: 0.92 },
-  { file: 'well_a', x: 576.43, z: 56.89, yaw: 0.132, s: 1.07 },
+  { file: 'well_wood', x: 576.43, z: 56.89, yaw: 0.132, s: 1.07 },
   { file: 'bucket', x: 575.65, z: 58.29, yaw: 6.186, s: 1.02 },
   { file: 'well_c', x: 558.15, z: -148.07, yaw: 5.615, s: 1.03 },
   { file: 'well_c', x: 681.07, z: 145.2, yaw: 5.147, s: 1.06 },

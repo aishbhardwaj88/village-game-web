@@ -217,3 +217,208 @@ from `tools/licence-records.json`; every new file under `public/` needs a record
 
 ## Zebu bull (2 Dec 2026), `public/assets/vehicles_free/zebu_bull.glb`
 - "Zebu bull" by Mily, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://sketchfab.com/3d-models/zebu-bull-8de29dda35fb4b4296a60908c9ff97c4 . Shrunk with tools/shrink.js (9k triangles, 1K WebP textures, 1.2 MB, skin and 4 animations kept). Used for the two bulls of the bullock cart in the Vehicles compare view (src/zebuBull.js).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## Shop model sack (2026-12-03), `public/assets/shop_models/sack.glb`
+- "Burlap Sack" by Clockwork Creations, CC BY 4.0 (https://sketchfab.com/3d-models/burlap-sack-e3b01fcc08e745758e65b1a997d52bf2). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (150 triangles, 256 px WebP, 10 KB). Replaces the procedural sack in the shops and village.
+
+## Shop model shirt_a (2026-12-03), `public/assets/shop_models/shirt_a.glb`
+- "CC0 - Shirt On Hanger" by plaggy, CC0 (https://sketchfab.com/3d-models/cc0-shirt-on-hanger-846d8f285fcb426498033ae67aee2d10). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (196 triangles, 256 px WebP, 11 KB). Replaces the procedural shirt/kurta in the shops and village.
+
+## Shop model shirt_b (2026-12-03), `public/assets/shop_models/shirt_b.glb`
+- "T-Shirt On Hanger" by feisalkassim, CC BY 4.0 (https://sketchfab.com/3d-models/t-shirt-on-hanger-5263eaaaed8041ef8413746306284bb8). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (198 triangles, 256 px WebP, 6 KB). Replaces the procedural shirt/kurta in the shops and village.
+
+
+
+## Shop model chappal_guru (2026-12-03), `public/assets/shop_models/chappal_guru.glb`
+- "Guru Chappal" by Francesco Coldesina, CC BY 4.0 (https://sketchfab.com/3d-models/guru-chappal-8d99f2a89d2e40a2b780bfe8d6128c01). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (150 triangles, 256 px WebP, 60 KB). Replaces the procedural chappal in the shops and village.
+
+## Shop model chappal_slipper (2026-12-03), `public/assets/shop_models/chappal_slipper.glb`
+- "SLIPPER" by Vipin Bhonde, CC BY 4.0 (https://sketchfab.com/3d-models/slipper-67722becfa704005aaea966803d8e46c). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (120 triangles, 256 px WebP, 14 KB). Replaces the procedural chappal in the shops and village.
+
+## Shop model chappal_flip (2026-12-03), `public/assets/shop_models/chappal_flip.glb`
+- "Worn Flip Flop" by inciprocal, CC BY 4.0 (https://sketchfab.com/3d-models/worn-flip-flop-000074a334c541878360457c672b6c2e). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (120 triangles, 256 px WebP, 51 KB). Replaces the procedural chappal in the shops and village.
+
+## Shop model shoe (2026-12-03), `public/assets/shop_models/shoe.glb`
+- "leather shoes" by 3dAssetsForGames, CC BY 4.0 (https://sketchfab.com/3d-models/leather-shoes-6bb1f2610a484afbb7d531ba51669429). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (178 triangles, 256 px WebP, 26 KB). Replaces the procedural shoe in the shops and village.
+
+## Shop model shoe_oxford (2026-12-03), `public/assets/shop_models/shoe_oxford.glb`
+- "oxford shoe" by serhioh98, CC BY 4.0 (https://sketchfab.com/3d-models/oxford-shoe-690fb7be9a3840e5be51d8f0b496b90d). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (202 triangles, 256 px WebP, 20 KB). Replaces the procedural shoe in the shops and village.
+
+
+
+## Shop model handi (2026-12-03), `public/assets/shop_models/handi.glb`
+- "Teracota Handi" by sourav panja, CC BY 4.0 (https://sketchfab.com/3d-models/teracota-handi-f153e6be228c436b9fd7309ed1d9d9fc). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (140 triangles, 256 px WebP, 10 KB). Replaces the procedural matka/degchi in the shops and village.
+
+## Shop model tyre (2026-12-03), `public/assets/shop_models/tyre.glb`
+- "Old Tire" by Joel Wood, CC BY 4.0 (https://sketchfab.com/3d-models/old-tire-ab243c5c71864670a329721d4e64a130). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (231 triangles, 256 px WebP, 19 KB). Replaces the procedural tyre in the shops and village.
+
+
+## Shop model clothesline_a (2026-12-03), `public/assets/shop_models/clothesline_a.glb`
+- "Clothesline" by amurray56, CC BY 4.0 (https://sketchfab.com/3d-models/clothesline-d3bd63036ab4405695f29625f8d9fcd6). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (394 triangles, 256 px WebP, 9 KB). Display prop clothesline in the shops and village.
+
+
+## Shop model airer (2026-12-03), `public/assets/shop_models/airer.glb`
+- "Foldable Metal Clothes Drying Airer" by KABURA KURIA, CC BY 4.0 (https://sketchfab.com/3d-models/foldable-metal-clothes-drying-airer-a2725a8a625e4ea9830ac0fc6873095a). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (396 triangles, 256 px WebP, 54 KB). Display prop clothesline in the shops and village.
+
+## Shop model mannequin (2026-12-03), `public/assets/shop_models/mannequin.glb`
+- "Store mannequin" by A-in Architecture, CC BY 4.0 (https://sketchfab.com/3d-models/store-mannequin-a404eb4a7297442d8168004cae1568ee). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (448 triangles, 128 px WebP, 9 KB). Display prop mannequin in the shops and village.
+
+## Shop model mannequin_b (2026-12-03), `public/assets/shop_models/mannequin_b.glb`
+- "Vintage Dress Form - Tailor Mannequin (PBR)" by Renend Studio, CC BY 4.0 (https://sketchfab.com/3d-models/vintage-dress-form-tailor-mannequin-pbr-a84e3425e3d74d56b10aa71750ca7d77). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (400 triangles, 256 px WebP, 14 KB). Display prop mannequin in the shops and village.
+
+## Shop model bag_purse (2026-12-03), `public/assets/shop_models/bag_purse.glb`
+- "Purse" by Jogetsu, CC BY 4.0 (https://sketchfab.com/3d-models/purse-1e2b45735eb340588a4adecbb4bf5ef0). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (188 triangles, 256 px WebP, 27 KB). Replaces the procedural bagItem/bag in the shops and village.
+
+## Shop model bag_clutch_red (2026-12-03), `public/assets/shop_models/bag_clutch_red.glb`
+- "CROCHET CLUTCH BAG RED" by eeelabvisual, CC BY 4.0 (https://sketchfab.com/3d-models/crochet-clutch-bag-red-0e7298fca8e340309c9384b707ffbb3b). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (158 triangles, 256 px WebP, 9 KB). Replaces the procedural bagItem/bag in the shops and village.
+
+## Shop model bag_shoulder (2026-12-03), `public/assets/shop_models/bag_shoulder.glb`
+- "CROCHET SHOULDER BAG" by eeelabvisual, CC BY 4.0 (https://sketchfab.com/3d-models/crochet-shoulder-bag-ae720683ec9240e580885bd6a4aacf9b). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (196 triangles, 256 px WebP, 29 KB). Replaces the procedural bagItem/bag in the shops and village.
+
+
+## Shop model backpack (2026-12-03), `public/assets/shop_models/backpack.glb`
+- "Backpack kit" by Stigia Studio, CC BY 4.0 (https://sketchfab.com/3d-models/backpack-kit-cccc762707e04d37886deeff2024c90b). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (400 triangles, 256 px WebP, 13 KB). Display prop backpack in the shops and village.
+
+## Shop model backpack_b (2026-12-03), `public/assets/shop_models/backpack_b.glb`
+- "Backpack kit" by Stigia Studio, CC BY 4.0 (https://sketchfab.com/3d-models/backpack-kit-cccc762707e04d37886deeff2024c90b). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (400 triangles, 256 px WebP, 17 KB). Display prop backpack in the shops and village.
+
+
+
+## Shop model mat_flat (2026-12-03), `public/assets/shop_models/mat_flat.glb`
+- "Mat" by National Heritage Administration, CC BY 4.0 (https://sketchfab.com/3d-models/mat-c3d62eaeac8f46da9f4441145194e981). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (100 triangles, 256 px WebP, 9 KB). Display prop strawMat in the shops and village.
+
+
+
+
+
+
+
+
+
+
+## Shop model pot (2026-12-03), `public/assets/shop_models/pot.glb`
+- "cooking pot" by ChoboiAssets, CC BY 4.0 (https://sketchfab.com/3d-models/cooking-pot-d7029881366d4749bfd34e8eec2996d0). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (354 triangles, 256 px WebP, 9 KB). Replaces the procedural degchi in the shops and village.
+
+## Shop model thali (2026-12-03), `public/assets/shop_models/thali.glb`
+- "Pooja / Aarti Thali | Indian Worship Plate 3D" by Kreeda Dev, CC BY 4.0 (https://sketchfab.com/3d-models/pooja-aarti-thali-indian-worship-plate-3d-80d655bc4751404bac1f9300f735c5fe). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (124 triangles, 256 px WebP, 29 KB). Replaces the procedural thali in the shops and village.
+
+## Shop model tractor_tyre (2026-12-03), `public/assets/shop_models/tractor_tyre.glb`
+- "Tractor Tire" by Kyle Burton, CC BY 4.0 (https://sketchfab.com/3d-models/tractor-tire-2155e7ba7d4d4e50a981bd5cb4340364). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (554 triangles, 256 px WebP, 19 KB). Display prop tractorTyre in the shops and village.
+
+## Shop model clothesline_b (2026-12-03), `public/assets/shop_models/clothesline_b.glb`
+- "Clothesline For Drying - 8MB" by adventurer, CC BY 4.0 (https://sketchfab.com/3d-models/clothesline-for-drying-8mb-2be78193aa8a4236ac548fbe9c1fb087). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (600 triangles, 256 px WebP, 22 KB). Display prop clothesline in the shops and village.
+
+## Shop model bag_clutch_blue (2026-12-03), `public/assets/shop_models/bag_clutch_blue.glb`
+- "SLING CLUTCH BAG BLUE" by eeelabvisual, CC BY 4.0 (https://sketchfab.com/3d-models/sling-clutch-bag-blue-d7749a0b946c4ee49c592f02feae0b53). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (127 triangles, 256 px WebP, 18 KB). Replaces the procedural bagItem/bag in the shops and village.
+
+## Shop model shirt_c (2026-12-03), `public/assets/shop_models/shirt_c.glb`
+- "Hangers and Long Sleeve Shirt" by dudecon, CC BY 4.0 (https://sketchfab.com/3d-models/hangers-and-long-sleeve-shirt-14cc81980a06473a820f811596418fae). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (230 triangles, 256 px WebP, 10 KB). Replaces the procedural shirt/kurta in the shops and village.
+
+## Shop model chappal (2026-12-03), `public/assets/shop_models/chappal.glb`
+- "Chappal" by Amad Junaid, CC BY 4.0 (https://sketchfab.com/3d-models/chappal-39e80a5521a5441aafe5a35978c57ca9). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (242 triangles, 256 px WebP, 18 KB). Replaces the procedural chappal in the shops and village.
+
+## Shop model doormat_a (2026-12-03), `public/assets/shop_models/doormat_a.glb`
+- "Doormat with beautiful design - Scanned - Free" by Tijerín Art Studio, CC BY 4.0 (https://sketchfab.com/3d-models/doormat-with-beautiful-design-scanned-free-3991f8d62f8c41ceb717966bdd00e852). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (60 triangles, 256 px WebP, 13 KB). Display prop doormat in the shops and village.
+
+## Shop model doormat_b (2026-12-03), `public/assets/shop_models/doormat_b.glb`
+- "Woven Sisal Doormat & Patterned Rug" by KABURA KURIA, CC BY 4.0 (https://sketchfab.com/3d-models/woven-sisal-doormat-patterned-rug-c9f4035c4df346cab590db502a296837). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (78 triangles, 256 px WebP, 46 KB). Display prop doormat in the shops and village.
+
+## Shop model mat_roll (2026-12-03), `public/assets/shop_models/mat_roll.glb`
+- "Straw_Mat" by National Heritage Administration, CC BY 4.0 (https://sketchfab.com/3d-models/straw-mat-a345f9daa7664fbabc6331ed8ec3c2e0). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (238 triangles, 256 px WebP, 20 KB). Display prop strawMat in the shops and village.
+
+## Shop model bangles (2026-12-03), `public/assets/shop_models/bangles.glb`
+- "BANGLES" by Magesh, CC BY 4.0 (https://sketchfab.com/3d-models/bangles-9b33ec424f474514abfc48a284dd0c7c). Shrunk with tools/shrink.js via tools/ingest-shop-model.mjs (90 triangles, 256 px WebP, 15 KB). Replaces the procedural bangleSet/bangleBunch in the shops and village.
+
+## 3D models, stage 2 (3 Dec 2026)
+| Asset | Source | Licence | Author | Notes |
+|---|---|---|---|---|
+| Acacia tree (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/acacia-tree-bb14c2bb679b4d0bb1c578a27e2ddabf) | CC BY 4.0 | evolveduk | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/acacia_a.glb`. |
+| Bamboo (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/bamboo-a02bf0e3ffe44617ad49daf3cd94fe59) | CC BY 4.0 | evolveduk | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/bamboo.glb`. |
+| Banana tree (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/banana-tree-7186ebfc24fc42c599f81713cd28d55e) | CC BY 4.0 | DJMiddi | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/banana.glb`. |
+| Coconut palm (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/coconut-palm-26e787f2ff2e4c0fb004c3b0210805a3) | CC BY 4.0 | evolveduk | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/coconut_palm.glb`. |
+| Date palm (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/date-palm-11acf710e6c149daa8d6fb8cdc5d087f) | CC BY 4.0 | evolveduk | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/date_palm.glb`. |
+| Wheat (free) (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/wheat-free-ddff74ac0661414a9478bd4d7581c854) | CC BY 4.0 | Yaroslav Karas | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/wheat.glb`. |
+| Maize corn plant (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/maize-corn-plant-5fd3b104d8104519b061469c365d4974) | CC BY 4.0 | gilles.schaeck | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/maize.glb`. |
+| Corn corn corn (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/corn-corn-corn-10187bc37c9e42ef8770b28452ee7cd3) | CC BY 4.0 | Tiia Tuulia | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/corn.glb`. |
+| Tomato plant (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/tomato-plant-e0b559690e384fc0a9f3a05913f609c4) | CC BY 4.0 | zvanstone | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/tomato.glb`. |
+| Cabbage (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/cabbage-654306fc3ae344c7b9e7a9a40faca45b) | CC BY 4.0 | Meerschaum Digital | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/cabbage.glb`. |
+| Radish leaf (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/radish-leaf-01-761f7878c9ad4d90a7000776425dc01a) | CC BY 4.0 | Digital screen official | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/radish.glb`. |
+| Watermelon bush (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/watermelon-bush-806bf365ccf24fe498dced58695cad99) | CC BY 4.0 | FixIK* | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/watermelon.glb`. |
+| Jalapeno plant (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/jalapeno-plant-3f11de4c1de5494ab5f60476b42f454f) | CC BY 4.0 | zvanstone | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/jalapeno.glb`. |
+| 32 Zinnias California Giant (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/32-zinnias-california-giant-4435a7120a29477f96cf2b74e78ef5d4) | CC BY 4.0 | cailenlp | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/zinnia_a.glb`. |
+| 33 Zinnia Lilliput Dark Ruby (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/33-zinnia-lilliput-dark-ruby-b587a8c1714c4dca8810ba06b6f65475) | CC BY 4.0 | cailenlp | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/zinnia_b.glb`. |
+| White zinnia angustifolia (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/white-zinnia-angustifolia-07a518bbd3c844d483a5494dacc123f6) | CC BY 4.0 | Adithya Jayan | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/zinnia_d.glb`. |
+| Cattails (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/cattails-2f35ed566d3d4d74abd6e7c48d82f8eb) | CC BY 4.0 | AlkaliDragon | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/cattail_b.glb`. |
+| Lotus leaf (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/lotus-leaf-a18c9073c88c4125b22e00780189a4f0) | CC BY 4.0 | hxrhxr | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/lotus_leaf.glb`. |
+| Lotus water lily (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/lotus-water-lily-e47d27d644f845fea9bf27af2c27124b) | CC BY 4.0 | mycmware | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/lotus.glb`. |
+| Water lily (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/water-lily-04dd636204cd4b0db45a4fc82efa4385) | CC BY 4.0 | Mariia Melnik | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/water_lily.glb`. |
+| Flower pot (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/flower-pot-ea1e03b01f8d45039d900e379f1f87d0) | CC BY 4.0 | Ryoce | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/pot_flower.glb`. |
+| Pothos potted plant (money plant) (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/free-pothos-potted-plant-money-plant-e9832f38484f4f85b3f9081b51fa3799) | CC BY 4.0 | AllQuad | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/pot_pothos.glb`. |
+| Potted plant 1 (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/potted-plant-1-9c6eccd1a8eb434981317bf3e66ec2bb) | CC BY 4.0 | attben | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/pot_one.glb`. |
+| Potted plant (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/potted-plant-83986836419445edb3e507b9eb0c786b) | CC BY 4.0 | laanita | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/pot_plain.glb`. |
+| Potted plant mediterranean (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/potted-plant-mediterranean-med-leaf-low-poly-bc7f26baef2a45d18dbd9a5d6d2ec565) | CC BY 4.0 | dudecon | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/pot_med.glb`. |
+| Snail vine (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/snail-vine-free-download-45065439429f4dab97c53a68bd0e62f8) | CC BY 4.0 | Laurie Annis | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/snail_vine.glb`. |
+| Scarecrow (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/scarecrow-dd66376c24f246f28b10a67f047b8d6a) | CC BY 4.0 | Baardus | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/scarecrow.glb`. |
+| Fence pack (one rail-fence piece) (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/fence-pack-low-poly-game-ready-f2ed9f555ff64eae95b408409cbff602) | CC BY 4.0 | TampaJoey | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/fence.glb`. |
+| Goat (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/goat-15692d6248564a19bf2514ce2344ce70) | CC BY 4.0 | Tolibjon | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/goat.glb`. |
+| Chicken (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/chicken-98830a78e8c54354a7fbe5ca8346fbf9) | CC BY 4.0 | pooiloui2 | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/chicken.glb`. |
+| Horse (free download) (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/horse-free-download-9b77bb7542354b10bb7b4c6a25866724) | CC BY 4.0 | pgonarg | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/horse.glb`. |
+| Water buffalo (model, stage 2 nature set) | [Sketchfab](https://sketchfab.com/3d-models/water-buffalo-52704a4f28eb437694affaed27dec3cb) | CC BY 4.0 | kenchoo | Slimmed to one material and one WebP atlas with tmp/s2/_s2slim.mjs (meshopt, no animation or rig). `public/assets/models_nature/water_buffalo.glb`. |
+
+Skipped (not shipped): acacia_b/c, banana_plant, banana_low_poly, mango_tree (130k tris, cannot slim), mango fruit, yard_wheat_clump (35 MB), eggplant and onion (single fruit, no plant), hibiscus (7k tris floor), jasmine (27k), zinnia_c and cattail_plant (texture lost in slimming), barns/house_farm, bull, zebu_bull (stage 3).
+
+## 3D models, stage 3 (3 Dec 2026)
+
+| Asset | Source | Licence | Author | Notes |
+|---|---|---|---|---|
+| Flying Pigeon bicycle (model, stage 3) | [Sketchfab](https://sketchfab.com/3d-models/bicycle-flying-pigeon-game-ready-77ee88b9a92c48469cf0fca3ee485c78) | CC BY 4.0 | karthikrav1997 | 3 Dec: licence read from the GLB metadata, confirmed. Slimmed 9.4 MB to 0.16 MB (3k tris, 512 px WebP). Gold maker lettering on the frame painted out of the albedo. `public/assets/models_props/flying_pigeon.glb`. |
+| Cycle Bike Lowpoly (model, stage 3) | [Sketchfab](https://sketchfab.com/3d-models/cycle-bike-lowpoly-24f877a58bf24f11a72c6da508225528) | CC BY 4.0 | 00amza | 3 Dec: licence read from the GLB metadata, confirmed. Slimmed 1.2 MB to 0.05 MB (2.1k tris, 512 px WebP). No lettering. `public/assets/models_props/cycle_lowpoly.glb`. |
+| Wooden village well (model, stage 3) | [Sketchfab](https://sketchfab.com/3d-models/well-wooden-village-13mb-d631c9a4fe304a2eb53a1a08854e0939) | CC BY 4.0 | adventurer (ahmagh2e) | 3 Dec: licence read from the GLB metadata, confirmed. Slimmed 13.5 MB to 0.37 MB (3k tris, 1K WebP). `public/assets/models_props/well_wood.glb`. |
+| Bullock cart (stage 3) (model, stage 3) | [Sketchfab](https://sketchfab.com/3d-models/free-indian-bull-cart-2b8eb6bae8114183b5d981cd3d8ebccb) | CC BY 4.0 | rakshigames | 3 Dec: licence read from the GLB metadata, confirmed. Slimmed to 37 KB (408 tris, 512 px WebP). Used instead of the 50 MB indian_bullock_cart, which only reached 1.85 MB / 9.4k tris / 21 textures. `public/assets/models_props/bull_cart.glb`. |
+| Zebu bull (yoked pair, stage 3) (model, stage 3) | [Sketchfab](https://sketchfab.com/3d-models/zebu-bull-8de29dda35fb4b4296a60908c9ff97c4) | CC BY 4.0 | Mily | 3 Dec: licence read from the GLB metadata, confirmed. Slimmed to 375 KB (2.5k tris, 256 px WebP, 12 textures); skin kept, animations never played. `public/assets/models_props/bull_zebu.glb`. |
+
+## 3D models, stage 4 (3 Dec 2026)
+
+| Asset | Source | Licence | Author | Notes |
+|---|---|---|---|---|
+| Ice cream thela (vendor cart, stage 4) | [Sketchfab](https://sketchfab.com/3d-models/ice-cream-thela-5cfff6fc5ef6408f8e165ee66906d853) | CC BY 4.0 | Adarsh Sahu (Adarshsahu) | 3 Dec: licence read from the GLB metadata (asset.extras), confirmed. 2.99 MB to 42 KB, 432 tris, 512 px WebP. Author poster, brand name and price tags removed; boards repainted in code (src/vendorSigns.js). `public/assets/models_vendors/vendor_icecream.glb`. |
+| Pani puri thela (vendor cart, stage 4) | [Sketchfab](https://sketchfab.com/3d-models/pani-puri-thela-golgappa-thela-chant-redi-311e5c7658f140dcb6b5480f67317e32) | CC BY 4.0 | web4click | 3 Dec: licence read from the GLB metadata (asset.extras), confirmed. 15.3 MB to 106 KB, 7.2k tris, 256 px WebP. Shop-photo banner texture removed; wheels rebuilt with simple spokes; boards repainted in code. `public/assets/models_vendors/vendor_panipuri.glb`. |
+| Bhelpuri shop (vendor cart, stage 4) | [Sketchfab](https://sketchfab.com/3d-models/bhelpuri-shop-by-ajay-indian-local-shop-b8449c559da9434fbcdfcfcc92a5a082) | CC BY 4.0 | AJ_AY (AJAY.K) | 3 Dec: licence read from the GLB metadata (asset.extras), confirmed. 3.29 MB to 92 KB, 3k tris, 256 px WebP. Author shop-front picture (brand name, Kannada lettering) removed and repainted in code; wheels rebuilt; animation removed. `public/assets/models_vendors/vendor_bhel.glb`. |
+| Chaat thela (vendor cart, stage 4) | [Sketchfab](https://sketchfab.com/3d-models/thela-street-food-stall-9407e18db7404bd5855707dd12ecd149) | CC BY 4.0 | anandmohan662 | 3 Dec: licence read from the GLB metadata (asset.extras), confirmed. 13.5 MB to 70 KB, 5.2k tris, 256 px WebP. Brand banner texture removed; boards repainted in code; wheels rebuilt; stray prop leg removed. `public/assets/models_vendors/vendor_chaat.glb`. |
+| Fruit cart (vendor cart, stage 4) | [Sketchfab](https://sketchfab.com/3d-models/old-fruit-cart-d77e57b59be34c3ea0ee30b0b8fec82f) | CC BY 4.0 | Boris Korotkov (borcore) | 3 Dec: licence read from the GLB metadata (asset.extras), confirmed. 27 MB to 161 KB, 6k tris, 256 px WebP. No lettering in the original; a Phal / Fruit board and fruit heaps added. `public/assets/models_vendors/vendor_fruit.glb`. |

@@ -7,7 +7,7 @@
  * Frame: x across the shop, z from zBack (shelf wall) to zFront (the open front), y up from yFloor.
  */
 import * as THREE from 'three';
-import { putItem, putPicture, itemSize, PIC, D } from '../shopItems.js';
+import { putItem, putPicture, itemSize, PIC, D, realCount } from '../shopItems.js';
 
 const rnd = (seed, k) => { const s = Math.sin(seed * 91.17 + k * 47.31) * 43758.5453; return s - Math.floor(s); };
 const BRIGHT = [0xc8402f, 0x2f6fb0, 0xe0a82a, 0x3a9a58, 0xd86aa0, 0xe07a2a, 0x7a4aa8, 0x2aa0a8];
@@ -639,14 +639,21 @@ function frontDisplay(P, trade, g) {
   const { x0, x1, yFloor, seed } = g, { fd, w, cx, zc, hy, zh } = frontFrame(g);
   const tag = trade.length * 7 + seed + 313, dn = Math.max(0.12, DENS), style = HANG[trade] || 'sachets';
   const r = (i, k) => hash1(tag + i * 17, k);
+  // 3 Dec stage 1 (real 3D models, all through the shared goods3d bucket, so no extra draw call and the same LOD as the stock): a mannequin stands at the left end of a cloth or tailor front (replacing the left rack of a wide shop),
+  // an airer stands at the right end of a wide cloth / tailor front, a door mat lies at the shop threshold, bags sit on the otla table of cloth and cosmetics shops, big tractor tyres lean at a tractor workshop.
+  const clothy = trade === 'cloth' || trade === 'tailor', mq = clothy && fd >= 0.22 && realCount('mannequin') > 0, ar = clothy && w >= 3.6 && fd >= 0.22 && realCount('airer') > 0, tt = trade === 'tractor' && fd >= 0.22 && realCount('tractorTyre') > 0;
+  if (mq) GP(P, 'mannequin', { v: seed }, x0 + 0.4, yFloor, zc, (r(1, 2) - 0.5) * 0.5, 1);
+  if (ar) GP(P, 'airer', { v: seed }, x1 - 0.42, yFloor, zc, Math.PI / 2 + (r(2, 2) - 0.5) * 0.3, 0.8);
+  if (tt) { GP(P, 'tractorTyre', { v: seed }, x0 + 0.5, yFloor, zc, 0, 0.8); if (w > 3) GP(P, 'tractorTyre', { v: seed + 1 }, x1 - 0.5, yFloor, zc, 0.15, 0.8); }
+  if (realCount('doormat') > 0 && !['cycle', 'tractor', 'smith', 'carpenter', 'hardware', 'chakki', 'seeds2', 'dhaba2'].includes(trade) && hash1(tag, 41) < 0.6) GP(P, 'doormat', { v: seed }, cx + (hash1(tag, 42) - 0.5) * w * 0.4, yFloor + 0.022, g.zFront - 0.22, (hash1(tag, 43) - 0.5) * 0.25, 1);
   // hanging goods: a rail, then a style per trade
   Iron(P, cx, hy, zh, w - 0.4, 0.015, 0.015, 0x6a6a6c);
   const step = ({ cloth: 0.46, pots: 0.4, buckets: 0.42, tyres: 0.75, bags: 0.5, tools: 0.3, shoes: 0.3, bulbs: 0.3, bangles: 0.3, balloons: 0.34, garlands: 0.4, cards: 0.45, strips: 0.5, sachets: 0.5 }[style] || 0.4) / Math.max(0.35, DF);
   let vj = 0, hk = hy; // 3 Dec: each hanging piece drops to its own height (+-6 cm), is offset and spaced at random
   const cord = (a, len) => Iron(P, a, hy - (len - vj) / 2, zh, 0.004, len - vj, 0.004, 0x8a8a8c);
-  for (let a = x0 + 0.3 + r(0, 1) * 0.15, k = 0; a < x1 - 0.25; a += step * (0.7 + 0.7 * r(k, 9)), k++) {
+  for (let a = (mq ? x0 + 0.95 : x0 + 0.3) + r(0, 1) * 0.15, k = 0; a < x1 - 0.25; a += step * (0.7 + 0.7 * r(k, 9)), k++) {
     const rr = r(k, 3), v = Math.floor(rr * 3.99); vj = (r(k, 8) - 0.5) * 0.12; hk = hy + vj;
-    if (r(k, 4) < 0.07) continue; // the odd gap on the rail
+    if (r(k, 4) < 0.07 || (tt && style === 'tyres') || (ar && a > x1 - 0.95)) continue; // the odd gap on the rail (none over the airer or the big tyres)
     switch (style) {
       case 'cloth': GP(P, rr > 0.72 ? 'saree' : rr > 0.36 ? 'kurta' : 'shirt', { v }, a, hk - 0.012, zh, (rr - 0.5) * 0.3); break;
       case 'pots': cord(a, 0.34); GP(P, rr > 0.5 ? 'lota' : 'degchi', { v: rr > 0.8 ? 2 : 0 }, a, hk - 0.5, zh, 0, 1.2); break;
@@ -680,8 +687,10 @@ function frontDisplay(P, trade, g) {
   });
   if (CURPIC !== null) picStrip(P, tx0 + 0.06, tx1 - tx0 - 0.12, ty + 0.005 + 0.16, zc - fd * 0.44, 0.32, 62); // the printed packed row at the back of the otla table
   row2(tx0 + 0.06, tx1 - 0.06, ty + 0.005, zc, 0.3, 5, [[-fd * 0.32, false], [0, false], [fd * 0.32, true]]); // 3 Dec: three lines on the otla table
+  if ((trade === 'cloth' || trade === 'cosmetics' || trade === 'bag') && realCount('bagItem') > 0) for (let q = 0; q < 2; q++) GP(P, 'bagItem', { v: q + seed }, cx + (q ? 1 : -1) * tw * (0.18 + 0.1 * hash1(tag, 50 + q)), ty + 0.005, zc + fd * 0.1, (hash1(tag, 52 + q) - 0.5) * 0.9, 1.25); // display bags standing on the table
   if (w < 3.6) return;
   for (const sd of [-1, 1]) { // a tall rack at each end
+    if ((sd < 0 && (mq || tt)) || (sd > 0 && (ar || tt))) continue; // the mannequin, airer or big tyres stand where that rack would be
     const rx = sd < 0 ? x0 + 0.42 : x1 - 0.42, rw = 0.56, lv = 3, rsh = 0.45, ry0 = yFloor + 0.12;
     for (const px of [rx - rw / 2, rx + rw / 2]) W_(P, px, ry0 + (lv * rsh) / 2, zc, 0.04, lv * rsh, fd * 0.9, 0x6a4e34, { skip: ['ny'] });
     for (let l = 0; l <= lv; l++) W_(P, rx, ry0 + l * rsh, zc, rw, 0.03, fd * 0.9, WOOD, { skip: ['ny'] });

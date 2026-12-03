@@ -12,6 +12,8 @@ import { registerVillageVehicles } from './villageVehicles.js';
 import { registerFarmProps } from './placedPropsFarm.js';
 import { registerShopProps } from './placedPropsShops.js';
 import { registerNewProps } from './placedPropsNew.js'; // 26 Nov: props_new (scarecrows, pots, fences, climbers, bananas, mangoes, vegetable beds)
+import { registerBullCarts } from './propModels.js'; // 3 Dec stage 3: bullock carts with yoked bulls (models_props)
+import { registerVendorCarts } from './vendorModels.js'; // 3 Dec stage 4: five street-food carts (models_vendors), signs painted in code
 import { registerChowkProps } from './placedPropsChowk.js'; // 26 Nov: parked vehicles around the village, colour variants, streamed after Play
 import { setPropGateRenderer, startPrefetch, startStreaming, startGate, propGateDone, streamHold } from './propGate.js';
 import { registerFreeProps } from './freeProps.js';
@@ -470,6 +472,7 @@ async function main() {
   // S7 WIRING (mapobjects): tubewells, channels, ponds, tank, tower, gate, field and yard props of the approved map; ?layout=new only (docs/s7/mapobjects.md)
   initMapObjects(scene, { camera }).then((mo) => { if (mo) { window.__s7mapobjHeight = mo.group.userData.heightAt; requestColliderRebuild(); compileLate(mo.group); } });
   farGo.then(() => import("./kit/mapSigns.js")).then((m) => m.initMapSigns(scene)).then((r) => { if (r) { requestColliderRebuild(); compileLate(r.group); } }).catch((e) => console.warn("map signs did not build", e)); // map new_sign boards, after Play
+  farGo.then(() => import("./natureModels.js")).then((m) => m.initNature(scene)).catch((e) => console.warn("nature models did not build", e)); // stage 2: real tree, animal, pot and flower models after Play (src/natureModels.js)
 
   // Day-end sequence (item 13, stretch) — warms/lowers the sun as the errand
   // progresses; updated once per frame further down, once `quest` exists.
@@ -2276,6 +2279,8 @@ if (!DBG_OFF.has('props3d')) {
   try { registerNewProps(scene, propGround); } catch (e) { console.warn('[placed_props_new]', e); }
   try { registerShopProps(scene, propGround); } catch (e) { console.warn('[placed_props_shops]', e); }
   try { registerChowkProps(scene, propGround); } catch (e) { console.warn('[placed_props_chowk]', e); }
+  try { registerBullCarts(scene, propGround); } catch (e) { console.warn('[bull_carts]', e); }
+  try { registerVendorCarts(scene, propGround); } catch (e) { console.warn('[vendor_carts]', e); }
 }
   if (REVIEW && !DBG_OFF.has('props')) registerFreeProps(propGround);
   const savedGame = loadSavedGame(); // item 7 — read once, before the title screen decides Play-vs-Continue

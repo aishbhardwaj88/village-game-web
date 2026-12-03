@@ -16,6 +16,7 @@ import { registerPropSite } from './propGate.js';
 import { addThelaSign } from './thelaSign.js';
 import { applyVehicleColour } from './vehicleVariants.js';
 import { frontFix, fitLen, footOffsetY } from './vehicleFit.js';
+import { PM, PROP_VEHICLES } from './propModelsData.js';
 import { createVehicleShadowSet, vehicleSurfaceY } from './vehicleContactShadow.js';
 import { initParkedOwners, registerOwner } from './parkedOwners.js'; // 3 Dec: a person stands beside every parked vehicle
 
@@ -32,8 +33,8 @@ export const VILLAGE_VEHICLES = [
   { file: 'auto_rickshaw', x: 535.19, z: -109.45, yaw: 1.481, length: 2.6 }, // yard_bus_adda road 2.96
   { file: 'tuk_tuk', x: 538.73, z: -109.38, yaw: 1.55, length: 2.7 }, // new_tempo road 1.19
   { file: 'tuk_tuk', x: 519.56, z: -92.55, yaw: 4.63, length: 2.7 }, // yard_bus_adda road 0.86
-  { file: 'bicycle', x: 589.32, z: 1.93, yaw: 0.662, hex: 0x2f4a6b, length: 1.89 }, // teastall road 3.35
-  { file: 'bicycle', x: 553.34, z: 88.75, yaw: -1.446, hex: 0x3d5a40, length: 1.89 }, // school road 0.94
+  { file: 'flying_pigeon', x: 589.32, z: 1.93, yaw: 0.662, length: 1.89 }, // teastall road 3.35
+  { file: 'cycle_lowpoly', x: 553.34, z: 88.75, yaw: -1.446, length: 1.89 }, // school road 0.94
   { file: 'bicycle', x: 538.47, z: 37.65, yaw: 0.245, hex: 0x6b2a26, length: 1.89 }, // yard_chaupal road 3.29
   { file: 'motorbike', x: 590.78, z: -96.98, yaw: 2.771, length: 2.1 }, // bazaar road 3.00
   { file: 'moped', x: 556.22, z: 68.94, yaw: -1.418, hex: 0x8a2c2a, length: 2 }, // post road 1.07
@@ -51,8 +52,8 @@ export const VILLAGE_VEHICLES = [
   { file: 'motorbike', x: 590.51, z: -57.59, yaw: 3.688, length: 2.1 }, // at road 0.66
   { file: 'bicycle', x: 609.3, z: 6.94, yaw: 1.044, hex: 0x2b2b2e, length: 1.89 }, // at road 0.69
   { file: 'bicycle', x: 577.65, z: 120.55, yaw: 2.753, hex: 0x3d5a40, length: 1.89 }, // at road 3.55
-  { file: 'bicycle', x: 528.65, z: 53.6, yaw: 0.129, hex: 0x2f4a6b, length: 1.89 }, // at road 0.79
-  { file: 'bicycle', x: 617.41, z: 35.68, yaw: 3.073, hex: 0x6b2a26, length: 1.89 }, // at road 4.06
+  { file: 'flying_pigeon', x: 528.65, z: 53.6, yaw: 0.129, length: 1.89 }, // at road 0.79
+  { file: 'cycle_lowpoly', x: 617.41, z: 35.68, yaw: 3.073, length: 1.89 }, // at road 4.06
   { file: 'auto_rickshaw', x: 543.14, z: -106.81, yaw: 4.846, length: 2.6 }, // at road 3.54
   { file: 'tuk_tuk', x: 589.43, z: -92.09, yaw: 2.764, length: 2.7 }, // at road 2.28
   { file: 'thela_gadi', x: 603.72, z: -90.33, yaw: 1.335, length: 2.4 }, // at road 0.85
@@ -60,7 +61,7 @@ export const VILLAGE_VEHICLES = [
 ];
 
 const L = (v) => fitLen(v.file, v.length);
-const WIDTH = { old_tractor: 2.2, trailer_pack: 1.9, auto_rickshaw: 1.4, tuk_tuk: 1.4, bicycle: 0.6, motorbike: 0.8, moped: 0.7, thela_gadi: 1.3, thela_b: 1.3, mini_truck: 1.8, water_tanker: 2.2, willys_jeep: 1.7 };
+const WIDTH = { flying_pigeon: 0.6, cycle_lowpoly: 0.6, old_tractor: 2.2, trailer_pack: 1.9, auto_rickshaw: 1.4, tuk_tuk: 1.4, bicycle: 0.6, motorbike: 0.8, moped: 0.7, thela_gadi: 1.3, thela_b: 1.3, mini_truck: 1.8, water_tanker: 2.2, willys_jeep: 1.7 };
 const CLUSTER_M = 60; // vehicles within this distance of a cluster's first member share one propGate site
 
 function clusters() {
@@ -82,7 +83,7 @@ export function registerVillageVehicles(scene, groundAt) {
   initParkedOwners(scene, groundAt);
   clusters().forEach((c, i) => registerPropSite({
     name: `village_vehicles_${i}`, gateRadius: 0, center: { x: c.x, z: c.z }, extent: c.extent,
-    items: c.files.map((f) => ({ url: `assets/vehicles_free/${f}.glb`, size: Math.max(...c.list.filter((v) => v.file === f).map((v) => v.length)) })),
+    items: c.files.map((f) => ({ url: `${PROP_VEHICLES[f] ? PM : 'assets/vehicles_free/'}${f}.glb`, size: Math.max(...c.list.filter((v) => v.file === f).map((v) => v.length)) })),
     makeGroup: () => new THREE.Group(), build: (gltfs, group) => buildCluster(c, gltfs, group, groundAt),
   }));
 }

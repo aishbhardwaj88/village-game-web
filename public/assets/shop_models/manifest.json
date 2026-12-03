@@ -1,3 +1,206 @@
 {
- "models": {}
+ "models": {
+  "airer": {
+   "tris": 396,
+   "bytes": 55580,
+   "licence": "CC BY 4.0",
+   "title": "Foldable Metal Clothes Drying Airer",
+   "size": 1.1
+  },
+  "backpack": {
+   "tris": 400,
+   "bytes": 13628,
+   "licence": "CC BY 4.0",
+   "title": "Backpack kit",
+   "size": 0.45
+  },
+  "backpack_b": {
+   "tris": 400,
+   "bytes": 16932,
+   "licence": "CC BY 4.0",
+   "title": "Backpack kit",
+   "size": 0.45
+  },
+  "bag_clutch_blue": {
+   "tris": 127,
+   "bytes": 17996,
+   "licence": "CC BY 4.0",
+   "title": "SLING CLUTCH BAG BLUE",
+   "size": 0.28
+  },
+  "bag_clutch_red": {
+   "tris": 158,
+   "bytes": 9400,
+   "licence": "CC BY 4.0",
+   "title": "CROCHET CLUTCH BAG RED",
+   "size": 0.28
+  },
+  "bag_purse": {
+   "tris": 188,
+   "bytes": 27492,
+   "licence": "CC BY 4.0",
+   "title": "Purse",
+   "size": 0.3
+  },
+  "bag_shoulder": {
+   "tris": 196,
+   "bytes": 29580,
+   "licence": "CC BY 4.0",
+   "title": "CROCHET SHOULDER BAG",
+   "size": 0.34
+  },
+  "bangles": {
+   "tris": 90,
+   "bytes": 15624,
+   "licence": "CC BY 4.0",
+   "title": "BANGLES"
+  },
+  "chappal": {
+   "tris": 242,
+   "bytes": 18556,
+   "licence": "CC BY 4.0",
+   "title": "Chappal"
+  },
+  "chappal_flip": {
+   "tris": 120,
+   "bytes": 52144,
+   "licence": "CC BY 4.0",
+   "title": "Worn Flip Flop"
+  },
+  "chappal_guru": {
+   "tris": 150,
+   "bytes": 61452,
+   "licence": "CC BY 4.0",
+   "title": "Guru Chappal"
+  },
+  "chappal_slipper": {
+   "tris": 120,
+   "bytes": 13908,
+   "licence": "CC BY 4.0",
+   "title": "SLIPPER"
+  },
+  "clothesline_a": {
+   "tris": 394,
+   "bytes": 8840,
+   "licence": "CC BY 4.0",
+   "title": "Clothesline",
+   "size": 1.9
+  },
+  "clothesline_b": {
+   "tris": 600,
+   "bytes": 22384,
+   "licence": "CC BY 4.0",
+   "title": "Clothesline For Drying - 8MB",
+   "size": 1.6
+  },
+  "doormat_a": {
+   "tris": 60,
+   "bytes": 12824,
+   "licence": "CC BY 4.0",
+   "title": "Doormat with beautiful design - Scanned - Free",
+   "size": 0.75
+  },
+  "doormat_b": {
+   "tris": 78,
+   "bytes": 46980,
+   "licence": "CC BY 4.0",
+   "title": "Woven Sisal Doormat & Patterned Rug",
+   "size": 0.7
+  },
+  "handi": {
+   "tris": 140,
+   "bytes": 9744,
+   "licence": "CC BY 4.0",
+   "title": "Teracota Handi"
+  },
+  "mannequin": {
+   "tris": 448,
+   "bytes": 9580,
+   "licence": "CC BY 4.0",
+   "title": "Store mannequin",
+   "size": 1.6
+  },
+  "mannequin_b": {
+   "tris": 400,
+   "bytes": 14396,
+   "licence": "CC BY 4.0",
+   "title": "Vintage Dress Form - Tailor Mannequin (PBR)",
+   "size": 1.6
+  },
+  "mat_flat": {
+   "tris": 100,
+   "bytes": 8828,
+   "licence": "CC BY 4.0",
+   "title": "Mat",
+   "size": 1
+  },
+  "mat_roll": {
+   "tris": 238,
+   "bytes": 20376,
+   "licence": "CC BY 4.0",
+   "title": "Straw_Mat",
+   "size": 1
+  },
+  "pot": {
+   "tris": 354,
+   "bytes": 9500,
+   "licence": "CC BY 4.0",
+   "title": "cooking pot"
+  },
+  "sack": {
+   "tris": 150,
+   "bytes": 10196,
+   "licence": "CC BY 4.0",
+   "title": "Burlap Sack"
+  },
+  "shirt_a": {
+   "tris": 196,
+   "bytes": 11188,
+   "licence": "CC0",
+   "title": "CC0 - Shirt On Hanger"
+  },
+  "shirt_b": {
+   "tris": 198,
+   "bytes": 6244,
+   "licence": "CC BY 4.0",
+   "title": "T-Shirt On Hanger"
+  },
+  "shirt_c": {
+   "tris": 230,
+   "bytes": 9812,
+   "licence": "CC BY 4.0",
+   "title": "Hangers and Long Sleeve Shirt"
+  },
+  "shoe": {
+   "tris": 178,
+   "bytes": 26500,
+   "licence": "CC BY 4.0",
+   "title": "leather shoes"
+  },
+  "shoe_oxford": {
+   "tris": 202,
+   "bytes": 20792,
+   "licence": "CC BY 4.0",
+   "title": "oxford shoe"
+  },
+  "thali": {
+   "tris": 124,
+   "bytes": 30004,
+   "licence": "CC BY 4.0",
+   "title": "Pooja / Aarti Thali | Indian Worship Plate 3D"
+  },
+  "tractor_tyre": {
+   "tris": 554,
+   "bytes": 19096,
+   "licence": "CC BY 4.0",
+   "title": "Tractor Tire",
+   "size": 1.4
+  },
+  "tyre": {
+   "tris": 231,
+   "bytes": 19488,
+   "licence": "CC BY 4.0",
+   "title": "Old Tire"
+  }
+ }
 }

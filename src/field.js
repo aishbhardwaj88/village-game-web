@@ -9,6 +9,7 @@ import { mergeMeshList } from './mergeUtils.js';
 import { buildGardenPlants, GARDEN_KIND, inKeepOut } from './vegetation.js';
 import { BAAGH_CENTER, BAAGH_CLEARING_RADIUS } from './baagh.js';
 import { getPlantFocus } from './realPlants.js';
+import { khetSpot, addNatureKhet } from './natureModels.js';
 
 // South-east of the hero zone lane, per item 3. Track is a closed ~400m loop with one
 // spur connecting it back to the lane near the house (see docs/parked.md for why a
@@ -290,6 +291,7 @@ function buildCropRows() {
   const caneSpots = [];
   const sarsonSpots = [];
   const vegSpots = { brinjal: [], okra: [] };
+  const natSpots = {};
   for (let r = 0; r < rows; r++) {
     const rz = FIELD_CENTER.z - halfZ + r * between;
     for (let k = 0; k < cols; k++) {
@@ -313,6 +315,7 @@ function buildCropRows() {
       // A real clearing around the mango baagh (src/baagh.js) — otherwise tufts would clip through trunks/canopies.
       if (Math.hypot(rx - BAAGH_CENTER.x, rz - BAAGH_CENTER.z) < BAAGH_CLEARING_RADIUS) continue;
       if (inKeepOut(rx, rz)) continue; // no crop standing in the tubewell naali / any water footprint
+      khetSpot(natSpots, kind, sabzi, stubble, ov, r, k, rx, rz); // stage 2: real crop models in the khet (src/natureModels.js)
       const j = Math.sin(rx * 12.9 + rz * 7.1);
       dummy.position.set(rx + j * 0.12, 0, rz + Math.cos(rx * 5.3 + rz * 3.7) * 0.1);
       dummy.rotation.y = j * 3;
@@ -337,6 +340,7 @@ function buildCropRows() {
   mesh.userData.caneSpots = caneSpots;
   mesh.userData.sarsonSpots = sarsonSpots;
   mesh.userData.vegSpots = vegSpots;
+  mesh.userData.natureSpots = natSpots;
   return mesh;
 }
 
@@ -540,6 +544,7 @@ export function buildField(scene) {
   group.add(buildFieldGround(STUBBLE_FRAC, 1, FIELD_GOLD, 'field_ground_east', 'west-edge')); // east half, starts on the track's far side
   const crops = buildCropRows();
   group.add(crops);
+  addNatureKhet(group, crops.userData.natureSpots, { cx: FIELD_CENTER.x, cz: FIELD_CENTER.z, hx: FIELD_SIZE.x / 2, hz: FIELD_SIZE.z / 2, onTrack: (x, z) => onWheatTrack(x, z, 1.6) });
   if (crops.userData.caneSpots.length) group.add(buildCaneClumps(crops.userData.caneSpots));
   if (crops.userData.sarsonSpots.length) group.add(buildSarsonBloom(crops.userData.sarsonSpots));
   // Brinjal/okra were flat alpha cards (organic, code-built, no CC0 model exists): off until a real model is sourced. buildVegBushes kept for reference.

@@ -360,23 +360,46 @@ export const itemTris = (kind, o = {}) => { const g = itemGeo(kind, o); return g
 // 'goods3d' = ONE extra batched mesh for every shop together (+1 draw call, and none at all while no model file exists). A missing file keeps the procedural item.
 export const MODEL_DIR = 'assets/shop_models/';
 /** model file kind -> the item kinds it replaces (a file named like an item kind replaces just that kind). */
-export const MODEL_ALIAS = { bangles: ['bangleSet', 'bangleBunch'], pot: ['degchi'], sandal: ['chappal'], utensil: ['degchi', 'lota', 'thali'] };
-const MODEL_HANGING = new Set(['kurta', 'shirt', 'saree', 'dupatta']); // origin = the hook top, so the model's top sits just above y 0
-const REAL = new Map(); // item kind -> { geo (non-indexed position, normal, uv), kind }
+export const MODEL_ALIAS = {
+  bangles: ['bangleSet', 'bangleBunch'], pot: ['degchi'], sandal: ['chappal'], utensil: ['degchi', 'lota', 'thali'],
+  // 3 Dec stage 1: several files may serve one kind (the shop picks one per piece, so a rack of chappals is not one repeated model). File names: <kind>_<variant>.
+  chappal_guru: ['chappal'], chappal_slipper: ['chappal'], chappal_flip: ['chappal'], shoe_oxford: ['shoe'],
+  shirt_a: ['shirt', 'kurta'], shirt_b: ['shirt', 'kurta'], shirt_c: ['shirt', 'kurta'], handi: ['matka', 'degchi'],
+  // display props with no procedural twin (their size comes from the manifest `size`, metres); placed by src/shopModels.js and the shop fronts
+  mannequin: ['mannequin'], mannequin_b: ['mannequin'], bag_purse: ['bagItem', 'bag'], bag_clutch_red: ['bagItem', 'bag'], bag_shoulder: ['bagItem', 'bag'], bag_clutch_blue: ['bagItem', 'bag'],
+  backpack: ['backpack'], backpack_b: ['backpack'], doormat_a: ['doormat'], doormat_b: ['doormat'], mat_flat: ['strawMat'], mat_roll: ['strawMat'],
+  clothesline_a: ['clothesline'], clothesline_b: ['clothesline'], airer: ['airer'], tractor_tyre: ['tractorTyre'],
+};
+const MODEL_HANGING = /^(kurta|shirt|saree|dupatta)/; // origin = the hook top, so the model's top sits just above y 0
+const REAL = new Map(); // item kind -> [geo (non-indexed position, normal, uv), ...] one per model file that serves it
 const TINTS = [[1, 1, 1], [0.9, 0.93, 1], [1, 0.92, 0.9], [0.93, 1, 0.93]]; // colourway v of an item: a gentle tint on the model's own colours
 let realMat = null, realState = 'idle', realPromise = null;
 /** true once the model files (if any) have been read; the shop builder waits for this (with a time limit) so shops built later use the models. */
 export const shopModelsSettled = () => realState === 'done';
 export const shopModelMaterial = () => realMat;
 export const realModelKinds = () => [...REAL.keys()];
+/** how many model files serve this item kind (0 = the procedural item). */
+export const realCount = (kind) => (REAL.get(kind) || []).length;
+/** the n-th model geometry (non-indexed position / normal / uv, sits on y 0, centred in x and z) for a kind, or null. */
+export const realGeo = (kind, n = 0) => { const a = REAL.get(kind); return a && a.length ? a[((n % a.length) + a.length) % a.length] : null; };
 
+/** Meshopt / quantised model files hold position, normal and uv as normalised 8 / 16 bit integers; mergeGeometries needs one array type, so everything becomes Float32 first. */
+function f32(g) {
+  for (const k of ['position', 'normal', 'uv']) {
+    const a = g.attributes[k]; if (!a || (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute)) continue;
+    const n = a.itemSize, out = new Float32Array(a.count * n);
+    for (let i = 0; i < a.count; i++) { out[i * n] = a.getX(i); out[i * n + 1] = a.getY(i); if (n > 2) out[i * n + 2] = a.getZ(i); }
+    g.setAttribute(k, new THREE.BufferAttribute(out, n));
+  }
+  return g;
+}
 /** entries [{ kind, scene }] (parsed glTF scenes, y up, front +z) -> the REAL map. Exported so tools can test it without a browser (no canvas: uv untouched, no material). */
 export function buildRealModels(entries) {
-  const loaded = entries.map(({ kind, scene }) => {
+  const loaded = entries.map(({ kind, scene, size }) => {
     scene.updateMatrixWorld(true);
     const meshes = [];
-    scene.traverse((o) => { if (o.isMesh && o.geometry?.attributes?.position) { const g = flat(o.geometry.clone()); g.applyMatrix4(o.matrixWorld); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); meshes.push({ g, mat: Array.isArray(o.material) ? o.material[0] : o.material }); } });
-    return { kind, meshes };
+    scene.traverse((o) => { if (o.isMesh && o.geometry?.attributes?.position) { const g = f32(flat(o.geometry.clone())); g.applyMatrix4(o.matrixWorld); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); meshes.push({ g, mat: Array.isArray(o.material) ? o.material[0] : o.material }); } });
+    return { kind, meshes, size };
   }).filter((e) => e.meshes.length);
   if (!loaded.length) return;
   const slots = new Map(); // material -> slot index
@@ -392,7 +415,7 @@ export function buildRealModels(entries) {
     const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4;
     realMat = new THREE.MeshStandardMaterial({ map: texture, vertexColors: true, roughness: 0.85, metalness: 0, emissive: 0xffffff, emissiveMap: texture, emissiveIntensity: 0.3 }); realMat.name = 'shop_models';
   }
-  for (const { kind, meshes } of loaded) {
+  for (const { kind, meshes, size } of loaded) {
     const parts = meshes.map(({ g, mat }) => {
       if (canvasOK) { // glTF v runs down the picture, the canvas texture is flipped: v' = 1 - (cellTop + v * cell) / atlas; clamped so nothing bleeds into a neighbour
         const i = slots.get(mat), x0 = ((i % grid) * cw + 0.5) / ATLAS, y0 = (Math.floor(i / grid) * cw + 0.5) / ATLAS, k = (cw - 1) / ATLAS, uv = g.attributes.uv, c = (t) => Math.min(1, Math.max(0, t));
@@ -402,12 +425,16 @@ export function buildRealModels(entries) {
       if (!g.attributes.normal) g.computeVertexNormals();
       return g;
     });
-    const geo = mergeGeometries(parts); geo.computeBoundingBox();
-    const served = MODEL_ALIAS[kind] || [kind], first = BUILD[served[0]]; if (!first) continue;
-    const ref = itemSize(served[0], {}), bb = geo.boundingBox, md = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z) || 1, s = Math.max(ref.w, ref.h, ref.d) / md;
-    const top = MODEL_HANGING.has(kind) ? 0.03 : 0, oy = top ? top - bb.max.y * s : -bb.min.y * s;
-    geo.applyMatrix4(new THREE.Matrix4().makeScale(s, s, s).setPosition(-(bb.min.x + bb.max.x) / 2 * s, oy, -(bb.min.z + bb.max.z) / 2 * s));
-    for (const k of served) REAL.set(k, geo);
+    const geo0 = mergeGeometries(parts); geo0.computeBoundingBox();
+    const served = MODEL_ALIAS[kind] || [kind], bb = geo0.boundingBox, md = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z) || 1;
+    for (const k of served) {
+      const first = BUILD[k]; if (!first && !size) continue; // a kind with no procedural twin needs a manifest size
+      const ref = first ? itemSize(k, {}) : null, s = (size || Math.max(ref.w, ref.h, ref.d)) / md;
+      const top = MODEL_HANGING.test(kind) ? 0.03 : 0, oy = top ? top - bb.max.y * s : -bb.min.y * s;
+      const geo = served.length > 1 ? geo0.clone() : geo0;
+      geo.applyMatrix4(new THREE.Matrix4().makeScale(s, s, s).setPosition(-(bb.min.x + bb.max.x) / 2 * s, oy, -(bb.min.z + bb.max.z) / 2 * s));
+      (REAL.get(k) || REAL.set(k, []).get(k)).push(geo);
+    }
   }
 }
 /** Reads public/assets/shop_models/manifest.json and the models it lists; idempotent; never throws (a missing or broken file leaves the procedural item). */
@@ -419,11 +446,11 @@ export function loadShopModels() {
       if (typeof document === 'undefined') return;
       const { fetchModel, getGLTFLoader, assetUrl } = await import('./loaders.js');
       const mf = await fetch(assetUrl(`${MODEL_DIR}manifest.json`)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      const kinds = Object.keys(mf?.models || {}).filter((k) => BUILD[k] || MODEL_ALIAS[k]);
+      const kinds = Object.keys(mf?.models || {}).filter((k) => BUILD[k] || MODEL_ALIAS[k]), sizes = Object.fromEntries(kinds.map((k) => [k, mf.models[k].size || 0]));
       if (!kinds.length) return;
       const loader = getGLTFLoader();
       const entries = await Promise.all(kinds.map(async (kind) => {
-        try { const url = assetUrl(`${MODEL_DIR}${kind}.glb`), buf = await fetchModel(url); const gltf = await new Promise((res, rej) => loader.parse(buf, url.slice(0, url.lastIndexOf('/') + 1), res, rej)); return { kind, scene: gltf.scene }; }
+        try { const url = assetUrl(`${MODEL_DIR}${kind}.glb`), buf = await fetchModel(url); const gltf = await new Promise((res, rej) => loader.parse(buf, url.slice(0, url.lastIndexOf('/') + 1), res, rej)); return { kind, scene: gltf.scene, size: sizes[kind] }; }
         catch (e) { console.warn(`[shopItems] model ${kind} skipped, procedural item stays`, e?.message || e); return null; }
       }));
       buildRealModels(entries.filter(Boolean));
@@ -436,7 +463,7 @@ if (typeof document !== 'undefined') setTimeout(loadShopModels, 800); // after t
 const _m = new THREE.Matrix4(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _n = new THREE.Matrix3();
 /** Adds one item to the Parts bucket 'goods' (the shared atlas material), or 'goods3d' when a real model file replaces this kind. Returns its triangle count. */
 export function putItem(P, kind, o, x, y, z, ry = 0, s = 1, rx = 0, rz = 0) {
-  const real = REAL.size ? REAL.get(kind) : null, g = real || itemGeo(kind, o || {});
+  const rl = REAL.size ? REAL.get(kind) : null, real = rl ? rl[(((o?.v ?? 0) + Math.floor(Math.abs(x * 13 + z * 7))) % rl.length)] : null, g = real || itemGeo(kind, o || {});
   if (!g) return 0;
   _m.makeRotationFromEuler(_e.set(rx, ry, rz)).scale(_s.set(s, s, s)).setPosition(x, y, z);
   _n.getNormalMatrix(_m);

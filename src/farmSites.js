@@ -35,6 +35,7 @@ import { roadEmptyPush } from './mapRoads.js';
 import { addLanterns } from './lanterns.js';
 import { createWaterMaterial, blobWaterGeometry } from './water.js';
 import { BLOB_DIPS, blobEdge, blobSolids, createDipBank, dipHeightRaw, registerDipPad } from './dips.js';
+import { addPondLife } from './natureModels.js';
 
 /**
  * MAP.md farm and water sites, each streamed by zoneManager (src/main.js):
@@ -337,6 +338,7 @@ export function createPond(position) {
   lotus.receiveShadow = true;
   lotus.position.y = D.water - 0.06; // same offset to the water the pads had when the pond was flat
   group.add(lotus);
+  addPondLife(group, position, { R: D.R, seed: D.seed, water: D.water, blobEdge, dipHeightRaw }, { lotus: 8, leaves: 9, lilies: 3, cattails: 8, seed: 5 }); // stage 2: real lotus, lily, cattail models
   group.position.set(position.x, 0, position.z);
   return group;
 }
@@ -668,6 +670,7 @@ export function createJohad(position) {
   const props = new THREE.Mesh(mergeGeometries(geos), vcMat({ side: THREE.DoubleSide }));
   props.receiveShadow = true;
   group.add(props);
+  addPondLife(group, position, { R: D.R, seed: D.seed, water: D.water, blobEdge, dipHeightRaw }, { lotus: 3, leaves: 4, lilies: 0, cattails: 8, seed: 9 }); // stage 2: cattails and a little lotus
   group.position.set(position.x, 0, position.z);
   return group;
 }

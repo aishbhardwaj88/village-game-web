@@ -10,7 +10,7 @@ import { getGLTFLoader } from './loaders.js';
 const cache = new Map(); // file -> Promise<[{ geometry, material, matrix, height }]>
 function loadParts(file, height) {
   if (!cache.has(file)) {
-    cache.set(file, getGLTFLoader().loadAsync(`assets/plants3d/${file}.glb`).then((gltf) => {
+    cache.set(file, getGLTFLoader().loadAsync(`assets/${file.includes('/') ? file : 'plants3d/' + file}.glb`).then((gltf) => {
       gltf.scene.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(gltf.scene);
       const k = height / Math.max(0.01, box.max.y - box.min.y);
