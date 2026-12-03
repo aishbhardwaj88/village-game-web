@@ -21,7 +21,7 @@ import { rng, measure, wristInfo, colored, strip } from './womenBystanders.js';
 import { buildMoustache, buildGamchha } from './charVariants.js';
 import { ANCHORS } from './anchors.js';
 
-export const MAN_FILES = { m35: { file: 'bys_m35', h: 1.71, hem: 0.465, lipY: 0.880 }, m55: { file: 'bys_m55', h: 1.68, hem: 0.33, lipY: 0.876 } };
+export const MAN_FILES = { m35: { file: 'bys_m35', h: 1.71, hem: 0.465, lipY: 0.880, topY: 0.8975, botY: 0.8905, cx: -0.003 }, m55: { file: 'bys_m55', h: 1.68, hem: 0.33, lipY: 0.876, topY: 0.8905, botY: 0.8845, cx: 0.0015 } };
 const FACE_CX = 0.006, SHOULDER_X = 0.09;
 const SPAWN_MIN = 28, SPAWN_MAX = 75, DESPAWN = 95, KEEP_AWAY = 16, MIN_DIST = 12, FRONT_CLEAR = 35, ACC_FAR = 35, WALK_REF = 1.0, PAUSE_R = 18;
 // groups: anchor names (first found wins), bases (a = m35, b = m55). 8 men, 4 + 4.
@@ -109,7 +109,7 @@ export function applyMan(root, spec, { cloneMaterial = false } = {}) {
     const m = obj.isMesh ? obj : new THREE.Mesh((obj.computeVertexNormals(), obj), accMaterial());
     m.matrixAutoUpdate = false; m.matrix.copy(r.boneRest[bn]).invert(); m.frustumCulled = false; m.castShadow = false; m.userData.manAcc = bn; b.add(m); out.push(m);
   };
-  if (spec.moustache) add('Head', buildMoustache(r, { lipY: MAN_FILES[spec.base].lipY, cx: FACE_CX }, spec.moustache));
+  if (spec.moustache) add('Head', buildMoustache(r, MAN_FILES[spec.base], spec.moustache));
   if (spec.gamchha) add('Spine2', buildGamchha(r, { shoulderX: SHOULDER_X }, spec.gamchha));
   if (spec.watch) add('LeftHand', watchGeo(r));
   return out;
