@@ -18,6 +18,7 @@ export function clampCloth(c) {
   return c;
 }
 const capped = new WeakSet(); // per material object (a clone is a new object: it gets its own cap, idempotent if its copied handler already has one)
+export function capClothAlbedo(m) { capAlbedo(m); m.needsUpdate = true; } // 3 Dec: for materials that skip applyCharLight (static people: instanced, no env), same #dcd6c6 albedo cap
 function capAlbedo(m) { // chained after whatever onBeforeCompile the material already has; the cap sits after map_fragment / color_fragment (variant tints included), before lighting
   if (capped.has(m)) return; capped.add(m);
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => '';

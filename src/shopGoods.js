@@ -114,12 +114,12 @@ function getAtlas() {
     const med = (i, bg, band, ink, title, hi) => cell(i, () => { // strip-tablet carton: white/green box, coloured band, bilingual generic name
       g.fillStyle = bg; g.fillRect(0, 0, CELL, CELL);
       g.fillStyle = band; g.fillRect(0, 150, CELL, 70);
-      text(title, CELL / 2, 92, 34, ink); hindi(hi, CELL / 2, 130, 24, ink);
-      text('10 TABLETS', CELL / 2, 196, 26, '#ffffff', 800);
+      text(title, CELL / 2, 92, title.length > 11 ? 24 : 34, ink); hindi(hi, CELL / 2, 130, 24, ink);
+      text('10 TABLETS', CELL / 2, 196, 26, '#dcd6c6', 800);
       g.fillStyle = 'rgba(0,0,0,.18)'; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(40 + k * 44, 40, 11, 0, 7); g.fill(); }
     });
-    med(DESIGN.medWhite, '#f4f4ee', '#2f6fa8', '#1d3f66', 'PARACET', 'बुखार की गोली');
-    med(DESIGN.medGreen, '#dcebd2', '#3a8a4c', '#1c5a28', 'VITAMIN C', 'विटामिन सी');
+    med(DESIGN.medWhite, '#dcd6c6', '#2f6fa8', '#1d3f66', 'FEVER TABLETS', 'बुखार की गोली'); // 3 Dec: bg capped at #dcd6c6 (was #f4f4ee), generic words not a drug wordmark
+    med(DESIGN.medGreen, '#c9dcc0', '#3a8a4c', '#1c5a28', 'VITAMIN C', 'विटामिन सी');
     cell(DESIGN.syrup, () => { // amber glass bottle: cap strip on top, cream label in the middle
       g.fillStyle = '#7a3f12'; g.fillRect(0, 0, CELL, CELL);
       g.fillStyle = '#d8d8d0'; g.fillRect(0, 0, CELL, 24);
@@ -266,7 +266,7 @@ export function buildGoodsMesh(items, world, name = 'shop_goods') {
       case 'biscuit': g = flatPack(0.13 * s, 0.2 * s, 0.035 * s, it.design); g.translate(0, 0.1 * s, 0); break;
       case 'soap': g = flatPack(0.085 * s, 0.05 * s, 0.1 * s, it.design); g.translate(0, 0.025 * s, 0); break;
       case 'syrup': g = lathe(BOTTLE, it.design); g.scale(s * 1.15, s * 1.15, s * 1.15); break;
-      case 'medbox': g = flatPack(0.13 * s, 0.07 * s, 0.045 * s, it.design); g.translate(0, 0.035 * s, 0); break;
+      case 'medbox': { const sm = Math.min(s, 1.15); g = flatPack(0.13 * sm, 0.07 * sm, 0.045 * sm, it.design); g.translate(0, 0.035 * sm, 0); break; } // real pack size: never above ~15 cm
       case 'phonebox': g = flatPack(0.1 * s, 0.17 * s, 0.05 * s, it.design); g.translate(0, 0.085 * s, 0); break;
       case 'tomato': g = new THREE.SphereGeometry(0.04, 6, 3); g.scale(s, 0.82 * s, s); g.translate(0, 0.033 * s, 0); setUVs(g, it.design); break;
       case 'onion': g = new THREE.SphereGeometry(0.045, 6, 3); g.scale(s, 0.88 * s, s); g.translate(0, 0.04 * s, 0); setUVs(g, it.design); break;

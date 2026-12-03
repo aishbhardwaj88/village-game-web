@@ -35,11 +35,20 @@ Object.assign(TYPES, {
   tuk_tuk_pax: autoPax('tuk_tuk', 'seat_bike', TUK), tuk_tuk_pax2: autoPax('tuk_tuk', 'seat_cycle', TUK),
   moped_pillion: { veh: 'moped', def: () => over('bike', { seat: { x: 0, y: 0.97, z: -0.4 }, sit: { y: 0.835, z: -0.4, c: -0.28 }, grip: { x: 0.08, y: 0.82, z: -0.3 }, wrist: { x: 0, y: -0.09, z: 0 }, arm: 1.3, foot: { x: 0.17, y: 0.3, z: -0.32 }, pitch: 0.05 }), riders: ['seat_cycle', 'seat_bike'] },
 });
+// 3 Dec (owner: the PLAYER's rider on the welcome-gate bicycle was a capsule): the player's own cycle (assets/models/player_cycle_v2.glb, src/playerCycle.js) gets the same baked seatrider_lo.
+// Frame = the cycle model's own (origin between the wheels on the ground, nose +z). Points measured from tools/blender/build_player_cycle.py: saddle top 0.99 at z -0.30 (post / clip z -0.19..-0.375),
+// swept-back bar grips x +-0.28 y 1.02-1.03 z 0.03-0.125, bottom bracket (y 0.275, z -0.06), crank 0.17, pedal block centre |x| 0.142. The cranks turn in the game, so the rider is baked at PHASES crank angles
+// (legs follow the pedals) and playerCycle.js swaps the geometry by crank angle; the cycle draws its own pedals (bakeNoPedalMesh), so none are welded into the rider.
+export const PLAYER_PHASES = 12;
+TYPES.player_cycle = { def: () => over('cycle', { sit: { y: 0.995, z: -0.30, c: -0.22 }, grip: { x: 0.28, y: 1.03, z: 0.07 }, crank: { y: 0.275, z: -0.06, r: 0.17, x: 0.142 }, bakeNoPedalMesh: true, pitch: 0.33 }), riders: ['seat_pcycle'], phases: PLAYER_PHASES };
 const SPEC = Object.fromEntries(SEAT_VARIANTS.map((s) => [`seat_${s.id}`, s]));
+SPEC.seat_pcycle = { ...SPEC.seat_cycle, id: 'pcycle', label: 'PLAYER CYCLE RIDER', h: 1.4 }; // taller man for the taller player cycle (saddle 0.99 against the roaming roadster's ~0.90)
 const CYCLE_CRANK = 0.5; // rad: frozen crank angle the bicycle rider is baked at
 
 export function createVehicleDrivers(assetSlots, opts = {}) { // opts (tools/rider-contact.mjs only): extra = more vehicle types, vehicle(file) = the vehicle model to put in the bake frame, probe(file,key,it,g) = called with the final posed rider
   const T = { ...TYPES, ...(opts.extra || {}) };
+  if (!opts.player) delete T.player_cycle; // only playerCycle.js (and tools/rider-contact.mjs) bake the player's cycle: roaming traffic never queues the 12 crank phases
+  if (opts.only) for (const k of Object.keys(T)) if (!opts.only.includes(k)) delete T[k]; // the player's own bake: just its cycle, so it never queues (or double-registers) the roaming riders
   const riders = new Map(); // variant key -> Promise<group> (hidden, posable)
   const baked = new Map(); // `${file}|${key}` -> [{ geometry, material }]
   const stats = { baked: 0, tris: 0, failed: [] };
@@ -47,8 +56,8 @@ export function createVehicleDrivers(assetSlots, opts = {}) { // opts (tools/rid
 
   function loadRider(key) {
     if (riders.has(key)) return riders.get(key);
-    const spec = SPEC[key], slot = `vdrv_${key}`, g = new THREE.Group(); g.name = slot; hold.add(g);
-    assetSlots.register(slot, { file: `${spec.file || 'seatrider'}_lo`, dimensions: { w: 2.4, h: spec.h, d: 2.4 }, placements: [{ container: g, position: new THREE.Vector3(), rotationY: 0 }] });
+    const spec = SPEC[key], slot = `${opts.slotPrefix || 'vdrv_'}${key}`, g = new THREE.Group(); g.name = slot; hold.add(g);
+    assetSlots.register(slot, { file: `${spec.file || 'seatrider'}_lo`, dimensions: { w: 2.4, h: spec.h, d: 2.4 }, placements: [{ container: g, position: new THREE.Vector3(opts.slotPos ? opts.slotPos.x : 0, 0, opts.slotPos ? opts.slotPos.z : 0), rotationY: 0 }] }); // slotPos: the player's rider counts as a start-area slot (it must be there at the welcome gate, before Play)
     const p = assetSlots.resolveOne(slot).then(() => {
       const root = g.getObjectByName(`${slot}_model`); if (!root) throw new Error(`no model ${slot}`);
       if (!spec.native) applyVariant(root, 'seat', spec);
@@ -87,12 +96,12 @@ export function createVehicleDrivers(assetSlots, opts = {}) { // opts (tools/rid
   }
 
   /** pose the rider on a fake vehicle frame at the origin and bake every visible mesh (vehicle-local) */
-  function bake(file, key, g) {
+  function bake(file, key, g, crank = CYCLE_CRANK) {
     const def = T[file].def(), vroot = new THREE.Group(), it = { def, root: vroot, model: vroot, pedals: null };
     if (def.pedals) {
       const mat = new THREE.MeshStandardMaterial({ color: 0x1b1b1b, roughness: 0.6, metalness: 0.5 }), P = [];
       for (const sx of [1, -1]) { const pedal = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.025, 0.1), mat), arm = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.02, 1), mat); vroot.add(pedal, arm); P.push({ sx, pedal, arm }); }
-      it.pedals = P; it.freezeCrank = CYCLE_CRANK;
+      it.pedals = P; it.freezeCrank = crank;
     }
     if (opts.vehicle) vroot.add(opts.vehicle(T[file].veh || file));
     const scene = new THREE.Group(); scene.add(vroot); const parent = g.parent; scene.add(g);
@@ -125,7 +134,7 @@ export function createVehicleDrivers(assetSlots, opts = {}) { // opts (tools/rid
     };
     const shown = (o, top) => { for (; o && o !== top; o = o.parent) if (!o.visible) return false; return true; };
     g.traverse((m) => { if (m.isMesh && shown(m, g)) take(m, !!m.isSkinnedMesh); });
-    if (it.pedals) for (const p of it.pedals) { take(p.pedal, false); take(p.arm, false); }
+    if (it.pedals && !def.bakeNoPedalMesh) for (const p of it.pedals) { take(p.pedal, false); take(p.arm, false); }
     if (parent) parent.add(g); else scene.remove(g);
     const merged = mergeParts(out); stats.baked++; stats.tris += merged.geometry.index.count / 3; return [merged];
   }
@@ -134,7 +143,7 @@ export function createVehicleDrivers(assetSlots, opts = {}) { // opts (tools/rid
   const queue = {}; for (const [file, t] of Object.entries(T)) for (const key of t.riders) (queue[key] = queue[key] || []).push(file);
   (async () => {
     for (const [key, files] of Object.entries(queue)) {
-      try { const g = await loadRider(key); for (const f of files) { try { baked.set(`${f}|${key}`, bake(f, key, g)); } catch (e) { stats.failed.push(`${f}|${key}: ${e.message}`); console.warn('[vehicleDrivers] bake', f, key, e); } } }
+      try { const g = await loadRider(key); for (const f of files) { try { baked.set(`${f}|${key}`, bake(f, key, g)); const n = T[f].phases; if (n) for (let i = 0; i < n; i++) baked.set(`${f}|${key}#${i}`, bake(f, key, g, (i / n) * Math.PI * 2)); } catch (e) { stats.failed.push(`${f}|${key}: ${e.message}`); console.warn('[vehicleDrivers] bake', f, key, e); } } }
       catch (e) { stats.failed.push(`${key}: ${e.message}`); console.warn('[vehicleDrivers] load', key, e); }
     }
   })();
@@ -154,7 +163,16 @@ export function createVehicleDrivers(assetSlots, opts = {}) { // opts (tools/rid
     list.forEach((pf, i) => { const g = make(pf, Math.random()); if (!g) return; g.name = `passenger_${pf}`; g.userData.driver = false; g.userData.passenger = true; if (file !== 'moped') g.position.x = list.length > 1 ? (i ? 0.17 : -0.17) : 0; out.push(g); });
     return out;
   }
+  /** a rider whose legs follow a turning crank: `phase(a)` swaps the shared baked geometry for the one baked nearest to the GAME crank angle a (playerCycle.js convention: pedal(side, a)). Null until baked. */
+  function makeCranked(file) {
+    const T0 = T[file], key = T0 && T0.riders.find((k) => baked.has(`${file}|${k}#0`)); if (!key || !T0.phases) return null;
+    const n = T0.phases, sets = []; for (let i = 0; i < n; i++) sets.push(baked.get(`${file}|${key}#${i}`)); if (sets.some((x) => !x)) return null;
+    const grp = new THREE.Group(); grp.name = `driver_${file}`; const m = new THREE.Mesh(sets[0][0].geometry, sets[0][0].material); m.castShadow = false; m.receiveShadow = true; grp.add(m);
+    let cur = 0; // baked crank angle (compare convention) = -game angle
+    grp.userData.phase = (a) => { const t = (((-a / (Math.PI * 2)) % 1) + 1) % 1, i = Math.round(t * n) % n; if (i !== cur) { cur = i; m.geometry = sets[i][0].geometry; } };
+    return grp;
+  }
   const paxCount = (file) => (PAX[file] || []).filter((pf) => ready(pf)).length;
   if (typeof window !== 'undefined') window.__drivers = { stats, ready, keys: () => [...baked.keys()] };
-  return { ready, make, makePassengers, paxCount, stats, hold };
+  return { ready, make, makeCranked, makePassengers, paxCount, stats, hold };
 }

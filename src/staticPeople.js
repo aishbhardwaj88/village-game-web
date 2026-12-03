@@ -15,6 +15,7 @@
  */
 import * as THREE from 'three';
 import { groundAt as surfaceAt, settlingReleased, lazyDue } from './standOn.js';
+import { capClothAlbedo } from './characterLight.js'; // 3 Dec: shader-level #dcd6c6 cap on every static person (texture x vertex colour x tint can never read white)
 import { OUTFITS, OUTFIT_IDS, outfitFor, outfitIdOf } from './keeperOutfits.js'; // 3 Dec: keeper outfits from the 2D villager sheets (two cloth colours per trade, shader recolour, no extra draw calls)
 
 export const BASES = [
@@ -250,6 +251,7 @@ async function loadBase(i) {
   if (geos[0].attributes.texw) texwPatch(baseMat[i]); // body colour from vertices, the atlas only on the head
   instMat[i] = baseMat[i].clone(); instMat[i].onBeforeCompile = baseMat[i].onBeforeCompile; instMat[i].customProgramCacheKey = baseMat[i].customProgramCacheKey;
   if (geos[0].attributes.cmask) outfitPatch(instMat[i], true);
+  capClothAlbedo(baseMat[i]); capClothAlbedo(instMat[i]);
   loaded.add(i);
   for (let p = 0; p < POSES; p++) makeMesh(i, p);
   for (const f of figures) if (f.base === i) applyFigure(f);

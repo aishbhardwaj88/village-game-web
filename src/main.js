@@ -1194,6 +1194,7 @@ async function main() {
   // reasoning as loadEnvironment above — a slow/missing model never blocks startup.
   // See src/assetSlots.js and docs/asset-slots.md.
   const assetSlots = createAssetSlotRegistry();
+  playerCycle.attachRider(assetSlots, { x: OPENING_SPAWN.x, z: OPENING_SPAWN.z }); // 3 Dec: the player's seated rider = baked seatrider_lo on the cycle (src/playerCycle.js), never the capsule
   { const sg = loadSavedGame(), pts = [{ x: OPENING_SPAWN.x, z: OPENING_SPAWN.z }]; if (sg && sg.player && Number.isFinite(sg.player.x) && Number.isFinite(sg.player.z)) pts.push({ x: sg.player.x, z: sg.player.z }); setPlantGate(pts, GATE_RADIUS, farGo); } // plant models with no copy inside the start area load after Play (src/realPlants.js)
   assetSlots.holdFar({ x: OPENING_SPAWN.x, z: OPENING_SPAWN.z, radius: GATE_RADIUS, open: farGo }); // zone builds must not pull far models before Play either
   {

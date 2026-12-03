@@ -12,9 +12,17 @@ const DEFAULT = /^(characters|charVariants|characterLight|vehicleDrivers|compare
 const files = process.argv.slice(2).length ? process.argv.slice(2) : fs.readdirSync('src').filter((f) => DEFAULT.test(f)).map((f) => path.join('src', f));
 const re = /(?:#([0-9a-fA-F]{6})\b)|(?:0x([0-9a-fA-F]{6})\b)/g;
 let bad = 0, scanned = 0;
-for (const f of files) {
+// 3 Dec: two cases the first version missed. (1) shop goods that are pale cartons/packs of medicine: only the lines of the medicine packs are linted in shopGoods.js / shopItems.js
+// (salt, milk and sugar packs are legitimately lighter printed goods). (2) a people material that skips the shader albedo cap: staticPeople.js must call capClothAlbedo.
+const MED = /med\(|PARACET|VITAMIN|TABLET|MINI\.strip/;
+const extra = process.argv.slice(2).length ? [] : [['src/shopGoods.js', MED], ['src/shopItems.js', MED]];
+const needCap = process.argv.slice(2).length ? [] : [['src/staticPeople.js', /capClothAlbedo\(instMat/], ['src/kidsBystanders.js', /applyCharLight/], ['src/menBystanders.js', /applyCharLight/], ['src/womenBystanders.js', /applyCharLight/]];
+for (const [f, rx] of needCap) if (fs.existsSync(f) && !rx.test(fs.readFileSync(f, 'utf8'))) { bad++; console.log(`${f}: people material has no albedo cap (${rx})`); }
+const jobs = [...files.map((f) => [f, null]), ...extra];
+for (const [f, only] of jobs) {
   if (!fs.existsSync(f)) continue; scanned++;
   fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+    if (only && !only.test(line)) return;
     if (/white-ok/.test(line) || /eye|teeth|tooth|sclera|specular|shadow/i.test(line) || (/0xffffff/i.test(line) && /vertexColors/.test(line))) return;
     const code = line.replace(/\/\/.*$/, (m) => (/[#0]x?[0-9a-fA-F]{6}/.test(m) ? '' : m)); // colours that only appear in a trailing comment are history, not code
     let m; re.lastIndex = 0;

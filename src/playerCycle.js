@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { getGLTFLoader } from './loaders.js';
+import { createVehicleDrivers } from './vehicleDrivers.js';
+import { vehicleSurfaceY, SHADOW_LIFT } from './vehicleContactShadow.js';
 
 // The bicycle under the player (3 Nov: the player starts mounted). player_cycle_v2.glb has
 // its front toward +Z, origin between the wheels on the ground. One model, one child of the
@@ -21,10 +23,8 @@ const L1 = 0.46, L2 = 0.45;
 const ANKLE = [0.075, -0.035];                    // ankle relative to pedal centre (dy, dz)
 const GEAR = 44 / 18;                             // chainring / sprocket: wheel turns per crank turn
 const MAX_STEER = 0.2;                            // rad: small, the hands sit on the grips
-// Placeholder rider torso: the 2 m capsule is squashed to a seated height with its base on
-// the saddle, set back over the saddle and leaning a little toward the bar. Goes when the
-// real character arrives.
-const SADDLE_TOP = 1.0, SADDLE_Z = -0.30, SEATED_HEIGHT = 0.9, SEATED_SLIM = 0.55, LEAN = 0.24;
+// 3 Dec: the rider is the baked seatrider_lo (src/vehicleDrivers.js TYPES.player_cycle, 12 crank phases: legs follow the pedals, hands on the grips, seat on the saddle),
+// never the old capsule torso (she hates capsules). The cycle model's own placeholder limbs (part ids 6 to 10) are hidden by the cyRider uniform.
 
 // Riding feel (C4, 8 Nov). All numbers are deliberately small: this is a village cycle, not a stunt bike.
 const MAX_LEAN = THREE.MathUtils.degToRad(15); // roll into a turn (15 deg max, docs/PARALLEL.md C), cycle and rider together, about the tyre contact line
@@ -33,7 +33,21 @@ const BOB = 0.014, SWAY = 0.03;                 // rider rise per pedal stroke (
 const SPRING_W = 18, SPRING_Z = 0.35;           // bump spring: ~3 Hz, settles in a few bounces
 const CAM_ROLL = 0.22, CAM_SHIFT = 0.25;        // camera rolls 22 % of the bike's lean (max ~2.6 deg), slides up to 0.25 m outward
 
-const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
+const SHADOW_LEN = 1.95, SHADOW_WID = 0.58;    // contact-shadow plane (m): tyres 0.71 across + wheelbase 1.04 = 1.75 long, a little margin; tyre + body width
+let SHADOW_TEX = null;
+/** Narrow in-line footprint: a soft strip along the frame plus a dark contact spot under each tyre (axles at 0.5 +- FZ / SHADOW_LEN of the length). */
+function shadowTexture() {
+  if (SHADOW_TEX) return SHADOW_TEX;
+  const W = 64, L = 256, c = document.createElement('canvas'); c.width = W; c.height = L; const x = c.getContext('2d');
+  const strip = (inset, a) => { x.fillStyle = `rgba(0,0,0,${a})`; x.beginPath(); const r = (W - 2 * inset) / 2; if (x.roundRect) x.roundRect(inset, inset * 2, W - 2 * inset, L - 4 * inset, r); else x.rect(inset, inset * 2, W - 2 * inset, L - 4 * inset); x.fill(); };
+  for (let k = 0; k < 6; k++) strip(4 + k * 3, 0.06);
+  for (const f of [0.5 + FZ / SHADOW_LEN, 0.5 + RZ / SHADOW_LEN]) { // canvas y runs along the plane's z (canvas top = rear, the plane is rotated flat): axle fraction = 0.5 + z / length
+    for (let k = 0; k < 6; k++) { x.fillStyle = 'rgba(0,0,0,0.09)'; x.beginPath(); x.ellipse(W / 2, f * L, 12 - k * 1.6, 26 - k * 3.6, 0, 0, Math.PI * 2); x.fill(); }
+  }
+  SHADOW_TEX = new THREE.CanvasTexture(c); SHADOW_TEX.colorSpace = THREE.SRGBColorSpace;
+  return SHADOW_TEX;
+}
+
 
 /** A thumb-lever bicycle bell, procedural: the striker rattles against a steel dome in two quick bursts ("tring-tring").
  * Partials are a struck dome's inharmonic set, each a detuned pair so the ring beats a little like a real bell. */
@@ -147,16 +161,22 @@ export function createPlayerCycle(playerGroup) {
   // slope between the two tyre contact points and lifted so neither tyre goes under the ground; rises are taken at once, falls eased.
   let probe = null, slopePitch = 0, groundLift = 0, minWheelClear = 0;
   let lastBell = -1;
+  // The player's own placeholder body mesh (player.js): never drawn on the cycle (the baked rider below replaces it), left exactly as it was once off the cycle.
   const body = playerGroup.children.find((c) => c.isMesh && c.geometry?.type === 'CapsuleGeometry');
-  const standY = body?.position.y ?? 1;
-  const standH = body ? (body.geometry.computeBoundingBox(), body.geometry.boundingBox.max.y - body.geometry.boundingBox.min.y) : 2;
+  let bodyWas = null; // body.visible before the cycle hid it (null = not hidden by us)
+  let rider = null, drivers = null; // baked seated rider (vehicleDrivers.makeCranked) and its bake
+  // Contact shadow: one flat plane under the frame, in the heading frame (child of holder), pitched with the slope between the tyre contacts.
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(SHADOW_WID, SHADOW_LEN), new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false }));
+  shadow.geometry.rotateX(-Math.PI / 2); shadow.name = 'player_cycle_shadow'; shadow.frustumCulled = false; shadow.castShadow = false; shadow.receiveShadow = false; shadow.renderOrder = 1;
+  holder.add(shadow);
+  let gFr = 0, gRr = 0; // tyre contact heights (relative to the player's ground height), last frame
 
   const uniforms = {
     cyA: { value: new THREE.Vector4() },
     cyLeg: { value: new THREE.Vector4() },
     cyPed: { value: new THREE.Vector4() },
     cyKnee: { value: new THREE.Vector4() },
-    cyRider: { value: body ? 1 : 0 },
+    cyRider: { value: 0 }, // 0: the cycle model's primitive placeholder limbs (part ids 6 to 10) are not drawn; the baked rider is
   };
   // Rest pose (crank angle 0) is how the builder modelled the legs.
   const rest = [1, -1].map((side) => {
@@ -231,11 +251,13 @@ export function createPlayerCycle(playerGroup) {
       const dy = py - lastY;
       lastX = px; lastZ = pz; lastY = py;
       const teleport = step > 3;
+      if (!rider && drivers && drivers.ready('player_cycle')) { rider = drivers.makeCranked('player_cycle'); if (rider) rig.add(rider); }
+      if (body && onCycle && bodyWas === null) { bodyWas = body.visible; body.visible = false; }
       if (!onCycle || teleport) step = 0;   // teleports and on-foot moves do not turn the wheels
       dist += step;
 
       if (!onCycle) {
-        if (body) { body.scale.set(1, 1, 1); body.position.set(0, standY, 0); body.rotation.set(0, 0, 0); }
+        if (body && bodyWas !== null) { body.visible = bodyWas; bodyWas = null; }
         speed = 0; yawRate = 0; lean = 0; camLean = 0; bumpY = bumpV = pitch = pitchV = 0; pedalAmt = 0; ridingT = 0;
         rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0);
         return;
@@ -331,26 +353,20 @@ export function createPlayerCycle(playerGroup) {
         // Lift so BOTH tyres clear the ground at the pitch actually drawn (the pitch is eased, so a plain average sagged a tyre on a kerb).
         const pit = pitch + slopePitch;
         const want = Math.max(gF + FZ * Math.sin(pit), gR + RZ * Math.sin(pit)) - Math.max(0, bumpY);
+        gFr = gF; gRr = gR;
         groundLift = want; // rises and drops both at once: a tyre is on the surface under it, never above or in it
         minWheelClear = Math.min(groundLift + Math.max(0, bumpY) - FZ * Math.sin(pit) - gF, groundLift + Math.max(0, bumpY) - RZ * Math.sin(pit) - gR);
-      } else if (teleport) { slopePitch = 0; groundLift = 0; }
+      } else if (teleport) { slopePitch = 0; groundLift = 0; gFr = gRr = 0; }
       rig.position.set(0, groundLift + Math.max(0, bumpY), 0); // the suspension dip is never drawn below the ground
       rig.rotation.set(pitch + slopePitch, 0, -lean, 'ZXY');
 
-      if (body) {
-        // The seated torso rides on the same chain as the cycle: jolt, heading, lean, bump, then the seat offset, bob and sway.
-        const k = SEATED_HEIGHT / standH;
-        body.scale.set(SEATED_SLIM, k, SEATED_SLIM);
-        const bob = pedalAmt * BOB * Math.sin(crank * 2) ** 2;
-        const sway = pedalAmt * SWAY * Math.sin(crank);
-        _m.makeTranslation(0, holder.position.y + groundLift + Math.max(0, bumpY), 0);
-        _m.multiply(_m2.makeRotationY(heading));
-        _m.multiply(_m2.makeRotationFromEuler(_e.set(pitch + slopePitch, 0, -lean + sway, 'ZXY')));
-        _m.multiply(_m2.makeTranslation(0, SADDLE_TOP + bob, SADDLE_Z));
-        _m.multiply(_m2.makeRotationX(LEAN));
-        _m.multiply(_m2.makeTranslation(0, SEATED_HEIGHT / 2, 0));
-        _m.decompose(body.position, _q, _s);
-        body.quaternion.copy(_q);
+      if (rider) rider.userData.phase(crank); // legs follow the pedals (the rider rides in `rig`, so jolt-free lean, bump and slope come with the frame)
+      {
+        // Shadow on the surface under the tyres: the road mesh stands 2 to 7 cm over the terrain (vehicleSurfaceY), the pitch is the tyre-to-tyre slope, and holder's own speed-breaker jolt is taken back out.
+        let road = 0;
+        if (probe) road = Math.max(0, vehicleSurfaceY((x, z) => probe(x, z, py), px, pz) - probe(px, pz, py));
+        shadow.position.set(0, (gFr + gRr) / 2 + road + SHADOW_LIFT - holder.position.y, 0);
+        shadow.rotation.set(slopePitch, 0, 0);
       }
     },
     /**
@@ -358,7 +374,12 @@ export function createPlayerCycle(playerGroup) {
      * accumulates). Rolls the view a little into the turn, slides it outward as the lean builds (the late camLean is the
      * lag), and passes a fraction of each bump through. Never call it when the rig is frozen.
      */
-    setGroundProbe(fn) { probe = fn; }, // (x, z, y) => ground height; main.js passes groundHeightAt
+    setGroundProbe(fn) { probe = fn; },
+    /** Bake the player's seated rider (call once the asset slot registry exists; slotPos = {x, z} of the opening spawn so it downloads with the start area; the rider appears when the bake is done, never a capsule). */
+    attachRider(assetSlots, slotPos) {
+      if (drivers || !assetSlots) return;
+      try { drivers = createVehicleDrivers(assetSlots, { only: ['player_cycle'], player: true, slotPrefix: 'pdrv_', slotPos }); } catch (e) { console.warn('player rider bake failed', e); }
+    }, // (x, z, y) => ground height; main.js passes groundHeightAt
     get wheelClearance() { return minWheelClear; }, // metres: lowest tyre contact above (+) or below (-) the ground, last frame
     get lean() { return lean; }, // rad, > 0 leaning left (tools/cycle-course.mjs)
     applyCamera(camera, active, shiftScale = 1) {

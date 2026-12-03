@@ -23,12 +23,17 @@ const riderMats = [];
 
 const loadGLB = (p) => { const b = fs.readFileSync(p); const ab = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); return new Promise((res, rej) => l.parse(ab, '', res, rej)); };
 const want = process.argv.slice(2);
-const FILES = ['bicycle', 'motorbike', 'moped', 'auto_rickshaw', 'tuk_tuk', 'old_tractor'].filter((f) => !want.length || want.includes(f));
-const LEAN = { bicycle: 25, motorbike: 25, moped: 15, auto_rickshaw: 25, tuk_tuk: 25, old_tractor: 25 };
+const FILES = ['bicycle', 'motorbike', 'moped', 'auto_rickshaw', 'tuk_tuk', 'old_tractor', 'player_cycle'].filter((f) => !want.length || want.includes(f));
+const LEAN = { player_cycle: 25, bicycle: 25, motorbike: 25, moped: 15, auto_rickshaw: 25, tuk_tuk: 25, old_tractor: 25 };
 
 // vehicles in the roaming frame (src/roamingTraffic.js loadModel)
 const vehicles = {};
 for (const f of FILES) {
+  if (f === 'player_cycle') { // 3 Dec: the player's own cycle model (src/playerCycle.js), already in its own frame; the primitive placeholder limbs (part ids 6 to 10 in COLOR_0 alpha) are dropped like the game's cyRider=0 hides them
+    const g = await loadGLB('public/assets/models/player_cycle_v2.glb'), m = g.scene; m.updateMatrixWorld(true);
+    m.traverse((o) => { if (!o.isMesh) return; const col = o.geometry.getAttribute('color'), I = o.geometry.index; if (!col || !I) return; const keep = []; for (let k = 0; k < I.count; k += 3) { const id = Math.round((1 - col.getW(I.getX(k))) * 20); if (id < 4 /* the rest-angle crank (4) and pedals (5) are dropped too: the bake draws its own at each phase */) keep.push(I.getX(k), I.getX(k + 1), I.getX(k + 2)); } o.geometry = o.geometry.clone(); o.geometry.setIndex(keep); });
+    const fix = new THREE.Group(); fix.add(m); vehicles[f] = fix; continue;
+  }
   const g = await loadGLB(`public/assets/vehicles_free/${f}.glb`), m = g.scene; m.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(m, true), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
   const k = fitLen(f, 2) / Math.max(size.x, size.z), fix = new THREE.Group();
@@ -116,10 +121,10 @@ function probe(file, key, it, g) {
   { const mc = measureContact(it, g); seat = mc && mc.butt && mc.butt[0] !== null && mc.butt[0] !== undefined ? mc.butt[0] / 100 : mc && mc.seat !== null && mc.seat !== undefined ? mc.seat / 100 : null; if (process.env.BUTT) console.log('  butt', file, key, 'alt', seatAlt && Math.round(seatAlt * 1000) / 10, JSON.stringify(mc && mc.butt), 'onSupport', mc && mc.seat); } // bikes / cycle: the compare view's buttock contact point (lowest Hips / UpLeg-weighted skin between the sit bones) minus the seat top under it; others: buttock skin over the surface under the hip joint (thighs straddling a tank do not count)
   if (process.env.DEBUG) { const o = {}; g.traverse((b) => { if (b.isBone && /(Hips|Spine2?|Neck|Head|LeftUpLeg|LeftLeg|LeftFoot|LeftToeBase|LeftArm|LeftHand)$/.test(b.name)) o[b.name.replace(/^.*:/, '')] = root.worldToLocal(b.getWorldPosition(new V3())).toArray().map((x) => +x.toFixed(2)); }); const rt = riderTris(g); let mn = [9, 9, 9], mx = [-9, -9, -9]; for (let i = 0; i < rt.length; i += 3) for (let c = 0; c < 3; c++) { mn[c] = Math.min(mn[c], rt[i + c]); mx[c] = Math.max(mx[c], rt[i + c]); } console.log(file, key, JSON.stringify(o), 'skin', mn.map((x) => +x.toFixed(2)), mx.map((x) => +x.toFixed(2))); }
   if (RENDER) renderRow(file, key, root, g, tris);
-  rows.push({ file, key, seat, hand, grip, foot, lean, headUp, hipsY: hp.y });
+  rows.push({ file, key: file === 'player_cycle' ? `${key}@${Math.round(((it.freezeCrank || 0) * 180) / Math.PI)}` : key, seat, hand, grip, foot, lean, headUp, hipsY: hp.y });
 }
 const extra = {}; if (FILES.includes('old_tractor')) extra.old_tractor = { def: () => VEHICLES.find((x) => x.id === 'tractor'), riders: ['seat_tractor'] };
-const dr = createVehicleDrivers(fakeSlots, { extra, vehicle: (f) => (vehicles[f] || new THREE.Group()).clone(true), probe });
+const dr = createVehicleDrivers(fakeSlots, { player: FILES.includes('player_cycle'), extra, vehicle: (f) => (vehicles[f] || new THREE.Group()).clone(true), probe });
 for (let i = 0; i < 200 && (dr.stats.baked + dr.stats.failed.length) < Object.keys({ ...{}, ...extra }).length + 15; i++) { await new Promise((r) => setTimeout(r, 100)); if (i > 30 && dr.stats.baked >= 15) break; }
 await new Promise((r) => setTimeout(r, 1500)); await Promise.all(pending);
 let fail = 0; const f1 = (x) => (x === null || x === undefined || !isFinite(x) ? 'n/a' : (Math.round(x * 1000) / 10).toFixed(1));
