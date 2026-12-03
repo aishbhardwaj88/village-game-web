@@ -3245,6 +3245,10 @@ if (!DBG_OFF.has('props3d')) {
     if (FOLLOW_SUN_SHADOWS) sunRig.position.set(Math.round(player.position.x), 0, Math.round(player.position.z));
 
     if (!started && zoneManager) { zoneManager.update(gateSpawns[0].x, gateSpawns[0].z, 0, null); syncPlaceBatches(); } // 26 Nov: zones around the spawn build behind the title (the gate waits for them)
+    if (zoneHold && zoneManager) { // 3 Dec: the zone hold is released here, not only in the update branch below, which never runs while held (an early Continue press deadlocked on the title); zones keep building while held
+      zoneManager.update(player.position.x, player.position.z, 0, camera); syncPlaceBatches();
+      if (zoneManager.holes(player.position.x, player.position.z) === 0 || _pt0 - zoneHoldAt > 6000) { zoneHold = false; zoneHoldCool = _pt0 + 2000; }
+    }
     const _held = started && (streamHold() || zoneHold); // the player outran the prop stream or the zone stream: freeze like pause, with a notice, instead of showing holes
     setStreamHoldNotice(_held); window.__streamHolding = _held; // the title screen (ui.js launch) waits on this so the player never sees bare sky
     if (started && (paused || _held)) {
