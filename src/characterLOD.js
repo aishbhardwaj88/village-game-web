@@ -119,11 +119,12 @@ function assign(camera) {
     const d = pos.distanceTo(camPos);
     e.dist = d;
     const wasHidden = e.tier === HIDDEN, wasNear = e.tier === FULL;
-    if (d > LOD.FAR + (wasHidden ? -LOD.HYST : LOD.HYST) && !/bystander/.test(e.root.parent.name || '')) { // bystanders are never hidden by distance: they stay a fixed crowd
-      e.tier = HIDDEN; setHidden(e, true); continue; }
-    setHidden(e, false);
     sphere.center.set(pos.x, pos.y + e.base + e.height * 0.5, pos.z);
     sphere.radius = e.height * 0.75 + 1.0; // arms out, plus a margin so shadows at the screen edge keep moving
+    // 3 Dec: owner rule, nobody vanishes in view: a far character is hidden only while off-screen (or already hidden); it never pops out in front of the camera
+    if (d > LOD.FAR + (wasHidden ? -LOD.HYST : LOD.HYST) && !/bystander/.test(e.root.parent.name || '') && (wasHidden || !frustum.intersectsSphere(sphere))) {
+      e.tier = HIDDEN; setHidden(e, true); continue; }
+    setHidden(e, false);
     if (!frustum.intersectsSphere(sphere)) { e.tier = PAUSED; continue; }
     if (d <= LOD.NEAR + (wasNear ? LOD.HYST : 0)) near.push(e);
     else e.tier = MID;
