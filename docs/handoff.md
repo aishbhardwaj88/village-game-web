@@ -1,4 +1,5 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 212 (3 Dec): no-op. missions 399/0/3 (fresh container, npm ci). gh still denied by permission layer, so CI not confirmable. Temple/sabzi already decided 2 Dec; moved-place coords, load cut (look call), land-layer slicing still blocked per STATE. No code change, no agents.
 - Run 211 (3 Dec): no-op. LOOKS LIST 1-8 and BACKLOG [ACTIVE] re-scanned (per
   STATE.md): all settled/parked, or blocked on her taste call, CC0 network,
   real browser, gh, or shops-worker scope. Same-day rule: gh/CC0 already
