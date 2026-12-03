@@ -53,6 +53,12 @@ const _res = { x: 0, y: 0, z: 0 };
 function pushOut(o) {
   _pt.x = o.x; _pt.z = o.z; if (!circleHitsAnyBox(_pt, 0.3, staticBoxesNear(o.x, o.z, 0.8))) return;
   _res.x = o.x; _res.z = o.z; resolveCollisions(_res, 0.32); o.x = _res.x; o.z = _res.z; chk.pushOuts = (chk.pushOuts || 0) + 1;
+  _pt.x = o.x; _pt.z = o.z; if (!circleHitsAnyBox(_pt, 0.3, staticBoxesNear(o.x, o.z, 0.8))) return;
+  // still inside: wedged between two boxes (a fence streamed in on top of a standing person). Step to the nearest clear spot within 2 m.
+  for (let r = 0.3; r <= 2.01; r += 0.3) for (let k = 0; k < 12; k++) {
+    const a = k * Math.PI / 6, x = o.x + Math.cos(a) * r, z = o.z + Math.sin(a) * r;
+    if (staticClear(x, z)) { o.x = x; o.z = z; chk.unwedged = (chk.unwedged || 0) + 1; return; }
+  }
 }
 
 // ---- vehicles ---------------------------------------------------------------------------------------------------------------------------------
