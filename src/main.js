@@ -2296,7 +2296,7 @@ if (!DBG_OFF.has('props3d')) {
     onStart: (isContinue) => {
       started = true;
       try { startWallPosters(scene).catch((e) => console.warn('[wall_posters]', e)); } catch (e) { console.warn('[wall_posters]', e); }
-      try { roaming = createRoamingTraffic(scene, { getPlayer: () => player.position, groundAt: (x, z) => groundHeightAt(x, z, 0), getPeople: () => crowdMod.obstacles() }); } catch (e) { console.warn('[roaming_traffic]', e); }
+      try { roaming = createRoamingTraffic(scene, { getPlayer: () => player.position, groundAt: (x, z) => groundHeightAt(x, z, 0), getPeople: () => crowdMod.obstacles(), assetSlots }); } catch (e) { console.warn('[roaming_traffic]', e); }
       try { women = createWomenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[women]', e); }
       try { men = createMenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[men]', e); }
       try { kids = createKidsBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[kids]', e); }

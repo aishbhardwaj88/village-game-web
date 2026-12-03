@@ -18,7 +18,8 @@ import { buildLaneGraph, sampleLane } from './laneGraph.js';
 import * as THREE from 'three';
 import { getRoads } from './layout/layout.js';
 import { VEHICLE_PAINT, applyVehicleColour } from './vehicleVariants.js';
-import { footOffsetY } from './vehicleFit.js';
+import { footOffsetY, fitLen } from './vehicleFit.js';
+import { createVehicleDrivers } from './vehicleDrivers.js'; // 3 Dec: fitted seated drivers / riders (baked at load)
 import { createVehicleShadowSet, vehicleSurfaceY } from './vehicleContactShadow.js';
 
 export const LANE_OFFSET = 1.2;
@@ -269,12 +270,15 @@ const RIDERS = [ // buildVillager options (existing figure builder), cycled
   { skin: 0xb98a62, shirt: 0x5a7a4a, lower: 'trousers', lowerColor: 0x3a3a4a, hair: 0x1c1712 },
 ];
 
-export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople }) {
+export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, assetSlots }) {
   const graph = buildLaneGraph(), core = createTrafficCore(graph, (() => { let sd = 90210; return () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }; })());
   const tr = { vehicles: [], core }; if (typeof window !== 'undefined') window.__traffic = tr;
   const root = new THREE.Group(); root.name = 'roaming_traffic'; scene.add(root);
   const models = new Map(); // file -> { state: 'loading' | 'ready' | 'failed', tpl }
   const riderFree = []; let riderMade = 0, buildVillagerFn = null;
+  // ---- 3 Dec, owner: no moving vehicle is ever empty. Fitted drivers (src/vehicleDrivers.js); a vehicle only spawns once its driver is baked.
+  const drivers = assetSlots ? createVehicleDrivers(assetSlots) : null;
+  // ----
   const active = [];
   const shadowSet = createVehicleShadowSet(MAX_ACTIVE + 4, 'roaming_vehicle_shadows'); root.add(shadowSet.mesh); // one draw call for every roaming vehicle's blob
   const shadowSlots = Array.from({ length: MAX_ACTIVE + 4 }, (_, i) => i); // free instance slots
@@ -292,8 +296,8 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople }) 
       const url = assetUrl(`assets/vehicles_free/${file}.glb`); exemptModelUrls.add(url);
       const g = await getGLTFLoader().parseAsync(await fetchModel(url), url.slice(0, url.lastIndexOf('/') + 1));
       const m = g.scene; m.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
-      const k = KINDS[file].len / Math.max(size.x, size.z);
+      const box = new THREE.Box3().setFromObject(m, !!drivers), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
+      const k = (drivers ? fitLen(file, KINDS[file].len) : KINDS[file].len) / Math.max(size.x, size.z); // 3 Dec: drawn at the VEHICLE_FIT size the drivers were fitted to
       const fix = new THREE.Group(); // model axis fix, then centred and scaled, feet on y = 0
       m.scale.multiplyScalar(k); m.position.set(-ctr.x * k, footOffsetY(file, box.min.y, size.y, k), -ctr.z * k); // tyre contact on y 0, not Box3.min.y
       fix.add(m); fix.rotation.y = KINDS[file].axis;
@@ -304,7 +308,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople }) 
       if (tries < 2) setTimeout(() => { if (models.get(file).state === 'failed') loadModel(file); }, 10000); // retry once after 10 s
     }
   }
-  const ready = (f) => { const m = models.get(f); if (!m) { loadModel(f); return false; } return m.state === 'ready'; };
+  const ready = (f) => { const m = models.get(f); if (!m) { loadModel(f); return false; } return m.state === 'ready' && (!drivers || drivers.ready(f)); }; // 3 Dec: and its driver is baked
   const usable = (f) => { const m = models.get(f); return !m || m.state !== 'failed'; };
   // preload all five at Play start, one at a time, in the background (a failure never blocks the next)
   (async () => { for (const f of Object.keys(KINDS)) { if (!models.has(f)) await loadModel(f); } })();
@@ -323,7 +327,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople }) 
     for (const [c, p] of MIX) { if (r < p) { cat = c; break; } r -= p; }
     const files = CATS[cat].slice().sort(() => rnd() - 0.5);
     for (const f of files) if (ready(f)) return f; // loading or failed kinds are skipped; the others still spawn
-    for (const c of Object.keys(CATS)) for (const f of CATS[c]) if (models.get(f) && models.get(f).state === 'ready') return f; // nothing of this category yet: any loaded kind
+    for (const c of Object.keys(CATS)) for (const f of CATS[c]) if (models.get(f) && models.get(f).state === 'ready' && (!drivers || drivers.ready(f))) return f; // nothing of this category yet: any loaded kind
     return null;
   }
   function randomSpot(pp) {
@@ -348,13 +352,13 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople }) 
     const spot = randomSpot(pp); if (!spot) return;
     const K = KINDS[file], cruise = K.speed[0] + rnd() * (K.speed[1] - K.speed[0]);
     const cv = core.tryAdd({ len: K.len, wid: K.wid, cruise }, spot.lane, spot.s); if (!cv) return;
-    const rider = takeRider(); if (!rider) { core.remove(cv); return; }
+    const rider = drivers ? drivers.make(file, rnd()) : takeRider(); if (!rider) { core.remove(cv); return; } // 3 Dec: fitted driver, vehicle frame
     const model = models.get(file).tpl.clone(true); // shares geometry and materials
     const hexes = HEX(file);
     if (hexes && K.cat !== 'auto') applyVehicleColour(model, `${file}.glb`, hexes[Math.floor(rnd() * hexes.length)]);
     const holder = new THREE.Group(), sway = new THREE.Group();
     holder.name = `roam_${file}`; holder.add(sway); sway.add(model);
-    rider.position.set(0, K.seat[0], K.seat[1]); rider.scale.setScalar(K.seat[2]); sway.add(rider);
+    if (!drivers) { rider.position.set(0, K.seat[0], K.seat[1]); rider.scale.setScalar(K.seat[2]); } sway.add(rider);
     root.add(holder);
     const v = { cv, file, K, holder, sway, model, rider, slot: shadowSlots.pop(), phase: rnd() * 6.28, shadows: true };
     setShadows(v, false);
@@ -363,7 +367,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople }) 
     active.push(v);
   }
   function remove(i) {
-    const v = active[i]; core.remove(v.cv); shadowSet.hide(v.slot); shadowSlots.push(v.slot); root.remove(v.holder); v.sway.remove(v.rider); riderFree.push(v.rider); active.splice(i, 1);
+    const v = active[i]; core.remove(v.cv); shadowSet.hide(v.slot); shadowSlots.push(v.slot); root.remove(v.holder); v.sway.remove(v.rider); if (!v.rider.userData.driver) riderFree.push(v.rider); active.splice(i, 1);
   }
 
   function update(dt) {
@@ -386,7 +390,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople }) 
       setShadows(v, dp < SHADOW_NEAR - (v.shadows ? 0 : 3));
     }
     tr.vehicles.length = 0; // for the pedestrian task: oriented footprints of every roaming vehicle (heading: forward = (sin, cos))
-    for (const v of active) tr.vehicles.push({ pos: { x: v.cv.x, z: v.cv.z }, heading: v.cv.yaw, halfLen: v.cv.hl, halfWid: v.cv.hw, speed: v.cv.speed });
+    for (const v of active) tr.vehicles.push({ pos: { x: v.cv.x, z: v.cv.z }, heading: v.cv.yaw, halfLen: v.cv.hl, halfWid: v.cv.hw, speed: v.cv.speed, file: v.file, driver: !!(v.rider && v.rider.parent) });
   }
   return { update, active };
 }
