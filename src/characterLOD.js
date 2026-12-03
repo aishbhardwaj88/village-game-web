@@ -23,6 +23,7 @@
  *
  * `?charlod=0` turns the tiers off (for before/after measurements). window.__charLOD exposes counts for tests.
  */
+import { notePop } from './canSwap.js';
 import * as THREE from 'three';
 import { getQuality, getQualityPreset } from './edition.js';
 
@@ -97,7 +98,7 @@ function live(root) {
 
 function setHidden(e, hide) {
   if (hide) {
-    if (e.root.visible) { e.root.visible = false; e.hiddenByLod = true; }
+    if (e.root.visible) { const q = e.root.parent; if (q) { q.getWorldPosition(pos); notePop('lod:' + (q.name || '?'), pos, 2); } e.root.visible = false; e.hiddenByLod = true; }
   } else if (e.hiddenByLod) {
     e.root.visible = true; e.hiddenByLod = false;
   }
@@ -118,7 +119,8 @@ function assign(camera) {
     const d = pos.distanceTo(camPos);
     e.dist = d;
     const wasHidden = e.tier === HIDDEN, wasNear = e.tier === FULL;
-    if (d > LOD.FAR + (wasHidden ? -LOD.HYST : LOD.HYST)) { e.tier = HIDDEN; setHidden(e, true); continue; }
+    if (d > LOD.FAR + (wasHidden ? -LOD.HYST : LOD.HYST) && !/bystander/.test(e.root.parent.name || '')) { // bystanders are never hidden by distance: they stay a fixed crowd
+      e.tier = HIDDEN; setHidden(e, true); continue; }
     setHidden(e, false);
     sphere.center.set(pos.x, pos.y + e.base + e.height * 0.5, pos.z);
     sphere.radius = e.height * 0.75 + 1.0; // arms out, plus a margin so shadows at the screen edge keep moving

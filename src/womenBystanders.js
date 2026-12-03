@@ -11,6 +11,7 @@
  * ends, spawn SPAWN_MIN..SPAWN_MAX m from the player (never in front of the camera closer than FRONT_CLEAR), turn away when the player comes within
  * KEEP_AWAY m and despawn inside MIN_DIST or past DESPAWN. Mixers are tiered by src/characterLOD.js like every rigged character.
  */
+import { canSwap, notePop } from './canSwap.js';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -18,7 +19,7 @@ import { applyCharLight, flatFaceLight } from './characterLight.js';
 import { buildRoamPaths, pointAt } from './roamingTraffic.js';
 
 export const WOMAN_FILES = { w35: { file: 'bys_w35', h: 1.55 }, w50: { file: 'bys_w50', h: 1.52 } };
-const POOL = 10, SPAWN_MIN = 28, SPAWN_MAX = 75, DESPAWN = 95, KEEP_AWAY = 16, MIN_DIST = 12, FRONT_CLEAR = 35, ACC_FAR = 35, WALK_REF = 1.05;
+const POOL = 10, SPAWN_MIN = 46, SPAWN_MAX = 80, DESPAWN = 95, KEEP_AWAY = 16, RESUME = 18, ACC_FAR = 35, WALK_REF = 1.05;
 
 // realistic village palette (sRGB)
 const SAREE = ['#e0a020', '#33407a', '#7a1f2b', '#4f9a3a', '#d1357a', '#1f6f8b', '#9a7ab8', '#6b2f6e', '#2f7d6a', '#b5462c']; // 2 Dec: hue families alternate; picked by index (step 3) so neighbours never repeat a family
@@ -198,7 +199,7 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
       const { fetchModel, getGLTFLoader, assetUrl, exemptModelUrls } = await import('./loaders.js');
       const url = assetUrl(`assets/models/${WOMAN_FILES[key].file}.glb`); exemptModelUrls.add(url);
       const g = await getGLTFLoader().parseAsync(await fetchModel(url), url.slice(0, url.lastIndexOf('/') + 1));
-      const root = g.scene; root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; [].concat(o.material).forEach(applyCharLight); } });
+      const root = g.scene; root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; [].concat(o.material).forEach(applyCharLight); } });
       root.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(root), k = WOMAN_FILES[key].h / (box.max.y - box.min.y);
       root.scale.setScalar(k); root.position.y = -box.min.y * k; root.updateMatrixWorld(true);
       flatFaceLight(root, WOMAN_FILES[key].file);
@@ -208,6 +209,11 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
   }
   (async () => { await load('w35'); await load('w50'); })();
 
+  // frustum culling on, with a bounding sphere measured from the posed skeleton plus margin (skinned meshes can't be culled by rest geometry)
+  function cullable(body) {
+    body.updateMatrixWorld(true);
+    body.traverse((o) => { if (o.isSkinnedMesh) { o.skeleton.update(); o.computeBoundingSphere(); if (o.boundingSphere) o.boundingSphere.radius = o.boundingSphere.radius * 1.4 + 0.3; o.frustumCulled = true; } });
+  }
   const P = new THREE.Vector3(), tmpF = new THREE.Vector3();
   function makeWoman(i) {
     const key = i % 2 ? 'w50' : 'w35', t = tpls[key]; if (!t) return null;
@@ -215,23 +221,23 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
     const spec = womanSpec(i, key), acc = applyWoman(body, spec, { cloneMaterial: true });
     const mixer = new THREE.AnimationMixer(body), idle = mixer.clipAction(t.clips.find((c) => /idle/i.test(c.name))), walk = mixer.clipAction(t.clips.find((c) => /walk/i.test(c.name)));
     idle.play(); walk.play(); idle.time = Math.random() * idle.getClip().duration; walk.time = Math.random() * walk.getClip().duration;
-    outer.visible = false; scene.add(outer);
-    return { i, key, outer, body, acc, mixer, idle, walk, w: 1, on: false, path: null, s: 0, dir: 1, side: 1, speed: 1, stopT: 0, nextStop: 20, yaw: 0, accOn: true, cool: i * 1.5 };
+    outer.visible = false; scene.add(outer); cullable(body);
+    return { i, yielded: false, step: 0, key, outer, body, acc, mixer, idle, walk, w: 1, on: false, path: null, s: 0, dir: 1, side: 1, speed: 1, stopT: 0, nextStop: 20, yaw: 0, accOn: true, cool: i * 1.5 };
   }
   function spawn(a, pl, fwd) {
     for (let tries = 0; tries < 12; tries++) {
       const path = paths[Math.floor(Math.random() * paths.length)], s = Math.random() * path.len, c = pointAt(path, s), dx = c.x - pl.x, dz = c.z - pl.z, d = Math.hypot(dx, dz);
       if (d < SPAWN_MIN || d > SPAWN_MAX) continue;
-      if (fwd && d < FRONT_CLEAR && (dx * fwd.x + dz * fwd.z) / d > 0.5) continue; // never pop in in plain view close by
+      if (!canSwap({ x: c.x, y: groundAt(c.x, c.z), z: c.z }, 2.5)) continue; // never spawn where anyone can see it
       Object.assign(a, { path, s, dir: Math.random() < 0.5 ? 1 : -1, side: Math.random() < 0.5 ? 1 : -1, speed: 0.85 + Math.random() * 0.35, stopT: 0, nextStop: 12 + Math.random() * 25, on: true });
-      a.offset = Math.min(path.w / 2 + 0.5, 4.5); a.outer.visible = true; place(a, 0, true); return true;
+      a.yielded = false; a.step = 0; a.offset = Math.min(path.w / 2 + 0.5, 4.5); a.outer.visible = true; place(a, 0, true); return true;
     }
     return false;
   }
   function place(a, dt, snap) {
     const p = a.path, c = pointAt(p, a.s), b = pointAt(p, a.s + 1.5 * a.dir), q = pointAt(p, a.s - 1.5 * a.dir);
     let fx = b.x - q.x, fz = b.z - q.z; const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
-    const x = c.x + fz * a.offset * a.side, z = c.z - fx * a.offset * a.side, want = Math.atan2(fx, fz);
+    const off = (a.offset + a.step) * a.side, x = c.x + fz * off, z = c.z - fx * off, want = Math.atan2(fx, fz);
     let dy = want - a.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
     a.yaw = snap ? want : a.yaw + dy * Math.min(1, dt * 3);
     a.outer.position.set(x, groundAt(x, z), z); a.outer.rotation.y = a.yaw;
@@ -247,15 +253,16 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
     for (const a of pool) {
       if (!a.on) { a.cool -= dt; if (a.cool <= 0) { if (!spawn(a, pl, fwd)) a.cool = 2; } if (!a.on) continue; }
       P.copy(a.outer.position); const d = Math.hypot(P.x - pl.x, P.z - pl.z);
-      if (d > DESPAWN || d < MIN_DIST) { a.on = false; a.outer.visible = false; a.cool = 3 + Math.random() * 6; continue; }
+      if (d > DESPAWN && canSwap(P, 2.5)) { notePop('woman', P, 2.5); a.on = false; a.outer.visible = false; a.cool = 1 + Math.random() * 3; continue; }
       act++;
-      // keep away: walking toward the player inside KEEP_AWAY -> turn round
-      if (d < KEEP_AWAY && a.stopT <= 0) { const b = pointAt(a.path, a.s + a.dir), ax = b.x - P.x, az = b.z - P.z; if (ax * (pl.x - P.x) + az * (pl.z - P.z) > 0) a.dir = -a.dir; a.nextStop = Math.max(a.nextStop, 6); }
+      // keep clear: inside KEEP_AWAY stop, step aside ~0.8 m and idle (face along the lane); walk on once the player is past RESUME
+      if (d < KEEP_AWAY) a.yielded = true; else if (d > RESUME) a.yielded = false;
+      a.step += ((a.yielded ? 0.8 : 0) - a.step) * Math.min(1, dt * 2);
       let moving = false;
-      if (a.stopT > 0) { a.stopT -= dt; } else {
+      if (a.yielded) { /* idle at the side */ } else if (a.stopT > 0) { a.stopT -= dt; } else {
         a.s += a.dir * a.speed * dt; moving = true; a.nextStop -= dt;
         if (a.s <= 0 || a.s >= a.path.len) { a.s = Math.max(0, Math.min(a.path.len, a.s)); a.dir = -a.dir; a.stopT = 2 + Math.random() * 4; }
-        else if (a.nextStop <= 0 && d > KEEP_AWAY) { a.stopT = 3 + Math.random() * 7; a.nextStop = 15 + Math.random() * 30; }
+        else if (a.nextStop <= 0) { a.stopT = 3 + Math.random() * 7; a.nextStop = 15 + Math.random() * 30; }
       }
       place(a, dt, false);
       const tw = moving ? 1 : 0; a.w += (tw - a.w) * Math.min(1, dt * 4);

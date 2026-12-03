@@ -40,6 +40,7 @@ import { updateCharacterAnims } from './characterAnim.js';
 import { setupGather } from './gatherScene.js';
 // S7 WIRING (characters): distance tiers for the Tripo characters (src/characterLOD.js)
 import { initCharacterLOD } from './characterLOD.js';
+import { setSwapCamera } from './canSwap.js';
 import { holdModelLoads, releaseModelLoads, setLoaderRenderer } from './loaders.js';
 import { buildField, FIELD_CENTER, FIELD_SIZE, TRACK_CORNERS } from './field.js';
 import { buildCanal, distanceToCanalWater } from './canal.js';
@@ -1342,6 +1343,7 @@ async function main() {
   });
   }
   // S7 WIRING (characters): tiers for every rigged character (?charlod=0 turns them off); characters download only after Play, nearest first
+  setSwapCamera(camera);
   initCharacterLOD({ camera, assetSlots });
   // ?compare=tvuncle: review-only side by side TV Uncle HD / Smart Mesh on the highway with a clip button bar (src/compareScene.js); player on foot; never loads otherwise
   let compareUpdate = null;

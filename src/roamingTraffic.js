@@ -12,6 +12,7 @@
  * Wheels do not spin: the slimmed GLBs have no separate wheel nodes (bicycle: one merged `rama_low_whell_0` mesh).
  * The pure path maths (buildRoamPaths, laneAt) is exported so tools/roaming-check.mjs tests exactly what runs in the game.
  */
+import { canSwap, notePop } from './canSwap.js';
 import * as THREE from 'three';
 import { getRoads } from './layout/layout.js';
 import { VEHICLE_PAINT, applyVehicleColour } from './vehicleVariants.js';
@@ -21,7 +22,7 @@ import { createVehicleShadowSet, vehicleSurfaceY } from './vehicleContactShadow.
 export const LANE_OFFSET = 1.2;
 export const ROAM_KINDS = new Set(['highway', 'road', 'lane']);
 export const MIN_ROAD_WIDTH = 3.5;
-const MAX_ACTIVE = 8, SPAWN_MIN = 18, SPAWN_MAX = 70, DESPAWN = 90, BRAKE_DIST = 6, STUCK_S = 12, SHADOW_NEAR = 0;
+const MAX_ACTIVE = 8, SPAWN_MIN = 46, SPAWN_MAX = 85, DESPAWN = 90, BRAKE_DIST = 6, STUCK_S = 12, SHADOW_NEAR = 0;
 const JOIN_TOL = 4; // m: a road whose end lies this close to our end is a joining road
 
 // file, length (m, as the parked ones in villageVehicles.js), width, which model axis is long (x: nose +x, needs -90 deg), speed range m/s, seat [y, z, scale]
@@ -144,7 +145,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt }) {
       const path = paths[pi];
       const s = 4 + rnd() * Math.max(1, path.len - 8), dir = rnd() < 0.5 ? 1 : -1, q = laneAt(path, s, dir), dx = q.x - pp.x, dz = q.z - pp.z, d = Math.hypot(dx, dz);
       if (d < SPAWN_MIN || d > SPAWN_MAX) continue;
-      if (fwd && d < FRONT_CLEAR && (dx * fwd.x + dz * fwd.z) / d > 0.5) continue; // not in view right in front of the camera
+      if (!canSwap({ x: q.x, y: groundAt(q.x, q.z), z: q.z }, 5)) continue; // spawn only outside the frustum and beyond 45 m
       if (d > 80 && rnd() < 0.5) continue; // weight toward 25-80 m
       if (d < 25 && rnd() < 0.6) continue;
       if (active.some((v) => Math.hypot(v.x - q.x, v.z - q.z) < 9)) continue;
@@ -200,7 +201,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt }) {
     if (spawnT <= 0) { spawnT = active.length < MAX_ACTIVE ? 0.35 : 0.7; if (active.length < MAX_ACTIVE) spawn(pp); }
     for (let i = active.length - 1; i >= 0; i--) {
       const v = active[i], dp = Math.hypot(v.x - pp.x, v.z - pp.z);
-      if (dp > DESPAWN || v.stopT > STUCK_S) { remove(i); continue; }
+      if (dp > DESPAWN && canSwap({ x: v.x, y: v.holder.position.y, z: v.z }, 5)) { notePop('vehicle', { x: v.x, y: v.holder.position.y, z: v.z }, 5); remove(i); continue; } // never deleted for being stuck or while anyone can see it
       const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
       let blocked = false;
       const ahead = (ox, oz) => { const dx = ox - v.x, dz = oz - v.z, a = dx * fx + dz * fz; return a > 0 && a < BRAKE_DIST && Math.abs(dx * fz - dz * fx) < 1.5; };

@@ -11,6 +11,7 @@
  * Roaming: KIDS children in small groups (2-3) on the road shoulders near the school, the pond and the houses (ANCHORS), walking together with
  * short RUN bursts and idle stops. Same distance rules as the women (spawn 28-75 m, turn back inside 16 m, vanish inside 12 m / past 95 m).
  */
+import { canSwap, notePop } from './canSwap.js';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -20,7 +21,7 @@ import { rng, measure, wristInfo, colored, strip } from './womenBystanders.js';
 import { ANCHORS } from './anchors.js';
 
 export const KID_FILES = { girl: { file: 'bys_girl8', h: 1.27 }, boy: { file: 'bys_boy10', h: 1.37 } };
-const SPAWN_MIN = 28, SPAWN_MAX = 75, DESPAWN = 95, KEEP_AWAY = 16, MIN_DIST = 12, FRONT_CLEAR = 35, ACC_FAR = 35, WALK_REF = 1.0, RUN_REF = 2.6;
+const SPAWN_MIN = 46, SPAWN_MAX = 80, DESPAWN = 95, KEEP_AWAY = 16, RESUME = 18, ACC_FAR = 35, WALK_REF = 1.0, RUN_REF = 2.6;
 // groups: anchor name, kinds (g = girl, b = boy). 8 children.
 const GROUPS = [{ at: ['school'], kids: 'gbg' }, { at: ['pond', 'johad'], kids: 'bb' }, { at: ['house', 'tvhouse'], kids: 'gb' }, { at: ['yard_houses', 'yard_chaupal'], kids: 'gb' }];
 
@@ -152,7 +153,7 @@ export function createKidsBystanders(scene, { getPlayer, getCamera, groundAt }) 
       const { fetchModel, getGLTFLoader, assetUrl, exemptModelUrls } = await import('./loaders.js');
       const url = assetUrl(`assets/models/${KID_FILES[key].file}.glb`); exemptModelUrls.add(url);
       const g = await getGLTFLoader().parseAsync(await fetchModel(url), url.slice(0, url.lastIndexOf('/') + 1));
-      const root = g.scene; root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; [].concat(o.material).forEach(applyCharLight); } });
+      const root = g.scene; root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; [].concat(o.material).forEach(applyCharLight); } });
       root.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(root), k = KID_FILES[key].h / (box.max.y - box.min.y);
       root.scale.setScalar(k); root.position.y = -box.min.y * k; root.updateMatrixWorld(true);
       flatFaceLight(root, KID_FILES[key].file);
@@ -168,16 +169,20 @@ export function createKidsBystanders(scene, { getPlayer, getCamera, groundAt }) 
     const mixer = new THREE.AnimationMixer(body), clip = (re) => mixer.clipAction(t.clips.find((c) => re.test(c.name)) || t.clips[0]);
     const idle = clip(/idle/i), walk = clip(/walk/i), run = clip(/run/i);
     for (const x of [idle, walk, run]) { x.play(); x.time = Math.random() * x.getClip().duration; }
-    outer.visible = false; scene.add(outer);
+    outer.visible = false; scene.add(outer); cullable(body);
     return { outer, body, acc, mixer, idle, walk, run, wW: 1, wR: 0, yaw: 0, accOn: true };
+  }
+  function cullable(body) {
+    body.updateMatrixWorld(true);
+    body.traverse((o) => { if (o.isSkinnedMesh) { o.skeleton.update(); o.computeBoundingSphere(); if (o.boundingSphere) o.boundingSphere.radius = o.boundingSphere.radius * 1.4 + 0.3; o.frustumCulled = true; } });
   }
   const tmpF = new THREE.Vector3();
   function spawn(g, pl, fwd) {
     for (let tries = 0; tries < 12; tries++) {
       const path = g.paths[Math.floor(Math.random() * g.paths.length)], s = Math.random() * path.len, c = pointAt(path, s), dx = c.x - pl.x, dz = c.z - pl.z, d = Math.hypot(dx, dz);
       if (d < SPAWN_MIN || d > SPAWN_MAX) continue;
-      if (fwd && d < FRONT_CLEAR && (dx * fwd.x + dz * fwd.z) / d > 0.5) continue;
-      Object.assign(g, { path, s, dir: Math.random() < 0.5 ? 1 : -1, side: Math.random() < 0.5 ? 1 : -1, speed: 0.9 + Math.random() * 0.3, stopT: 0, nextStop: 10 + Math.random() * 20, run: 0, runCool: 4 + Math.random() * 10, on: true });
+      if (!canSwap({ x: c.x, y: groundAt(c.x, c.z), z: c.z }, 7)) continue; // never spawn where anyone can see it
+      Object.assign(g, { path, s, dir: Math.random() < 0.5 ? 1 : -1, side: Math.random() < 0.5 ? 1 : -1, speed: 0.9 + Math.random() * 0.3, stopT: 0, nextStop: 10 + Math.random() * 20, run: 0, runCool: 4 + Math.random() * 10, on: true, yielded: false, step: 0 });
       g.offset = Math.min(g.path.w / 2 + 0.6, 4.5);
       g.members.forEach((m) => { m.outer.visible = true; }); place(g, 0, true); return true;
     }
@@ -187,7 +192,7 @@ export function createKidsBystanders(scene, { getPlayer, getCamera, groundAt }) 
     g.members.forEach((m, k) => {
       const s = g.s - g.dir * (k * 1.3 + (k % 2) * 0.4), p = g.path, c = pointAt(p, s), b = pointAt(p, s + 1.5 * g.dir), q = pointAt(p, s - 1.5 * g.dir);
       let fx = b.x - q.x, fz = b.z - q.z; const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
-      const off = g.offset * g.side + (k % 2 ? 0.7 : -0.2) * g.side, x = c.x + fz * off, z = c.z - fx * off, want = Math.atan2(fx, fz);
+      const off = (g.offset + g.step) * g.side + (k % 2 ? 0.7 : -0.2) * g.side, x = c.x + fz * off, z = c.z - fx * off, want = Math.atan2(fx, fz);
       let dy = want - m.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
       m.yaw = snap ? want : m.yaw + dy * Math.min(1, dt * 4);
       m.outer.position.set(x, groundAt(x, z), z); m.outer.rotation.y = m.yaw;
@@ -204,17 +209,19 @@ export function createKidsBystanders(scene, { getPlayer, getCamera, groundAt }) 
       if (!g.members) { if (!tpls.girl || !tpls.boy) continue; g.members = g.kinds.map((kd, k) => makeKid(kd, g.slots[k])); }
       if (!g.on) { g.cool -= dt; if (g.cool <= 0 && !spawn(g, pl, fwd)) g.cool = 2; if (!g.on) continue; }
       const c = pointAt(g.path, g.s), d = Math.hypot(c.x - pl.x, c.z - pl.z);
-      if (d > DESPAWN || d < MIN_DIST) { g.on = false; g.members.forEach((m) => { m.outer.visible = false; }); g.cool = 3 + Math.random() * 6; continue; }
+      if (d > DESPAWN && canSwap({ x: c.x, y: groundAt(c.x, c.z), z: c.z }, 7)) { notePop('kid', c, 7); g.on = false; g.members.forEach((m) => { m.outer.visible = false; }); g.cool = 1 + Math.random() * 3; continue; }
       act += g.members.length;
-      if (d < KEEP_AWAY && g.stopT <= 0) { const b = pointAt(g.path, g.s + g.dir), ax = b.x - c.x, az = b.z - c.z; if (ax * (pl.x - c.x) + az * (pl.z - c.z) > 0) { g.dir = -g.dir; g.run = 0; } g.nextStop = Math.max(g.nextStop, 6); }
+      // keep clear: inside KEEP_AWAY stop, step aside ~0.8 m and idle (face along the lane); walk on once the player is past RESUME
+      if (d < KEEP_AWAY) { g.yielded = true; g.run = 0; } else if (d > RESUME) g.yielded = false;
+      g.step += ((g.yielded ? 0.8 : 0) - g.step) * Math.min(1, dt * 2);
       let moving = false;
-      if (g.stopT > 0) g.stopT -= dt;
+      if (g.yielded) { /* idle at the side */ } else if (g.stopT > 0) g.stopT -= dt;
       else {
-        if (g.run > 0) g.run -= dt; else { g.runCool -= dt; if (g.runCool <= 0 && d > KEEP_AWAY) { g.run = 2 + Math.random() * 3; g.runCool = 8 + Math.random() * 14; } } // short run bursts
+        if (g.run > 0) g.run -= dt; else { g.runCool -= dt; if (g.runCool <= 0 ) { g.run = 2 + Math.random() * 3; g.runCool = 8 + Math.random() * 14; } } // short run bursts
         const v = g.run > 0 ? RUN_REF * (0.9 + 0.1 * g.speed) : g.speed;
         g.s += g.dir * v * dt; moving = true; g.nextStop -= dt;
         if (g.s <= 0 || g.s >= g.path.len) { g.s = Math.max(0, Math.min(g.path.len, g.s)); g.dir = -g.dir; g.stopT = 2 + Math.random() * 3; g.run = 0; }
-        else if (g.nextStop <= 0 && d > KEEP_AWAY && g.run <= 0) { g.stopT = 3 + Math.random() * 6; g.nextStop = 12 + Math.random() * 25; }
+        else if (g.nextStop <= 0  && g.run <= 0) { g.stopT = 3 + Math.random() * 6; g.nextStop = 12 + Math.random() * 25; }
       }
       place(g, dt, false);
       const running = moving && g.run > 0, tw = moving && !running ? 1 : 0, tr = running ? 1 : 0, accOn = d < ACC_FAR;
