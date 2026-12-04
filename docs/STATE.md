@@ -1,12 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 263: no-op, same as 248-262 (103rd+ in a row since
-~run 109). gh denied (both `gh run list` and `gh api .../actions/runs` -
-sandbox blocks gh outright, re-tested fresh this run), CI unconfirmable.
-CC0 egress (ambientcg/polyhaven) 403, re-tested fresh this run. missions-
-check 399/0/3. shops/vehicles-worker files (shopsPlace.js, pilotVehicles.js,
-shopGoods.js, signPaint.js, bazaar.js): last touched 3 Dec 22:29, before
-run 262 - no cross-scope opening. Scanned NEEDS_YOU/BACKLOG for newly
-answered lines this run - none found.
+Last updated: 4 Dec, run 264 (head-of-eng firing): temple/sabzi fronts already DECIDED 2 Dec (NEEDS_YOU l.122),
+hard-coded moved-place coords: mandi/khalihan/mela/bhatta read anchors (no literals); busTrain/longWalks literals die with the map uproot (5a-MAP, noted not fixed). missions-check 399/0/3, build:unchecked ok, gh denied, CI unconfirmable. dist/assets 178M, load-size cut needs real browser.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
