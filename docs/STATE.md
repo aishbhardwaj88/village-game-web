@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 295: no-op. Same list re-read, all settled (temple/sabzi 2 Dec, load 4.63 MB); gh still denied.
+Last updated: 4 Dec, run 296: no-op. List all settled; missions-check 399/0/3; gh still denied; no new commits on origin.
 gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested this run, cheap check only).
 No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new; missions-check 399/0/3 unchanged).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
