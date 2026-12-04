@@ -36,7 +36,7 @@ import { roadEmptyPush } from './mapRoads.js';
 import { addLanterns } from './lanterns.js';
 import { createWaterMaterial, blobWaterGeometry } from './water.js';
 import { BLOB_DIPS, blobEdge, blobSolids, createDipBank, dipHeightRaw, registerDipPad } from './dips.js';
-import { addPondLife } from './natureModels.js';
+import { addPondLife, planLotusPads } from './natureModels.js';
 
 /**
  * MAP.md farm and water sites, each streamed by zoneManager (src/main.js):
@@ -322,24 +322,17 @@ export function createPond(position) {
   water.receiveShadow = true;
   group.add(water);
 
-  // Lotus pads only (bare, her call 3 Nov: a lotus comes later). Pads keep to open water, never up on the bank.
+  // Lotus pads (her 4 Dec order: lotus and lilies were thin): patchy beds covering about 40% of the open water, every pad inside the water edge (natureModels.planLotusPads).
   const geos = [];
-  for (let c = 0; c < 4; c++) { // clusters near the shore sides, as lotus grows in the shallows
-    const ca = rnd() * Math.PI * 2, cr = (4.8 + rnd() * 1.8) * (D.R / 9.6); // 25 Nov: clusters scale with the smaller pond (R 9.6 -> 6.7)
-    for (let i = 0; i < 16; i++) {
-      const a = ca + (rnd() - 0.5) * 1.0, r = cr + (rnd() - 0.5) * 2.4 * (D.R / 9.6);
-      const x = Math.cos(a) * r, z = Math.sin(a) * r, size = 0.6 + rnd() * 0.6, rot = rnd() * 6.28;
-      if (r + size > D.R * blobEdge(Math.atan2(-z, x), D.seed) * 0.92) continue;
-      geos.push(lotusPadGeo(x, z, size, rot, i % 3 ? 0x4a6e30 : 0x5d8238, (i % 5) * 0.012));
-    }
-  }
+  const padPlan = planLotusPads(D.R, D.seed, blobEdge, rnd, 0.42);
+  for (const q of padPlan.pads) geos.push(lotusPadGeo(q.x, q.z, q.size, q.rot, q.k ? 0x4a6e30 : 0x5d8238, (geos.length % 5) * 0.012));
   const lotus = new THREE.Mesh(mergeGeometries(geos.map((g) => (g.index ? g.toNonIndexed() : g))), vcMat({ roughness: 0.8 }));
   lotus.material.side = THREE.DoubleSide;
   lotus.castShadow = false;
   lotus.receiveShadow = true;
   lotus.position.y = D.water - 0.06; // same offset to the water the pads had when the pond was flat
   group.add(lotus);
-  addPondLife(group, position, { R: D.R, seed: D.seed, water: D.water, blobEdge, dipHeightRaw }, { lotus: 8, leaves: 9, lilies: 3, cattails: 8, seed: 5 }); // stage 2: real lotus, lily, cattail models
+  addPondLife(group, position, { R: D.R, seed: D.seed, water: D.water, blobEdge, dipHeightRaw, plan: padPlan }, { lotus: 10, lilies: 11, cattails: 8, seed: 5 }); // stage 2: real lotus, lily, cattail models
   group.position.set(position.x, 0, position.z);
   return group;
 }
@@ -671,7 +664,13 @@ export function createJohad(position) {
   const props = new THREE.Mesh(mergeGeometries(geos), vcMat({ side: THREE.DoubleSide }));
   props.receiveShadow = true;
   group.add(props);
-  addPondLife(group, position, { R: D.R, seed: D.seed, water: D.water, blobEdge, dipHeightRaw }, { lotus: 3, leaves: 4, lilies: 0, cattails: 8, seed: 9 }); // stage 2: cattails and a little lotus
+  const padPlan = planLotusPads(D.R, D.seed, blobEdge, rnd, 0.38); // her 4 Dec order: lilies and lotus on about 40% of the johad too
+  if (padPlan.pads.length) {
+    const pads = new THREE.Mesh(mergeGeometries(padPlan.pads.map((q, i) => { const g = lotusPadGeo(q.x, q.z, q.size, q.rot, q.k ? 0x56742f : 0x66803a, (i % 5) * 0.012); return g.index ? g.toNonIndexed() : g; })), vcMat({ roughness: 0.8 }));
+    pads.material.side = THREE.DoubleSide; pads.name = 'johad_pads'; pads.castShadow = false; pads.receiveShadow = true; pads.position.y = D.water - 0.06;
+    group.add(pads);
+  }
+  addPondLife(group, position, { R: D.R, seed: D.seed, water: D.water, blobEdge, dipHeightRaw, plan: padPlan }, { lotus: 5, lilies: 6, cattails: 8, seed: 9 });
   group.position.set(position.x, 0, position.z);
   return group;
 }

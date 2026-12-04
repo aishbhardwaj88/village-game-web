@@ -21,6 +21,7 @@ const houses = plan.rows.map((r) => ({ x: r[1], z: r[2], ry: r[3], w: r[4], d: r
 const env = S.envFromWorld({ L, M, V, houses, walls: W.MAP_COMPOUND_WALLS, anchors: { pond: A.pt('pond'), johad: A.pt('johad') } });
 const { byKey, stats } = S.planScatter(env);
 const fails = [];
+const hashHouse = (i) => { const s = Math.sin(i * 127.1 + 17 * 311.7) * 43758.5453; return (s - Math.floor(s)) <= 0.66; };
 const all = Object.entries(byKey).flatMap(([k, v]) => v.map((p) => ({ ...p, k })));
 
 // 1. roads, lanes, paths: independent re-measure with the game's own drawn-road clearance (edge + 0.3)
@@ -33,7 +34,7 @@ if (inside.length) fails.push(`${inside.length} plants inside a house or a water
 // 3. pots
 const potHouses = houses.map((h, i) => ({ h, i, sites: S.housePotLocal(h, i) })).filter((q) => q.sites.length);
 const share = potHouses.length / houses.length;
-if (share > 0.4) fails.push(`pot houses ${(share * 100).toFixed(0)}% > 40%`);
+if (share > 0.7 || share < 0.5) fails.push(`pot houses ${(share * 100).toFixed(0)}% outside 50..70%`);
 let potSites = 0, potOnRoad = 0, potFar = 0;
 for (const { h, i, sites } of potHouses) for (const s of sites) {
   potSites++;
@@ -55,6 +56,22 @@ for (let a = 0; a < tul.length; a++) for (let b = a + 1; b < tul.length; b++) if
 if (tul.length / houses.length > 0.08) fails.push(`tulsi on ${(tul.length / houses.length * 100).toFixed(1)}% of houses > 8%`);
 let tooClose = 0; const rs = newPts.filter((p) => p.sp !== 'tulsi'); for (let a = 0; a < rs.length; a++) for (let b = a + 1; b < rs.length; b++) if ((rs[a].x - rs[b].x) ** 2 + (rs[a].z - rs[b].z) ** 2 < 0.0225) tooClose++;
 if (tooClose > rs.length * 0.05) fails.push(`${tooClose} marigold/rose pairs closer than 0.15 m (overlap)`);
+// 6. her 4 Dec order: lilies and lotus on about 40% of each pond, houses with plants raised to about 60%
+{
+  const NM = await import(R + 'src/natureModels.js').catch(() => null);
+  const plan = NM && NM.planLotusPads ? NM.planLotusPads : (await import(R + 'src/natureModels.js')).planLotusPads;
+  for (const [name, Rr, seed, sd, tgt] of [['pond', 6.7, 1.3, 7, 0.42], ['johad', 5.4, 4.1, 23, 0.38]]) {
+    let st = sd; const rnd = () => { st = (st * 16807) % 2147483647; return st / 2147483647; };
+    const pl = plan(Rr, seed, (a, sd2) => 1 + 0.16 * Math.sin(a * 2 + sd2) + 0.09 * Math.sin(a * 3 + sd2 * 2.3) + 0.05 * Math.sin(a * 5 + sd2 * 0.7), rnd, tgt);
+    const gaps = pl.gaps(40, 0.25);
+    console.log(name, 'pads', pl.pads.length, 'cover', pl.cover.toFixed(2), 'flower/lily spots', gaps.length);
+    if (pl.cover < 0.33 || pl.cover > 0.5) fails.push(`${name} pad cover ${pl.cover.toFixed(2)} outside 0.33..0.5`);
+    if (gaps.length < 8) fails.push(`${name} only ${gaps.length} open-water spots for lotus flowers / lilies (need 8+)`);
+  }
+  const cornerShare = stats.houseCornerHouses / houses.length, anyShare = houses.filter((h, i) => S.housePotLocal(h, i).length || hashHouse(i)).length / houses.length;
+  console.log('houses with pots', (share * 100).toFixed(0) + '%', 'with ground plants (corner/wall)', (cornerShare * 100).toFixed(0) + '%', 'with either', (anyShare * 100).toFixed(0) + '%');
+  if (anyShare < 0.55) fails.push(`houses with any plant ${(anyShare * 100).toFixed(0)}% < 55%`);
+}
 console.log('new species', sp, 'tulsi houses', tul.length, 'overlap pairs', tooClose);
 if (stats.total < 800 || stats.total > 9000) fails.push(`total ${stats.total} outside 800..9000`);
 console.log('houses', houses.length, 'pot houses', potHouses.length, `(${(share * 100).toFixed(1)}%)`, 'pot sites', potSites, '(of which on a road edge, skipped in game:', potOnRoad + ')', 'corner-weed houses', stats.houseCornerHouses);

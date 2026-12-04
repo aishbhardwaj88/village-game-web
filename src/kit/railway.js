@@ -187,6 +187,7 @@ function buildChunk(za, zb) {
 
 /** Streams the 660 m line as 4 zones. Called once from src/main.js after the zone manager exists (new layout only). */
 export function registerRailway(zoneManager) {
+  import('../railGates.js').then((m) => m.registerRailGates(zoneManager)).catch((e) => console.warn('rail gates did not register', e)); // 4 Dec: fatak gate pairs at both crossings
   for (let za = LINE_Z0; za < LINE_Z1; za += CHUNK) {
     const zb = za + CHUNK, zc = (za + zb) / 2;
     zoneManager.register(`railway_${za}`, { x: BED_X, z: zc, buildRadius: 150, teardownRadius: 190, build: () => buildChunk(za, zb) });

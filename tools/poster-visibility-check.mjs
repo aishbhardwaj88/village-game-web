@@ -26,9 +26,10 @@ for (const id of ids) if (cnt[id] < 3) bad(`${id} appears ${cnt[id]} times, need
 for (const id of ids) {
   const c = cells[id];
   if (/^wt[A-Z]/.test(id)) { if (cnt[id] < 6 || cnt[id] > 7) bad(`${id} ${cnt[id]} copies, expected 6-7`); }
-  else if (c.treatment === 'painted') { if (cnt[id] < 5 || cnt[id] > 8) bad(`${id} painted ${cnt[id]} copies, expected 5-8`); }
-  else if (id !== 'sWantedThief' && (cnt[id] < 15 || cnt[id] > 20)) bad(`${id} pasted ${cnt[id]} copies, expected 15-20`);
+  else if (c.treatment === 'painted') { if (cnt[id] < 5 || cnt[id] > 12) bad(`${id} painted ${cnt[id]} copies, expected 5-12 (4 Dec: raised for the 1500-2000 total)`); }
+  else if (id !== 'sWantedThief' && (cnt[id] < 15 || cnt[id] > 52)) bad(`${id} pasted ${cnt[id]} copies, expected 15-52`);
 }
+if (P.length < 1500 || P.length > 2000) bad(`total ${P.length} posters, expected 1500-2000 (her 4 Dec order)`);
 const nWt = wt.reduce((t, i) => t + cnt[i], 0);
 if (nWt !== 25) bad(`thief wanted posters ${nWt}, expected 25`);
 for (const id of SLOG) {

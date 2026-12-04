@@ -173,8 +173,8 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
     const wt = /^wt[A-Z]/.test(id);
     let quota;
     if (wt) quota = 0; // placed by the thief pass: 25 in total
-    else if (painted) quota = SLOGANS.has(id) ? 8 : Math.round(R(5, 8));
-    else quota = id === 'sWantedThief' ? 8 : Math.round(R(15, 20));
+    else if (painted) quota = SLOGANS.has(id) ? 12 : Math.round(R(8, 12)); // 4 Dec (her "more posters" order): about 1500-2000 in all, every design still >= 3 times
+    else quota = id === 'sWantedThief' ? 14 : Math.round(R(38, 52));
     info[id] = { c, painted, neon, film, wt, quota };
   }
   const count = {}; ids.forEach((id) => (count[id] = 0));
@@ -357,7 +357,7 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
   {
     const ext = (p) => { const ca = Math.abs(Math.cos(p.rollRad || 0)), sa = Math.abs(Math.sin(p.rollRad || 0)); return [p.w * ca + p.h * sa, p.w * sa + p.h * ca]; };
     const order2 = placements.map((p, i) => i).sort((i, j) => (placements[i].treatment === 'painted' ? 0 : 1) - (placements[j].treatment === 'painted' ? 0 : 1) || i - j);
-    const g = new Map(), keep = new Set(); let dropped = 0;
+    const g = new Map(), byId = new Map(), keep = new Set(); let dropped = 0;
     for (const i of order2) {
       const p = placements[i], [ew, eh] = ext(p), gx = Math.floor(p.cx / 6), gz = Math.floor(p.cz / 6);
       let hit = false;
@@ -367,7 +367,9 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
         const [qw, qh] = ext(q);
         if (Math.abs((q.cx - p.cx) * -p.nz + (q.cz - p.cz) * p.nx) < (ew + qw) / 2 + 0.02 && Math.abs((p.bottomY + p.h / 2) - (q.bottomY + q.h / 2)) < (eh + qh) / 2 + 0.02) { hit = true; break; }
       }
+      if (!hit) for (const j of byId.get(p.id) || []) { const q = placements[j]; if (p.nx * q.nx + p.nz * q.nz > 0.99 && Math.abs((p.cx - q.cx) * p.nx + (p.cz - q.cz) * p.nz) < 0.05 && Math.hypot(p.cx - q.cx, p.cz - q.cz) < 12.5) { hit = true; break; } } // same design twice on one wall plane (abutting boxes share a plane)
       if (hit) { dropped++; continue; }
+      (byId.get(p.id) || byId.set(p.id, []).get(p.id)).push(i);
       keep.add(i); const k = gx + ',' + gz; (g.get(k) || g.set(k, []).get(k)).push(i);
     }
     const kept = placements.filter((p, i) => keep.has(i)); placements.length = 0; kept.forEach((p) => placements.push(p));

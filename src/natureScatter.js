@@ -11,9 +11,9 @@
 const hash01 = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 function rngFor(...k) { let s = 0x9e3779b9; for (const v of k) s = (Math.imul(s ^ Math.floor(v * 1000), 0x85ebca6b) + 0x27d4eb2f) >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-/** Share of houses that get a pot (cap asserted by the check: at most 0.4). */
-export const POT_SHARE = 0.3;
-/** Seeded choice, the same call natureModels used before (hash01(i, 71) < 0.3), so the choice of houses does not change. */
+/** Share of houses that get a pot (cap asserted by the check: at most 0.7). */
+export const POT_SHARE = 0.6; // her 4 Dec order (later than the 1-in-3 answer): she had not seen plants at enough houses, so about 60% now
+/** Seeded choice, the same call natureModels used before (hash01(i, 71) < POT_SHARE), so the choice of houses does not change. */
 export const housePotChosen = (i) => hash01(i, 71) < POT_SHARE;
 /** True for a fraction of the pot houses that get a second pot beside the first. */
 export const housePotSecond = (i) => hash01(i, 83) < 0.4;
@@ -48,6 +48,7 @@ const MIX = {
   well: [['grass', 3], ['rosette', 2], ['weedA', 2], ['zA', 1], ['zB', 1], ['vine', 1]],
   wall: [['grass', 4], ['weedA', 2.5], ['rosette', 2], ['rosetteB', 1], ['zD', 0.4]],
   house: [['grass', 4], ['weedA', 2], ['rosette', 2], ['rosetteB', 1.5], ['zA', 0.4]],
+  houseW: [['zA', 1.2], ['zB', 1], ['zD', 1], ['vine', 1.6], ['weedA', 1.4], ['rosette', 1.2], ['grass', 1.6]], // wall-base garden: flowers and a creeper among the weeds
   field: [['grass', 5], ['weedA', 2], ['rosette', 1.5], ['zD', 0.5], ['reed', 0.5]],
   verge: [['grass', 5], ['weedA', 2], ['rosette', 1.5]],
 };
@@ -176,14 +177,20 @@ export function planScatter(env) {
   // houses: patchy corner / wall-base weeds on about a third of the houses, most walls stay bare
   env.houses.forEach((h, i) => {
     const r = rngFor(7, i);
-    if (hash01(i, 17) > 0.34) return;
+    if (hash01(i, 17) > 0.66) return; // 4 Dec: about two houses in three get ground-grown corner / wall-base plants
     stats.houseCornerHouses++;
     const c = Math.cos(h.ry), s = Math.sin(h.ry), at = (lx, lz) => [h.x + lx * c + lz * s, h.z - lx * s + lz * c];
     const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
-    const n = 1 + (r() < 0.35 ? 1 : 0);
+    const n = 1 + (r() < 0.5 ? 1 : 0);
     for (let q = 0; q < n; q++) {
       const [sx, sz] = corners[Math.floor(r() * 4)], [x, z] = at(sx * (h.w / 2 + 0.4), sz * (h.d / 2 + 0.4));
       add('house', 'house', x, z, r, 2 + Math.floor(r() * 3), 0.55);
+    }
+    // 4 Dec: plants grown from the ground along the side and back wall base (0.45 m off the wall, never at the door side of the front)
+    if (r() < 0.6) {
+      const sx = r() < 0.5 ? -1 : 1, runs = 1 + Math.floor(r() * 2);
+      for (let q = 0; q < runs; q++) { const lz = (r() - 0.5) * (h.d - 0.6), [x, z] = at(sx * (h.w / 2 + 0.45), lz); add('house', 'houseW', x, z, r, 2 + Math.floor(r() * 3), 0.5); }
+      if (r() < 0.5) { const lx = (r() - 0.5) * (h.w - 0.8), [x, z] = at(lx, -(h.d / 2 + 0.45)); add('house', 'houseW', x, z, r, 2 + Math.floor(r() * 2), 0.5); }
     }
   });
   // verges: a rare weed beyond the drawn edge of lanes, back lanes and tracks

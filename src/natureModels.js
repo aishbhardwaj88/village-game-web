@@ -86,27 +86,50 @@ export function addNatureKhet(group, spots, c) {
   addNature(g, 'fence', fence, { tint: 0.1 });
 }
 
-/** Pond / johad life. `P` = world position of the pond group, `ctx` = { R, seed, water, blobEdge, dipHeightRaw }; positions are local metres. */
-export function addPondLife(group, P, ctx, { lotus = 5, leaves = 8, lilies = 3, cattails = 9, seed = 5 } = {}) {
+/**
+ * Lily-pad planner (her 4 Dec order: lotus and lilies were thin). Pure maths, seeded. Fills `target` (about 0.42 = 4/10) of the water surface with
+ * flat pads in patchy beds (a few cluster centres, never an even carpet), every pad wholly inside the water edge (never on the bank, never over the
+ * ghat steps on the +x side), pads overlapping at most a little. Returns { pads: [{x,z,size,rot,k}], gaps(n, clear): open-water spots for flowers, cover, area }.
+ */
+export function planLotusPads(R, seed, blobEdge, rnd, target = 0.42) {
+  let area = 0; for (let i = 0; i < 360; i++) { const e = R * blobEdge((i / 360) * 6.2832, seed); area += 0.5 * e * e * (6.2832 / 360); }
+  const eE = R * blobEdge(0, seed), edgeAt = (x, z) => R * blobEdge(Math.atan2(-z, x), seed);
+  const okAt = (x, z, size) => Math.hypot(x, z) + size * 1.05 <= edgeAt(x, z) * 0.93 && !(x > eE - 2.4 && Math.abs(z) < 1.9);
+  const beds = [], nb = 4 + Math.floor(R / 4);
+  for (let i = 0; i < nb; i++) { const a = rnd() * 6.2832, d = Math.sqrt(rnd()) * R * 0.62; beds.push([Math.cos(a) * d, -Math.sin(a) * d, 0.28 + rnd() * 0.22]); }
+  const pads = []; let covered = 0, spread = 1;
+  for (let tries = 0; tries < 6000 && covered < target * area; tries++) {
+    if (tries % 400 === 399) spread += 0.18; // beds widen if they fill up, so the target is still reached
+    const b = beds[Math.floor(rnd() * beds.length)], g = () => (rnd() + rnd() + rnd() - 1.5) * 1.6;
+    const x = b[0] + g() * b[2] * R * spread, z = b[1] + g() * b[2] * R * spread, size = 0.4 + rnd() * rnd() * 0.45 + rnd() * 0.2;
+    if (!okAt(x, z, size)) continue;
+    let clash = false; for (const q of pads) { const dx = q.x - x, dz = q.z - z, m = (q.size + size) * 0.88; if (dx * dx + dz * dz < m * m) { clash = true; break; } }
+    if (clash) continue;
+    pads.push({ x, z, size, rot: rnd() * 6.2832, k: Math.floor(rnd() * 3) }); covered += Math.PI * size * size * 0.9;
+  }
+  const gaps = (n, clear = 0.35) => { const out = []; for (let t = 0; t < 4000 && out.length < n; t++) { const a = rnd() * 6.2832, d = Math.sqrt(rnd()) * R * 0.8, x = Math.cos(a) * d, z = -Math.sin(a) * d; if (!okAt(x, z, 0.5)) continue; if (pads.some((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < (q.size + clear) ** 2)) continue; if (out.some((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < 1.3)) continue; out.push({ x, z }); } return out; };
+  return { pads, gaps, area, cover: covered / area };
+}
+
+/** Pond / johad life. `P` = world position of the pond group, `ctx` = { R, seed, water, blobEdge, dipHeightRaw, rnd? }; positions are local metres.
+ *  lotus = flower plants in open water (gaps between the pads), lilies = water-lily plants; the pads themselves are the merged pad mesh built by the caller from planLotusPads. */
+export function addPondLife(group, P, ctx, { lotus = 5, lilies = 3, cattails = 9, seed = 5, pads = [] } = {}) {
   const rnd = (() => { let s = seed * 7919 + 13; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; })();
   const pg = new THREE.Group();
   pg.name = 'pond_life';
   pg.position.set(-P.x, 0, -P.z); // addPlantInstances measures world distance: the plants live in world metres, undone back to the origin
   group.add(pg);
   const W = (x, z) => ({ x: P.x + x, z: P.z + z });
-  const inWater = (u) => { const a = rnd() * Math.PI * 2; const e = ctx.R * ctx.blobEdge(a, ctx.seed) * u; return { a, x: Math.cos(a) * e, z: -Math.sin(a) * e }; };
-  const lot = [], lea = [], lil = [], cat = [];
-  for (let c = 0; c < 3; c++) { // clusters, like the real lotus beds near the shallows
-    const ca = rnd() * Math.PI * 2, cu = 0.45 + rnd() * 0.22;
-    for (let i = 0; i < Math.max(1, Math.round(lotus / 3)); i++) { const a = ca + (rnd() - 0.5) * 0.9, e = ctx.R * ctx.blobEdge(a, ctx.seed) * (cu + (rnd() - 0.5) * 0.12); lot.push({ ...W(Math.cos(a) * e, -Math.sin(a) * e), y: ctx.water - 0.03, scale: 0.9 + rnd() * 0.5 }); }
-    for (let i = 0; i < Math.max(1, Math.round(leaves / 3)); i++) { const a = ca + (rnd() - 0.5) * 1.2, e = ctx.R * ctx.blobEdge(a, ctx.seed) * (cu + (rnd() - 0.5) * 0.2); lea.push({ ...W(Math.cos(a) * e, -Math.sin(a) * e), y: ctx.water + 0.005, scale: 0.8 + rnd() * 0.7 }); }
-  }
-  for (let i = 0; i < lilies; i++) { const p = inWater(0.7 + rnd() * 0.12); lil.push({ ...W(p.x, p.z), y: ctx.water - 0.72, scale: 0.9 + rnd() * 0.4 }); }
+  const lot = [], lil = [], cat = [];
+  const plan = ctx.plan || planLotusPads(ctx.R, ctx.seed, ctx.blobEdge, rnd, 0);
+  const spots = plan.gaps(lotus + lilies, 0.25);
+  spots.forEach((p, i) => { if (i < lotus) lot.push({ ...W(p.x, p.z), y: ctx.water - 0.03, scale: 0.8 + rnd() * 0.45 }); else lil.push({ ...W(p.x, p.z), y: ctx.water - 0.72, scale: 0.9 + rnd() * 0.5 }); });
   for (let i = 0; i < cattails; i++) { // clumps on the lower bank, just past the waterline
     const a = (i / cattails) * Math.PI * 2 + rnd() * 0.5, e = ctx.R * ctx.blobEdge(a, ctx.seed) * (1.0 + rnd() * 0.1), x = Math.cos(a) * e, z = -Math.sin(a) * e;
     cat.push({ ...W(x, z), y: ctx.dipHeightRaw(P.x + x, P.z + z) - 0.04, scale: 0.8 + rnd() * 0.6 });
   }
-  addNature(pg, 'lotus', lot); addNature(pg, 'lotus_leaf', lea); addNature(pg, 'lily', lil); addNature(pg, 'cattail', cat);
+  addNature(pg, 'lotus', lot); addNature(pg, 'lily', lil); addNature(pg, 'cattail', cat);
+  return { lotus: lot.length, lilies: lil.length };
 }
 
 /** Everything that needs the world data (map, houses, temple, grazing grounds): runs once, after Play. */
@@ -198,7 +221,7 @@ export async function initNature(scene) {
     const out = {}; for (const k of [...pots, ...zin, 'chicken']) out[k] = [];
     HS.forEach((h, i) => {
       if (h.noStrip || h.dx0 == null) return;
-      const hv = hash01(i, 71), c = Math.cos(h.ry), s = Math.sin(h.ry);
+      const c = Math.cos(h.ry), s = Math.sin(h.ry);
       const at = (lx, lz) => ({ x: h.x + lx * c + lz * s, z: h.z - lx * s + lz * c });
       const potSites = housePotLocal(h, i); // seeded ~30% of houses: a pot, sometimes two, on the threshold (natureScatter.js)
       if (potSites.length) {
@@ -206,10 +229,10 @@ export async function initNature(scene) {
           const p = at(ps.lx, ps.lz);
           if (M.drawnRoadClearance(p.x, p.z) >= 0.3 && !taken(p.x, p.z)) out[pots[Math.floor(hash01(i, 9 + pn * 5) * pots.length)]].push({ ...p, y: DIP.dipHeightRaw(p.x, p.z) + OTLA_Y, yaw: hash01(i, 2 + pn) * 6.28 }); // on the otla: road-free (the door side of her fronts sits at the road edge)
         });
-      } else if (hv < 0.42) { // a small zinnia patch
+      } else if (hash01(i, 72) < 0.5) { // a small zinnia patch (houses without a pot)
         const base = at(h.dx0 - 1.2, h.fz + 1.9);
         if (free(base.x, base.z, 1.6) && !taken(base.x, base.z)) { const k = zin[Math.floor(hash01(i, 13) * zin.length)]; for (let n = 0; n < 3; n++) out[k].push({ x: base.x + (n - 1) * 0.4 + (hash01(n, i) - 0.5) * 0.2, z: base.z + (hash01(i, n) - 0.5) * 0.4, yaw: hash01(n, i) * 6.28 }); }
-      } else if (hv < 0.5) { // two or three hens in the front yard
+      } else if (hash01(i, 73) < 0.16) { // two or three hens in the front yard
         const base = at((hash01(i, 6) - 0.5) * 3, h.fz + 3.2);
         if (free(base.x, base.z, 2.2) && !taken(base.x, base.z)) for (let n = 0; n < 2 + (i % 2); n++) out.chicken.push({ x: base.x + (hash01(n, i) - 0.5) * 1.6, z: base.z + (hash01(i, n + 3) - 0.5) * 1.6, yaw: hash01(n, i + 9) * 6.28 });
       }
