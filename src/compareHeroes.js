@@ -59,6 +59,22 @@ float skinM = 0.0;
   p.needsUpdate = true;
 }
 
+// ---- cream cloth (4 Dec, owner rule: NO pure white clothes). Near-white, low-saturation albedo texels (shirt, salwar, dupatta) are multiplied by a warm cream (#e8e0cc); skin, hair, the blue print stay out of the window.
+export const CREAM = [0.807, 0.745, 0.604]; // #e8e0cc in linear space
+function creamPatch(m) {
+  if (!m || !m.isMeshStandardMaterial) return;
+  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => '';
+  m.onBeforeCompile = (sh, rd) => {
+    if (prev) prev(sh, rd);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
+{ float cl = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)); float cmx = max(max(diffuseColor.r, diffuseColor.g), diffuseColor.b), cmn = min(min(diffuseColor.r, diffuseColor.g), diffuseColor.b);
+  float cs = (cmx - cmn) / max(cmx, 0.0001); float cw = smoothstep(0.4, 0.65, cl) * (1.0 - smoothstep(0.07, 0.15, cs));
+  diffuseColor.rgb *= mix(vec3(1.0), vec3(${CREAM.map((x) => x.toFixed(3)).join(',')}), cw); }`);
+  };
+  m.customProgramCacheKey = () => prevKey() + 'cream1';
+  m.needsUpdate = true;
+}
+
 // ---- DETAILS (code-made, never Tripo) ----------------------------------------------------------------------------------------------------------
 function heartShape(w) { // a heart of width w (metres), centred, point down
   const sh = new THREE.Shape(), k = w / 2;
@@ -75,7 +91,7 @@ function dominantBoneAt(mesh, p) {
 }
 /** cat: dark-grey heart on the white forehead between the ears. The Tripo albedo is a scattered atlas (no clean forehead patch to paint), so it is a thin decal mesh
  *  laid on the head surface (ray from the front onto the skinned head, kept on the head bone). HEART = tuning: y = fraction down from the ear tips, w = heart width / head width. */
-export const HEART = { y: 0.30, w: 0.20, color: 0x4a4a50 };
+export const HEART = { y: 0.30, w: 0.24, rgb: [0.24, 0.24, 0.26] }; // rgb = LINEAR multiply tint on the white fur: a soft mid grey like her body patches
 function addCatHeart(it) {
   const { model, mesh } = it; if (!mesh) return;
   model.updateMatrixWorld(true); mesh.skeleton.update();
@@ -87,11 +103,33 @@ function addCatHeart(it) {
   const H = box.max.y - box.min.y, W = box.max.x - box.min.x, cx = (box.min.x + box.max.x) / 2;
   const rc = new THREE.Raycaster(new THREE.Vector3(cx, box.max.y - HEART.y * H, box.max.z + 0.3), new THREE.Vector3(0, 0, -1)); rc.firstHitOnly = true;
   const hit = rc.intersectObject(mesh, false)[0]; if (!hit) { console.warn('[heroes] cat heart: no hit'); return; }
-  const n = hit.face.normal.clone().transformDirection(mesh.matrixWorld).normalize();
-  const heart = new THREE.Mesh(new THREE.ShapeGeometry(heartShape(W * HEART.w)), new THREE.MeshStandardMaterial({ color: HEART.color, roughness: 0.95, metalness: 0, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }));
-  heart.name = 'cat_heart'; heart.position.copy(hit.point).addScaledVector(n, 0.0006); heart.up.set(0, 1, 0); heart.lookAt(hit.point.clone().add(n)); heart.renderOrder = 2;
-  const bone = dominantBoneAt(mesh, hit.point); bone.attach(heart); applyCharLight(heart.material);
-  it.heart = heart;
+  // 4 Dec: no pasted mesh any more. The heart is a MASK in the fur's own material: the cat's albedo (fur texture, normal, roughness all kept) is darkened to a soft grey
+  // inside a heart drawn in the head's BIND-pose space (interpolated from the hit triangle), feathered edge broken up by a little noise so it reads as fur.
+  const g = mesh.geometry, pa = g.attributes.position, na = g.attributes.normal, f = hit.face, tri = [f.a, f.b, f.c];
+  const wv = tri.map((i) => mesh.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld)), bc = new THREE.Vector3(); THREE.Triangle.getBarycoord(hit.point, wv[0], wv[1], wv[2], bc);
+  const lerp3 = (att) => tri.reduce((o, i, k) => o.addScaledVector(new THREE.Vector3().fromBufferAttribute(att, i), [bc.x, bc.y, bc.z][k]), new THREE.Vector3());
+  const P0 = lerp3(pa), N0 = lerp3(na).normalize(), inv = new THREE.Matrix4().copy(mesh.matrixWorld).invert();
+  const upB = new THREE.Vector3(0, 1, 0).transformDirection(inv), rightB = new THREE.Vector3(1, 0, 0).transformDirection(inv);
+  upB.addScaledVector(N0, -upB.dot(N0)).normalize(); rightB.addScaledVector(N0, -rightB.dot(N0)).normalize();
+  const k = (W * HEART.w * 0.5 / 1.14) / mesh.matrixWorld.getMaxScaleOnAxis();
+  const U = { uHP: { value: P0 }, uHX: { value: rightB }, uHY: { value: upB }, uHK: { value: k }, uHC: { value: new THREE.Color().setRGB(HEART.rgb[0], HEART.rgb[1], HEART.rgb[2]) } };
+  [].concat(mesh.material).forEach((m) => {
+    if (!m || !m.map) return;
+    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => '';
+    m.onBeforeCompile = (sh, rd) => {
+      if (prev) prev(sh, rd); Object.assign(sh.uniforms, U);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHP = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vHP; uniform vec3 uHP, uHX, uHY, uHC; uniform float uHK;')
+        .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
+{ vec3 hd = vHP - uHP; float hx = dot(hd, uHX) / uHK, hy = dot(hd, uHY) / uHK + 0.1;
+  float hn = fract(sin(dot(floor(vHP * 900.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453); // fur-grain break-up of the edge
+  float hf = pow(hx * hx + hy * hy - 1.0, 3.0) - hx * hx * hy * hy * hy + (hn - 0.5) * 0.35;
+  float hm = (1.0 - smoothstep(-0.25, 0.18, hf)) * step(abs(dot(hd, normalize(cross(uHX, uHY)))), uHK * 1.6); // heart (feathered), only on the surface patch facing the same way
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uHC, hm * 0.92); }`);
+    };
+    m.customProgramCacheKey = () => prevKey() + 'heart2'; m.needsUpdate = true;
+  });
+  it.heart = U;
 }
 
 // ---- items ------------------------------------------------------------------------------------------------------------------------------------
@@ -110,7 +148,7 @@ export function createHeroes(scene, onDetail) {
         const mesh = sm;
         if (def.oily && mesh) { const ms = oilySkin(mesh); flatFaceLight(model, def.file); ms.forEach(oilyPatch); } // flat face first, then the oily patch chains after it
         else model.traverse((o) => { if (o.isMesh && o.material) [].concat(o.material).forEach((m) => applyCharLight(m)); });
-        if (!def.oily && def.kind === 'human') flatFaceLight(model, def.file);
+        if (!def.oily && def.kind === 'human') { flatFaceLight(model, def.file); model.traverse((o) => { if (o.isMesh && o.material) [].concat(o.material).forEach(creamPatch); }); }
         it.mixer = new THREE.AnimationMixer(model);
         for (const c of g.animations) it.actions[c.name] = it.mixer.clipAction(c);
         const walk = it.actions['walk.001'] || it.actions['preset:quadruped:walk.001'] || Object.values(it.actions)[0];
@@ -147,7 +185,11 @@ export function createSeatTest(scene) {
 }
 export function seatPose(it, root, model, mixer, B) {
   const d = it.def, v = it.root; v.updateMatrixWorld(true);
-  mixer.update(0); // idle pose at t = 0, bones restored from the clip every frame
+  mixer.update(0); // idle pose at t = 0
+  // 4 Dec FIX: the paused idle action does NOT rewrite the bones on mixer.update(0), so the lean (and every IK turn) stacked up each frame (spine local z 0.26 -> 1.0 = torso folded 100+ deg).
+  // The clip pose is saved once (first call after the pose starts) and restored before every fit, so the pose is idempotent.
+  if (!root.userData.seatBase) { const m = new Map(); model.traverse((o) => { if (o.isBone) m.set(o, o.quaternion.clone()); }); root.userData.seatBase = m; }
+  else root.userData.seatBase.forEach((q, o) => o.quaternion.copy(q));
   model.updateMatrixWorld(true);
   const W = (x, y, z) => v.localToWorld(new THREE.Vector3(x, y, z)), dir = (x, y, z) => new THREE.Vector3(x, y, z).transformDirection(v.matrixWorld);
   const fwd = dir(0, 0, 1), up = new THREE.Vector3(0, 1, 0), left = dir(1, 0, 0);

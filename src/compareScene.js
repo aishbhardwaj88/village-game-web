@@ -25,7 +25,7 @@ import { applyVariant, DRIVER_VARIANTS, RIDER_VARIANTS, SEAT_VARIANTS } from './
 import { applyWoman, womanSpec, WOMAN_FILES } from './womenBystanders.js';
 import { applyKid, kidSpec, KID_FILES } from './kidsBystanders.js';
 import { applyMan, manSpec, MAN_FILES } from './menBystanders.js';
-import { createHeroes, updateHeroes, createSeatTest, seatPose, bonesOf as heroBones } from './compareHeroes.js';
+import { createHeroes, updateHeroes, createSeatTest, seatPose, bonesOf as heroBones, HERO_DEFS } from './compareHeroes.js';
 // 3 Dec: 'Heroes & pets' (man, woman, thief, dog, cat, cow at real size, walking in place) and 'Hero seat' (hero man / woman posed on the bicycle and the motorbike) views: src/compareHeroes.js
 // 3 Dec: Men button: the two men bystander bases in 6 looks (pool slots 0-5: m35, m55 alternating)
 const MEN_VARIANTS = Array.from({ length: 6 }, (_, i) => { const base = i % 2 ? 'm55' : 'm35'; return { id: `m${i}`, label: `MAN ${base === 'm55' ? '55' : '35'} #${i}`, file: MAN_FILES[base].file, h: MAN_FILES[base].h, man: manSpec(i, base) }; });
@@ -149,7 +149,32 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
   };
   const SD = [['sit', 'Sit'], ['drive', 'Drive']]; // 2 Dec: Pedal clip hidden from the cycle (kept in the GLB) let sdI = -1;
   let mark = () => {};
-  mark = bar((id) => {
+  // 4 Dec: close-up row for the Heroes & pets view (owner could not see each one close). Top of screen, one button per character + "Hide buttons" for the big bar.
+  // Humans: face close-up (head height, 1.1 m away). Animals: whole body, a few body-heights away. A/D still orbits, W/S still zooms.
+  let closeBar = null;
+  const CLOSE = [['All', null], ['Man face', 'man'], ['Woman face', 'woman'], ['Thief face', 'thief'], ['Man body', 'man!'], ['Woman body', 'woman!'], ['Thief body', 'thief!'], ['Dog', 'dog'], ['Cat', 'cat'], ['Cat face', 'cat^'], ['Cow', 'cow']];
+  function closeUp(key) {
+    if (view !== 'heroes') { onPickRef('view_heroes'); }
+    if (!key) { hFocus = null; orbit = 0; dist = 11; return; }
+    const id = key.replace(/[!^]$/, ''), d = HERO_DEFS.find((q) => q.id === id); if (!d) return;
+    const human = d.kind === 'human', body = key.endsWith('!'), catFace = key.endsWith('^');
+    hFocus = id; orbit = 0;
+    if (human && !body) { hFocusY = d.h * 0.93; dist = 1.1; }
+    else if (human) { hFocusY = d.h * 0.55; dist = 3.2; }
+    else if (catFace) { hFocusY = d.h * 0.85; dist = 0.55; }
+    else { hFocusY = d.h * 0.55; dist = Math.max(1.0, d.h * 4.2); }
+  }
+  function showCloseBar() {
+    if (closeBar) { closeBar.style.display = 'flex'; return; }
+    closeBar = document.createElement('div');
+    closeBar.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:100000;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw;font:600 14px system-ui;background:rgba(0,0,0,.6);padding:8px 10px;border-radius:10px';
+    const mk = (text, fn) => { const b = document.createElement('button'); b.textContent = text; b.style.cssText = 'font:600 14px system-ui;padding:6px 10px;border-radius:8px;border:0;cursor:pointer;background:#fff'; for (const ev of ['pointerdown', 'mousedown', 'click']) b.addEventListener(ev, (e) => { e.stopPropagation(); if (ev === 'click') fn(b); }); closeBar.appendChild(b); return b; };
+    for (const [text, key] of CLOSE) mk(text, () => closeUp(key));
+    mk('Hide buttons', (b) => { const big = [...document.querySelectorAll('div')].find((q) => q.style.zIndex === '99999'); if (!big) return; const hide = big.style.display !== 'none'; big.style.display = hide ? 'none' : 'flex'; b.textContent = hide ? 'Show buttons' : 'Hide buttons'; });
+    document.body.appendChild(closeBar);
+  }
+  let onPickRef = () => {};
+  mark = bar(onPickRef = (id) => {
     if (id === 'studio') return toggleStudio();
     if (id !== 'sitdrive' && !id.startsWith('face_veh_') && id !== 'view_vehicles' && id !== 'view_baked') reviewUnpin();
     if (id === 'view_vehicles' || id === 'view_baked' || id.startsWith('face_veh_')) { // 2 Dec: vehicles view: seated drivers / riders on their vehicles, own camera
@@ -162,7 +187,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
     if (id === 'view_heroes' || id === 'view_heroseat') { // 3 Dec: heroes & pets row / hero seat test, own camera (A/D orbit, W/S zoom)
       if (!heroes) heroes = createHeroes(scene);
       if (id === 'view_heroseat' && !seatTest) seatTest = createSeatTest(scene);
-      view = id === 'view_heroes' ? 'heroes' : 'heroseat'; clip = 'idle'; lineup = false; keys.clear(); camRig.update = () => {}; face = 'heroes'; orbit = 0; hFocus = null; dist = id === 'view_heroes' ? 11 : 5.5; mark(id); return;
+      view = id === 'view_heroes' ? 'heroes' : 'heroseat'; clip = 'idle'; lineup = false; keys.clear(); camRig.update = () => {}; face = 'heroes'; orbit = 0; hFocus = null; dist = id === 'view_heroes' ? 11 : 5.5; mark(id); showCloseBar(); return;
     }
     if (id.startsWith('face_')) {
       view = 'all'; clip = 'idle'; reviewPlay('idle'); // everybody stands still
@@ -241,7 +266,7 @@ export function setupCompare({ scene, camera, camRig, player, renderer, assetSlo
         [[cyc, -1.6], [bik, 1.6]].forEach(([v, along]) => { if (!v || !v.model) return; /* the loader snaps the model in WORLD coordinates: the root must stay at the origin until it has loaded */ const x = hb.x + HT.x * along, z = hb.z + HT.z * along; v.root.position.set(x, groundAt(x, z, 0), z); v.root.rotation.y = Math.atan2(HT.x, HT.z); v.root.visible = !!v.model; v.crankA = 0; v.root.updateMatrixWorld(true); placePedalsH(v); });
         [[hSwap ? wom : man, cyc], [hSwap ? man : wom, bik]].forEach(([h, v]) => {
           if (!h || !h.model || !v || !v.model) return;
-          if (!h.pose) { h.pose = true; if (h.walk) h.walk.stop(); if (h.idle) h.idle.play(); h.idle && (h.idle.paused = true, h.idle.time = 0); }
+          if (!h.pose) { h.pose = true; h.root.userData.seatBase = null; if (h.walk) h.walk.stop(); if (h.idle) h.idle.play(); h.idle && (h.idle.paused = true, h.idle.time = 0); }
           h.root.visible = true; h.pivot.position.y = 0; h.root.position.copy(v.root.position); const B = heroBones(h.model); if (B) try { seatPose(v, h.root, h.model, h.mixer, B); } catch (e) { console.warn('[seatPose]', e); }
         });
       }
