@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 277: no-op. Same blockers as run 276.
+Last updated: 4 Dec, run 278: no-op. Same blockers as run 277.
 call, CC0-network, real-browser, or cross-scope (shops worker).
 gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 277).
 No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new).
