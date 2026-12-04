@@ -11,6 +11,8 @@
  * Roaming: KIDS children in small groups (2-3) on the road shoulders near the school, the pond and the houses (ANCHORS), walking together with
  * short RUN bursts and idle stops. Same distance rules as the women (spawn 28-75 m, turn back inside 16 m, vanish inside 12 m / past 95 m).
  */
+import { nearRailway } from './kidSafety.js'; // 4 Dec: no kids within 40 m of the railway
+import { amplifyWalk, WALK_REF as WALK_REFS } from './walkClip.js'; // 4 Dec: longer strides, measured stance-foot speed per body type
 import { canSwap, notePop } from './canSwap.js';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -21,12 +23,12 @@ import { rng, measure, wristInfo, colored, strip } from './womenBystanders.js';
 import { ANCHORS } from './anchors.js';
 
 export const KID_FILES = { girl: { file: 'bys_girl8', h: 1.27 }, boy: { file: 'bys_boy10', h: 1.37 } };
-const ACC_FAR = 35, WALK_REF = 1.0, RUN_REF = 2.6;
+const ACC_FAR = 35, WALK_REF = WALK_REFS.kid, RUN_REF = 2.6;
 // groups: anchor names (first found wins), kinds (g = girl, b = boy). 12 children (3 Dec: was 8 in 4 groups, now 6 groups spread over the village).
 const GROUPS = [{ at: ['school'], kids: 'gbg' }, { at: ['pond', 'johad'], kids: 'bb' }, { at: ['house', 'tvhouse'], kids: 'gb' }, { at: ['yard_houses', 'yard_chaupal'], kids: 'gb' }, { at: ['westgali', 'gurudwara'], kids: 'gb' }, { at: ['maidan', 'gilli'], kids: 'b' }];
 /** walking set-up (shared with tools/crowd-sim.mjs): small groups, 1.3 m apart, short run bursts (2.3 m/s) */
 export const WALK_GROUPS = GROUPS;
-export const WALK_CFG = { lagGap: 1.3, lagAlt: 0.4, speed: [0.95, 1.2], firstStop: [10, 20], stopEvery: [12, 37], stopDur: [3, 9], endPause: [2, 5], run: { every: [8, 22], dur: [2, 5], v: 2.3 }, radius: 7, label: 'kid' };
+export const WALK_CFG = { lagGap: 1.3, lagAlt: 0.4, speed: [1.0, 1.3], firstStop: [10, 20], stopEvery: [12, 37], stopDur: [3, 9], endPause: [2, 5], avoid: nearRailway, run: { every: [8, 22], dur: [2, 5], v: 2.3 }, radius: 7, label: 'kid' };
 export const kidSideOff = (k) => (k % 2 ? 0.7 : -0.2);
 
 const FROCK = ['#c23a4a', '#2f6fb0', '#e0b030', '#3f8f4a', '#d86aa0', '#7a4fa0', '#e07a2a', '#2a8a8a']; // picked by index step 3
@@ -166,7 +168,7 @@ export function createKidsBystanders(scene, { getPlayer, getCamera, groundAt }) 
       root.updateMatrixWorld(true); const box = new THREE.Box3().setFromObject(root), k = KID_FILES[key].h / (box.max.y - box.min.y);
       root.scale.setScalar(k); root.position.y = -box.min.y * k; root.updateMatrixWorld(true);
       flatFaceLight(root, KID_FILES[key].file);
-      measure(root); zeroRootDrift(g.animations);
+      measure(root); zeroRootDrift(g.animations); g.animations.forEach((c) => amplifyWalk(c));
       let loGeo = null; try { loGeo = await crowd.loadLoGeometry(KID_FILES[key].file, measure); } catch (e) { console.warn('[crowd] lo', e); } // 3 Dec: 3.5k-triangle twin for walkers beyond 20 m
       tpls[key] = { root, clips: g.animations, loGeo }; stats.loaded.push(key);
     } catch (e) { stats.err = `${key}: ${e && e.message || e}`; console.warn('[kids]', e); }
@@ -179,9 +181,10 @@ export function createKidsBystanders(scene, { getPlayer, getCamera, groundAt }) 
     const mixer = new THREE.AnimationMixer(body), clip = (re) => mixer.clipAction(t.clips.find((c) => re.test(c.name)) || t.clips[0]);
     const idle = clip(/idle/i), walk = clip(/walk/i), run = clip(/run/i);
     for (const x of [idle, walk, run]) { x.play(); x.time = Math.random() * x.getClip().duration; }
+    const gv = 0.95 + 0.1 * Math.random(); // personal gait (+-5 %), on top of the random phase
     outer.visible = false; scene.add(outer); cullable(body);
     let skin = null; body.traverse((o) => { if (o.isSkinnedMesh && !skin) skin = o; });
-    return { cw: crowd.person(2), sideOff: kidSideOff(k), outer, body, acc, mixer, idle, walk, run, wW: 0, wR: 0, accOn: true, skin, geoFull: skin && skin.geometry, geoLo: t.loGeo, lo: false };
+    return { gv, cw: crowd.person(2), sideOff: kidSideOff(k), outer, body, acc, mixer, idle, walk, run, wW: 0, wR: 0, accOn: true, skin, geoFull: skin && skin.geometry, geoLo: t.loGeo, lo: false };
   }
   function cullable(body) {
     body.updateMatrixWorld(true);
@@ -204,7 +207,7 @@ export function createKidsBystanders(scene, { getPlayer, getCamera, groundAt }) 
         const spd = m.cw.spd, run = g.running && spd > 1.5, tw = spd > 0.3 && !run ? 1 : 0, tr = run ? 1 : 0;
         m.wW += (tw - m.wW) * Math.min(1, dt * 5); m.wR += (tr - m.wR) * Math.min(1, dt * 5);
         m.walk.setEffectiveWeight(m.wW); m.run.setEffectiveWeight(m.wR); m.idle.setEffectiveWeight(Math.max(0, 1 - m.wW - m.wR));
-        m.walk.timeScale = Math.max(0.5, Math.min(1.5, spd / WALK_REF)); m.run.timeScale = Math.max(0.6, Math.min(1.3, spd / RUN_REF)); // stride follows the real speed
+        m.walk.timeScale = Math.max(0.5, Math.min(1.7, m.gv * spd / WALK_REF)); m.run.timeScale = Math.max(0.6, Math.min(1.3, spd / RUN_REF)); // stride follows the real speed
         m.mixer.update(dt);
         const accOn = Math.hypot(m.x - pl.x, m.z - pl.z) < ACC_FAR; if (accOn !== m.accOn) { m.accOn = accOn; for (const a of m.acc) a.visible = accOn; }
         dc += 1 + (accOn ? m.acc.length : 0); tri += m.lo ? crowd.LOD_TRIS.lo : crowd.LOD_TRIS.full;

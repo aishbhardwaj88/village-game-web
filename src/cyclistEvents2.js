@@ -269,7 +269,7 @@ export function createCyclistEvents2(scene, { getPlayer, isOnCycle }) {
     const x = px + pl.hx * kid.rel + pl.hz * lat * kid.side;
     const zz = pz + pl.hz * kid.rel - pl.hx * lat * kid.side;
     const running = keep || kid.t < 8;
-    const bob = running ? Math.abs(Math.sin(elapsed * 14)) * 0.09 : 0;
+    const bob = running ? Math.abs(Math.sin(elapsed * 14)) * 0.015 : 0; // 4 Dec: was 0.09 (a rigid kid hopping on both legs); the legs now run through staticPeople gait morphs
     kid.gy = followGround(kid, scene, x, zz, kid.gy || 0); // G3: feet on the surface under him, not y 0
     setPose(IK, x, bob + kid.gy, zz, Math.atan2(pl.hx, pl.hz), running ? 0.2 : 0, running ? Math.sin(elapsed * 7) * 0.08 : 0);
   }

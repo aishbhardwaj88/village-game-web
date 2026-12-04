@@ -16,6 +16,8 @@
 import * as THREE from 'three';
 import { groundAt as surfaceAt, settlingReleased, lazyDue } from './standOn.js';
 import { capClothAlbedo } from './characterLight.js'; // 3 Dec: shader-level #dcd6c6 cap on every static person (texture x vertex colour x tint can never read white)
+import { amplifyWalk } from './walkClip.js'; // 4 Dec: longer strides (thigh and knee swing x1.3) for the baked walk poses
+import { nearRailway } from './kidSafety.js'; // 4 Dec: no kids near the railway
 import { OUTFITS, OUTFIT_IDS, outfitFor, outfitIdOf } from './keeperOutfits.js'; // 3 Dec: keeper outfits from the 2D villager sheets (two cloth colours per trade, shader recolour, no extra draw calls)
 
 export const BASES = [
@@ -26,6 +28,7 @@ const TOUCH = typeof navigator !== 'undefined' && /Mobi|Android|iPhone|iPad/i.te
 // 3 Dec: the dense bazaar has up to ~130 people inside 60 m and 62 keepers inside 40 m, so a flat 30 left shops empty. Keepers and vendors within KEEP_RANGE are drawn first
 // (nearest first, up to MAX_VIS); the rest (customers, crowds) fill nearest-first only up to FILL_VIS in total. Desktop 64 / 40, touch 40 / 30 (about 2.7k triangles each).
 export const RANGE = 60, KEEP_RANGE = 40, MAX_VIS = TOUCH ? 40 : 64, FILL_VIS = TOUCH ? 30 : 40, POSES = 3; // pose 0 / 1 = standing idle (clip start / middle), pose 2 = seated (thighs level, buttocks at y 0, feet hang to y -0.45)
+export const WALK_N = 8, WALK_CYCLE = 1.19; // baked walk poses per cycle; the clip's own cycle length in seconds at timeScale 1 (2.38 s clip = two cycles)
 export const SEAT_Y = 0.45; // default seat height (stool, chair, charpai) for a seated spot
 const START_AFTER_FRAMES = 90;
 // muted village tints (sRGB hex), max channel 0.86 = #dcd6c6 at the lightest: no bright white
@@ -70,6 +73,7 @@ export function addPeople(tag, list) {
     const of = (p.role === 'keeper' || p.role === 'vendor') && p.trade ? outfitIdOf(p.trade) : '';
     const s = { x: p.x, y: (p.y || 0) + (p.seated ? (p.seatY ?? SEAT_Y) : 0), z: p.z, ry: p.ry || 0, s: sc, base: pickBase(p.kind || p.hint || (of ? OUTFITS[of].hint : 'm'), seed), outfit: of ? OUTFIT_IDS.indexOf(of) : -1, oj: 0.92 + 0.16 * hash(seed * 3.9 + 8), pose: p.seated ? 2 : (p.pose ?? (hash(seed * 2.9) < 0.5 ? 0 : 1)),
       tint: Math.floor(hash(seed * 5.3 + 2) * TINTS.length), settle: !!p.settle && !p.seated, tag, role: p.role || '', seat: p.seat || null };
+    if ((s.base === BASE_IX.girl8 || s.base === BASE_IX.boy10) && nearRailway(s.x, s.z)) { s.base = hash(seed * 2.9 + 4) < 0.5 ? BASE_IX.w35 : BASE_IX.m35; s.s = 1; s.kidBlocked = true; } // 4 Dec: no children near the railway (src/kidSafety.js): the spot keeps an adult instead
     spots.push(s); out.push(s);
   });
   if (!tags.has(tag)) tags.set(tag, 0);
@@ -156,6 +160,8 @@ const bakedGeo = []; // same index: BufferGeometry
 const baseMat = []; // per base (figureMesh, plain)
 const instMat = []; // per base, with the keeper outfit recolour (the instanced meshes)
 const loaded = new Set();
+const figGeo = []; // per base: pose 0 + morph targets (WALK_N walk poses, 1 idle sway) for figureMesh gaits
+const IDLE_T = { value: 0 }; // seconds, shared by every instanced idle shader
 const figures = []; // { mesh, base }
 let started = false, frames = 0, lx = 1e9, lz = 1e9, group = null, sceneRef = null, settleCursor = 0, loadErr = [];
 const palette = TINTS.map((h) => new THREE.Color(h));
@@ -222,8 +228,15 @@ export function bakePoses(gltf, h) {
     if (act) { act.time = clip.duration * (p === 0 ? 0 : 0.5); mixer.update(0); }
     const r = bakeSkinned(root, h, st); geos.push(r.geo); material = material || r.material;
   }
+  // 4 Dec: WALK poses for the gait of walking figures (figureMesh): WALK_N poses over ONE cycle (the clip holds two identical cycles), thigh / knee swing amplified (amplifyWalk)
+  const wclip = gltf.animations.find((a) => /walk/i.test(a.name)), walk = [];
+  if (wclip && mixer) {
+    amplifyWalk(wclip); mixer.stopAllAction(); const wa = mixer.clipAction(wclip).play(), per = wclip.duration / 2;
+    for (let k = 0; k < WALK_N; k++) { wa.time = per * k / WALK_N; mixer.update(0); walk.push(bakeSkinned(root, h, { ...st }).geo.attributes.position.array); }
+    mixer.stopAllAction(); wa.stop(); if (clip) { const a2 = mixer.clipAction(clip).play(); a2.time = 0; mixer.update(0); }
+  }
   // seated pose, from the idle start pose
-  if (act) { act.time = 0; mixer.update(0); }
+  if (act && !wclip) { act.time = 0; mixer.update(0); }
   const bone = (n) => { let b = null; root.traverse((o) => { if (!b && o.isBone && o.name.endsWith(n)) b = o; }); return b; };
   const hips = bone('Hips'), lf = bone('LeftFoot'), lt = bone('LeftToeBase');
   if (hips && lf && lt) {
@@ -246,19 +259,21 @@ export function bakePoses(gltf, h) {
     g.computeBoundingSphere(); g.computeBoundingBox(); geos.push(g);
   } else geos.push(geos[0]);
   const mask = outfitMask(geos[0], h); if (mask) for (const g of new Set(geos)) g.setAttribute('cmask', new THREE.BufferAttribute(mask, 1));
-  return { geos, material };
+  return { geos, material, walk };
 }
 
 async function loadBase(i) {
   const { key, h } = BASES[i];
   const { getGLTFLoader } = await import('./loaders.js');
   const gltf = await getGLTFLoader().loadAsync(`assets/models/people_${key}_lo.glb`);
-  const { geos, material: mat } = bakePoses(gltf, h);
+  const { geos, material: mat, walk } = bakePoses(gltf, h);
   geos.forEach((g, p) => { bakedGeo[i * POSES + p] = g; });
+  figGeo[i] = gaitGeometry(geos, walk);
   baseMat[i] = new THREE.MeshStandardMaterial({ map: mat.map || null, normalMap: mat.normalMap || null, roughness: 0.9, metalness: 0, vertexColors: !!geos[0].attributes.color });
   if (geos[0].attributes.texw) texwPatch(baseMat[i]); // body colour from vertices, the atlas only on the head
   instMat[i] = baseMat[i].clone(); instMat[i].onBeforeCompile = baseMat[i].onBeforeCompile; instMat[i].customProgramCacheKey = baseMat[i].customProgramCacheKey;
   if (geos[0].attributes.cmask) outfitPatch(instMat[i], true);
+  idlePatch(instMat[i]);
   capClothAlbedo(baseMat[i]); capClothAlbedo(instMat[i]);
   loaded.add(i);
   for (let p = 0; p < POSES; p++) makeMesh(i, p);
@@ -295,10 +310,64 @@ export function outfitPatch(mat, instanced) {
   mat.customProgramCacheKey = () => `${key}|outfit${instanced ? 'I' : 'U'}`;
   return mat;
 }
+/** geometry for a walking figure: base = idle pose 0, morph targets (relative) = WALK_N walk poses minus the base, then the idle sway (pose 1 minus pose 0) */
+function gaitGeometry(geos, walk) {
+  const g = geos[0].clone(), base = geos[0].attributes.position.array, mk = (arr) => { const d = new Float32Array(arr.length); for (let k = 0; k < arr.length; k++) d[k] = arr[k] - base[k]; return new THREE.BufferAttribute(d, 3); };
+  g.morphAttributes.position = [...(walk || []).map(mk), mk(geos[1].attributes.position.array)]; g.morphTargetsRelative = true;
+  return g;
+}
+/**
+ * 4 Dec: every figureMesh person (NPC routines, herder, kid, dhobi) is a rigid baked mesh, so a figure that moved slid with both legs together (and the cyclist's kid hopped).
+ * Now each one reads its own real speed from how far it moved: above 0.25 m/s the 8 baked walk poses (alternating legs, amplified stride) play in a loop at a cadence of
+ * speed / stride length (feet planted); standing, it eases back to a slow idle sway (weight shift, arm and head, from the two baked idle poses) so nobody is frozen.
+ * Morph targets blended in the vertex shader (three's own), one draw call per figure as before.
+ */
+const _fw = new THREE.Vector3();
+let lastFig = 0;
+function animateFigures(t) {
+  const dt = Math.min(0.1, Math.max(0.001, t - lastFig)); lastFig = t;
+  for (const f of figures) {
+    const m = f.mesh, G = f.gait; if (!G || !m.morphTargetInfluences || !m.visible || m.geometry !== figGeo[f.base]) continue;
+    m.getWorldPosition(_fw); const mv = Math.hypot(_fw.x - G.x, _fw.z - G.z); G.x = _fw.x; G.z = _fw.z;
+    const sp = Number.isFinite(mv) && mv < 3 * dt + 0.5 ? mv / dt : 0; G.sp += (sp - G.sp) * Math.min(1, dt * 8);
+    G.g += ((G.sp > 0.25 ? 1 : 0) - G.g) * Math.min(1, dt * 6);
+    G.ph = (G.ph + Math.min(2.4, G.sp / (G.ref * WALK_CYCLE)) * dt) % 1;
+    const inf = m.morphTargetInfluences; if (inf.length < WALK_N + 1) continue;
+    const u = G.ph * WALK_N, k0 = Math.floor(u) % WALK_N, k1 = (k0 + 1) % WALK_N, fr = u - Math.floor(u);
+    inf.fill(0); inf[k0] = G.g * (1 - fr); inf[k1] += G.g * fr;
+    inf[WALK_N] = (1 - G.g) * (0.5 + 0.45 * Math.sin(t * 0.4 + G.idle));
+  }
+}
+/**
+ * 4 Dec: IDLE for every instanced static person (art director: standing people, kids included, were completely frozen). Vertex shader, per instance, no extra draw calls:
+ * the person eases between its own two baked idle poses (attribute pB = the other pose: weight shift, arms, head), period 18 to 36 s, random phase taken from its position,
+ * plus a breath (chest rise) and a slow sway about the hips. Seated people share the breath and sway (pB = the same pose). Only people inside the draw range are ever
+ * drawn, so the cost stays the existing instance count.
+ */
+export function idlePatch(mat) {
+  const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
+  mat.onBeforeCompile = (sh, rd) => {
+    if (prev) prev(sh, rd);
+    sh.uniforms.uIdleT = IDLE_T;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 pB;\nuniform float uIdleT;').replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+ { vec3 ip = instanceMatrix[3].xyz; float h1 = fract(sin(dot(ip.xz, vec2(12.9898, 78.233))) * 43758.5453), h2 = fract(h1 * 7.31 + 0.37);
+   float ph = uIdleT * (0.17 + 0.2 * h2) + h1 * 6.2832, k = 0.5 + 0.5 * sin(ph);
+   transformed = mix(transformed, pB, k * 0.85);
+   float up = clamp(transformed.y * 0.8, 0.0, 1.0);
+   transformed.y += sin(uIdleT * (1.2 + 0.5 * h1) + h2 * 6.2832) * 0.007 * up;
+   transformed.x += sin(ph * 0.6 + 1.3) * 0.014 * up; transformed.z += sin(ph * 0.45 + 2.1) * 0.008 * up; }
+#endif`);
+  };
+  mat.customProgramCacheKey = () => `${key}|idle1`;
+  return mat;
+}
+
 const OUTFIT_COL = OUTFIT_IDS.map((id) => ({ top: new THREE.Color(OUTFITS[id].top), bot: new THREE.Color(OUTFITS[id].bot) }));
 
 function makeMesh(i, p) {
   const g = bakedGeo[i * POSES + p].clone(); // own copy: it carries this mesh's per-instance outfit colours
+  g.setAttribute('pB', bakedGeo[i * POSES + (p === 0 ? 1 : p === 1 ? 0 : p)].attributes.position); // 4 Dec: the other idle pose, for the vertex-shader idle (idlePatch)
   for (const k of ['oTop', 'oBot']) { const a = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VIS * 3).fill(-1), 3); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); }
   const m = new THREE.InstancedMesh(g, instMat[i], MAX_VIS);
   m.name = `static_people_${BASES[i].key}_${p}`; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; m.count = 0; m.visible = false;
@@ -328,7 +397,7 @@ function rebuild(cx, cz) {
 
 function applyFigure(f) {
   const i = f.base; if (!loaded.has(i)) return;
-  f.mesh.geometry = bakedGeo[i * POSES]; f.mesh.material = baseMat[i]; f.mesh.visible = f.wantVisible !== false;
+  f.mesh.geometry = figGeo[i] || bakedGeo[i * POSES]; f.mesh.material = baseMat[i]; f.mesh.visible = f.wantVisible !== false; f.mesh.updateMorphTargets(); f.gait = { ph: Math.random(), idle: Math.random() * 100, g: 0, x: NaN, z: NaN, sp: 0, ref: BASES[i].h > 1.45 ? (BASES[i].h > 1.6 ? 1.17 : 1.13) : 0.94 };
   f.mesh.userData.staticPerson = true; // loaded: the caller may now show it
 }
 
@@ -360,7 +429,7 @@ export function createStaticPeople(scene) {
   scene.onBeforeRender = function (renderer, sc, camera, ...rest) {
     if (prev) prev.call(this, renderer, sc, camera, ...rest);
     if (!camera || !camera.position) return;
-    frames++;
+    frames++; IDLE_T.value = performance.now() / 1000; animateFigures(IDLE_T.value);
     if (!started && lazyDue(frames, START_AFTER_FRAMES) && settlingReleased()) { started = true; for (let i = 0; i < BASES.length; i++) needBase.add(i); loadMissing(); }
     if (!loaded.size) return;
     // lift newly-near settle spots onto the surface under them (3 per frame)

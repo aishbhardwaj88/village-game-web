@@ -313,6 +313,7 @@ function spawnGroup(g, pl, env, ix) {
   for (let i = 0; i < ix.n; i++) {
     const dx = ix.x[i] - pl.x, dz = ix.z[i] - pl.z, d2 = dx * dx + dz * dz; if (d2 < W.SPAWN_MIN * W.SPAWN_MIN || d2 > W.SPAWN_MAX * W.SPAWN_MAX) continue;
     if (ix.s[i] < g.lagMax + 2 || ix.s[i] > ix.path[i].len - 2) continue;
+    if (c.avoid && c.avoid(ix.x[i], ix.z[i])) continue; // 4 Dec: kids never spawn near the railway (cfg.avoid = src/kidSafety.js nearRailway)
     _cand.push(i);
   }
   if (!_cand.length) return false;
@@ -363,6 +364,9 @@ export function groupUpdate(g, dt, pl, env, ix) {
   if (g.type === 0) {
     if (d < c.turnAt && !g.turned) { g.turned = true; const b = pointAt(g.path, g.s + g.dir), ax = b.x - p0.x, az = b.z - p0.z; if (ax * (pl.x - p0.x) + az * (pl.z - p0.z) > 0 && !g.hold) reverse(g); } else if (d > c.turnAt + 6) g.turned = false;
   } else if (d < c.keepAway) g.yielded = true; else if (d > c.resume) g.yielded = false;
+  if (c.avoid && !g.hold && !g.leaving) { // 4 Dec: a group about to walk into a no-go area (the railway for kids) turns round 8 m before it, like at a road end
+    const ah = pointAt(g.path, Math.max(0, Math.min(g.path.len, g.s + g.dir * 8))); if (c.avoid(ah.x, ah.z) || c.avoid(p0.x, p0.z)) { reverse(g); g.stopT = 0.5; }
+  }
   g.step += ((g.yielded ? 0.8 : 0) - g.step) * Math.min(1, dt * 2);
   let cs = 1; for (const m of g.members) cs = Math.min(cs, m.cw.slow);
   if (g.members.some((m) => m.cw.turn)) { for (const m of g.members) m.cw.turn = false; if (!g.hold) reverse(g); }

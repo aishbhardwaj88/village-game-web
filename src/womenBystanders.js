@@ -11,6 +11,7 @@
  * ends, spawn SPAWN_MIN..SPAWN_MAX m from the player (never in front of the camera closer than FRONT_CLEAR), turn away when the player comes within
  * KEEP_AWAY m and despawn inside MIN_DIST or past DESPAWN. Mixers are tiered by src/characterLOD.js like every rigged character.
  */
+import { amplifyWalk, WALK_REF as WALK_REFS } from './walkClip.js'; // 4 Dec: longer strides, measured stance-foot speed per body type
 import { canSwap, notePop } from './canSwap.js';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -20,9 +21,9 @@ import { ANCHORS } from './anchors.js';
 import * as crowd from './crowd.js'; // 3 Dec: people never overlap objects, vehicles or each other
 
 export const WOMAN_FILES = { w35: { file: 'bys_w35', h: 1.55 }, w50: { file: 'bys_w50', h: 1.52 } };
-const POOL = 18, ACC_FAR = 35, WALK_REF = 1.05;
+const POOL = 18, ACC_FAR = 35, WALK_REF = WALK_REFS.woman;
 /** 3 Dec: walking set-up (shared with tools/crowd-sim.mjs): 18 women, each tied to one place 60% of the time so every street gets some, anywhere otherwise */
-export const WALK_CFG = { count: POOL, anchorNames: ['westgali', 'eastgali', 'house', 'school', 'halwai', 'post', 'ration', 'temple', 'baagh', 'canal', 'dairy', 'pond', 'gaushala', 'gurudwara', 'masjid', 'mandi', 'jain', 'maidan', 'cane', 'tubewell', 'chowk', 'highway'], cfg: { speed: [0.95, 1.2], firstStop: [12, 30], stopEvery: [15, 45], stopDur: [3, 9], endPause: [2, 5], radius: 2.5, label: 'woman' } };
+export const WALK_CFG = { count: POOL, anchorNames: ['westgali', 'eastgali', 'house', 'school', 'halwai', 'post', 'ration', 'temple', 'baagh', 'canal', 'dairy', 'pond', 'gaushala', 'gurudwara', 'masjid', 'mandi', 'jain', 'maidan', 'cane', 'tubewell', 'chowk', 'highway'], cfg: { speed: [1.05, 1.35], firstStop: [12, 30], stopEvery: [15, 45], stopDur: [3, 9], endPause: [2, 5], radius: 2.5, label: 'woman' } };
 
 // realistic village palette (sRGB)
 const SAREE = ['#e0a020', '#33407a', '#7a1f2b', '#4f9a3a', '#d1357a', '#1f6f8b', '#9a7ab8', '#6b2f6e', '#2f7d6a', '#b5462c']; // 2 Dec: hue families alternate; picked by index (step 3) so neighbours never repeat a family
@@ -212,7 +213,7 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
       flatFaceLight(root, WOMAN_FILES[key].file);
       measure(root); // adds aWom to the shared geometry before cloning
       let loGeo = null; try { loGeo = await crowd.loadLoGeometry(WOMAN_FILES[key].file, measure); } catch (e) { console.warn('[women] lo', e); } // 3 Dec: 3.5k-triangle twin for walkers beyond 20 m
-      tpls[key] = { root, clips: g.animations, loGeo }; stats.loaded.push(key);
+      g.animations.forEach((c) => amplifyWalk(c)); tpls[key] = { root, clips: g.animations, loGeo }; stats.loaded.push(key);
     } catch (e) { stats.err = `${key}: ${e && e.message || e}`; console.warn('[women]', e); }
   }
   (async () => { await load('w35'); await load('w50'); })();
@@ -228,10 +229,10 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
     const outer = new THREE.Group(); outer.name = `woman_bystander_${i}`; const body = cloneSkinned(t.root); outer.add(body);
     const spec = womanSpec(i, key), acc = applyWoman(body, spec, { cloneMaterial: true });
     const mixer = new THREE.AnimationMixer(body), idle = mixer.clipAction(t.clips.find((c) => /idle/i.test(c.name))), walk = mixer.clipAction(t.clips.find((c) => /walk/i.test(c.name)));
-    idle.play(); walk.play(); idle.time = Math.random() * idle.getClip().duration; walk.time = Math.random() * walk.getClip().duration;
+    idle.play(); walk.play(); idle.time = Math.random() * idle.getClip().duration; walk.time = Math.random() * walk.getClip().duration; const gv = 0.95 + 0.1 * Math.random(); // personal gait (+-5 %)
     outer.visible = false; scene.add(outer); cullable(body);
     let skin = null; body.traverse((o) => { if (o.isSkinnedMesh && !skin) skin = o; });
-    const m = { cw: crowd.person(0), sideOff: 0, outer, body, acc, mixer, idle, walk, w: 0, accOn: true, skin, geoFull: skin && skin.geometry, geoLo: t.loGeo, lo: false };
+    const m = { gv, cw: crowd.person(0), sideOff: 0, outer, body, acc, mixer, idle, walk, w: 0, accOn: true, skin, geoFull: skin && skin.geometry, geoLo: t.loGeo, lo: false };
     // anchors spread over the places: woman i prefers place i, i+n/2 (so neighbours in the pool work different streets)
     const g = crowd.makeGroup([m], { ...WALK_CFG.cfg, type: i % 2 === 0 ? 0 : 1, anchors: walkAnchors(i), cool: i * 0.6 });
     return g;
@@ -248,7 +249,7 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
       const gy = groundAt(m.x, m.z), dist = Math.hypot(m.x - pl.x, m.z - pl.z); crowd.lodUpdate(m, dist, inView(m.x, gy, m.z)); tr += m.lo ? crowd.LOD_TRIS.lo : crowd.LOD_TRIS.full;
       m.outer.position.set(m.x, gy, m.z); m.outer.rotation.y = m.yaw; m.outer.scale.setScalar(Math.max(0.02, m.sc));
       const spd = m.cw.spd, tw = spd > 0.3 ? 1 : 0; m.w += (tw - m.w) * Math.min(1, dt * 5);
-      m.walk.setEffectiveWeight(m.w); m.idle.setEffectiveWeight(1 - m.w); m.walk.timeScale = Math.max(0.5, Math.min(1.5, spd / WALK_REF)); // stride follows the real speed
+      m.walk.setEffectiveWeight(m.w); m.idle.setEffectiveWeight(1 - m.w); m.walk.timeScale = Math.max(0.5, Math.min(1.7, m.gv * spd / WALK_REF)); // stride follows the real speed
       m.mixer.update(dt); // tiered by src/characterLOD.js (stepped / paused far away)
       const d = Math.hypot(m.x - pl.x, m.z - pl.z), accOn = d < ACC_FAR; if (accOn !== m.accOn) { m.accOn = accOn; for (const a of m.acc) a.visible = accOn; }
       dc += 1 + (accOn ? m.acc.length : 0);

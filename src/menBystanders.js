@@ -12,6 +12,7 @@
  * Roaming: MEN men (4 m35 + 4 m55) singly or in pairs on the roads near the tea stall, store, chowk / chaupal, bazaar, dairy, tubewell; near their
  * anchor they pause longer (idle). Same distance rules as the women (spawn 28-75 m, turn back inside 16 m, vanish inside 12 m / past 95 m).
  */
+import { amplifyWalk, WALK_REF as WALK_REFS } from './walkClip.js'; // 4 Dec: longer strides, measured stance-foot speed per body type
 import { canSwap, notePop } from './canSwap.js';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -24,13 +25,13 @@ import { ANCHORS } from './anchors.js';
 
 export const MAN_FILES = { m35: { file: 'bys_m35', h: 1.71, hem: 0.465, lipY: 0.880, topY: 0.8975, botY: 0.8905, cx: -0.003 }, m55: { file: 'bys_m55', h: 1.68, hem: 0.33, lipY: 0.876, topY: 0.8925, botY: 0.8860, cx: 0.0015 } };
 const FACE_CX = 0.006, SHOULDER_X = 0.09;
-const ACC_FAR = 35, WALK_REF = 1.0, PAUSE_R = 18;
+const ACC_FAR = 35, WALK_REF = WALK_REFS.man, PAUSE_R = 18;
 // groups: anchor names (first found wins), bases (a = m35, b = m55). 14 men (3 Dec: was 8): spread over tea stall, store, chaupal, bazaar, dairy, tubewell, sweet shop, temple, bus adda, masjid, highway.
 const GROUPS = [{ at: ['teastall'], men: 'ab' }, { at: ['store'], men: 'b' }, { at: ['chaupal', 'yard_chaupal', 'chowk'], men: 'ba' }, { at: ['bazaar'], men: 'a' }, { at: ['dairy', 'khalihan'], men: 'b' }, { at: ['tubewell', 'field'], men: 'a' },
   { at: ['halwai'], men: 'ab' }, { at: ['temple'], men: 'a' }, { at: ['mandi', 'yard_bus_adda'], men: 'b' }, { at: ['masjid'], men: 'a' }, { at: ['highway'], men: 'b' }];
 /** walking set-up (shared with tools/crowd-sim.mjs): pairs walk 0.5 m apart, 0.75 m to the side; long pauses within PAUSE_R of their place */
 export const WALK_GROUPS = GROUPS;
-export const WALK_CFG = { lagGap: 0.5, speed: [1.0, 1.25], firstStop: [8, 26], stopEvery: [12, 37], stopDur: [3, 8], endPause: [2, 5], pauseR: PAUSE_R, radius: 3, label: 'man' };
+export const WALK_CFG = { lagGap: 0.5, speed: [1.2, 1.5], firstStop: [8, 26], stopEvery: [12, 37], stopDur: [3, 8], endPause: [2, 5], pauseR: PAUSE_R, radius: 3, label: 'man' };
 export const manSideOff = (k) => (k ? 0.75 : 0);
 
 const SHIRT = ['#dcd6c6', '#8fb0d0', '#c9b38a', '#6f8f6a', '#3f5a8a', '#a85a4a', '#d8cfa8', '#7a6a8a']; // off-white, pale blue, beige, sage, blue, rust, cream, mauve-grey; step 3
@@ -145,7 +146,7 @@ export function createMenBystanders(scene, { getPlayer, getCamera, groundAt }) {
       flatFaceLight(root, MAN_FILES[key].file);
       measure(root);
       let loGeo = null; try { loGeo = await crowd.loadLoGeometry(MAN_FILES[key].file, measure); } catch (e) { console.warn('[crowd] lo', e); } // 3 Dec: 3.5k-triangle twin for walkers beyond 20 m
-      tpls[key] = { root, clips: g.animations, loGeo }; stats.loaded.push(key);
+      g.animations.forEach((c) => amplifyWalk(c)); tpls[key] = { root, clips: g.animations, loGeo }; stats.loaded.push(key);
     } catch (e) { stats.err = `${key}: ${e && e.message || e}`; console.warn('[men]', e); }
   }
   (async () => { await load('m35'); await load('m55'); })();
@@ -156,9 +157,10 @@ export function createMenBystanders(scene, { getPlayer, getCamera, groundAt }) {
     const mixer = new THREE.AnimationMixer(body), clip = (re) => mixer.clipAction(t.clips.find((c) => re.test(c.name)) || t.clips[0]);
     const idle = clip(/idle/i), walk = clip(/walk/i);
     for (const x of [idle, walk]) { x.play(); x.time = Math.random() * x.getClip().duration; }
+    const gv = 0.95 + 0.1 * Math.random(); // personal gait (+-5 %), on top of the random phase
     outer.visible = false; scene.add(outer); cullable(body);
     let skin = null; body.traverse((o) => { if (o.isSkinnedMesh && !skin) skin = o; });
-    return { cw: crowd.person(1), sideOff: manSideOff(k), outer, body, acc, mixer, idle, walk, wW: 0, accOn: true, skin, geoFull: skin && skin.geometry, geoLo: t.loGeo, lo: false };
+    return { gv, cw: crowd.person(1), sideOff: manSideOff(k), outer, body, acc, mixer, idle, walk, wW: 0, accOn: true, skin, geoFull: skin && skin.geometry, geoLo: t.loGeo, lo: false };
   }
   function cullable(body) {
     body.updateMatrixWorld(true);
@@ -180,7 +182,7 @@ export function createMenBystanders(scene, { getPlayer, getCamera, groundAt }) {
         m.outer.visible = true; const gy = groundAt(m.x, m.z); crowd.lodUpdate(m, Math.hypot(m.x - pl.x, m.z - pl.z), inView(m.x, gy, m.z)); m.outer.position.set(m.x, gy, m.z); m.outer.rotation.y = m.yaw; m.outer.scale.setScalar(Math.max(0.02, m.sc));
         const spd = m.cw.spd, tw = spd > 0.3 ? 1 : 0; m.wW += (tw - m.wW) * Math.min(1, dt * 5);
         m.walk.setEffectiveWeight(m.wW); m.idle.setEffectiveWeight(Math.max(0, 1 - m.wW));
-        m.walk.timeScale = Math.max(0.5, Math.min(1.5, spd / WALK_REF)); // stride follows the real speed
+        m.walk.timeScale = Math.max(0.5, Math.min(1.7, m.gv * spd / WALK_REF)); // stride follows the real speed
         m.mixer.update(dt);
         const accOn = Math.hypot(m.x - pl.x, m.z - pl.z) < ACC_FAR; if (accOn !== m.accOn) { m.accOn = accOn; for (const a of m.acc) a.visible = accOn; }
         dc += 1 + (accOn ? m.acc.length : 0); tri += (m.lo ? crowd.LOD_TRIS.lo : crowd.LOD_TRIS.full) + (accOn ? 900 : 0);
