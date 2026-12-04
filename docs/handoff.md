@@ -1054,3 +1054,11 @@ shops/vehicles-worker commit, cross-scope landLayout.js swap still not
 theirs to take. BACKLOG [ACTIVE] and NEEDS_YOU.md re-scanned: nothing
 newly answered or unblocked. No code touched, no re-notify (unchanged
 since runs 140/220) per Project rule against repeat audits.
+
+## Run 267 (4 Dec): no-op. Re-tested both cheap blockers: `gh run list` denied
+by the Bash permission layer; polyhaven.com 403 at the agent proxy (new
+curl test this run). NEEDS_YOU.md and BACKLOG.md [ACTIVE] re-scanned (grep,
+not full audit): nothing newly answered since run 266, same open items
+(houses/shops/walls her-call, shop goods out of scope, trees/animals need
+her downloads, school desks/pigeons need Mac online - unreachable from this
+cloud run anyway). No code touched, no re-notify per Project rule.

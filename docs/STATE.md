@@ -1,8 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 266: pre-Play load re-measured 4.63 MB (target met); missions-check 0 fail; nothing else open that is not her call.
-gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested, new day).
-No code touched this run (missions-check/build not re-run - no diff, nothing
-would change since run 264's result).
+Last updated: 4 Dec, run 267: no-op, same as 266. Nothing open that is not her
+call, CC0-network, real-browser, or cross-scope (shops worker).
+gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 267).
+No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
