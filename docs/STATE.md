@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 283: re-checked list, nothing newly unblocked.
+Last updated: 4 Dec, run 284: missions-check 0 fail, nothing newly unblocked.
 gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 283, cheap check only).
 No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
