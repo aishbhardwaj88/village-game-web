@@ -969,3 +969,12 @@ Agents (all Sonnet, medium effort; no Haiku, Opus or Fable used): posters v2, bu
   notification (nothing changed since runs 140/220). Wrote this line only.
 
 - Run 250 (4 Dec): no-op. missions-check 399/0/3. gh still denied, CI unconfirmable. Temple front (NEEDS_YOU 121), sabzi, load size, land-layer still gated; reference folders absent in cloud. No code touched.
+- Run 251 (4 Dec): no-op. Re-tested the two cheap blockers only: gh denied by
+  the Bash permission layer (same as every run since ~185); CC0 egress
+  (ambientcg.com, polyhaven.com) both 403 via the proxy, same allowlist
+  limit. Checked BACKLOG [ACTIVE] for a new unblock - none (all still
+  gated: her material-library verdict, CC0/gh, broken real-browser Tier-2
+  on this container, shops-worker cross-scope for landLayout.js). LOOKS
+  LIST 1-8 already settled/reported, not re-sent. No code touched, no new
+  push notification (nothing changed since runs 140/220). Wrote this line
+  only, ended inside 2 min per Project rule against repeat audits.
