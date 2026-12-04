@@ -112,7 +112,7 @@ function check() {
   for (const p of PROPS) { counts[p.f] = (counts[p.f] || 0) + 1; tris += TRIS[p.f] || 0; }
   const bedCount = {}; for (const b of BEDS) { const n = bedPoints(b).length; bedCount[b.f] = (bedCount[b.f] || 0) + n; tris += n * TRIS[b.f]; }
   const sc = counts.scarecrow || 0, cl = (counts.jasmine_climber || 0) + (counts.snail_vine_climber || 0), bn = (counts.banana_plant || 0) + (counts.banana_tree || 0), mgN = counts.mango_tree || 0;
-  if (sc < 6 || sc > 10) fail(`scarecrows ${sc} (want 6-10)`); if (cl < 6 || cl > 10) fail(`climbers ${cl} (want 6-10)`); if (mgN < 3 || mgN > 6) fail(`mango trees ${mgN} (want 3-6)`); if (bn < 8) fail(`banana plants ${bn}`);
+  if (sc < 6 || sc > 10) fail(`scarecrows ${sc} (want 6-10)`); if (cl < 6 || cl > 10) fail(`climbers ${cl} (want 6-10)`); if (mgN > 6) fail(`mango trees ${mgN} (want 0-6; 4 Dec her order: the boxy mango_tree model is removed, so 0 is right)`); if (bn < 8) fail(`banana plants ${bn}`);
   console.log('singles:', JSON.stringify(counts)); console.log('bed plants:', JSON.stringify(bedCount));
   console.log(`rows: ${PROPS.length} singles, ${BEDS.length} beds; added triangles if EVERYTHING were in view: ${tris} (streamed per site, only near the player)`);
   console.log(`FAIL count: ${fails}`); process.exitCode = fails ? 1 : 0;

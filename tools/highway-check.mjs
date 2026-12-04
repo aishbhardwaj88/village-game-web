@@ -36,8 +36,9 @@ ok(outside === 0, `marking points outside the 7 m carriageway: ${outside} / ${pt
 ok(onFoot === 0, `marking points under a building footprint: ${onFoot}`);
 ok(wrongLat === 0, `marking points not on highway surface (junction or gap): ${wrongLat}`);
 // camber and colour across the section at the first highway vertex region
-const mid = hl[0].pts[Math.floor(hl[0].pts.length / 2)];
-const p0 = hl[0].pts[Math.floor(hl[0].pts.length / 2) - 1] || hl[0].pts[0];
+// 4 Dec: the highway is one 2-point straight line, so sample a quarter of the way along it (a vertex would be the dead end)
+const hp = hl[0].pts, qa = hp[hp.length - 2], qb = hp[hp.length - 1];
+const mid = [qa[0] + (qb[0] - qa[0]) * 0.25, qa[1] + (qb[1] - qa[1]) * 0.25], p0 = qa;
 const ux = mid[0] - p0[0], uz = mid[1] - p0[1], L = Math.hypot(ux, uz) || 1, nx = -uz / L, nz = ux / L;
 const prof = [0, 2, 3.4, 4.5, 5.4, 6.2].map((o) => sampleSurface(net, mid[0] + nx * o, mid[1] + nz * o));
 console.log('section lat->y,alpha,grey:', [0, 2, 3.4, 4.5, 5.4, 6.2].map((o, i) => prof[i] ? `${o}m y=${prof[i].y.toFixed(3)} a=${prof[i].a.toFixed(2)} g=${prof[i].g.toFixed(2)}` : `${o}m none`).join(' | '));

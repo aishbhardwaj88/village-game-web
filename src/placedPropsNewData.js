@@ -121,11 +121,6 @@ export const PROPS = [
   { f: 'banana_tree', x: 680.9, z: -67.06, yaw: 4.601, k: 1 },
   { f: 'banana_tree', x: 684.86, z: -68.45, yaw: 2.458, k: 0.95 },
   { f: 'banana_tree', x: 683.93, z: -65.72, yaw: 1.375, k: 0.99 },
-  { f: 'mango_tree', x: 594.25, z: 164.51, yaw: 2.056, k: 0.94 },
-  { f: 'mango_tree', x: 638.9, z: -214.69, yaw: 5.732, k: 0.98 },
-  { f: 'mango_tree', x: 874.03, z: -170.52, yaw: 5.18, k: 0.99 },
-  { f: 'mango_tree', x: 711.47, z: 68.94, yaw: 2.952, k: 0.94 },
-  { f: 'mango_tree', x: 582.58, z: 322.44, yaw: 2.827, k: 0.97 },
 ];
 export const BEDS = [
   { f: 'cabbage', cx: 617.76, cz: -139.83, yaw: 0, w: 4.2, d: 2.8, step: 0.7, seed: 100, reg: 'c10' },

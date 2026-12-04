@@ -47,6 +47,16 @@ const MODE = readMode(); // fixed for the whole session: every module sees the s
 export const layoutMode = () => MODE;
 export const isNewLayout = () => MODE === 'new';
 
+
+/** 4 Dec (her order): the highway is ONE dead-straight line, no kinks. The map's 6-point line stepped 2 m twice (flat, then sloped, then flat); this is the
+ * line through its two middle points (467.4,-126.3)-(756.7,-122.3), extended to both ends, so the village stretch stays put and only the open-country ends move (<= 2.4 m). */
+function straightHighway(r) {
+  const a = r.pts[0], b = r.pts[r.pts.length - 1];
+  const P = [[467.4, -126.3], [756.7, -122.3]], m = (P[1][1] - P[0][1]) / (P[1][0] - P[0][0]);
+  const zAt = (x) => +(P[0][1] + m * (x - P[0][0])).toFixed(2);
+  return { ...r, pts: [[a[0], zAt(a[0])], [b[0], zAt(b[0])]] };
+}
+
 let LAYOUT = null;
 export function getLayout() {
   if (!LAYOUT) {
@@ -55,7 +65,7 @@ export function getLayout() {
     // 26 Nov: shops stand exactly on the approved map's drawn plot, facing the map's own front (tools/shop-rects-pack.mjs). The pack's
     // own rect (road-snapped, turned) is replaced for the ~40 shops where it moved the plot or turned the front off the marker.
     for (const o of MAP_DATA.objects) { const r = o.rings && o.rings[0] && SHOP_RECTS.rects[`${o.label}@${o.rings[0][0][0]},${o.rings[0][0][1]}`]; if (r) o.rect = { ...(o.rect || {}), ...r }; }
-    LAYOUT = { places, list: MAP_DATA.places, roads: MAP_DATA.roads.map((r) => ({ ...r, bbox: roadBBox(r) })), objects: MAP_DATA.objects, canal: MAP_DATA.canal, nudges: MAP_DATA.nudges, galiClips: MAP_DATA.galiClips, galiShifts: MAP_DATA.galiShifts || [] };
+    LAYOUT = { places, list: MAP_DATA.places, roads: MAP_DATA.roads.map((r) => { r = r.kind === 'highway' ? straightHighway(r) : r; return { ...r, bbox: roadBBox(r) }; }), objects: MAP_DATA.objects, canal: MAP_DATA.canal, nudges: MAP_DATA.nudges, galiClips: MAP_DATA.galiClips, galiShifts: MAP_DATA.galiShifts || [] };
   }
   return LAYOUT;
 }

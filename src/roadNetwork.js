@@ -207,7 +207,7 @@ function footprints() {
   if (!NEW_LAYOUT) return FOOT;
   const add = (f) => { for (let bx = Math.floor(f.x0 / FOOT_B); bx <= Math.floor(f.x1 / FOOT_B); bx++) for (let bz = Math.floor(f.z0 / FOOT_B); bz <= Math.floor(f.z1 / FOOT_B); bz++) { const k = bx * 100003 + bz; (FOOT.get(k) || FOOT.set(k, []).get(k)).push(f); } };
   for (const o of getObjects('solids')) {
-    if (/culvert|bridge|^new_sign|ghat/i.test(o.prefix + ' ' + o.name)) continue;
+    if (/culvert|bridge|^new_sign|ghat|Welcome arch/i.test(o.prefix + ' ' + o.name)) continue;
     if (o.rings && o.rings.length) for (const ring of o.rings) { const xs = ring.map((q) => q[0]), zs = ring.map((q) => q[1]); add({ ring, x0: Math.min(...xs) - FOOT_PAD, x1: Math.max(...xs) + FOOT_PAD, z0: Math.min(...zs) - FOOT_PAD, z1: Math.max(...zs) + FOOT_PAD }); }
     else if (o.r) add({ cx: o.cx, cz: o.cz, r: o.r + FOOT_PAD, x0: o.cx - o.r - FOOT_PAD, x1: o.cx + o.r + FOOT_PAD, z0: o.cz - o.r - FOOT_PAD, z1: o.cz + o.r + FOOT_PAD });
   }
@@ -370,6 +370,7 @@ function sample(net, x, z, out) {
     camber = hwF * 0.045 * Math.max(0, 1 - (al / (CARRIAGE_HW + 2)) ** 2) * (1 - gm);
   }
   out.a = a;
+  out.rough = Math.min(1, bump * 42 + Math.max(0, rut) * 0.5 + pit * 0.7) * (1 - hwF * 0.9); // 4 Dec: how rough the surface rides (0 smooth tarmac .. 1 potholed / rutted track), read by src/cycleRoughness.js; no geometry change
   out.r = r; out.g = g; out.b = b;
   out.y = camber + 0.032 + lift + bump * vnoise(x / 2.3 + 11, z / 2.3) - 0.022 * t - 0.045 * drain * inside - (rut > 0 ? 0.012 * rut * inside : 0) - 0.065 * pit;
   // S7 (?layout=new): the painted fields lie at y 0.016 (shops-land); the road surface, its edge band and its nali groove never
