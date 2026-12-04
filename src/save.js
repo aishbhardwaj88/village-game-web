@@ -9,6 +9,7 @@
  * the other layout keeps its progress but never its position: `posReset` is set and any stored `player` spot is dropped, and
  * safeSpawn() moves a spawn point that would land inside a building onto the nearest road.
  */
+import { normaliseCharacter } from './playerChoice.js';
 import { layoutMode, getLayout, isNewLayout } from './layout/layout.js';
 import { boxCorners, localToWorld } from './layout/layoutCore.js';
 import { EXISTING_FOOTPRINTS } from './layout/footprints.js';
@@ -36,11 +37,20 @@ export function loadSavedGame() {
   }
 }
 
+/** 4 Dec: the chosen character ('man' | 'girl', src/playerChoice.js). Held here from the choice screen until the first save is written; saves carry it, so Continue remembers it. */
+let chosen = 'man';
+export function getCharacter() { try { const sg = loadSavedGame(); if (sg && sg.character) return normaliseCharacter(sg.character); } catch (e) { /* default */ } return normaliseCharacter(chosen); }
+export function setCharacter(c) {
+  chosen = normaliseCharacter(c);
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const d = JSON.parse(raw); if (d && typeof d.questStep === 'string') { d.character = chosen; localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } } } catch (e) { /* storage blocked: the session still uses it */ }
+  return chosen;
+}
+
 /** `roam` = { storyDone, pocket, discovered, jobsDone } (free-roam state, docs/MISSIONS_PLAN.md) — optional so older callers/saves keep working.
  * `player` = optional { x, z }; only ever restored through safeSpawn(). */
-export function saveGame({ questStep, quality, roam, player }) {
+export function saveGame({ questStep, quality, roam, player, character }) {
   try {
-    const data = { version: SAVE_VERSION, layout: layoutMode(), questStep, quality, roam, savedAt: Date.now() };
+    const data = { version: SAVE_VERSION, layout: layoutMode(), questStep, quality, roam, character: normaliseCharacter(character || chosen), savedAt: Date.now() };
     if (player && Number.isFinite(player.x) && Number.isFinite(player.z)) data.player = { x: +player.x.toFixed(2), z: +player.z.toFixed(2) };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch (e) {

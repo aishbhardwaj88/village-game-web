@@ -124,7 +124,7 @@ function probe(file, key, it, g) {
   rows.push({ file, key: file === 'player_cycle' ? `${key}@${Math.round(((it.freezeCrank || 0) * 180) / Math.PI)}` : key, seat, hand, grip, foot, lean, headUp, hipsY: hp.y });
 }
 const extra = {}; if (FILES.includes('old_tractor')) extra.old_tractor = { def: () => VEHICLES.find((x) => x.id === 'tractor'), riders: ['seat_tractor'] };
-const dr = createVehicleDrivers(fakeSlots, { player: FILES.includes('player_cycle'), extra, vehicle: (f) => (vehicles[f] || new THREE.Group()).clone(true), probe });
+const dr = createVehicleDrivers(fakeSlots, { player: FILES.includes('player_cycle'), character: process.env.CHAR, extra, vehicle: (f) => (vehicles[f] || new THREE.Group()).clone(true), probe });
 for (let i = 0; i < 200 && (dr.stats.baked + dr.stats.failed.length) < Object.keys({ ...{}, ...extra }).length + 15; i++) { await new Promise((r) => setTimeout(r, 100)); if (i > 30 && dr.stats.baked >= 15) break; }
 await new Promise((r) => setTimeout(r, 1500)); await Promise.all(pending);
 let fail = 0; const f1 = (x) => (x === null || x === undefined || !isFinite(x) ? 'n/a' : (Math.round(x * 1000) / 10).toFixed(1));

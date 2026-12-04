@@ -166,7 +166,7 @@ export function createPlayerCycle(playerGroup) {
   // The player's own placeholder body mesh (player.js): never drawn on the cycle (the baked rider below replaces it), left exactly as it was once off the cycle.
   const body = playerGroup.children.find((c) => c.isMesh && c.geometry?.type === 'CapsuleGeometry');
   let bodyWas = null; // body.visible before the cycle hid it (null = not hidden by us)
-  let rider = null, drivers = null; // baked seated rider (vehicleDrivers.makeCranked) and its bake
+  let rider = null, drivers = null, riderChar = null; // baked seated rider (vehicleDrivers.makeCranked) and its bake
   // Contact shadow: one flat plane under the frame, in the heading frame (child of holder), pitched with the slope between the tyre contacts.
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(SHADOW_WID, SHADOW_LEN), new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false }));
   shadow.geometry.rotateX(-Math.PI / 2); shadow.name = 'player_cycle_shadow'; shadow.frustumCulled = false; shadow.castShadow = false; shadow.receiveShadow = false; shadow.renderOrder = 1;
@@ -384,9 +384,12 @@ export function createPlayerCycle(playerGroup) {
      */
     setGroundProbe(fn) { probe = fn; },
     /** Bake the player's seated rider (call once the asset slot registry exists; slotPos = {x, z} of the opening spawn so it downloads with the start area; the rider appears when the bake is done, never a capsule). */
-    attachRider(assetSlots, slotPos) {
-      if (drivers || !assetSlots) return;
-      try { drivers = createVehicleDrivers(assetSlots, { only: ['player_cycle'], player: true, slotPrefix: 'pdrv_', slotPos }); } catch (e) { console.warn('player rider bake failed', e); }
+    attachRider(assetSlots, slotPos, character = 'man') {
+      if (!assetSlots) return;
+      if (drivers && riderChar === character) return;
+      if (rider) { rig.remove(rider); rider = null; } // 4 Dec: a different character was chosen: drop the old rider, only the chosen one is baked
+      riderChar = character;
+      try { drivers = createVehicleDrivers(assetSlots, { only: ['player_cycle'], player: true, character, slotPrefix: `pdrv${character === 'girl' ? 'g' : ''}_`, slotPos }); } catch (e) { console.warn('player rider bake failed', e); }
     }, // (x, z, y) => ground height; main.js passes groundHeightAt
     /** 0 smooth .. 1 rough, eased: audio (tyre crunch) reads it. */
     get roughness() { return roughS; },

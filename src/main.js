@@ -229,7 +229,7 @@ import { Dialogue } from './dialogue.js';
 import { createQuestState, QUEST_STEPS, OBJECTIVE_TEXT } from './quest.js';
 import { createWaypointGlow, updateWaypoint } from './waypoint.js';
 import { applyQuality, loadSavedQuality, saveQuality, loadSavedVolume, saveVolume } from './quality.js';
-import { loadSavedGame, saveGame } from './save.js';
+import { loadSavedGame, saveGame, getCharacter, setCharacter } from './save.js';
 import { initLayoutWiring } from './layout/layout-wiring-entry.js'; import { isNewLayout } from './layout/layout.js'; // S7 WIRING (layout): the approved map behind ?layout=new, docs/s7/layout.md
 import { setupPauseMenu } from './pause.js';
 import { setupCredits } from './credits.js';
@@ -1199,7 +1199,7 @@ async function main() {
   // reasoning as loadEnvironment above — a slow/missing model never blocks startup.
   // See src/assetSlots.js and docs/asset-slots.md.
   const assetSlots = createAssetSlotRegistry();
-  playerCycle.attachRider(assetSlots, { x: OPENING_SPAWN.x, z: OPENING_SPAWN.z }); // 3 Dec: the player's seated rider = baked seatrider_lo on the cycle (src/playerCycle.js), never the capsule
+  if (loadSavedGame()) playerCycle.attachRider(assetSlots, { x: OPENING_SPAWN.x, z: OPENING_SPAWN.z }, getCharacter()); // 3 Dec seated rider, never the capsule. 4 Dec: a returning player's chosen rider downloads with the start area; a new player picks first (setupStartOverlay onChoose), and only that rider is ever loaded
   { const sg = loadSavedGame(), pts = [{ x: OPENING_SPAWN.x, z: OPENING_SPAWN.z }]; if (sg && sg.player && Number.isFinite(sg.player.x) && Number.isFinite(sg.player.z)) pts.push({ x: sg.player.x, z: sg.player.z }); setPlantGate(pts, GATE_RADIUS, farGo); } // plant models with no copy inside the start area load after Play (src/realPlants.js)
   assetSlots.holdFar({ x: OPENING_SPAWN.x, z: OPENING_SPAWN.z, radius: GATE_RADIUS, open: farGo }); // zone builds must not pull far models before Play either
   {
@@ -2311,6 +2311,8 @@ if (!DBG_OFF.has('props3d')) {
   setupStartOverlay({
     isTouch: touch,
     hasSave: !!savedGame,
+    character: getCharacter(),
+    onChoose: (id) => { setCharacter(id); playerCycle.attachRider(assetSlots, null, getCharacter()); },
     storyDone: !!(savedGame && (savedGame.roam?.storyDone || savedGame.questStep === 'all_complete' || savedGame.questStep === 'free_roam')),
     onStart: (isContinue) => {
       started = true;

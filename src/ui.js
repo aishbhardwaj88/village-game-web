@@ -164,7 +164,7 @@ export function setupLoadingScreen() {
  * Web Audio AudioContext (iOS/Safari requires this inside a user gesture) should
  * create/resume it there, not after an await.
  */
-export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart }) {
+export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart, character = 'man', onChoose = null }) {
   const overlay = document.getElementById('start-overlay');
   const touchControls = document.getElementById('touch-controls');
   const playBtn = document.getElementById('play-btn');
@@ -243,7 +243,19 @@ export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart
     });
     obs.observe(overlay, { attributes: true, attributeFilter: ['class'] });
   }
-  const startNew = () => start(false);
+  // 4 Dec (her order): New game / Play first asks man or girl (two cards, no assets). onChoose(id) stores it and starts that rider's bake; Continue skips this (the save remembers).
+  const chooseEl = document.getElementById('choose-overlay');
+  let choosing = false;
+  const startNew = () => {
+    if (started || choosing) return;
+    if (!chooseEl || !onChoose) { start(false); return; }
+    choosing = true;
+    const cards = [...chooseEl.querySelectorAll('.choose-card')];
+    cards.forEach((c) => c.classList.toggle('selected', c.dataset.char === character));
+    chooseEl.classList.add('open');
+    const pick = (id) => { cards.forEach((c) => c.removeEventListener('click', c._pick)); chooseEl.classList.remove('open'); choosing = false; try { onChoose(id); } catch (e) { console.warn('character choice failed', e); } start(false); };
+    cards.forEach((c) => { c._pick = () => pick(c.dataset.char); c.addEventListener('click', c._pick); });
+  };
   const startContinue = () => start(true);
 
   playBtn.addEventListener('pointerdown', startNew);

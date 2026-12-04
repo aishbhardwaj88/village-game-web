@@ -44,10 +44,15 @@ export const PLAYER_PHASES = 12;
 TYPES.player_cycle = { def: () => over('cycle', { sit: { y: 0.995, z: -0.30, c: -0.22 }, grip: { x: 0.28, y: 1.03, z: 0.07 }, crank: { y: 0.275, z: -0.06, r: 0.17, x: 0.142 }, bakeNoPedalMesh: true, pitch: 0.33 }), riders: ['seat_pcycle'], phases: PLAYER_PHASES };
 const SPEC = Object.fromEntries(SEAT_VARIANTS.map((s) => [`seat_${s.id}`, s]));
 SPEC.seat_pcycle = { ...SPEC.seat_cycle, id: 'pcycle', label: 'PLAYER CYCLE RIDER', h: 1.4 }; // taller man for the taller player cycle (saddle 0.99 against the roaming roadster's ~0.90)
+// 4 Dec (her order: the player chooses man or girl): the girl rider is baked from the existing woman bystander (bys_w35_lo), posed on the same cycle with the same 12 crank phases.
+// She is a standing mesh, so the fit uses the standing path (leg IK to the pedals, arms to the grips), not the seated-as-modelled one. Only the chosen rider is ever loaded (opts.character).
+SPEC.seat_pcycle_w = { id: 'pcycle_w', label: 'PLAYER CYCLE RIDER (GIRL)', file: 'bys_w35', native: true, h: 1.72 };
+export const PLAYER_GIRL_DEF = { seated: false, upright: 0.33, elbow: [0.8, 0.4], knee: [0.4, 0.15], torso: 1 };
 const CYCLE_CRANK = 0.5; // rad: frozen crank angle the bicycle rider is baked at
 
 export function createVehicleDrivers(assetSlots, opts = {}) { // opts (tools/rider-contact.mjs only): extra = more vehicle types, vehicle(file) = the vehicle model to put in the bake frame, probe(file,key,it,g) = called with the final posed rider
   const T = { ...TYPES, ...(opts.extra || {}) };
+  if (opts.player && T.player_cycle && opts.character === 'girl') T.player_cycle = { ...T.player_cycle, def: () => ({ ...TYPES.player_cycle.def(), ...PLAYER_GIRL_DEF }), riders: ['seat_pcycle_w'] }; // 4 Dec: the unchosen rider is never in the queue, so never loaded
   if (!opts.player) delete T.player_cycle; // only playerCycle.js (and tools/rider-contact.mjs) bake the player's cycle: roaming traffic never queues the 12 crank phases
   if (opts.only) for (const k of Object.keys(T)) if (!opts.only.includes(k)) delete T[k]; // the player's own bake: just its cycle, so it never queues (or double-registers) the roaming riders
   const riders = new Map(); // variant key -> Promise<group> (hidden, posable)

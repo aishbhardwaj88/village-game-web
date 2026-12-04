@@ -185,6 +185,18 @@
         cursor: pointer;
         box-shadow: 0 10px 26px rgba(42, 24, 16, 0.3);
       }
+      /* 4 Dec: character choice after Play / New game (her order). Two big cards, English larger on top, Hindi smaller beneath. CSS + inline SVG only, no images. */
+      #choose-overlay { position: fixed; inset: 0; z-index: 101; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 16px; box-sizing: border-box; text-align: center; color: #2a1810; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(to bottom, #7590b4 0%, #cbb98a 54%, #f6dcae 78%, #c98e72 100%); }
+      #choose-overlay.open { display: flex; }
+      #choose-overlay .choose-en { margin: 0; font-size: 1.7rem; font-weight: 700; }
+      #choose-overlay .choose-hi { margin: -10px 0 0; font-size: 1.05rem; opacity: 0.8; font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      #choose-cards { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+      .choose-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(40vw, 190px); min-width: 130px; min-height: 48px; padding: 14px 10px 16px; font-family: inherit; color: #f8ead0; background: #7a3f22; border: 3px solid transparent; border-radius: 22px; cursor: pointer; box-shadow: 0 10px 26px rgba(42, 24, 16, 0.3); touch-action: manipulation; }
+      .choose-card.selected { border-color: #f6dcae; background: #8f4a28; }
+      .choose-card:active { transform: scale(0.96); }
+      .choose-card svg { width: 70%; height: auto; fill: #f2d9b0; }
+      .choose-card .card-en { font-size: 1.25rem; font-weight: 700; }
+      .choose-card .card-hi { font-size: 0.85rem; opacity: 0.85; font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
       #play-btn:active,
       #continue-btn:active {
         transform: scale(0.96);
@@ -1381,6 +1393,20 @@
           </div>
           <button id="settings-close-btn" class="panel-btn" type="button" style="margin-top: 16px">
             <span class="btn-en">Close</span><span class="btn-hi">बंद करें</span>
+          </button>
+        </div>
+      </div>
+      <div id="choose-overlay" role="dialog" aria-label="Choose your character">
+        <p class="choose-en">Choose your character</p>
+        <p class="choose-hi">अपना किरदार चुनें</p>
+        <div id="choose-cards">
+          <button class="choose-card" type="button" data-char="man">
+            <svg viewBox="0 0 100 140" aria-hidden="true"><circle cx="50" cy="24" r="17"/><path d="M22 138V74q0-24 28-24t28 24v64z"/></svg>
+            <span class="card-en">Boy</span><span class="card-hi">लड़का</span>
+          </button>
+          <button class="choose-card" type="button" data-char="girl">
+            <svg viewBox="0 0 100 140" aria-hidden="true"><circle cx="50" cy="24" r="17"/><path d="M33 40q-12 40-10 70 4 10 10 6V60q17 8 34 0v56q6 4 10-6 2-30-10-70z"/><path d="M26 138l8-70h32l8 70z"/></svg>
+            <span class="card-en">Girl</span><span class="card-hi">लड़की</span>
           </button>
         </div>
       </div>
