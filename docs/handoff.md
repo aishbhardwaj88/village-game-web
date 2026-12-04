@@ -978,3 +978,5 @@ Agents (all Sonnet, medium effort; no Haiku, Opus or Fable used): posters v2, bu
   LIST 1-8 already settled/reported, not re-sent. No code touched, no new
   push notification (nothing changed since runs 140/220). Wrote this line
   only, ended inside 2 min per Project rule against repeat audits.
+
+Run 252 (4 Dec): no-op. Fresh container; npm ci ok; missions-check 399 pass/0 fail/3 warn. gh denied (CI unconfirmable); no new commits on origin. Temple/sabzi decided 2 Dec (NEEDS_YOU 122). Other list items still gated (her call/parked). No code touched.
