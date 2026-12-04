@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 278: no-op. Same blockers as run 277.
+Last updated: 4 Dec, run 279: no-op. Same blockers as run 278.
 call, CC0-network, real-browser, or cross-scope (shops worker).
 gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 277).
 No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new).
@@ -38,5 +38,5 @@ after Play on this container's SwiftShader software GL).
   instead. `gh` denied by the Bash permission layer every run since ~185 -
   CI can't be confirmed here.
 - Meta-escalation in NEEDS_YOU.md line ~120 (~run 109, phone-pushed 140+220):
-  same 3 blockers every run, 130+ consecutive no-ops now (run 269) - already
+  same 3 blockers every run, 140+ consecutive no-ops now (run 279) - already
   open, no dup needed.
