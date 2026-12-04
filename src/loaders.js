@@ -107,7 +107,14 @@ async function fetchResumable(target, init) {
   }
 }
 /** Fetches a model's bytes ready to parse (unpacked when it travelled gzipped). Rejects on HTTP errors. */
+const modelInFlight = new Map(); // 4 Dec load time: two callers asking for one model at the same moment share one request (each gets its own copy of the bytes)
 export async function fetchModel(url, init) {
+  if (init) return fetchModelOnce(url, init);
+  let p = modelInFlight.get(url);
+  if (!p) { p = fetchModelOnce(url).finally(() => modelInFlight.delete(url)); modelInFlight.set(url, p); }
+  return (await p).slice(0);
+}
+async function fetchModelOnce(url, init) {
   await gzReady;
   const target = modelFetchUrl(url);
   const buf = await fetchResumable(target, init);

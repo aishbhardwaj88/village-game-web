@@ -33,6 +33,8 @@ let roads = null;
 
 export function initParkedOwners(s, ground, cam) { scene = s; if (ground) groundAt = ground; if (cam) camera = cam; start(); }
 export function setOwnersCamera(c) { camera = c; }
+let released = false; /** 4 Dec load time: the two ~650 KB walker models are fetched only after the Play gate opens (main.js farGo), never before */
+export function releaseParkedOwners() { released = true; }
 
 // ---- templates ----------------------------------------------------------------------------------------------------------------------------
 async function load(key) {
@@ -188,7 +190,7 @@ function frame(t) {
   if (!camera) camera = getSwapCamera(); if (camera) camera.getWorldPosition(camP);
   // 1 person built per frame (hidden), templates load on demand
   const need = new Set(); for (const r of list) if (!r.p && r.state !== 'dead' && (!r.holder || (r.holder.parent && r.holder.parent.parent))) need.add(r.base);
-  for (const b of need) if (!tpls[b]) load(b);
+  if (released) for (const b of need) if (!tpls[b]) load(b);
   let built = 0;
   for (let li = list.length - 1; li >= 0; li--) {
     const rec = list[li];
