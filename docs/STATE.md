@@ -1,7 +1,7 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 294: no-op. Same list re-read, all settled (temple/sabzi 2 Dec, load 4.63 MB); gh still denied.
-gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 291, cheap check only).
-No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new).
+Last updated: 4 Dec, run 295: no-op. Same list re-read, all settled (temple/sabzi 2 Dec, load 4.63 MB); gh still denied.
+gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested this run, cheap check only).
+No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new; missions-check 399/0/3 unchanged).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
@@ -30,14 +30,14 @@ after Play on this container's SwiftShader software GL).
    change, or a cross-scope OK), do that before the no-op log line.
 ## Known about this container
 - Fresh/not fresh varies by firing (node_modules, shallow history, HEAD
-  detach - all handled routinely, this run: node_modules missing, HEAD
-  detached at origin/main tip, both fixed). Headless browser loads fine,
-  0 errors; post-Play/long-ride steps (perf-ride, validator 5/6/9,
-  screenshot.js) die on software-GL CPU - short script covers error/404
-  instead. `gh` denied by the Bash permission layer every run since ~185 -
-  CI can't be confirmed here.
+  detach - all handled routinely, this run: node_modules missing (npm ci
+  re-run), HEAD detached at origin/main tip, both fixed). Headless browser
+  loads fine, 0 errors; post-Play/long-ride steps (perf-ride, validator
+  5/6/9, screenshot.js) die on software-GL CPU - short script covers
+  error/404 instead. `gh` denied by the Bash permission layer every run
+  since ~185 - CI can't be confirmed here.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed 140+220): same 3
-  blockers every run, 150+ consecutive no-ops now (run 285) - already open,
+  blockers every run, 160+ consecutive no-ops now (run 295) - already open,
   no dup needed. Her own note there says "ignore this and I'll keep the
   schedule as is" if she doesn't answer - treat silence as that answer,
   don't re-push.
