@@ -1,7 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 280: re-checked list. Temple/sabzi already decided (NEEDS_YOU 122). Moved-place anchors go via applyLayoutToAnchors, no bad hard-codes found.
-missions-check 399/0/3, build:unchecked ok. Load-size cut needs real browser (container GL dies); gh denied.
-gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 277).
+Last updated: 4 Dec, run 281: re-checked list, nothing newly unblocked.
+gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 281, cheap check only).
 No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
