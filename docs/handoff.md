@@ -1023,3 +1023,14 @@ all still gated. No code touched, no new push (nothing changed since
 runs 140/220). Ended inside 2 min per Project rule against repeat audits.
 
 ## Run 260 (4 Dec): no-op. missions-check 399 pass/0 fail/3 warn. gh denied, CI unconfirmable. Temple/sabzi decided 2 Dec; load size, hard-coded coords, unsliced land layer still parked/her call. No code touched.
+
+Run 261 (4 Dec): no-op. Re-tested the two cheap blockers: gh still denied
+by the Bash permission layer (tried both `gh run list` and `gh api
+repos/.../actions/runs`, both refused - this is the sandbox, not a gh
+syntax issue); ambientcg.com/polyhaven.com both still 403 at the agent
+proxy. Scanned NEEDS_YOU.md answered/decided lines for unactioned work:
+none found (bus+train/repaint/trees-yes from 4 Dec are already placed or
+still correctly waiting on her own tree-model download). BACKLOG [ACTIVE]
+unchanged, all still gated. No code touched, no re-push of run 140/220
+notification per Project rule against repeat audits and scheduled-task
+guidance (notify only on change, not on a still-stuck state).

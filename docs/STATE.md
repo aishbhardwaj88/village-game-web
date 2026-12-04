@@ -1,8 +1,11 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 260: no-op, same as 248-259 (missions 399/0/3 re-run).
-latest entry). gh denied again; CC0 egress (ambientcg/polyhaven) 403, confirmed
-again this run. CI unconfirmable. Temple/sabzi fronts already decided
-2 Dec (NEEDS_YOU 122); load size cut and unsliced land-layer are her call/parked.
+Last updated: 4 Dec, run 261: no-op, same as 248-260. gh denied again (tried
+both `gh run list` and `gh api .../actions/runs` - sandbox blocks gh
+outright, not a syntax issue); CC0 egress (ambientcg/polyhaven) 403,
+confirmed again this run. CI unconfirmable. Temple/sabzi fronts already
+decided 2 Dec (NEEDS_YOU 122); load size cut and unsliced land-layer are
+her call/parked. Scanned NEEDS_YOU answered/decided lines this run for
+unactioned work - none found.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
