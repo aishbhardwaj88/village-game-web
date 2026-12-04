@@ -79,6 +79,7 @@ export async function createBirds(scene) {
   let geo = null, mat = null;
   gltf.scene.traverse((o) => { if (o.isMesh && !geo) { geo = o.geometry.clone().applyMatrix4(o.matrixWorld); mat = o.material; } });
   if (!geo) return null;
+  geo.morphAttributes = {}; geo.morphTargetsRelative = false; // 5 Dec: the stripped rig left morph targets; an InstancedMesh without morphTargetInfluences made the renderer throw every frame (black screen)
   const MAX = 24;
   const mesh = new THREE.InstancedMesh(geo, mat, MAX);
   mesh.name = 'perched_pigeons'; mesh.castShadow = false; mesh.receiveShadow = false; mesh.frustumCulled = false; mesh.userData.noAutoCollider = true;
