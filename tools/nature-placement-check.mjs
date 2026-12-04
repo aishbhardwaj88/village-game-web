@@ -47,7 +47,7 @@ if (potFar) fails.push(`${potFar} pot sites not at a threshold`);
 for (const k of ['wheat', 'jalapeno', 'cabbage', 'radish', 'zinnia_a', 'zinnia_b', 'zinnia_d', 'cattail', 'snail_vine']) if (!(byKey[k] || []).length) fails.push(`species ${k} has zero placements`);
 // 5. new species (marigold, rose, tulsi): present, small counts, never on a road, spaced, tulsi few and at house fronts only
 const sp = stats.species || {};
-for (const [k, lo, hi] of [['marigold', 20, 400], ['rose', 5, 200], ['tulsi', 3, 40]]) if (!(sp[k] >= lo && sp[k] <= hi)) fails.push(`species ${k} count ${sp[k]} outside ${lo}..${hi}`);
+for (const [k, lo, hi] of [['marigold', 20, 1500], ['rose', 5, 700], ['tulsi', 3, 40]]) if (!(sp[k] >= lo && sp[k] <= hi)) fails.push(`species ${k} count ${sp[k]} outside ${lo}..${hi}`);
 const newPts = all.filter((p) => p.sp);
 const newRoad = newPts.filter((p) => M.drawnRoadClearance(p.x, p.z) < 0.9);
 if (newRoad.length) fails.push(`${newRoad.length} marigold/rose/tulsi within 0.9 m of a road edge`);
@@ -73,7 +73,7 @@ if (tooClose > rs.length * 0.05) fails.push(`${tooClose} marigold/rose pairs clo
   if (anyShare < 0.55) fails.push(`houses with any plant ${(anyShare * 100).toFixed(0)}% < 55%`);
 }
 console.log('new species', sp, 'tulsi houses', tul.length, 'overlap pairs', tooClose);
-if (stats.total < 800 || stats.total > 9000) fails.push(`total ${stats.total} outside 800..9000`);
+if (stats.total < 800 || stats.total > 16000) fails.push(`total ${stats.total} outside 800..16000`); // 5 Dec: her order for 3x plants (was 9000)
 console.log('houses', houses.length, 'pot houses', potHouses.length, `(${(share * 100).toFixed(1)}%)`, 'pot sites', potSites, '(of which on a road edge, skipped in game:', potOnRoad + ')', 'corner-weed houses', stats.houseCornerHouses);
 console.log('counts', stats.counts, 'total', stats.total);
 console.log('by source', stats.source);

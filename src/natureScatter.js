@@ -16,7 +16,20 @@ export const POT_SHARE = 0.6; // her 4 Dec order (later than the 1-in-3 answer):
 /** Seeded choice, the same call natureModels used before (hash01(i, 71) < POT_SHARE), so the choice of houses does not change. */
 export const housePotChosen = (i) => hash01(i, 71) < POT_SHARE;
 /** True for a fraction of the pot houses that get a second pot beside the first. */
-export const housePotSecond = (i) => hash01(i, 83) < 0.4;
+export const housePotSecond = (i) => hash01(i, 83) < 0.8; // 5 Dec: three times the plants, flowers and planters (was 0.4)
+/** 5 Dec order: three times the plant, flower and planter quantity. Multiplies every clump size below. */
+export const PLANT_MULT = 3;
+/** Front-yard planters (ground pots beside the otla, beyond the door line): [{ lx, lz }] in the house frame, 0-3 per house. */
+export function houseYardPotLocal(h, i) {
+  if (hash01(i, 201) > 0.92) return [];
+  const fz = h.fz ?? h.d / 2, dx1 = h.dx1 ?? 0.5, n = 1 + Math.floor(hash01(i, 203) * 3), out = [];
+  for (let k = 0; k < n; k++) {
+    const side = hash01(i, 205 + k) < 0.5 ? -1 : 1, lx = side * (Math.min(h.w / 2 - 0.3, Math.abs(dx1) + 1.1 + hash01(i, 210 + k) * 1.4)), lz = fz + 0.35 + hash01(i, 220 + k) * 0.9;
+    if (Math.abs(lx - dx1) < 0.9) continue; // never in the door line
+    out.push({ lx, lz });
+  }
+  return out;
+}
 
 /**
  * Pot sites for house `h` (index i): [{ lx, lz, second }] in the house's local frame (+z = front). The first pot stands on the otla (beside the
@@ -41,14 +54,15 @@ const SP = {
   grass: { key: 'wheat', s: [0.3, 0.62] }, weedA: { key: 'jalapeno', s: [0.45, 0.8] }, rosette: { key: 'cabbage', s: [1.2, 2.2] },
   rosetteB: { key: 'radish', s: [1.6, 2.8] }, zA: { key: 'zinnia_a', s: [0.4, 0.75] }, zB: { key: 'zinnia_b', s: [0.5, 0.95] }, zD: { key: 'zinnia_d', s: [0.45, 0.85] },
   reed: { key: 'cattail', s: [0.65, 1.15] }, vine: { key: 'snail_vine', s: [0.8, 1.4] },
+  tomato: { key: 'tomato', s: [0.45, 0.8] }, banana: { key: 'banana', s: [0.28, 0.5] }, // 5 Dec variety: kitchen-garden tomato and a young courtyard banana
 };
 const MIX = {
   pond: [['reed', 3], ['grass', 3.5], ['weedA', 1.5], ['rosette', 1.5], ['zB', 0.7], ['zA', 0.5], ['vine', 0.5]],
   tree: [['grass', 4], ['weedA', 2], ['rosette', 2], ['rosetteB', 1], ['zD', 0.5]],
-  well: [['grass', 3], ['rosette', 2], ['weedA', 2], ['zA', 1], ['zB', 1], ['vine', 1]],
+  well: [['grass', 3], ['rosette', 2], ['weedA', 2], ['zA', 1], ['zB', 1], ['vine', 1], ['tomato', 0.6], ['banana', 0.3]],
   wall: [['grass', 4], ['weedA', 2.5], ['rosette', 2], ['rosetteB', 1], ['zD', 0.4]],
   house: [['grass', 4], ['weedA', 2], ['rosette', 2], ['rosetteB', 1.5], ['zA', 0.4]],
-  houseW: [['zA', 1.2], ['zB', 1], ['zD', 1], ['vine', 1.6], ['weedA', 1.4], ['rosette', 1.2], ['grass', 1.6]], // wall-base garden: flowers and a creeper among the weeds
+  houseW: [['zA', 1.2], ['zB', 1], ['zD', 1], ['vine', 1.6], ['weedA', 1.4], ['rosette', 1.2], ['grass', 1.6], ['tomato', 1.3], ['banana', 0.4]], // wall-base garden: flowers and a creeper among the weeds
   field: [['grass', 5], ['weedA', 2], ['rosette', 1.5], ['zD', 0.5], ['reed', 0.5]],
   verge: [['grass', 5], ['weedA', 2], ['rosette', 1.5]],
 };
@@ -115,7 +129,7 @@ export function planScatter(env) {
   const add = (src, mixName, x, z, r, n, spread, density = 1) => {
     let placed = 0;
     const mix = MIX[mixName], a = pickFrom(mix, r), b = r() < 0.5 ? pickFrom(mix, r) : a; // one or two species per clump
-    for (let k = 0; k < n; k++) {
+    for (let k = 0; k < n * PLANT_MULT; k++) {
       const ang = r() * 6.2832, d = Math.sqrt(r()) * spread, px = x + Math.cos(ang) * d, pz = z + Math.sin(ang) * d;
       if (!ok(px, pz)) continue;
       const sp = SP[r() < 0.7 ? a : b];
@@ -211,14 +225,14 @@ export function planScatter(env) {
   // (zinnia_a = marigold, zinnia_b dark ruby = rose, pot_pothos on a brick base = tulsi); same keys, so ZERO extra draw calls from these species.
   const sp2 = { marigold: 0, rose: 0, tulsi: 0 }; stats.species = sp2; const tulsi = []; stats.tulsiSites = tulsi;
   const seen = []; const put = (name, key, x, z, r, sc) => { if (!ok(x, z) || seen.some((q) => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 0.09)) return false; seen.push([x, z]); (byKey[key] || (byKey[key] = [])).push({ x, z, yaw: r() * 6.2832, scale: sc, sp: name }); sp2[name]++; return true; };
-  const clump = (name, key, x, z, r, n, spread, lo, hi) => { for (let k = 0; k < n; k++) { const a = r() * 6.2832, d = Math.sqrt(r()) * spread; put(name, key, x + Math.cos(a) * d, z + Math.sin(a) * d, r, lo + r() * (hi - lo)); } };
+  const clump = (name, key, x, z, r, n, spread, lo, hi) => { for (let k = 0; k < n * PLANT_MULT; k++) { const a = r() * 6.2832, d = Math.sqrt(r()) * spread; put(name, key, x + Math.cos(a) * d, z + Math.sin(a) * d, r, lo + r() * (hi - lo)); } };
   env.houses.forEach((h, i) => {
     const r = rngFor(9, i), c = Math.cos(h.ry), s = Math.sin(h.ry), at = (lx, lz) => [h.x + lx * c + lz * s, h.z - lx * s + lz * c];
     const fz = h.fz ?? h.d / 2, dx1 = h.dx1 ?? 0.5;
     const pots = housePotLocal(h, i);
-    if (pots.length && hash01(i, 91) < 0.6) { const side = pots[0].lx > 0 ? 1 : -1, [x, z] = at(pots[0].lx + side * (pots.length > 1 ? 1.3 : 0.8), fz + 0.45); clump('marigold', 'zinnia_a', x, z, r, 2 + Math.floor(r() * 2), 0.35, 0.5, 0.85); }
-    else if (!pots.length && hash01(i, 92) < 0.07) { const [x, z] = at((r() < 0.5 ? -1 : 1) * (h.w / 2 + 0.5), h.d / 2 + 0.35); clump('marigold', 'zinnia_a', x, z, r, 3, 0.4, 0.5, 0.85); }
-    if (hash01(i, 93) < 0.07) { const sx = r() < 0.5 ? -1 : 1, [x, z] = at(sx * (h.w / 2 + 0.55), -h.d / 2 - 0.5 + r() * (h.d + 1)); clump('rose', 'zinnia_b', x, z, r, 1 + Math.floor(r() * 2), 0.3, 0.55, 0.85); }
+    if (pots.length && hash01(i, 91) < 0.9) { const side = pots[0].lx > 0 ? 1 : -1, [x, z] = at(pots[0].lx + side * (pots.length > 1 ? 1.3 : 0.8), fz + 0.45); clump('marigold', 'zinnia_a', x, z, r, 2 + Math.floor(r() * 2), 0.35, 0.5, 0.85); }
+    else if (!pots.length && hash01(i, 92) < 0.25) { const [x, z] = at((r() < 0.5 ? -1 : 1) * (h.w / 2 + 0.5), h.d / 2 + 0.35); clump('marigold', 'zinnia_a', x, z, r, 3, 0.4, 0.5, 0.85); }
+    if (hash01(i, 93) < 0.25) { const sx = r() < 0.5 ? -1 : 1, [x, z] = at(sx * (h.w / 2 + 0.55), -h.d / 2 - 0.5 + r() * (h.d + 1)); clump('rose', 'zinnia_b', x, z, r, 1 + Math.floor(r() * 2), 0.3, 0.55, 0.85); }
     if (hash01(i, 97) < 0.06) { // tulsi chabutra in the front courtyard, on the side away from the door
       const sx = -Math.sign(dx1 || 1) * Math.min(h.w / 2 - 0.5, 1.2);
       for (const [lx, lz] of [[sx, fz + 0.9], [sx, fz + 1.6], [-sx, fz + 0.9], [Math.sign(sx || 1) * (h.w / 2 + 1.1), fz - 1.2], [-Math.sign(sx || 1) * (h.w / 2 + 1.1), fz - 1.2]]) { const [x, z] = at(lx, lz); if (ok(x, z, 1.1) && tulsi.every((t) => Math.hypot(t.x - x, t.z - z) > 4)) { const yaw = r() * 6.2832, sc = 0.48 + r() * 0.14; tulsi.push({ x, z, yaw, scale: sc }); (byKey.pot_pothos || (byKey.pot_pothos = [])).push({ x, z, yaw, scale: sc, dy: TULSI_BASE_H, sp: 'tulsi' }); sp2.tulsi++; break; } }

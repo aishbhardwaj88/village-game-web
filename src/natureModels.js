@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { addPlantInstances } from './realPlants.js';
 import { texturedBox } from './materials.js';
-import { planScatter, envFromWorld, housePotLocal, POT_KEYS, OTLA_Y, TULSI_BASE_H } from './natureScatter.js';
+import { planScatter, envFromWorld, housePotLocal, houseYardPotLocal, POT_KEYS, OTLA_Y, TULSI_BASE_H } from './natureScatter.js';
 
 /** key -> { f: file in models_nature, h: real height in metres of an unscaled copy, r: draw radius in metres }. */
 export const NATURE = {
@@ -240,6 +240,17 @@ export async function initNature(scene) {
         const base = at((hash01(i, 6) - 0.5) * 3, h.fz + 3.2);
         if (free(base.x, base.z, 2.2) && !taken(base.x, base.z)) for (let n = 0; n < 2 + (i % 2); n++) out.chicken.push({ x: base.x + (hash01(n, i) - 0.5) * 1.6, z: base.z + (hash01(i, n + 3) - 0.5) * 1.6, yaw: hash01(n, i + 9) * 6.28 });
       }
+    });
+    // 5 Dec order (3x plants, flowers, planters): 1-3 ground planters in each front yard beside the otla, never in the door line, mixed pot kinds, a flower clump beside some
+    HS.forEach((h, i) => {
+      if (h.noStrip || h.dx0 == null) return;
+      const c = Math.cos(h.ry), s = Math.sin(h.ry), at = (lx, lz) => ({ x: h.x + lx * c + lz * s, z: h.z - lx * s + lz * c });
+      houseYardPotLocal(h, i).forEach((ps, pn) => {
+        const p = at(ps.lx, ps.lz);
+        if (M.drawnRoadClearance(p.x, p.z) < 0.5 || taken(p.x, p.z) || !free(p.x, p.z, 1.2)) return;
+        out[pots[Math.floor(hash01(i, 31 + pn * 7) * pots.length)]].push({ ...p, y: DIP.dipHeightRaw(p.x, p.z), yaw: hash01(i, 41 + pn) * 6.28, scale: 0.85 + hash01(i, 51 + pn) * 0.4 });
+        if (hash01(i, 61 + pn) < 0.5) { const k = zin[Math.floor(hash01(i, 71 + pn) * zin.length)], q = at(ps.lx + 0.45, ps.lz + 0.2); if (free(q.x, q.z, 1.2) && !taken(q.x, q.z)) out[k].push({ x: q.x, z: q.z, y: DIP.dipHeightRaw(q.x, q.z), yaw: hash01(i, 81 + pn) * 6.28 }); }
+      });
     });
     for (const k of Object.keys(out)) { addNature(root, k, out[k]); report.pots += pots.includes(k) ? out[k].length : 0; report.flowers += zin.includes(k) ? out[k].length : 0; }
     report.animals.chicken_houses = out.chicken.length; report.at.house_pot = pots.flatMap((k) => out[k].slice(0, 2)).slice(0, 4).map((p) => [Math.round(p.x), Math.round(p.z)]); report.at.house_zinnia = zin.flatMap((k) => out[k].slice(0, 2)).slice(0, 3).map((p) => [Math.round(p.x), Math.round(p.z)]);
