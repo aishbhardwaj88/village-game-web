@@ -950,7 +950,7 @@ Pushed overnight (all build:unchecked exit 0, instant checks pass; NONE seen liv
 - Road signs (8, +1 call). Seated customers on dhaba and tea benches (11). Vendor trade ids pass outfits.
 - Shadow culling beyond 60 m plus debug panel main/shadow split (risk: tick cost on weak devices; revert 79beff2 if it hitches).
 - Narrow shop boards squarer; renderOK gate uses allSettled (black-screen fix).
-NOT pushed: posters v2 (waiting for "push posters").
+Posters v2: pushed 4 Dec on her order (724 posters, green deploy).
 NOT done: school desks/blackboard and pigeons (Mac link dropped), real trees (neem/peepal missing), animals (her picks), Continue spawn uses opening point not saved position (save.js comment stale).
 Agents (all Sonnet, medium effort; no Haiku, Opus or Fable used): posters v2, bus and train, performance measure, brand vehicle repaint (+ mesh merge follow-up), electric poles, plants, hero shops, loaded carts, school/road signs, seated keepers, shadow culling, signage. Why: independent build work, Sonnet is the default.
 - Run 248 (3 Dec): no-op. BACKLOG [ACTIVE] all still gated (her taste verdict,
