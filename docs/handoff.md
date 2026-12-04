@@ -1004,3 +1004,11 @@ No code touched, no new push (nothing changed since runs 140/220). Ended
 inside 2 min per Project rule against repeat audits.
 
 Run 256 (4 Dec): no-op. missions-check 399/0/3 (after npm ci). gh still denied (CI unconfirmable); items 2/load/land-layer unchanged and gated per STATE. No code touched.
+
+Run 257 (4 Dec): no-op. Re-tested the two cheap blockers only: gh still
+denied by the Bash permission layer; CC0 egress (ambientcg.com,
+polyhaven.com) both 403 via proxy. BACKLOG [ACTIVE] re-scanned: all still
+gated (her material-library/taste verdicts, CC0/gh, broken real-browser
+Tier-2 on this container, shops-worker cross-scope for landLayout.js
+consumer). No code touched, no new push (nothing changed since runs
+140/220). Ended inside 2 min per Project rule against repeat audits.
