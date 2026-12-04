@@ -992,3 +992,13 @@ new push notification (nothing changed since runs 140/220). Ended inside
 2 min per Project rule against repeat audits.
 
 Run 254 (4 Dec): no-op. missions-check 399/0/3. gh denied (CI unconfirmable); temple/sabzi decided 2 Dec; load cut, land-layer, moved-place coords all gated per STATE. No code touched.
+
+Run 255 (4 Dec): no-op. Re-tested only the two cheap blockers (per STATE
+note): gh still denied by the Bash permission layer; CC0 egress
+(ambientcg.com, polyhaven.com) both 403 via the proxy. No new commits on
+origin since run 254, no shops/vehicles-worker activity to re-open
+cross-scope items. BACKLOG [ACTIVE] unchanged: all still gated (her
+material-library/taste verdict, CC0/gh, broken real-browser Tier-2 on
+this container, shops-worker cross-scope for landLayout.js consumer).
+No code touched, no new push (nothing changed since runs 140/220). Ended
+inside 2 min per Project rule against repeat audits.
