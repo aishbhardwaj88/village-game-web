@@ -1,11 +1,12 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 262: no-op, same as 248-261. gh denied, CI unconfirmable. missions-check 399/0/3.
-both `gh run list` and `gh api .../actions/runs` - sandbox blocks gh
-outright, not a syntax issue); CC0 egress (ambientcg/polyhaven) 403,
-confirmed again this run. CI unconfirmable. Temple/sabzi fronts already
-decided 2 Dec (NEEDS_YOU 122); load size cut and unsliced land-layer are
-her call/parked. Scanned NEEDS_YOU answered/decided lines this run for
-unactioned work - none found.
+Last updated: 4 Dec, run 263: no-op, same as 248-262 (103rd+ in a row since
+~run 109). gh denied (both `gh run list` and `gh api .../actions/runs` -
+sandbox blocks gh outright, re-tested fresh this run), CI unconfirmable.
+CC0 egress (ambientcg/polyhaven) 403, re-tested fresh this run. missions-
+check 399/0/3. shops/vehicles-worker files (shopsPlace.js, pilotVehicles.js,
+shopGoods.js, signPaint.js, bazaar.js): last touched 3 Dec 22:29, before
+run 262 - no cross-scope opening. Scanned NEEDS_YOU/BACKLOG for newly
+answered lines this run - none found.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
@@ -23,7 +24,8 @@ after Play on this container's SwiftShader software GL).
   game is done - everything open is optional polish.
 - Perf-ride JSON stale 21 Nov (software GL can't re-measure); tmp/check404b.mjs
   covers error/404 instead. public/assets 187MB+ vs 56MB cap - characters
-  (134MB) parked. handoff.md past 900 lines, nothing older than ~4 days yet.
+  (134MB) parked. handoff.md past 1000 lines, nothing older than ~4 days yet
+  (A3/A4 archive-move still not due).
 ## Next items
 1. Watch for her reply (phone notification already sent run 140 + 220, not
    repeated since - nothing has changed). gh/CC0 cheap to re-test each run;
@@ -33,9 +35,12 @@ after Play on this container's SwiftShader software GL).
    change, or a cross-scope OK), do that before the no-op log line.
 ## Known about this container
 - Fresh/not fresh varies by firing (node_modules, shallow history, HEAD
-  detach - all handled routinely). Headless browser loads fine, 0 errors;
-  post-Play/long-ride steps (perf-ride, validator 5/6/9, screenshot.js) die
-  on software-GL CPU - short script covers error/404 instead. `gh` denied by
-  the Bash permission layer every run since ~185 - CI can't be confirmed here.
-- Meta-escalation in NEEDS_YOU.md line 120 (~run 109, phone-pushed 140+220):
-  same 3 blockers every run, 100+ consecutive no-ops now - already open, no dup.
+  detach - all handled routinely, this run: node_modules missing, HEAD
+  detached at origin/main tip, both fixed). Headless browser loads fine,
+  0 errors; post-Play/long-ride steps (perf-ride, validator 5/6/9,
+  screenshot.js) die on software-GL CPU - short script covers error/404
+  instead. `gh` denied by the Bash permission layer every run since ~185 -
+  CI can't be confirmed here.
+- Meta-escalation in NEEDS_YOU.md line ~120 (~run 109, phone-pushed 140+220):
+  same 3 blockers every run, 100+ consecutive no-ops now - already open, no
+  dup needed.
