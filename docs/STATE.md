@@ -1,6 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 284: missions-check 0 fail, nothing newly unblocked.
-gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 283, cheap check only).
+Last updated: 4 Dec, run 285: no-op, same 3 blockers unchanged.
+gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 285, cheap check only).
 No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
@@ -19,13 +19,13 @@ after Play on this container's SwiftShader software GL).
   game is done - everything open is optional polish.
 - Perf-ride JSON stale 21 Nov (software GL can't re-measure); tmp/check404b.mjs
   covers error/404 instead. public/assets 187MB+ vs 56MB cap - characters
-  (134MB) parked. handoff.md past 1000 lines, nothing older than ~4 days yet
+  (134MB) parked. handoff.md past 1100 lines, nothing older than ~4 days yet
   (A3/A4 archive-move still not due).
 ## Next items
 1. Watch for her reply (phone notification already sent run 140 + 220, not
-   repeated since run 269 - nothing has changed). gh/CC0 cheap to re-test
-   each run; real-browser check only if something plausibly changed, per
-   Project instruction against repeating full audits.
+   repeated since - nothing has changed). gh/CC0 cheap to re-test each run;
+   real-browser check only if something plausibly changed, per Project
+   instruction against repeating full audits.
 2. If a real code task ever unblocks (her reply, a Settings>Capabilities
    change, or a cross-scope OK), do that before the no-op log line.
 ## Known about this container
@@ -36,8 +36,8 @@ after Play on this container's SwiftShader software GL).
   screenshot.js) die on software-GL CPU - short script covers error/404
   instead. `gh` denied by the Bash permission layer every run since ~185 -
   CI can't be confirmed here.
-- Meta-escalation in NEEDS_YOU.md line ~120 (~run 109, phone-pushed 140+220):
-  same 3 blockers every run, 140+ consecutive no-ops now (run 283) - already
-  open, no dup needed. Her own note there says "ignore this and I'll keep
-  the schedule as is" if she doesn't answer - treat silence as that answer,
+- Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed 140+220): same 3
+  blockers every run, 150+ consecutive no-ops now (run 285) - already open,
+  no dup needed. Her own note there says "ignore this and I'll keep the
+  schedule as is" if she doesn't answer - treat silence as that answer,
   don't re-push.

@@ -1098,3 +1098,11 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
 ## Run 282 (4 Dec): no-op. missions-check 399 pass/0 fail/3 warn. gh denied, CI unconfirmable. Temple/sabzi decided 2 Dec; no hard-coded moved coords; load size and land layers her call. No code touched.
 - Run 283 (4 Dec): no-op. Fresh container (npm ci, HEAD detached at origin/main, fixed). Re-tested both cheap blockers: gh still denied by Bash permission layer, polyhaven.com/ambientcg.com both still 403 at agent proxy. BACKLOG [ACTIVE] (8 items) re-scanned: all still need real-browser (container limit), CC0 network, her taste verdict, or shops/vehicles cross-scope OK - none newly unblocked. LOOKS LIST 1-8 already settled/reported (run ~140), not re-touching per Project rule against repeat audits. No code change, no re-notify (escalation at NEEDS_YOU.md ~line 120 says "ignore this and I'll keep the schedule as is" if unanswered - treating as her standing answer, not re-pushing). No agents.
 - Run 284 (4 Dec): no-op. missions-check 399 pass/0 fail/3 warn. gh gh-api denied, CI unconfirmable. Temple/sabzi already decided 2 Dec (AS_DRAWN). Load size/land layers need real browser, not available. No code touched.
+- Run 285 (4 Dec): no-op. Re-tested both cheap blockers: `gh run list` denied
+  by the Bash permission layer; polyhaven.com/ambientcg.com both still 403
+  at the agent proxy (fresh curl test). NEEDS_YOU.md tail re-read: nothing
+  newer than 4 Dec, no new reply unblocking anything. BACKLOG [ACTIVE] (8
+  items) still need real-browser (container limit), CC0 network, her taste
+  verdict, or shops/vehicles cross-scope OK. No code touched, no re-notify
+  (unchanged since runs 140/220, escalation note says treat silence as her
+  standing answer). No agents.
