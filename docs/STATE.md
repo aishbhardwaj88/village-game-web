@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 265: 11th straight no-op since posters v2 (996fd74).
+Last updated: 4 Dec, run 266: pre-Play load re-measured 4.63 MB (target met); missions-check 0 fail; nothing else open that is not her call.
 gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested, new day).
 No code touched this run (missions-check/build not re-run - no diff, nothing
 would change since run 264's result).

@@ -44,6 +44,7 @@
   shops-worker scope (main consumer is shopsPlace.js, off-limits to this loop);
   every other item needs her taste call, CC0 network, or real browser. No code
   change, no agents, no build needed (node_modules missing, no src touched).
+- Run 266 (4 Dec, no code change): missions-check 0 fail, build:unchecked ok. Re-measured pre-Play load: 4.63 MB transferred (gzip), already inside the 4-6 MB target (10.7 MB was raw size). Temple/sabzi decided 2 Dec, moved-place zones read packed data (railway is not on the approved map). layout-tests 74 fails = her drawn map, not touched. gh denied, Actions unconfirmable.
 - Run 247 (3 Dec, no code change): temple/sabzi decided 2 Dec, no hard-coded moved-place coords, 10.7 MB load cut and land layers her call. gh denied, Actions unconfirmable. Docs-only, no build.
 - Run 214 (3 Dec): no-op. Temple/sabzi already decided 2 Dec; moved-place zones (mela, mandi, bhatta, paani tanki) all read packed pt(), no hard-coded coords found; load size 10.7 MB cut is her look call. gh denied, no node_modules (no code change, no build needed).
 - Run 213 (3 Dec): no-op. Fresh container, HEAD detached, reset clean to origin/main, npm ci rerun. gh still denied by permission layer (re-confirmed, not re-tested further per same-day rule). BACKLOG/LOOKS LIST/NEEDS_YOU re-scanned: no new her-replies, nothing newly unblocked (all open items need her taste call, CC0 network, real browser, or shops-worker scope). No code change, no agents.
