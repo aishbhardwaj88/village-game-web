@@ -31,3 +31,9 @@ shop stock by trade, dhaba furniture, sparse plants, 4.8k posters + one flag, ve
 
 ## Known unverified
 Nothing but the first live pass seen. regression-check.js times out in container (software GL), not a real failure.
+
+## 4 Dec daytime order from her (screenshots, 11.35 pm to 11.41 pm). Do not wait on her.
+P1 People: (a) white streaks and cut-looking holes on clothes (many models), (b) legs together hop instead of a walk, (c) standing people must show idle motion (kids group stands frozen), (d) steps too short, (e) no kids near the train station, (f) one page showing ALL 3D models in one place from all angles (she reviews before the game resumes).
+P2 Vehicles: (a) vehicles drive over the Amrai Khera square (tractor, bike, auto), they must go round it, (b) vehicles intersect each other (bus inside a small truck), (c) shadow on EVERY vehicle, (d) always some vehicles moving at the petrol pump, (e) cycle must feel a rough road when on the rough lane.
+P3 Roads and nature: (a) one consistent straight highway, no zigzag, the village road starts after it, (b) remove the green patch under the Welcome to Amrai Kheda gate that blocks the black village road, (c) remove the bad tree model seen in many places, (d) lotus and lilies denser in the pond, (e) plants, flowers and pots outside more houses.
+P4 Player: the cycle rider must be the character she picks at the start (girl or man), not a fixed man. Posters: more of them. Fatak: place the railway gate (downloaded) wherever the train line crosses a street.
