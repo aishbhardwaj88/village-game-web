@@ -1086,3 +1086,4 @@ worker files unchanged since 3 Dec 21:46 - no new cross-scope handoff.
 BACKLOG [ACTIVE] (8 items) re-scanned by grep: none newly unblocked, same
 3 blockers as every prior run. No code touched, no re-notify (unchanged
 since runs 140/220, already phone-pushed).
+- Run 272 (4 Dec): no-op. missions-check 399/0/3 (needed npm ci first). Temple/sabzi/moved-place coords already settled; load size and land layers her call. gh denied, CI unconfirmable. No agents.
