@@ -1,4 +1,5 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 274 (4 Dec): no-op. Temple/sabzi fronts decided 2 Dec; load 4.63 MB pre-Play (run 266, in target); other items need MAP.md/real browser. missions 399/0/3, build:unchecked ok, gh denied so CI unconfirmed.
 - Run 270 (4 Dec): no-op. Temple/sabzi fronts already decided 2 Dec (NEEDS_YOU), load size and start-area gate are her calls, rest needs real browser/CC0. npm ci rerun, missions-check 399/0/3.
 - Run 265 (4 Dec): no-op, 11th straight since posters v2 (996fd74). Fresh
   container, HEAD detached at origin/main tip, reset clean, npm ci rerun.
