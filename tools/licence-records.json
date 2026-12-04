@@ -6119,6 +6119,20 @@
   },
   {
    "match": [
+    "public/assets/models_nature/pigeon.glb"
+   ],
+   "category": "credited",
+   "title": "Pigeon",
+   "originalTitle": "Pigeon",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/pigeon-ddd5ef4a94eb4159937a9de25c45697c",
+   "author": "kenchoo",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Pigeon (perched birds)",
+   "evidence": "GLB asset.extras: author kenchoo, licence CC-BY-4.0, source https://sketchfab.com/3d-models/pigeon-ddd5ef4a94eb4159937a9de25c45697c. 4 Dec 2026: skin, rig and animation removed, slimmed 1.5 MB to 0.04 MB (1.8k tris, 512 px WebP)."
+  },
+  {
+   "match": [
     "public/assets/models_props/flying_pigeon.glb"
    ],
    "category": "credited",

@@ -522,6 +522,7 @@ async function main() {
     .catch((err) => console.error('Failed to build the wayfinding signs', err));
 
   // 3 Dec road signs (src/roadSigns.js): a few bilingual warning boards at the school zone and the chowk, built lazily after boot.
+  afterReady(() => { import('./birds.js').then((m) => m.createBirds(scene)).catch((err) => console.error('Failed to build the perched pigeons', err)); }); // 4 Dec perched pigeons (src/birds.js), model fetched ~4 s after boot
   afterReady(() => import('./roadSigns.js').then((m) => m.createRoadSigns()).then((g) => { scene.add(g); initStaticColliders(scene); }).catch((err) => console.error('Failed to build the road signs', err)));
 
   // The map's "To the city" boards at the highway ends and the posts at the back-lane mouths (src/mapGates.js).

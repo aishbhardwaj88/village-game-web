@@ -79,6 +79,7 @@ function culledMesh(name, perCell, material) {
   return mesh;
 }
 
+export const WIRE_SPANS = []; // [{ a: [x,y,z], b: [x,y,z] }] centre arm wire per span, read by src/birds.js
 export async function initUtilityPoles(scene) {
   if (typeof window === 'undefined') return null;
   const [L, M, V, A, W, S, LG, houseData] = await Promise.all([import('./layout/layout.js'), import('./mapRoads.js'), import('./vegetation.js'), import('./anchors.js'), import('./mapCompoundWalls.js'), import('./natureScatter.js'), import('./laneGraph.js'), import('./kit/housesPlanData.json')]);
@@ -115,6 +116,7 @@ export async function initUtilityPoles(scene) {
   // wires: three on the arm + one low, per span; arm axis is local X (across the road)
   for (const [ai, bi] of spans) {
     const a = poles[ai], b = poles[bi], n = Math.max(6, Math.round(a.anchor(0, 0, 0).distanceTo(b.anchor(0, 0, 0)) / 5));
+    WIRE_SPANS.push({ a: a.anchor(0, ARM_Y + 0.26, 0).toArray(), b: b.anchor(0, ARM_Y + 0.26, 0).toArray() });
     for (const [ox, y, oz] of [[-0.7, ARM_Y + 0.26, 0], [0, ARM_Y + 0.26, 0], [0.7, ARM_Y + 0.26, 0], [0.1, LOW_Y + 0.2, 0.38]]) {
       put('wire', (a.x + b.x) / 2, (a.z + b.z) / 2, tube(sagLine(a.anchor(ox, y, oz), b.anchor(ox, y, oz), n), WIRE_R, WIRE_GREY));
     }
