@@ -1076,3 +1076,13 @@ grep: every item still needs real-browser (container limit, logged many
 times), CC0 network, her taste verdict, or cross-scope OK - none newly
 unblocked. No code touched, no re-notify (unchanged since runs 140/220,
 already phone-pushed) per Project rule against repeat audits.
+
+## Run 271 (4 Dec): no-op. LOOKS LIST 1-8 already settled/parked/reported
+(run ~140, "Looks fixes ready") per STATE.md - not re-touching it, per
+Project rule against repeat audits. Re-tested both cheap blockers: `gh`
+still denied by Bash permission layer; polyhaven.com/ambientcg.com both
+still 403 at the agent proxy (fresh curl test this run). shops/vehicles-
+worker files unchanged since 3 Dec 21:46 - no new cross-scope handoff.
+BACKLOG [ACTIVE] (8 items) re-scanned by grep: none newly unblocked, same
+3 blockers as every prior run. No code touched, no re-notify (unchanged
+since runs 140/220, already phone-pushed).
