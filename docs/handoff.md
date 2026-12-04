@@ -1108,3 +1108,4 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
   (unchanged since runs 140/220, escalation note says treat silence as her
   standing answer). No agents.
 - Run 286 (4 Dec): no-op. missions-check 399 pass/0 fail/3 warn. gh denied, CI unconfirmable. Temple/sabzi decided 2 Dec; load size, land layers, pre-Play gate are her call (NEEDS_YOU open). No code touched, no agents.
+- Run 288 (4 Dec): no-op. Temple facing re-verified in mapData (front [0.017,-1] = approved map, decided 2 Dec). missions-check 399/0/3. gh denied, CI unconfirmable. Other list items still gated (MAP.md/WorldData absent, her call on load/land layers). No agents.
