@@ -1,6 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 281: re-checked list, nothing newly unblocked.
-gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 281, cheap check only).
+Last updated: 4 Dec, run 283: re-checked list, nothing newly unblocked.
+gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 283, cheap check only).
 No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
@@ -37,5 +37,7 @@ after Play on this container's SwiftShader software GL).
   instead. `gh` denied by the Bash permission layer every run since ~185 -
   CI can't be confirmed here.
 - Meta-escalation in NEEDS_YOU.md line ~120 (~run 109, phone-pushed 140+220):
-  same 3 blockers every run, 140+ consecutive no-ops now (run 279) - already
-  open, no dup needed.
+  same 3 blockers every run, 140+ consecutive no-ops now (run 283) - already
+  open, no dup needed. Her own note there says "ignore this and I'll keep
+  the schedule as is" if she doesn't answer - treat silence as that answer,
+  don't re-push.
