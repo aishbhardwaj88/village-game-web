@@ -1002,3 +1002,5 @@ material-library/taste verdict, CC0/gh, broken real-browser Tier-2 on
 this container, shops-worker cross-scope for landLayout.js consumer).
 No code touched, no new push (nothing changed since runs 140/220). Ended
 inside 2 min per Project rule against repeat audits.
+
+Run 256 (4 Dec): no-op. missions-check 399/0/3 (after npm ci). gh still denied (CI unconfirmable); items 2/load/land-layer unchanged and gated per STATE. No code touched.
