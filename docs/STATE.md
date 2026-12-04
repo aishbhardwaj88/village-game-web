@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 261: no-op, same as 248-260. gh denied again (tried
+Last updated: 4 Dec, run 262: no-op, same as 248-261. gh denied, CI unconfirmable. missions-check 399/0/3.
 both `gh run list` and `gh api .../actions/runs` - sandbox blocks gh
 outright, not a syntax issue); CC0 egress (ambientcg/polyhaven) 403,
 confirmed again this run. CI unconfirmable. Temple/sabzi fronts already

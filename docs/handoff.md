@@ -1034,3 +1034,4 @@ still correctly waiting on her own tree-model download). BACKLOG [ACTIVE]
 unchanged, all still gated. No code touched, no re-push of run 140/220
 notification per Project rule against repeat audits and scheduled-task
 guidance (notify only on change, not on a still-stuck state).
+## Run 262 (4 Dec): no-op. missions-check 399 pass/0 fail/3 warn. gh denied, CI unconfirmable. Temple/sabzi decided 2 Dec; load size, hard-coded coords, unsliced land layer still parked/her call. No code touched.
