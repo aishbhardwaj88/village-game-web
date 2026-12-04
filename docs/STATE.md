@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 293: no-op. Temple+sabzi front already decided 2 Dec; dirtTracks already skip moved places; missions-check 399/0/3; gh still denied.
+Last updated: 4 Dec, run 294: no-op. Same list re-read, all settled (temple/sabzi 2 Dec, load 4.63 MB); gh still denied.
 gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 291, cheap check only).
 No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die

@@ -1,5 +1,6 @@
 # Backlog - the story board (condensed 24 Nov, full history in docs/archive/backlog-done.md)
 
+- Run 294 (4 Dec): no-op. List items settled (temple/sabzi fronts 2 Dec, load 4.63 MB in target); gh denied, CI unconfirmed.
 Open items only, max 80 lines. `docs/FINISH_LINE.md` defines done. Tags: [ACTIVE] work
 now, [PAUSED-MAP] CLAUDE.md 5a-MAP says don't spend a cycle on this until the new map
 lands (positions/lanes/overlaps/wayfinding only - internals of the same place are fine),
