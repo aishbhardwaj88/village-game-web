@@ -323,15 +323,7 @@ export function createPond(position) {
   group.add(water);
 
   // Lotus pads (her 4 Dec order: lotus and lilies were thin): patchy beds covering about 40% of the open water, every pad inside the water edge (natureModels.planLotusPads).
-  const geos = [];
-  const padPlan = planLotusPads(D.R, D.seed, blobEdge, rnd, 0.42);
-  for (const q of padPlan.pads) geos.push(lotusPadGeo(q.x, q.z, q.size, q.rot, q.k ? 0x4a6e30 : 0x5d8238, (geos.length % 5) * 0.012));
-  const lotus = new THREE.Mesh(mergeGeometries(geos.map((g) => (g.index ? g.toNonIndexed() : g))), vcMat({ roughness: 0.8 }));
-  lotus.material.side = THREE.DoubleSide;
-  lotus.castShadow = false;
-  lotus.receiveShadow = true;
-  lotus.position.y = D.water - 0.06; // same offset to the water the pads had when the pond was flat
-  group.add(lotus);
+  const padPlan = planLotusPads(D.R, D.seed, blobEdge, rnd, 0.42); // pads are drawn by addPondLife as instanced real lotus leaves
   addPondLife(group, position, { R: D.R, seed: D.seed, water: D.water, blobEdge, dipHeightRaw, plan: padPlan }, { lotus: 10, lilies: 11, cattails: 8, seed: 5 }); // stage 2: real lotus, lily, cattail models
   group.position.set(position.x, 0, position.z);
   return group;
@@ -665,11 +657,6 @@ export function createJohad(position) {
   props.receiveShadow = true;
   group.add(props);
   const padPlan = planLotusPads(D.R, D.seed, blobEdge, rnd, 0.38); // her 4 Dec order: lilies and lotus on about 40% of the johad too
-  if (padPlan.pads.length) {
-    const pads = new THREE.Mesh(mergeGeometries(padPlan.pads.map((q, i) => { const g = lotusPadGeo(q.x, q.z, q.size, q.rot, q.k ? 0x56742f : 0x66803a, (i % 5) * 0.012); return g.index ? g.toNonIndexed() : g; })), vcMat({ roughness: 0.8 }));
-    pads.material.side = THREE.DoubleSide; pads.name = 'johad_pads'; pads.castShadow = false; pads.receiveShadow = true; pads.position.y = D.water - 0.06;
-    group.add(pads);
-  }
   addPondLife(group, position, { R: D.R, seed: D.seed, water: D.water, blobEdge, dipHeightRaw, plan: padPlan }, { lotus: 5, lilies: 6, cattails: 8, seed: 9 });
   group.position.set(position.x, 0, position.z);
   return group;

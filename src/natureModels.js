@@ -128,8 +128,12 @@ export function addPondLife(group, P, ctx, { lotus = 5, lilies = 3, cattails = 9
     const a = (i / cattails) * Math.PI * 2 + rnd() * 0.5, e = ctx.R * ctx.blobEdge(a, ctx.seed) * (1.0 + rnd() * 0.1), x = Math.cos(a) * e, z = -Math.sin(a) * e;
     cat.push({ ...W(x, z), y: ctx.dipHeightRaw(P.x + x, P.z + z) - 0.04, scale: 0.8 + rnd() * 0.6 });
   }
+  // floating pads: the real lotus-leaf model (about 0.98 m across at h 0.02), one instanced draw, at the planner's spots only (so always inside the water, never on the steps).
+  // addPlantInstances multiplies scale by 0.8..1.25 per copy, so dividing by 1.25 keeps every leaf within its planned radius.
+  const padItems = (plan.pads || []).map((q) => ({ ...W(q.x, q.z), y: ctx.water - 0.05, yaw: q.rot, scale: (q.size * 2.05) / 1.25 }));
+  addNature(pg, 'lotus_leaf', padItems, { tint: 0.18 });
   addNature(pg, 'lotus', lot); addNature(pg, 'lily', lil); addNature(pg, 'cattail', cat);
-  return { lotus: lot.length, lilies: lil.length };
+  return { lotus: lot.length, lilies: lil.length, pads: padItems.length };
 }
 
 /** Everything that needs the world data (map, houses, temple, grazing grounds): runs once, after Play. */
