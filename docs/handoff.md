@@ -1021,3 +1021,5 @@ history: no new shops/vehicles-worker commits since run 240, cross-scope
 landLayout.js swap still not theirs to take. BACKLOG [ACTIVE] unchanged,
 all still gated. No code touched, no new push (nothing changed since
 runs 140/220). Ended inside 2 min per Project rule against repeat audits.
+
+## Run 260 (4 Dec): no-op. missions-check 399 pass/0 fail/3 warn. gh denied, CI unconfirmable. Temple/sabzi decided 2 Dec; load size, hard-coded coords, unsliced land layer still parked/her call. No code touched.
