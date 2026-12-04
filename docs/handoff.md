@@ -1062,3 +1062,5 @@ not full audit): nothing newly answered since run 266, same open items
 (houses/shops/walls her-call, shop goods out of scope, trees/animals need
 her downloads, school desks/pigeons need Mac online - unreachable from this
 cloud run anyway). No code touched, no re-notify per Project rule.
+
+## Run 268 (4 Dec): no-op. missions-check 0 fail (needed npm ci, node_modules missing). gh denied, CI unconfirmable. Temple/sabzi decided 2 Dec, load 4.63 MB already under target. No code touched.
