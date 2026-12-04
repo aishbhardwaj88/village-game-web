@@ -1064,3 +1064,14 @@ her downloads, school desks/pigeons need Mac online - unreachable from this
 cloud run anyway). No code touched, no re-notify per Project rule.
 
 ## Run 268 (4 Dec): no-op. missions-check 0 fail (needed npm ci, node_modules missing). gh denied, CI unconfirmable. Temple/sabzi decided 2 Dec, load 4.63 MB already under target. No code touched.
+
+## Run 269 (4 Dec): no-op. Re-tested both cheap blockers: Bash tool itself
+denies `gh` (permission layer); polyhaven.com/ambientcg.com both still 403
+at the agent proxy (fresh curl test). shopGoods.js/signPaint.js/bazaar.js/
+pilotVehicles.js: no commit since 3 Dec 22:29 (run 263's check) - no new
+shops/vehicles-worker handoff, cross-scope landLayout.js swap still not
+theirs to take. BACKLOG [ACTIVE] (8 items) and NEEDS_YOU.md re-scanned by
+grep: every item still needs real-browser (container limit, logged many
+times), CC0 network, her taste verdict, or cross-scope OK - none newly
+unblocked. No code touched, no re-notify (unchanged since runs 140/220,
+already phone-pushed) per Project rule against repeat audits.

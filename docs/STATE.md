@@ -1,7 +1,7 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 268: no-op. missions-check 399 PASS/0 FAIL/3 WARN. Temple/sabzi front already DECIDED 2 Dec; load 4.63 MB (target met).
+Last updated: 4 Dec, run 269: no-op. Every open BACKLOG [ACTIVE] item still needs her
 call, CC0-network, real-browser, or cross-scope (shops worker).
-gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 267).
+gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 269).
 No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
@@ -24,9 +24,9 @@ after Play on this container's SwiftShader software GL).
   (A3/A4 archive-move still not due).
 ## Next items
 1. Watch for her reply (phone notification already sent run 140 + 220, not
-   repeated since - nothing has changed). gh/CC0 cheap to re-test each run;
-   real-browser check only if something plausibly changed, per Project
-   instruction against repeating full audits.
+   repeated since run 269 - nothing has changed). gh/CC0 cheap to re-test
+   each run; real-browser check only if something plausibly changed, per
+   Project instruction against repeating full audits.
 2. If a real code task ever unblocks (her reply, a Settings>Capabilities
    change, or a cross-scope OK), do that before the no-op log line.
 ## Known about this container
@@ -38,5 +38,5 @@ after Play on this container's SwiftShader software GL).
   instead. `gh` denied by the Bash permission layer every run since ~185 -
   CI can't be confirmed here.
 - Meta-escalation in NEEDS_YOU.md line ~120 (~run 109, phone-pushed 140+220):
-  same 3 blockers every run, 100+ consecutive no-ops now - already open, no
-  dup needed.
+  same 3 blockers every run, 130+ consecutive no-ops now (run 269) - already
+  open, no dup needed.
