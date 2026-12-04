@@ -980,3 +980,13 @@ Agents (all Sonnet, medium effort; no Haiku, Opus or Fable used): posters v2, bu
   only, ended inside 2 min per Project rule against repeat audits.
 
 Run 252 (4 Dec): no-op. Fresh container; npm ci ok; missions-check 399 pass/0 fail/3 warn. gh denied (CI unconfirmable); no new commits on origin. Temple/sabzi decided 2 Dec (NEEDS_YOU 122). Other list items still gated (her call/parked). No code touched.
+
+Run 253 (4 Dec): no-op. Fresh container (HEAD detached, node_modules
+missing - handled). Re-tested the two cheap blockers: gh still denied by
+the Bash permission layer; CC0 egress (ambientcg.com, polyhaven.com) both
+403 via the proxy. BACKLOG [ACTIVE] re-scanned: all still gated (her
+material-library/taste verdicts, CC0/gh, broken real-browser Tier-2 on
+this container, shops-worker cross-scope for landLayout.js consumer).
+LOOKS LIST 1-8 already settled/reported, not re-sent. No code touched, no
+new push notification (nothing changed since runs 140/220). Ended inside
+2 min per Project rule against repeat audits.

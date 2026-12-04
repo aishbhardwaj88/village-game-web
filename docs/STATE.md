@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 251: no-op, same as 248-250 (items settled, see handoff
+Last updated: 4 Dec, run 253: no-op, same as 248-252 (items settled, see handoff
 latest entry). gh denied again; CC0 egress (ambientcg/polyhaven) 403, confirmed
 again this run. CI unconfirmable. Temple/sabzi fronts already decided
 2 Dec (NEEDS_YOU 122); load size cut and unsliced land-layer are her call/parked.
