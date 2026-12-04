@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 265 (4 Dec): no-op, 11th straight since posters v2 (996fd74). Fresh
+  container, HEAD detached at origin/main tip, reset clean, npm ci rerun.
+  Re-tested (new day, cheap): polyhaven.com and ambientcg.com both still
+  403 at the agent proxy; gh still denied by the Bash permission layer.
+  BACKLOG [ACTIVE] and NEEDS_YOU.md re-scanned end to end: no new
+  her-replies, nothing newly unblocked (every open item needs her taste
+  call, CC0 network, a real browser, or shops-worker cross-scope OK).
+  No code change, no agents, no re-notify (unchanged since runs 140/220).
 - Run 221 (3 Dec): no-op, 31st straight. Fresh container, HEAD detached,
   reset clean to origin/main, npm ci rerun. missions-check re-run: 399/0/3,
   same as run 220, no regression. NEEDS_YOU.md/BACKLOG.md [ACTIVE] re-scanned:
