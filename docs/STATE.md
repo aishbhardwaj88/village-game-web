@@ -1,7 +1,7 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 272: no-op. missions-check 399/0/3. List items all already settled (temple -z decided 2 Dec, sabzi as drawn, load size and land layers her call).
+Last updated: 4 Dec, run 273: no-op. Same 3 blockers confirmed again: her taste
 call, CC0-network, real-browser, or cross-scope (shops worker).
-gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 271).
+gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 273).
 No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
