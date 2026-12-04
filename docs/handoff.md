@@ -967,3 +967,5 @@ Agents (all Sonnet, medium effort; no Haiku, Opus or Fable used): posters v2, bu
   limit. BACKLOG [ACTIVE] all still gated same as run 248; LOOKS LIST 1-8
   already settled/reported, not re-sent. No code touched, no new push
   notification (nothing changed since runs 140/220). Wrote this line only.
+
+- Run 250 (4 Dec): no-op. missions-check 399/0/3. gh still denied, CI unconfirmable. Temple front (NEEDS_YOU 121), sabzi, load size, land-layer still gated; reference folders absent in cloud. No code touched.
