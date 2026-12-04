@@ -1,6 +1,7 @@
 # State - rewritten every run, max 40 lines
-Last updated: 3 Dec, run 248: no-op, same as 246-247 (items settled, see handoff
-line 39). gh denied again, CI unconfirmable. Temple/sabzi fronts already decided
+Last updated: 4 Dec, run 249: no-op, same as 246-248 (items settled, see handoff
+latest entry). gh denied again; CC0 egress (ambientcg/polyhaven) 403, confirmed
+again this run. CI unconfirmable. Temple/sabzi fronts already decided
 2 Dec (NEEDS_YOU 122); load size cut and unsliced land-layer are her call/parked.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).

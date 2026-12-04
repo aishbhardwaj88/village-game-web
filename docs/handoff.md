@@ -960,3 +960,10 @@ Agents (all Sonnet, medium effort; no Haiku, Opus or Fable used): posters v2, bu
   none. No code touched, no new push notification (already sent runs 140+220,
   nothing has changed since). Wrote this line only, ended inside 2 min per
   Project rule against repeat audits.
+- Run 249 (4 Dec): no-op. Fresh container (HEAD was detached, node_modules
+  missing - handled routinely). Re-tested the two cheap blockers: gh still
+  denied by the Bash permission layer; CC0 egress (ambientcg.com,
+  polyhaven.com) both 403 via the proxy, confirming the known allowlist
+  limit. BACKLOG [ACTIVE] all still gated same as run 248; LOOKS LIST 1-8
+  already settled/reported, not re-sent. No code touched, no new push
+  notification (nothing changed since runs 140/220). Wrote this line only.
