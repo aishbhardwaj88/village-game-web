@@ -1012,3 +1012,4 @@ gated (her material-library/taste verdicts, CC0/gh, broken real-browser
 Tier-2 on this container, shops-worker cross-scope for landLayout.js
 consumer). No code touched, no new push (nothing changed since runs
 140/220). Ended inside 2 min per Project rule against repeat audits.
+Run 258 (4 Dec): no-op. missions-check 399/0/3. gh denied (CI unconfirmable); temple/sabzi decided 2 Dec; load cut, land-layer, moved-place coords gated per STATE. No code touched.
