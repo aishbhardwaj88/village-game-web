@@ -64,7 +64,8 @@ export async function cleanAtlas(doc, key, joints) {
 /** Step 2: the lo triangles are too big for the atlas (their uv spans cross several islands and sample skin / cloth / hair garbage). Everything below the neck gets
  *  its colour from per-vertex COLOR_0 (sampled from the cleaned atlas, linear) and a vertex attribute _TEXW = 0 so the shader ignores the atlas there; the head
  *  keeps the atlas (face, hair) with _TEXW = 1. Vertices on the head / body border are split so each triangle belongs wholly to one class. */
-export function applyVertexColour(doc, px, S, joints) {
+import { CLOTH, clothVertices } from './people-atlas-flatten.mjs';
+export function applyVertexColour(doc, px, S, joints, baseKey) {
   const prim = doc.getRoot().listMeshes()[0].listPrimitives()[0], n0 = prim.getAttribute('POSITION').getCount(), J = prim.getAttribute('JOINTS_0'), W = prim.getAttribute('WEIGHTS_0'), U = prim.getAttribute('TEXCOORD_0');
   const head = new Uint8Array(n0), j = [0, 0, 0, 0], w = [0, 0, 0, 0], u = [0, 0];
   for (let i = 0; i < n0; i++) { J.getElement(i, j); W.getElement(i, w); let h = 0; for (let k = 0; k < 4; k++) if (/Head|Neck/.test(joints[j[k]] || '') && !/Shoulder/.test(joints[j[k]])) h += w[k]; head[i] = h > 0.5 ? 1 : 0; }
@@ -73,10 +74,14 @@ export function applyVertexColour(doc, px, S, joints) {
     const tc = head[idx[t]] + head[idx[t + 1]] + head[idx[t + 2]] >= 2 ? 1 : 0;
     for (let k = 0; k < 3; k++) { const i = idx[t + k], kk = i * 2 + tc; let o = key.get(kk); if (o === undefined) { o = src.length; key.set(kk, o); src.push(i); cls.push(tc); } out[t + k] = o; }
   }
+  // 4 Dec: cloth vertices (torso / legs inside the base's cloth band, sleeves above the arm line) take the flat cloth colour of tools/people-atlas-flatten.mjs directly: a 7x7 average at a vertex that sits on an
+  // island border pulled skin / dark / cream in and showed as an isolated speckle. Skin vertices still sample the atlas.
+  const clothV = baseKey ? clothVertices(doc, baseKey, joints) : new Uint8Array(n0), isCloth = (i) => clothV[i] === 1;
   const m = src.length, lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4), col = new Float32Array(m * 3), tw = new Float32Array(m);
   for (let a = 0; a < m; a++) {
     tw[a] = cls[a];
     if (cls[a]) { col.set([1, 1, 1], a * 3); continue; }
+    if (isCloth(src[a])) { col.set([lin(CLOTH[0] / 255), lin(CLOTH[1] / 255), lin(CLOTH[2] / 255)], a * 3); continue; }
     U.getElement(src[a], u); const cx = Math.min(S - 1, Math.max(0, Math.round(u[0] * S))), cy = Math.min(S - 1, Math.max(0, Math.round(u[1] * S))); let r = 0, g = 0, b = 0, c = 0;
     for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const q = (y * S + x) * 3; r += px[q]; g += px[q + 1]; b += px[q + 2]; c++; }
     col.set([lin(r / c), lin(g / c), lin(b / c)], a * 3);

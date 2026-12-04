@@ -1362,6 +1362,7 @@ async function main() {
   initCharacterLOD({ camera, assetSlots });
   // ?compare=tvuncle: review-only side by side TV Uncle HD / Smart Mesh on the highway with a clip button bar (src/compareScene.js); player on foot; never loads otherwise
   let peopleUpdate = null; // 3 Dec: ?people=1 = review-only page of every person in the game (src/peopleGallery.js); dynamic import behind the flag, never loads otherwise; its update draws its own scene and the tick returns after it
+  if (new URLSearchParams(window.location.search).get('models') === '1') import('./modelGallery.js').then(async (m) => { peopleUpdate = await m.setupModelGallery({ camera, renderer }); }); // 4 Dec: ?models=1 = review page of EVERY model file (src/modelGallery.js), same hand-over as ?people=1, dynamic import, never loads otherwise
   if (new URLSearchParams(window.location.search).get('people') === '1') import('./peopleGallery.js').then((m) => { peopleUpdate = m.setupPeopleGallery({ scene, camera, renderer }); });
   let compareUpdate = null;
   if (new URLSearchParams(window.location.search).get('compare') === 'tvuncle') import('./compareScene.js').then((m) => { compareUpdate = m.setupCompare({ scene, camera, camRig, player, renderer, assetSlots, groundAt: (x, z, y) => Math.max(groundHeightAt(x, z, y), moverSurfaceAt(scene, x, z, y || 0, 0.25)) }); });

@@ -37,7 +37,7 @@ for (const n of ['m35', 'm55', 'w35', 'w50', 'girl8', 'boy10']) {
     if (sem === 'NORMAL') for (let j = 0; j < m; j++) { const w = pid[outSrc[j]], l = Math.hypot(nsm[w * 3], nsm[w * 3 + 1], nsm[w * 3 + 2]) || 1; acc.setElement(j, [nsm[w * 3] / l, nsm[w * 3 + 1] / l, nsm[w * 3 + 2] / l]); }
   }
   p.getIndices().setArray(m > 65535 ? outIdx : new Uint16Array(outIdx));
-  const cl = await cleanAtlas(d, n, d.getRoot().listSkins()[0].listJoints().map((j) => j.getName())); console.log(n, 'atlas cleaned texels', cl.fixed, 'of', cl.total, 'verts after colour split', applyVertexColour(d, cl.px, cl.S, d.getRoot().listSkins()[0].listJoints().map((j) => j.getName())));
+  const cl = await cleanAtlas(d, n, d.getRoot().listSkins()[0].listJoints().map((j) => j.getName())); console.log(n, 'atlas cleaned texels', cl.fixed, 'of', cl.total, 'verts after colour split', applyVertexColour(d, cl.px, cl.S, d.getRoot().listSkins()[0].listJoints().map((j) => j.getName()), n));
   await d.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 80 }));
   await io.write(`public/assets/models/people_${n}_lo.glb`, d);
   console.log(n, t0, '->', sidx.length / 3, 'verts', m);
