@@ -60,7 +60,7 @@ export const VILLAGE_VEHICLES = [
   { file: 'thela_gadi', x: 603.72, z: -90.33, yaw: 1.335, length: 2.4 }, // at road 0.85
   { file: 'thela_b', x: 577.93, z: -91.93, yaw: 4.717, length: 2.2 }, // at road 1.64
   { file: 'tata_ace', x: 537.37, z: -117.35, yaw: 4.719, length: 3.8 }, // 4 Dec repainted: near new_tempo road 1.06
-  { file: 'tata_ace', x: 511.2, z: -135.16, yaw: 4.7, length: 3.8 }, // near mandi road 2.63
+  { file: 'tata_ace', x: 515.2, z: -135.16, yaw: 4.7, length: 3.8 }, // near mandi road 2.63; 4 Dec: moved 4 m east, it stood inside the bus (src/busTrain.js, 499.3 to 510.8) and 2.4 m clear of the mini truck
   { file: 'eicher_truck', x: 475.18, z: -95.08, yaw: 0.009, length: 6.5 }, // near yard_petrol road 1.25
   { file: 'scooty', x: 586.73, z: -8.69, yaw: 4.696, length: 1.8 }, // near teastall road 1.15
   { file: 'scooty', x: 547.7, z: 89.99, yaw: -1.436, length: 1.8 }, // near school road 0.77

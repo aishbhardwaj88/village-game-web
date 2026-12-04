@@ -1,5 +1,7 @@
 import { roadEmptyPush } from './mapRoads.js';
 import * as THREE from 'three';
+import { addStaticShadows, partsFootprint, matrixSpot } from './vehicleContactShadow.js'; // 4 Dec: every vehicle has a contact shadow
+import { groundAt as standGround } from './standOn.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { getGLTFLoader } from './loaders.js';
 import { floatGeometry } from './pots.js';
@@ -66,14 +68,14 @@ export function createIceCreamCarts(scene) {
   group.name = 'icecream_carts';
   scene.add(group);
   return loadModels().then((models) => {
-    const byMat = new Map(), boxes = [];
+    const byMat = new Map(), boxes = [], shadowSpots = [];
     ICECREAM_SPOTS.forEach((sp, i) => {
       const parts = models[sp.m], M = spotMatrix(sp, i);
       if (!parts || !M) return;
       // per-unit tint lean: a little warmer / cooler, a little lighter / darker, never saturating
       const k = 0.93 + rnd(i + 7) * 0.1, warm = (rnd(i + 13) - 0.5) * 0.06;
       const tint = [k * (1 + warm), k, k * (1 - warm)];
-      const bb = new THREE.Box3();
+      const bb = new THREE.Box3(); shadowSpots.push(matrixSpot(M, partsFootprint(parts)));
       for (const p of parts) {
         const g = p.geo.clone().applyMatrix4(M);
         const col = g.attributes.color;
@@ -91,6 +93,7 @@ export function createIceCreamCarts(scene) {
       mesh.castShadow = true; mesh.receiveShadow = true;
       group.add(mesh);
     }
+    addStaticShadows(scene, shadowSpots, (x, z) => standGround(null, x, z), 'icecream_carts_contact_shadows'); // parent = scene, not the batched group
     batchPlaceModelWhenRooted(group, 'icecream_carts');
     requestColliderRebuild();
     if (typeof window !== 'undefined') window.__icecream = { boxes, meshes: group.children.length };

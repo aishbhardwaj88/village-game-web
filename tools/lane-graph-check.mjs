@@ -9,6 +9,7 @@ import { buildLaneGraph, sampleLane, nearestLane } from '../src/laneGraph.js';
 const mapData = JSON.parse(fs.readFileSync(new URL('../src/layout/mapData.json', import.meta.url)));
 const bands = [];
 for (const r of mapData.roads) for (let i = 0; i + 1 < r.pts.length; i++) bands.push({ a: r.pts[i], b: r.pts[i + 1], half: (r.width || 4) / 2 });
+{ const cx = 602.9, cz = 19.9, R = 9.5, hw = 3.5; for (let i = 0; i < 40; i++) { const a0 = (i / 40) * Math.PI * 2, a1 = ((i + 1) / 40) * Math.PI * 2; bands.push({ a: [cx + Math.cos(a0) * R, cz + Math.sin(a0) * R], b: [cx + Math.cos(a1) * R, cz + Math.sin(a1) * R], half: hw }); } } // 4 Dec: the chauraha ring carriageway the lane graph now drives round (src/laneGraph.js withChauraha)
 const dist = (x, z, s) => { const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - s.a[0]) * dx + (z - s.a[1]) * dz) / L2)); return Math.hypot(x - (s.a[0] + dx * t), z - (s.a[1] + dz * t)); };
 const onRoad = (x, z) => bands.some((s) => dist(x, z, s) <= s.half + 0.3);
 const g = buildLaneGraph();

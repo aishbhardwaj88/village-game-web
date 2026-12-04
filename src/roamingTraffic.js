@@ -21,6 +21,7 @@ import { VEHICLE_PAINT, applyVehicleColour } from './vehicleVariants.js';
 import { footOffsetY, fitLen } from './vehicleFit.js';
 import { createVehicleDrivers } from './vehicleDrivers.js'; // 3 Dec: fitted seated drivers / riders (baked at load)
 import { createVehicleShadowSet, vehicleSurfaceY } from './vehicleContactShadow.js';
+import { buildPetrolPath, createPetrolCore, PUMP_SPEC } from './petrolTraffic.js'; // 4 Dec: vehicles always moving in and out at the petrol pump
 import { RIG, makeRigTrolley, rigCargo, CARGO_KINDS } from './cartCargo.js'; // 4 Dec: roaming tractor + trolley rig, most carry a load (max one loaded at a time)
 
 export const LANE_OFFSET = 1.2;
@@ -291,6 +292,8 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
   let spawnT = 0, clock = 0;
   let seed = 90210;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const pumpPath = buildPetrolPath(graph), pump = createPetrolCore(pumpPath, rnd); // 4 Dec: pump-loop route + simulation (src/petrolTraffic.js), null route when the highway lane is missing
+  let pumpT = 0;
 
   async function loadModel(file) {
     const prev = models.get(file); models.set(file, { state: 'loading', tries: prev && prev.tries ? prev.tries : 0 });
@@ -358,7 +361,11 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     const K = KINDS[file], cruise = K.speed[0] + rnd() * (K.speed[1] - K.speed[0]);
     if (K.rig && spot.lane.width < 4.4) return; // the rig is wide: never on the narrow lanes
     const cv = core.tryAdd({ len: K.len, wid: K.wid, cruise }, spot.lane, spot.s); if (!cv) return;
-    const rider = drivers ? drivers.make(file, rnd()) : takeRider(); if (!rider) { core.remove(cv); return; } // 3 Dec: fitted driver, vehicle frame
+    if (!dress(file, K, cv, false)) core.remove(cv);
+  }
+  /** Visuals for a vehicle that already has a simulation body cv (roaming core or petrol loop): fitted driver, paint, passengers, shadow slot. false = no driver yet. */
+  function dress(file, K, cv, isPump) {
+    const rider = drivers ? drivers.make(file, rnd()) : takeRider(); if (!rider) return false; // 3 Dec: fitted driver, vehicle frame
     const model = models.get(file).tpl.clone(true); // shares geometry and materials
     const hexes = HEX(file);
     if (hexes && K.cat !== 'auto') applyVehicleColour(model, `${file}.glb`, hexes[Math.floor(rnd() * hexes.length)]);
@@ -373,10 +380,25 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     setShadows(v, false);
     const sy = vehicleSurfaceY(groundAt, cv.x, cv.z);
     holder.position.set(cv.x, sy, cv.z); holder.rotation.y = cv.yaw; shadowSet.place(v.slot, cv.x, sy, cv.z, cv.yaw, K.len, K.wid);
-    active.push(v);
+    v.pump = isPump; active.push(v); return true;
+  }
+  /** 4 Dec: keeps up to PUMP_SPEC.max vehicles on the petrol pump loop whenever the player is within reach. Spawns off screen and 46+ m away like the roaming ones, at a random point of the approach or the forecourt (so someone is usually standing at the pump). */
+  function spawnPump(pp) {
+    if (!pumpPath || pump.vehicles.length >= PUMP_SPEC.max || !shadowSlots.length) return;
+    if (Math.hypot(pumpPath.bay.x - pp.x, pumpPath.bay.z - pp.z) > 200) return;
+    const files = PUMP_SPEC.files.filter((f) => ready(f)); if (!files.length) return;
+    for (let tries = 0; tries < 8; tries++) {
+      const s = 3 + rnd() * (pumpPath.stopS + 14), q = pumpPath.at(s), d = Math.hypot(q.x - pp.x, q.z - pp.z);
+      if (d < SPAWN_MIN || d > SPAWN_MAX + 25 || !canSwap({ x: q.x, y: groundAt(q.x, q.z), z: q.z }, 5)) continue;
+      if (core.vehicles.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 9)) continue;
+      const file = files[Math.floor(rnd() * files.length)], K = KINDS[file], cruise = K.speed[0] + rnd() * (K.speed[1] - K.speed[0]);
+      const cv = pump.tryAdd({ len: K.len, wid: K.wid, cruise }, s); if (!cv) continue;
+      if (!dress(file, K, cv, true)) pump.remove(cv);
+      return;
+    }
   }
   function remove(i) {
-    const v = active[i]; core.remove(v.cv); shadowSet.hide(v.slot); shadowSlots.push(v.slot); root.remove(v.holder); v.sway.remove(v.rider); if (!v.rider.userData.driver) riderFree.push(v.rider); active.splice(i, 1);
+    const v = active[i]; if (v.pump) pump.remove(v.cv); else core.remove(v.cv); shadowSet.hide(v.slot); shadowSlots.push(v.slot); root.remove(v.holder); v.sway.remove(v.rider); if (!v.rider.userData.driver) riderFree.push(v.rider); active.splice(i, 1);
   }
 
   function update(dt) {
@@ -384,13 +406,17 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     dt = Math.min(dt, 0.1); clock += dt;
     const pl = getPlayer && getPlayer(); const pp = pl ? (pl.position || pl) : null;
     if (!pp) return;
-    spawnT -= dt;
+    spawnT -= dt; pumpT -= dt; if (pumpT <= 0) { pumpT = 1.5; spawnPump(pp); }
     if (spawnT <= 0) { spawnT = active.length < MAX_ACTIVE ? 0.35 : 0.7; if (active.length < MAX_ACTIVE) spawn(pp); }
     let people = null; try { people = getPeople ? getPeople() : null; } catch (e) { people = null; }
-    core.step(dt, pp, people);
+    // 4 Dec: pump-loop vehicles are obstacles for the roaming core, and the pump core brakes for the core's vehicles, the player and people
+    const pumpObs = pump.vehicles.map((o) => ({ id: `pump${o.id}`, x: o.x, z: o.z, r: 1.0 }));
+    core.step(dt, pp, people ? people.concat(pumpObs) : pumpObs);
+    if (pump.vehicles.length) pump.step(dt, [{ x: pp.x, z: pp.z, r: 0.45 }, ...(people || []), ...core.vehicles.map((o) => ({ x: o.x, z: o.z, hl: o.hl, hw: o.hw }))]);
     for (let i = active.length - 1; i >= 0; i--) {
       const v = active[i], c = v.cv, dp = Math.hypot(c.x - pp.x, c.z - pp.z);
-      if (dp > DESPAWN && canSwap({ x: c.x, y: v.holder.position.y, z: c.z }, 5)) { notePop('vehicle', { x: c.x, y: v.holder.position.y, z: c.z }, 5); remove(i); continue; } // never deleted for being stuck or while anyone can see it
+      if (v.pump && (c.done || dp > 230) && canSwap({ x: c.x, y: v.holder.position.y, z: c.z }, 5)) { remove(i); continue; } // drove away down the highway / player left
+      if (!v.pump && dp > DESPAWN && canSwap({ x: c.x, y: v.holder.position.y, z: c.z }, 5)) { notePop('vehicle', { x: c.x, y: v.holder.position.y, z: c.z }, 5); remove(i); continue; } // never deleted for being stuck or while anyone can see it
       const g = vehicleSurfaceY(groundAt, c.x, c.z); // terrain or the drawn road surface, whichever is higher (the road lies 2 to 7 cm above groundAt)
       v.holder.position.set(c.x, g, c.z); v.holder.rotation.y = c.yaw; shadowSet.place(v.slot, c.x, g, c.z, c.yaw, v.K.len, v.K.wid);
       const moving = Math.min(1, c.speed / 3), lean = v.K.cat === 'cycle' ? 0.03 : 0.012;

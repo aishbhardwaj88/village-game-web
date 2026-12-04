@@ -2844,7 +2844,7 @@ if (!DBG_OFF.has('props3d')) {
     const r = { wall: null };
     // Speed (signed: negative = walked backwards).
     if (pedal > 0.1) {
-      const top = (sprint ? CYCLE_SPRINT_SPEED : CYCLE_TOP_SPEED) * Math.min(1, pedal);
+      const top = (sprint ? CYCLE_SPRINT_SPEED : CYCLE_TOP_SPEED) * Math.min(1, pedal) * (playerCycle.speedScale || 1); // 4 Dec: up to 12% slower on rough ground (src/cycleRoughness.js), 1 on tarmac
       if (cycleSpeed < top) cycleSpeed = Math.min(top, cycleSpeed + (cycleSpeed < 0 ? CYCLE_BRAKE : cycleAccelAt(cycleSpeed)) * dt);
       else cycleSpeed = Math.max(top, cycleSpeed - CYCLE_COAST * 2 * dt); // letting go of Shift eases back to cruising speed
     } else if (pedal < -0.1) {
@@ -3526,7 +3526,7 @@ if (!DBG_OFF.has('props3d')) {
         }
         const underSurface = surfaceAt(player.position.x, player.position.z);
         playerCycle.update(dt, onCycle, moveDir.x, moveDir.z, { pedalling: onCycle && cyclePedalling, surface: underSurface, heading: cycleHeading, speed: cycleSpeed, bar: cycleBar });
-        audio.setCycleRide?.(onCycle, Math.abs(cycleSpeed), onCycle && cyclePedalling);
+        audio.setCycleRide?.(onCycle, Math.abs(cycleSpeed), onCycle && cyclePedalling, playerCycle.roughness);
         if (onCycle && !bellHintShown && !touch && playerCycle.ridingSeconds > 5) {
           bellHintShown = true;
           try { bellHintShown = localStorage.getItem('dopahar.bellHint') === '1'; localStorage.setItem('dopahar.bellHint', '1'); } catch (e) { /* private mode: show it once per session */ }

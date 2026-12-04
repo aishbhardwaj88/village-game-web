@@ -15,6 +15,45 @@
 //   nodeOf(lane, end)  -> lane.from (end 0) or lane.to (end 1)
 //   nearestLane(graph, x, z, { yaw, kind }) -> { lane, s, dist } ; lanesNear(graph, x, z, r) -> [{ lane, s, dist }]
 import { buildRoamPaths } from './roamingTraffic.js';
+import { getRoads } from './layout/layout.js';
+import { CHAURAHA } from './mapPlan.js';
+
+/**
+ * 4 Dec (her complaint: tractor, bike and auto drove over the raised flag island at the square). getRoads() carries main_road and cross_road as two
+ * straight through-lines that meet AT the milestone, so the graph put an X node on the island and its connectors crossed it. The drawn road
+ * (src/mapRoads.js ringArms) is cut at the ring and a closed ring carriageway laid round the island; do the same here for the DEFAULT road set so
+ * traffic goes round the roundabout and can never enter the island (radius 4.9 m, ring lane centres >= 6 m from the milestone).
+ * An explicit roads argument (utility poles, tools) is used exactly as given.
+ */
+export function withChauraha(roads) {
+  const { x: cx, z: cz, ringR, ringW } = CHAURAHA, out = [];
+  if (roads.some((r) => r.id === 'chauraha_ring')) return roads;
+  let any = false;
+  for (const l of roads) {
+    if (l.id !== 'main_road' && l.id !== 'cross_road') { out.push(l); continue; }
+    // the stretch of the road inside the ring circle goes (it is the island); the road is cut at the first entry and the last exit of the circle at ringR.
+    // Only roads that run through the milestone (closest approach < 1 m) are cut. Segment-circle roots are walked in order: outside to inside = entry, inside to outside = exit.
+    let inside = Math.hypot(l.pts[0][0] - cx, l.pts[0][1] - cz) < ringR, closest = 1e9, entry = null, exit = null;
+    for (let i = 1; i < l.pts.length; i++) {
+      const [ax, az] = l.pts[i - 1], [bx, bz] = l.pts[i], dx = bx - ax, dz = bz - az, fx = ax - cx, fz = az - cz, A = dx * dx + dz * dz || 1;
+      closest = Math.min(closest, Math.hypot(fx + dx * Math.max(0, Math.min(1, -(fx * dx + fz * dz) / A)), fz + dz * Math.max(0, Math.min(1, -(fx * dx + fz * dz) / A))));
+      const B = 2 * (fx * dx + fz * dz), C = fx * fx + fz * fz - ringR * ringR, D = B * B - 4 * A * C; if (D <= 0) continue;
+      for (const t of [(-B - Math.sqrt(D)) / (2 * A), (-B + Math.sqrt(D)) / (2 * A)]) {
+        if (t <= 0 || t > 1) continue;
+        const pt = [ax + dx * t, az + dz * t];
+        if (!inside) { if (!entry) entry = { i, pt }; inside = true; } else { exit = { i, pt }; inside = false; }
+      }
+    }
+    if (closest >= 1 || !entry || !exit) { out.push(l); continue; }
+    any = true;
+    out.push({ ...l, pts: [...l.pts.slice(0, entry.i), entry.pt] }, { ...l, id: `${l.id}_${l.id === 'main_road' ? 's' : 'e'}`, pts: [exit.pt, ...l.pts.slice(exit.i)] });
+  }
+  if (!any) return roads;
+  const ring = []; for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2; ring.push(i === 40 ? ring[0].slice() : [cx + Math.cos(a) * ringR, cz + Math.sin(a) * ringR]); } // last point identical to the first: the loop test compares exactly
+  out.push({ id: 'chauraha_ring', width: ringW, pts: ring, kind: 'road' });
+  return out;
+}
+
 
 const MERGE = 7;          // m: crossing / end events closer than this are one node
 const T_TOL = 3;          // m: a road end this far beyond another road's edge still counts as meeting it
@@ -73,10 +112,10 @@ function smoothPath(p) {
 }
 
 export function buildLaneGraph(roads) {
-  const paths = buildRoamPaths(roads).map(smoothPath);
+  const paths = buildRoamPaths(roads || withChauraha(getRoads())).map(smoothPath);
   // 1. events: road ends, X crossings, T meetings. ev = { pi, s, x, z, end }
   const ev = [];
-  paths.forEach((p, pi) => { ev.push({ pi, s: 0, x: p.pts[0][0], z: p.pts[0][1], end: true }); ev.push({ pi, s: p.len, x: p.pts.at(-1)[0], z: p.pts.at(-1)[1], end: true }); });
+  paths.forEach((p, pi) => { if (p.id === 'chauraha_ring') return; /* closed ring: its seam sits on the east arm's T node, a seam END event would average s to len / 2 */ ev.push({ pi, s: 0, x: p.pts[0][0], z: p.pts[0][1], end: true }); ev.push({ pi, s: p.len, x: p.pts.at(-1)[0], z: p.pts.at(-1)[1], end: true }); });
   for (let i = 0; i < paths.length; i++) for (let j = i + 1; j < paths.length; j++) {
     const A = paths[i], B = paths[j];
     for (let a = 1; a < A.pts.length; a++) for (let b = 1; b < B.pts.length; b++) {
@@ -106,7 +145,7 @@ export function buildLaneGraph(roads) {
     const inner = g.filter((e) => !e.end), src = inner.length ? inner : g;
     const node = { id: nodes.length, x: src.reduce((t, e) => t + e.x, 0) / src.length, z: src.reduce((t, e) => t + e.z, 0) / src.length, roads: [], at: new Map(), incoming: [], outgoing: [] };
     for (const e of g) { // one s per road at this node (average if several)
-      const k = node.at.get(e.pi) || { sum: 0, n: 0, end: false }; k.sum += e.s; k.n++; k.end = k.end || !!e.end; node.at.set(e.pi, k);
+      const k = node.at.get(e.pi) || { sum: 0, n: 0, end: false, vals: [] }; k.sum += e.s; k.n++; k.vals.push(e.s); k.end = k.end || !!e.end; node.at.set(e.pi, k);
     }
     nodes.push(node);
   }
@@ -114,7 +153,8 @@ export function buildLaneGraph(roads) {
   // 3. per road: sorted stops (node, s)
   const stops = paths.map(() => []);
   for (const n of nodes) for (const [pi, k] of n.at) {
-    const p = paths[pi], s = k.sum / k.n;
+    const p = paths[pi]; let s = k.sum / k.n;
+    if (p.pts[0][0] === p.pts.at(-1)[0] && p.pts[0][1] === p.pts.at(-1)[1] && k.vals.some((v) => v < MERGE) && k.vals.some((v) => v > p.len - MERGE)) s = 0; // events either side of a closed road's seam are one node AT the seam (a plain average would land mid-road)
     if (p.pts[0][0] === p.pts.at(-1)[0] && p.pts[0][1] === p.pts.at(-1)[1] && (s < MERGE || s > p.len - MERGE)) { stops[pi].push({ n, s: 0 }, { n, s: p.len }); continue; }
     stops[pi].push({ n, s: Math.max(0, Math.min(p.len, s)) });
   }

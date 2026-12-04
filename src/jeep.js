@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { addStaticShadows, partsFootprint, matrixSpot } from './vehicleContactShadow.js'; // 4 Dec: every vehicle has a contact shadow
+import { groundAt as standGround } from './standOn.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { getGLTFLoader } from './loaders.js';
 import { floatGeometry } from './pots.js';
@@ -65,13 +67,13 @@ export function createJeep(scene) {
   scene.add(group);
   if (!JEEP_SPOTS.length) { if (typeof window !== 'undefined') window.__jeep = { boxes: [], meshes: 0 }; return Promise.resolve(group); } // 25 Nov: removed from the road
   return loadModel().then((parts) => {
-    const byMat = new Map(), boxes = [];
+    const byMat = new Map(), boxes = [], shadowSpots = [];
     JEEP_SPOTS.forEach((sp, i) => {
       const M = spotMatrix(sp, i);
       if (!M) return;
       const k = 0.95 + rnd(i + 7) * 0.08, warm = (rnd(i + 13) - 0.5) * 0.05;
       const tint = [k * (1 + warm), k, k * (1 - warm)];
-      const bb = new THREE.Box3();
+      const bb = new THREE.Box3(); shadowSpots.push(matrixSpot(M, partsFootprint(parts)));
       for (const p of parts) {
         const g = p.geo.clone().applyMatrix4(M);
         const col = g.attributes.color;
@@ -90,6 +92,7 @@ export function createJeep(scene) {
       group.add(mesh);
     }
     JEEP_SPOTS.forEach((sp, i) => { if (sp.at === 'world') registerOwner({ id: `owner_jeep_${i}`, x: sp.x, z: sp.z, yaw: sp.yaw, halfL: 1.7, halfW: 0.85, persistent: true }); });
+    addStaticShadows(scene, shadowSpots, (x, z) => standGround(null, x, z), 'jeep_contact_shadows'); // parent = scene, not the batched group
     batchPlaceModelWhenRooted(group, 'jeep');
     requestColliderRebuild();
     if (typeof window !== 'undefined') window.__jeep = { boxes, meshes: group.children.length };

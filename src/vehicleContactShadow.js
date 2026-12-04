@@ -58,6 +58,8 @@ export function vehicleSurfaceY(groundAt, x, z) {
   if (ROAD) { try { const s = ROAD.sample(ROAD.net(), x, z); if (s && s.a > 0.3 && s.y > g) return s.y; } catch (e) { /* terrain height */ } }
   return g;
 }
+/** The drawn road surface sample at (x, z) ({ a, y, rough, ... }) or null (no road there, or the road module is still loading). */
+export function roadSurfaceSample(x, z) { loadRoad(); if (!ROAD) return null; try { return ROAD.sample(ROAD.net(), x, z); } catch (e) { return null; } }
 let ROAD = null, ROAD_LOADING = false; const ROAD_WAITERS = [];
 function loadRoad() {
   if (!ROAD && typeof window !== 'undefined' && !ROAD_LOADING) { // lazy: keeps this module free of the map JSON imports so node checks can load it
@@ -67,3 +69,25 @@ function loadRoad() {
 }
 /** 3 Dec: parked vehicles are placed ONCE; if the road surface was not loaded yet they stood on the bare terrain (2 to 7 cm under the road: shadow hidden, tyres sunk). Call fn again once it is. Returns true if already ready (fn not queued). */
 export function whenSurfaceReady(fn) { loadRoad(); if (ROAD || typeof window === 'undefined') return true; ROAD_WAITERS.push(fn); return false; }
+
+/**
+ * 4 Dec (her complaint: some vehicles still had no shadow). Contact shadows for vehicles that are baked into shared batches or built by other
+ * modules (pilot vehicles, scooters, ice-cream carts, the jeep, ride-nook cycles, main-road tractors): ONE instanced draw per call, added to `parent`
+ * (a scene or zone group, NEVER the batched model group). spots: [{ x, z, yaw (heading), len, wid }]; groundFn(x, z) terrain height (or null).
+ */
+export function addStaticShadows(parent, spots, groundFn, name = 'static_vehicle_shadows') {
+  if (!spots.length) return null;
+  const set = createVehicleShadowSet(spots.length, name); parent.add(set.mesh);
+  const put = () => spots.forEach((q, i) => set.place(i, q.x, vehicleSurfaceY(groundFn, q.x, q.z), q.z, q.yaw, q.len, q.wid));
+  put(); whenSurfaceReady(put); // the road surface loads lazily: re-seat once it is known
+  return set;
+}
+/** Footprint (heading z = length, x = width) of baked parts [{ geo }] in their own frame, plus the world spot of a placement matrix M. */
+export function partsFootprint(parts) {
+  const b = new THREE.Box3(); for (const p of parts) { p.geo.computeBoundingBox(); b.union(p.geo.boundingBox); }
+  return { len: Math.max(0.8, b.max.z - b.min.z), wid: Math.max(0.5, b.max.x - b.min.x) };
+}
+export function matrixSpot(M, fp) {
+  const pos = new THREE.Vector3().setFromMatrixPosition(M), yaw = new THREE.Euler().setFromRotationMatrix(M, 'YXZ').y;
+  return { x: pos.x, z: pos.z, yaw, len: fp.len * 1.05, wid: fp.wid * 1.05 };
+}

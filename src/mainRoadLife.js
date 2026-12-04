@@ -10,6 +10,7 @@ import { batchLateGroup, batchPeopleMesh, batchLiveMesh, refreshPeopleMesh } fro
 import { keepOnGround, markFigure, settleDy, settleInstances, groundAt } from './standOn.js';
 import { mergeGroupByMaterial } from './mergeUtils.js';
 import { buildTractorGroup } from './vehicles.js';
+import { addStaticShadows } from './vehicleContactShadow.js'; // 4 Dec: every vehicle has a contact shadow
 import { settlingReleased, lazyDue } from './standOn.js';
 
 /**
@@ -266,7 +267,7 @@ export function createMainRoadLife(scene) {
               const tg = buildTractorGroup().group;
               mergeGroupByMaterial(tg);
               tg.position.set(x, 0, z); tg.rotation.y = frame.yaw; tg.updateMatrixWorld(true);
-              group.add(tg);
+              group.add(tg); addStaticShadows(group, [{ x, z, yaw: frame.yaw, len: 3.4, wid: 2.2 }], (gx, gz) => groundAt(null, gx, gz), `main_road_tractor_shadow_${tractors}`);
               tg.traverse((o) => { if (o.isMesh) { o.userData.noAutoCollider = true; o.castShadow = true; o.receiveShadow = true; } });
               col(2.0, 3.7, 0, 0);
             } else {

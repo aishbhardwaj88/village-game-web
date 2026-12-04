@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { getGLTFLoader } from './loaders.js';
 import { createVehicleDrivers } from './vehicleDrivers.js';
 import { vehicleSurfaceY, SHADOW_LIFT } from './vehicleContactShadow.js';
+import { surfaceRoughness } from './cycleRoughness.js'; // 4 Dec: the cycle feels the surface
 
 // The bicycle under the player (3 Nov: the player starts mounted). player_cycle_v2.glb has
 // its front toward +Z, origin between the wheels on the ground. One model, one child of the
@@ -157,6 +158,7 @@ export function createPlayerCycle(playerGroup) {
   let lastX = playerGroup.position.x, lastZ = playerGroup.position.z, lastY = playerGroup.position.y;
   let speed = 0, yawRate = 0, lean = 0, camLean = 0, crank = 0, pedalAmt = 0, ridingT = 0;
   let bumpY = 0, bumpV = 0, pitch = 0, pitchV = 0, roughT = 0;
+  let rough = 0, roughS = 0, shakeT = 0, shakeY = 0, shakeX = 0, shakeRoll = 0; // 4 Dec: surface roughness 0..1 (smoothed), camera shake offsets
   // Ground contact (9 Nov, her playtest: wheels went into the ground). probe(x, z, y) = main.js groundHeightAt. The rig is pitched to the
   // slope between the two tyre contact points and lifted so neither tyre goes under the ground; rises are taken at once, falls eased.
   let probe = null, slopePitch = 0, groundLift = 0, minWheelClear = 0;
@@ -314,15 +316,21 @@ export function createPlayerCycle(playerGroup) {
         const h = Math.min(Math.abs(dy), 0.2);
         kick(h * 7 * Math.min(1, speed / 3), -h * 3 * Math.sign(dy));
       }
-      const rough = opts.surface === 'soil' ? 1 : opts.surface === 'dirt' ? 0.45 : 0;
-      if (rough > 0 && speed > 1) {
+      // 4 Dec (her order: feel the surface): roughness comes from the road / ground zone under the cycle (src/cycleRoughness.js), 0 on smooth tarmac and paved floors.
+      // It scales the bike judder below, the camera shake (applyCamera), the tyre crunch (audio.setCycleRide) and a small top-speed drag (main.js stepCycle).
+      rough = opts.rough ?? (onCycle ? surfaceRoughness(px, pz) : 0);
+      roughS += (rough - roughS) * Math.min(1, dt * 3); // eased, so crossing a road edge does not snap
+      const rv = roughS > 0.12 ? (roughS - 0.12) / 0.88 : 0; // smooth surfaces stay completely still
+      if (rv > 0 && speed > 1) {
         roughT -= dt;
         if (roughT <= 0) {
           roughT = 0.09 + Math.random() * 0.16;
-          const v = Math.min(1, speed / 7.5) * rough;
+          const v = Math.min(1, speed / 7.5) * rv;
           kick((Math.random() * 0.06 + 0.02) * v, (Math.random() - 0.5) * 0.12 * v);
         }
       }
+      shakeT += dt * (22 + 18 * Math.min(1, speed / 7.5)); // camera shake: a few fast sines, scaled by roughness and speed, zero on smooth ground
+      { const a = rv * Math.min(1, speed / 6); shakeY = a * 0.011 * (Math.sin(shakeT) + 0.6 * Math.sin(shakeT * 1.73 + 1.1)); shakeX = a * 0.006 * Math.sin(shakeT * 1.31 + 2.2); shakeRoll = a * 0.0035 * Math.sin(shakeT * 0.87 + 0.5); }
       const sub = Math.max(1, Math.ceil(dt / (1 / 120)));
       for (let i = 0; i < sub; i++) {
         const h = dt / sub;
@@ -380,6 +388,10 @@ export function createPlayerCycle(playerGroup) {
       if (drivers || !assetSlots) return;
       try { drivers = createVehicleDrivers(assetSlots, { only: ['player_cycle'], player: true, slotPrefix: 'pdrv_', slotPos }); } catch (e) { console.warn('player rider bake failed', e); }
     }, // (x, z, y) => ground height; main.js passes groundHeightAt
+    /** 0 smooth .. 1 rough, eased: audio (tyre crunch) reads it. */
+    get roughness() { return roughS; },
+    /** Top-speed multiplier for the surface (main.js stepCycle): 1 on smooth ground, down to 0.88 on the roughest. */
+    get speedScale() { return 1 - 0.12 * (roughS > 0.12 ? (roughS - 0.12) / 0.88 : 0); },
     get wheelClearance() { return minWheelClear; }, // metres: lowest tyre contact above (+) or below (-) the ground, last frame
     get lean() { return lean; }, // rad, > 0 leaning left (tools/cycle-course.mjs)
     applyCamera(camera, active, shiftScale = 1) {
@@ -387,8 +399,9 @@ export function createPlayerCycle(playerGroup) {
       const leanLeft = camLean; // > 0 while turning left
       camera.translateX(leanLeft / MAX_LEAN * CAM_SHIFT * shiftScale); // shiftScale 0 when a wall has pulled the camera in
       camera.rotateY(THREE.MathUtils.clamp(yawRate * 0.1, -0.1, 0.1)); // look-ahead: the view turns a little into the turn (rotation only, cannot enter a wall) // turning left, the camera sits a little to the right of the line: it has not caught up yet
-      camera.position.y += (bumpY + holder.position.y) * 0.35;
-      camera.rotateZ(leanLeft * CAM_ROLL + pedalAmt * 0.002 * Math.sin(crank));
+      camera.position.y += (bumpY + holder.position.y) * 0.35 + shakeY;
+      camera.translateX(shakeX); // rough ground: a fine shake on the view (0 on smooth tarmac)
+      camera.rotateZ(leanLeft * CAM_ROLL + pedalAmt * 0.002 * Math.sin(crank) + shakeRoll);
     },
   };
 }

@@ -170,7 +170,7 @@ export class AudioEngine {
   }
 
   /** Cycle wheel/chain bed, called each frame while riding. onCycle false fades it out. */
-  setCycleRide(onCycle, speed, pedalling) {
+  setCycleRide(onCycle, speed, pedalling, rough) { // rough 0..1 (src/cycleRoughness.js): tyre crunch follows it; undefined = the old dirt / soil rule
     if (!this.started) return;
     const sp = Math.max(0, Math.min(1.3, speed / 7.5));
     const t = this.ctx.currentTime;
@@ -188,7 +188,8 @@ export class AudioEngine {
       }
       if (this._sampGain.crunch) {
         const soft = this.surface === 'dirt' || this.surface === 'soil';
-        this._sampGain.crunch.gain.setTargetAtTime(moving ? (soft ? 0.95 : 0.12) * Math.pow(Math.min(1, sp), 1.2) : 0, t, 0.15);
+        const level = typeof rough === 'number' ? (rough > 0.12 ? 0.1 + 0.85 * (rough - 0.12) / 0.88 : 0.04) : (soft ? 0.95 : 0.12); // 4 Dec: scaled by the surface's roughness, near silent on tarmac
+        this._sampGain.crunch.gain.setTargetAtTime(moving ? level * Math.pow(Math.min(1, sp), 1.2) : 0, t, 0.15);
         rate('crunch', 0.8 + Math.min(1.2, sp) * 0.4);
       }
       if (this._sampGain.spokes) this._sampGain.spokes.gain.setTargetAtTime(0, t, 0.15); // the old spokes loop stands down
