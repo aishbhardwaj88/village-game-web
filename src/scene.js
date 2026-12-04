@@ -9,7 +9,7 @@ export const GROUND_SIZE = 480; // metres — big enough for the hero zone + fie
 const GROUND_TILE_METRES = 5; // real-world metres per ground texture tile
 
 export function createScene() {
-  const scene = new THREE.Scene();
+  const scene = new THREE.Scene(); try { window.__dbgScene = scene; } catch (e) {}
   return scene;
 }
 
