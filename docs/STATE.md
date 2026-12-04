@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 4 Dec, run 269: no-op. Every open BACKLOG [ACTIVE] item still needs her
+Last updated: 4 Dec, run 270: no-op (missions-check 399/0/3). Every open BACKLOG [ACTIVE] item still needs her
 call, CC0-network, real-browser, or cross-scope (shops worker).
 gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested run 269).
 No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new).
