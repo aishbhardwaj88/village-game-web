@@ -243,7 +243,7 @@ const inView = (h) => { // is the prop (as a sphere) inside the camera's view ri
 };
 let last = null, heading = null;
 // ---------- hold: the player outran the stream. Freeze the world (like pause) with a notice instead of showing holes ----------
-export const HOLD_M = 45, HOLD_GIVE_UP_MS = 8000; // a not-ready site this close would be a visible hole; one episode holds 8 s at most
+export const HOLD_M = 45, HOLD_GIVE_UP_MS = 1200; // a not-ready site this close would be a visible hole; one episode holds 1.2 s at most (5 Dec: was 8 s, a mid-game freeze she called unacceptable; late pop-ins beat a freeze)
 let holding = false, holdSince = 0, holdGaveUp = false;
 export const streamHold = () => holding;
 function updateHold(p) {
