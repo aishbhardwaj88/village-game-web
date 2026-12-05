@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 313: no-op. gh denied, polyhaven/ambientcg 403 (tested fresh this run), list items unchanged (done or need real browser).
+Last updated: 5 Dec, run 314: no-op. missions 399/0/3, build:unchecked ok, list items unchanged (need real browser or her call).
 Items temple/sabzi/load done run 302; rest needs real browser. Deadline 25 Nov passed.
 New since run 309: docs/asset-baseline.md landed (earlier session, not this loop) -
 real draw-call/tri numbers for 5 cameras, informational, doesn't unblock anything
