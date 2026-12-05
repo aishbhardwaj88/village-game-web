@@ -1,0 +1,22 @@
+# Slim fix log (brand/text strip). Method: flat painted colour or median smear on atlas. Shots: docs/slim-fix-shots/<file>_t<N>.jpg (left before, right after). Script: tools/slim-fix.mjs
+- animals_52cffc22...: no text in textures, unchanged. Risk: none.
+- animals_snow_goose_bird_3d_model_free: no text in textures, unchanged. Risk: none.
+- crops_mango_tree: no text, unchanged. Risk: file is 1.75 MB (over 1.5), geometry-heavy, not touched; SKIP size slimming.
+- signage_funny_indian_road_sign_2 / _3: sign atlas replaced by flat weathered yellow. Risk: none.
+- signage_road_sign: atlas replaced by flat green. Risk: none.
+- signage_warning_signs_set: atlas replaced by flat red-brown (stop signs lose all symbols). Risk: none.
+- vehicles_bicycles_bicycle_flying_pigeon: frame atlas median-smeared (gold lettering). Risk: faint decal remnants possible.
+- vehicles_buses_indian_bus: 16 textures flattened (grille/side lettering strip, radio, dash photos, gauges, blueprint, gear knob, destination display). Risk: low.
+- vehicles_motorbikes_scooters_rusty_motorbike: atlas median-smeared. Risk: small marks may survive.
+- vehicles_motorbikes_scooters_vespa_scooty: atlas median-smeared. Risk: small marks may survive.
+- vehicles_motorbikes_scooters_yamaha_rx100: atlas median-smeared (tank logo). Risk: medium, check tank in game.
+- vehicles_tractors_david_brown_25d_tractor: base+emissive median-smeared. Risk: medium, check bonnet in game.
+- vehicles_trucks_eicher_truck: grille and tailgate flattened; door photos smeared. Risk: low-medium, tiny door badge may remain.
+- vehicles_trucks_tata_ace: front and tailgate flattened; side photos smeared. Risk: low-medium.
+- vehicles_trains_wam_4: SKIP, no base textures (flat colours only), nothing to strip in textures. Risk: geometry text not checked.
+- vendors_bhelpuri_shop: poster texture flattened. Risk: none.
+- vendors_ice_cream_thela: poster atlas flattened to plain blue, emissive text removed. Risk: none.
+- vendors_old_fruit_cart: 8 wood textures smeared (stamped marks). Risk: low.
+- vendors_pani_puri_thela: signage photo flattened. Risk: none.
+- vendors_thela_street_food_stall: emissive banner replaced by flat ochre. Risk: none.
+Note: re-encode ran gltf-transform meshopt (also quantizes geometry slightly). Originals in tmp/slim-fix/ (gitignored).
