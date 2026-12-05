@@ -2,6 +2,8 @@
 // layoutWallPosters(boxes, cells, ctx) -> { placements, stats }. Deterministic (seeded mulberry32).
 // Wall model copied from src/kit/wallMurals.js: back / left / right walls of the footprint, never the front.
 
+import { CIVIC_THEMES, themeForName } from './civicPosterBoxes.js';
+
 const APRON_M = { highway: 0.58, road: 0.42, lane: 0.31, back: 0.19, track: 0.46, path: 0.17 };
 const AMP = { highway: 0.2, road: 0.32, lane: 0.3, back: 0.2, track: 0.45, path: 0.2 }; // = ROAD_KINDS[k].amp
 const ROAD_FACE_DIST = 7, WALL_END_CLEAR = 0.15, MIN_USABLE = 0.9, OFFSET = 0.02;
@@ -110,6 +112,7 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
 
   // ---- walls with free intervals ----
   const walls = [];
+  const boxIdx = new Map(boxes.map((b, i) => [b, i]));
   for (const b of boxes) {
     const { x, z, ry, w, d } = b;
     if (!(w > 0) || !(d > 0)) continue;
@@ -148,7 +151,7 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
       const usable = ivs.reduce((a, v) => a + (v.t1 - v.t0), 0);
       const maxIv = Math.max(...ivs.map((v) => v.t1 - v.t0));
       walls.push({
-        b, key: wl.key, ox, oz, tx, tz, nx, nz, ivs, roadFacing, usable, maxIv, y: b.y || 0,
+        b, bi: boxIdx.get(b), theme: b.theme || themeForName(b.name), occ: [], key: wl.key, ox, oz, tx, tz, nx, nz, ivs, roadFacing, usable, maxIv, y: b.y || 0,
         isShop: b.kind === 'shop', shopName: lc(b.name), ids: new Set(), hasPainted: false,
         civic: near(grp.civic, ox, oz, 60), school40: roadFacing && near(grp.school, ox, oz, 40),
         bazaar: near(grp.bazaar, ox, oz, 90), animal: near(grp.animal, ox, oz, 60),
@@ -174,7 +177,7 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
     let quota;
     if (wt) quota = 0; // placed by the thief pass: 25 in total
     else if (painted) quota = SLOGANS.has(id) ? 12 : Math.round(R(8, 12)); // 4 Dec (her "more posters" order): about 1500-2000 in all, every design still >= 3 times
-    else quota = id === 'sWantedThief' ? 14 : Math.round(R(38, 52));
+    else quota = id === 'sWantedThief' ? 14 : Math.round(R(30, 42)); // 5 Dec: was 38-52; the coverage pass spreads the rest evenly (per-design cap 52 stays)
     info[id] = { c, painted, neon, film, wt, quota };
   }
   const count = {}; ids.forEach((id) => (count[id] = 0));
@@ -185,9 +188,9 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
       id, cx: wl.ox + wl.tx * t + wl.nx * OFFSET, cz: wl.oz + wl.tz * t + wl.nz * OFFSET,
       bottomY: wl.y + bottom, nx: wl.nx, nz: wl.nz, w, h, rollRad: roll,
       bright: R(0.9, 1.08), warm: rng(), fade: Math.min(1, R(0.05, 0.3) + wl.sun * R(0.3, 0.6)), rain: !f.painted && rng() < 0.25,
-      layer, treatment: f.c.treatment, roadFacing: wl.roadFacing,
+      layer, treatment: f.c.treatment, roadFacing: wl.roadFacing, bi: wl.bi,
     });
-    count[id]++; wl.ids.add(id);
+    count[id]++; wl.ids.add(id); wl.occ.push([left, right]);
   };
 
   // ---- A. painted ----
@@ -218,15 +221,66 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
   const SEQ = ['spawn', 'spawn', 'main', 'main', 'school', 'panchayat', 'road', 'road'];
   const paintedOrder = ids.filter((id) => info[id].painted).sort((p, q) => (SLOGANS.has(q) ? 1 : 0) - (SLOGANS.has(p) ? 1 : 0) || (special(q, { isShop: true, nearSchool: true }) ? 0 : 1) - (special(p, { isShop: true, nearSchool: true }) ? 0 : 1));
   const placedAt = {}; ids.forEach((id) => (placedAt[id] = []));
+  function freeSegs(wl, pad = 0.1) { // free parts of the wall's intervals not covered by any placement so far
+    const out = [];
+    for (const iv of wl.ivs) {
+      let segs = [[iv.t0, iv.t1]];
+      for (const [r0, r1] of wl.occ) segs = segs.flatMap(([a, b]) => (r1 + pad <= a || r0 - pad >= b) ? [[a, b]] : [[a, Math.min(b, r0 - pad)], [Math.max(a, r1 + pad), b]]).filter(([a, b]) => b - a > 0.05);
+      for (const [a, b] of segs) out.push({ t0: a, t1: b });
+    }
+    return out;
+  }
+  function refreshIvs(wl) { // subtract every reserved span from the wall's free intervals (idempotent)
+    const nv = [];
+    for (const iv of wl.ivs) {
+      let segs = [[iv.t0, iv.t1]];
+      for (const [r0, r1] of wl.reserved) segs = segs.flatMap(([a, b]) => (r1 <= a || r0 >= b) ? [[a, b]] : [[a, Math.min(b, r0)], [Math.max(a, r1), b]]).filter(([a, b]) => b - a > 0.05);
+      for (const [a, b] of segs) if (b - a >= 0.6) nv.push({ t0: a, t1: b });
+    }
+    wl.ivs = nv; wl.usable = nv.reduce((t, v) => t + v.t1 - v.t0, 0); wl.maxIv = nv.length ? Math.max(...nv.map((v) => v.t1 - v.t0)) : 0;
+  }
+  // 5 Dec: civic buildings carry themed art first (2 to 4 per building, road-facing walls first), before the random painted pass
+  const themedAt = new Map(); // box index -> designs used
+  for (const bx of boxes.map((b, i) => i)) {
+    const list = walls.filter((w) => w.bi === bx && w.theme && CIVIC_THEMES[w.theme]);
+    if (!list.length) continue;
+    const theme = CIVIC_THEMES[list[0].theme].filter((id) => info[id]);
+    list.sort((a, b) => (b.roadFacing ? 1 : 0) - (a.roadFacing ? 1 : 0) || b.usable - a.usable);
+    const isCivic = boxes[bx].kind === 'civic';
+    const want = isCivic ? 3 + (rng() < 0.4 ? 1 : 0) : 2; // shops that only carry a theme (chemist etc.): 2
+    const used = new Set(); themedAt.set(bx, used); for (const w of list) w.themed = true; // themed walls take no random posters afterwards
+    let rounds = 0, tries = 0, ti = Math.floor(rng() * theme.length);
+    while (used.size < want && tries++ < 60) {
+      const wl = list[rounds++ % list.length];
+      const id = theme[ti++ % theme.length];
+      if (used.has(id) || wl.ids.has(id) || count[id] >= (info[id].painted ? 11 : 50)) continue; // keeps the per-design caps of tools/poster-visibility-check.mjs
+      const c = info[id].c;
+      if (info[id].painted) {
+        if (wl.hasPainted) continue;
+        if (id === 'cvSchoolAhead' && !wl.roadFacing) continue;
+        const ft = paintedFits(id, wl); if (!ft) continue;
+        const s = ft.s, w = c.w * s, h = c.h * s, bottom = Math.max(0.8, Math.min(R(0.8, 1.2), (wl.b.h ?? WALL_H) - TOP_CLEAR - h));
+        const left = R(ft.iv.t0 + 0.15, Math.max(ft.iv.t0 + 0.15, ft.iv.t1 - 0.15 - w));
+        pushP(id, wl, left, left + w, bottom, w, h, 0, 0); wl.hasPainted = true; wl.reserved.push([left - 0.3, left + w + 0.3]); refreshIvs(wl);
+      } else {
+        const sc = R(0.95, 1.1), w = c.w * sc, h = c.h * sc, seg = freeSegs(wl, 0.2).filter((q) => q.t1 - q.t0 >= w + 0.3);
+        if (!seg.length || 1.0 + h > (wl.b.h ?? WALL_H) - TOP_CLEAR) continue;
+        const q = seg[Math.floor(rng() * seg.length)], left = R(q.t0 + 0.15, q.t1 - 0.15 - w);
+        pushP(id, wl, left, left + w, R(1.0, Math.min(1.5, (wl.b.h ?? WALL_H) - TOP_CLEAR - h)), w, h, 0, 1);
+      }
+      used.add(id);
+    }
+  }
   for (const id of paintedOrder) {
     const f = info[id], c = f.c;
     for (let k = 0; k < f.quota; k++) {
+      if (count[id] >= f.quota) break; // themed civic copies count toward the quota
       const region = SLOGANS.has(id) ? SEQ[k % SEQ.length] : 'road';
       let picked = null;
       for (let relax = 0; relax < 4 && !picked; relax++) { // relax: radius x1.0 / 1.6 / 2.6 / any; then spacing and road-facing
         const kk = [1, 1.6, 2.6, 9][relax], spacing = [40, 25, 12, 0][relax];
         for (const needRoad of [true, false]) {
-          const pool = walls.filter((wl) => !wl.hasPainted && !wl.ids.has(id) && (!needRoad || wl.roadFacing) && wl.maxIv >= c.w * minScale(c) + 0.3
+          const pool = walls.filter((wl) => !wl.themed && !wl.hasPainted && !wl.ids.has(id) && (!needRoad || wl.roadFacing) && wl.maxIv >= c.w * minScale(c) + 0.3
             && special(id, wl) && REGIONS[region](wl, kk) && !placedAt[id].some((q) => D2(wl.ox, wl.oz, q) < spacing));
           const fit = [];
           for (const wl of pool) { const ft = paintedFits(id, wl); if (ft) fit.push({ wl, ft }); }
@@ -234,7 +288,7 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
         }
       }
       if (!picked && SHOP_ADS[id]) { // shop ad with no matching shop kind left: any shop wall
-        const fit = []; for (const wl of walls) if (wl.isShop && !wl.hasPainted && !wl.ids.has(id)) { const ft = paintedFits(id, wl); if (ft) fit.push({ wl, ft }); }
+        const fit = []; for (const wl of walls) if (wl.isShop && !wl.themed && !wl.hasPainted && !wl.ids.has(id)) { const ft = paintedFits(id, wl); if (ft) fit.push({ wl, ft }); }
         if (fit.length) picked = fit[Math.floor(rng() * fit.length)];
       }
       if (!picked) break;
@@ -248,21 +302,13 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
   }
   const painted = out.length;
   // free intervals after the reserved painted spans
-  for (const wl of walls) {
-    if (!wl.reserved.length) continue;
-    const nv = [];
-    for (const iv of wl.ivs) {
-      let segs = [[iv.t0, iv.t1]];
-      for (const [r0, r1] of wl.reserved) segs = segs.flatMap(([a, b]) => (r1 <= a || r0 >= b) ? [[a, b]] : [[a, Math.min(b, r0)], [Math.max(a, r1), b]]).filter(([a, b]) => b - a > 0.05);
-      for (const [a, b] of segs) if (b - a >= 0.6) nv.push({ t0: a, t1: b });
-    }
-    wl.ivs = nv; wl.usable = nv.reduce((t, v) => t + v.t1 - v.t0, 0); wl.maxIv = nv.length ? Math.max(...nv.map((v) => v.t1 - v.t0)) : 0;
-  }
+  for (const wl of walls) if (wl.reserved.length) refreshIvs(wl);
 
   // ---- anchors for paper (cluster regions) over the remaining free intervals ----
   let anchors = [];
   function mkAnchor(wl, r0, r1, ivEnd) { return { ivEnd, wl, r0, r1, cursor: r0 + R(0, 0.15), items: [], last: null, painted: false, roadFacing: wl.roadFacing }; }
   for (const wl of walls) for (const iv of wl.ivs) {
+    if (wl.themed) continue;
     const L = iv.t1 - iv.t0;
     if (L <= 6) { const fromRight = rng() < 0.4, rw0 = Math.min(L, R(3.6, 7.5)); const left = fromRight ? iv.t1 - rw0 : iv.t0; anchors.push(mkAnchor(wl, left, left + rw0, iv.t1)); continue; }
     let cur = iv.t0 + R(0, 0.4);
@@ -348,6 +394,58 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
   }
   commit();
 
+
+  // ---- 5 Dec coverage pass: every box gets one pasted poster on any free wall interval (never the front), thin 40 m cells are topped up, then ~15% get a 2nd/3rd ----
+  const wallsOf = new Map();
+  for (const wl of walls) (wallsOf.get(wl.bi) || wallsOf.set(wl.bi, []).get(wl.bi)).push(wl);
+  const coveredBox = new Set(out.map((p) => p.bi));
+  const covPool = ids.filter((id) => !info[id].painted && !info[id].wt);
+  const addCover = (wl, maxW = 9) => {
+    if (wl.themed) return false;
+    const H = wl.b.h ?? WALL_H, segs = freeSegs(wl, 0.12);
+    if (!segs.length) return false;
+    let best = null, bestScore = 1e9;
+    for (let k = 0; k < 10; k++) {
+      const id = covPool[Math.floor(rng() * covPool.length)], c = info[id].c;
+      if (wl.ids.has(id) || count[id] >= 50 || c.w > maxW || 1.0 + c.h * 1.05 > H - TOP_CLEAR) continue;
+      if (!segs.some((q) => q.t1 - q.t0 >= c.w * 1.08 + 0.25)) continue;
+      const sc = count[id] / Math.max(1, info[id].quota) + rng() * 0.15;
+      if (sc < bestScore) { bestScore = sc; best = id; }
+    }
+    if (!best) return false;
+    const c = info[best].c, sc = R(0.92, 1.08), w = c.w * sc, h = c.h * sc;
+    let roll = 0; if (rng() >= 0.6) roll = (R(3, 10) * Math.PI / 180) * (rng() < 0.5 ? -1 : 1);
+    const ar = Math.abs(roll), ew = w * Math.cos(ar) + h * Math.sin(ar), eh = w * Math.sin(ar) + h * Math.cos(ar);
+    const fit = segs.filter((q) => q.t1 - q.t0 >= ew + 0.2); if (!fit.length) return false;
+    const q = fit[Math.floor(rng() * fit.length)], left = R(q.t0 + 0.1, q.t1 - 0.1 - ew);
+    const bmax = Math.min(1.6, H - TOP_CLEAR - (eh + h) / 2), bottom = bmax <= 1.0 ? 1.0 : R(1.0, bmax);
+    pushP(best, wl, left, left + ew, bottom, w, h, roll, 1);
+    return true;
+  };
+  const coverBox = (bi) => {
+    const list = (wallsOf.get(bi) || []).slice().sort((a, b) => (b.roadFacing ? 1 : 0) - (a.roadFacing ? 1 : 0) || b.usable - a.usable);
+    for (const wl of list) if (addCover(wl)) { coveredBox.add(bi); return true; }
+    return false;
+  };
+  const before = coveredBox.size;
+  for (let bi = 0; bi < boxes.length; bi++) if (!coveredBox.has(bi)) coverBox(bi);
+  stats.coverAdded = coveredBox.size - before;
+  const cellsOf = () => { const m = new Map(); boxes.forEach((b, i) => { const k = Math.floor(b.x / 40) + ',' + Math.floor(b.z / 40); (m.get(k) || m.set(k, []).get(k)).push(i); }); return m; };
+  for (const [, l] of cellsOf()) { // thin cells: retry the uncovered with narrow notices only
+    if (l.length < 3) continue;
+    for (const bi of l) if (!coveredBox.has(bi) && l.filter((i) => coveredBox.has(i)).length < 0.4 * l.length) for (const wl of wallsOf.get(bi) || []) if (addCover(wl, 0.6)) { coveredBox.add(bi); break; }
+  }
+  { // second / third posters for about 15% of the boxes
+    const cand = sh(boxes.map((b, i) => i).filter((i) => wallsOf.has(i))), n2 = Math.round(0.15 * boxes.length); let given = 0, extra = 0;
+    for (const bi of cand) {
+      if (given >= n2) break;
+      const want = rng() < 0.4 ? 2 : 1; let got = 0;
+      for (const wl of sh((wallsOf.get(bi) || []).slice())) { if (got >= want) break; if (addCover(wl)) got++; }
+      if (got) { given++; extra += got; }
+    }
+    stats.multiBoxes = given; stats.multiExtra = extra;
+  }
+
   // ---- emit (placements already built in `out`) ----
   const placements = out.slice();
   const used = anchors.filter((a) => a.items.length);
@@ -374,6 +472,17 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
     }
     const kept = placements.filter((p, i) => keep.has(i)); placements.length = 0; kept.forEach((p) => placements.push(p));
     stats.droppedOverlap = dropped;
+  }
+
+  { // coverage stats (after the overlap drop)
+    const cov2 = new Map(); placements.forEach((p) => cov2.set(p.bi, (cov2.get(p.bi) || 0) + 1));
+    const byKind = {};
+    boxes.forEach((b, i) => { const k = b.kind || 'house', e = byKind[k] || (byKind[k] = { boxes: 0, covered: 0, multi: 0 }); e.boxes++; if (cov2.has(i)) e.covered++; if ((cov2.get(i) || 0) >= 2) e.multi++; });
+    stats.coverageByKind = byKind;
+    stats.boxesCovered = [...cov2.keys()].length; stats.coveragePct = +(100 * stats.boxesCovered / Math.max(1, boxes.length)).toFixed(1);
+    const cm = new Map(); boxes.forEach((b, i) => { const k = Math.floor(b.x / 40) + ',' + Math.floor(b.z / 40); const e = cm.get(k) || cm.set(k, { n: 0, c: 0 }).get(k); e.n++; if (cov2.has(i)) e.c++; });
+    let minC = 1, bad = 0, cells3 = 0; for (const e of cm.values()) if (e.n >= 3) { cells3++; const f = e.c / e.n; minC = Math.min(minC, f); if (f < 0.4) bad++; }
+    stats.cells3 = cells3; stats.minCellCoverage = +minC.toFixed(2); stats.cellsBelow40 = bad;
   }
   const per = {}; ids.forEach((id) => (per[id] = 0)); placements.forEach((p) => per[p.id]++);
   stats.perId = per; stats.quota = Object.fromEntries(ids.map((id) => [id, info[id].quota]));

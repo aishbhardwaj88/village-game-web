@@ -685,6 +685,8 @@ export const MURAL_DESIGN_IDS = DESIGNS.map((d) => d.id);
 const _registry = [];
 let _roads = null;
 let _started = false;
+/** Adds extra boxes (civic buildings etc.) to the poster registry. Call before startWallPosters(scene) runs. */
+export function registerWallPosterBoxes(boxes) { for (const b of boxes || []) _registry.push(b); }
 
 export async function startWallPosters(scene) {
   if (_started) return null;
@@ -694,9 +696,10 @@ export async function startWallPosters(scene) {
   ]);
   const atlas = atlasMod.default || atlasMod;
   const map = mapMod.default || mapMod;
+  try { const civic = await import('./civicPosterBoxes.js'); registerWallPosterBoxes(civic.civicBoxesFromPlaces(map.places || [])); } catch (e) { /* civic boxes are optional */ }
   const ctx = { places: map.places || [], roads: _roads };
   const { placements } = layoutMod.layoutWallPosters(_registry, atlas.cells, ctx);
-  try { if (typeof window !== 'undefined') window.__wallPosterDump = { boxes: _registry.map((b) => ({ x: b.x, z: b.z, y: b.y || 0, ry: b.ry, w: b.w, d: b.d, kind: b.kind, name: b.name, zFront: b.zFront, segment: !!b.segment })), placements }; } catch (e) { /* debug dump for tools/poster-flag-check.mjs */ }
+  try { if (typeof window !== 'undefined') window.__wallPosterDump = { boxes: _registry.map((b) => ({ x: b.x, z: b.z, y: b.y || 0, ry: b.ry, w: b.w, d: b.d, kind: b.kind, name: b.name, h: b.h, theme: b.theme, zFront: b.zFront, segment: !!b.segment })), placements }; } catch (e) { /* debug dump for tools/poster-flag-check.mjs */ }
   const loader = new THREE.TextureLoader();
   const group = new THREE.Group(); group.name = 'wall_posters';
   const perPage = atlas.pages.map(() => []);

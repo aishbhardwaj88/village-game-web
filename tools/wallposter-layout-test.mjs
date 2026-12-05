@@ -1,6 +1,7 @@
 // Run: node tools/wallposter-layout-test.mjs   (pure node, synthesises boxes along mapData.json roads)
 import fs from 'node:fs';
 import { layoutWallPosters } from '../src/kit/wallPosterLayout.js';
+import { civicBoxesFromPlaces } from '../src/kit/civicPosterBoxes.js';
 
 const map = JSON.parse(fs.readFileSync(new URL('../src/layout/mapData.json', import.meta.url)));
 const atlas = JSON.parse(fs.readFileSync(new URL('../src/kit/wallPosterAtlas.json', import.meta.url)));
@@ -47,6 +48,7 @@ while ((boxes.length < 590) && guard++ < 200) {
     }
   }
 }
+const civic = civicBoxesFromPlaces(map.places); boxes.push(...civic);
 const ctx = { roads, places: map.places };
 const nShop = boxes.filter((b) => b.kind === 'shop').length;
 
@@ -58,19 +60,20 @@ const same = JSON.stringify(a.placements) === JSON.stringify(b.placements);
 if (!same) { console.error('FAIL: not deterministic'); process.exit(1); }
 
 const st = a.stats;
-console.log(`boxes ${boxes.length} (houses ${boxes.length - nShop}, shops ${nShop}); walls ${st.walls} (road-facing ${st.roadFacingWalls}); anchors ${st.anchors}`);
-console.log(`scale ${st.scale}; placed ${st.placed}; clusters ${st.clusters} (avg ${st.avgPerCluster}/cluster); road-facing share ${(100 * st.roadFacingPlaced / st.placed).toFixed(1)}% posters, ${(100 * st.roadClusters / st.clusters).toFixed(1)}% clusters`);
-const v = Object.values(st.perId); const ppl = st.perId;
+console.log(`boxes ${boxes.length} (houses ${boxes.length - nShop - civic.length}, shops ${nShop}, civic ${civic.length}); walls ${st.walls} (road-facing ${st.roadFacingWalls}); anchors ${st.anchors}`);
+console.log(`placed ${st.placed} (dropped for overlap ${st.droppedOverlap}); clusters ${st.clusters}; road-facing posters ${(100 * st.roadFacingPlaced / st.placed).toFixed(1)}%`);
+console.log('coverage by kind:', JSON.stringify(st.coverageByKind));
+console.log(`boxes covered ${st.boxesCovered}/${boxes.length} = ${st.coveragePct}%; 40 m cells with 3+ boxes ${st.cells3}, min coverage ${st.minCellCoverage}, below 40%: ${st.cellsBelow40}; multi-poster boxes ${st.multiBoxes} (+${st.multiExtra})`);
+const v = Object.values(st.perId);
 console.log(`per id placed: min ${Math.min(...v)} avg ${(v.reduce((x, y) => x + y, 0) / v.length).toFixed(1)} max ${Math.max(...v)} over ${v.length} ids`);
-const lo = Object.entries(ppl).filter(([id, n]) => n < st.targets[id]).map(([id, n]) => `${id} ${n}/${st.targets[id]}`);
-console.log('below target:', lo.join(', ') || 'none');
-console.log('ids with no eligible wall:', st.noEligibleWall.join(', ') || 'none');
-
-// invariants
-let bad = 0; const seen = new Set();
-for (const p of a.placements) {
-  const k = p.id + '|' + p.cx.toFixed(1) + p.cz.toFixed(1); if (p.layer < 0 || p.layer > 3) bad++; seen.add(k);
-}
-console.log(`walls with 0 posters: ${st.walls - st.wallsWithPosters} of ${st.walls}; est tris ${a.placements.reduce((t,p)=>t+8+2+(p.rain?2:0),0)}`);
-console.log('invariant violations:', bad);
-console.log(`runtime ${ms.toFixed(0)} ms; deterministic: ${same}`);
+const civicRows = civic.map((c) => { const bi = boxes.indexOf(c); const ps = a.placements.filter((p) => p.bi === bi); return `${c.name}: ${ps.map((p) => p.id).join(',') || 'NONE'}`; });
+console.log(civicRows.join('\n'));
+let fails = 0; const need = (ok, msg) => { if (!ok) { console.error('FAIL: ' + msg); fails++; } };
+need(st.coveragePct >= 50, `overall coverage ${st.coveragePct}% < 50%`);
+need(st.cellsBelow40 === 0, `${st.cellsBelow40} cells with 3+ boxes below 40% coverage (min ${st.minCellCoverage})`);
+need(v.every((n) => n >= 3), 'a design has fewer than 3 copies: ' + Object.entries(st.perId).filter(([, n]) => n < 3).map(([k]) => k).join(','));
+for (const c of civic) { const n = a.placements.filter((p) => p.bi === boxes.indexOf(c)).length; need(n >= (c.theme === 'water' ? 1 : 2) && n <= 5, `${c.name} has ${n} posters (want 2 to 4)`); }
+need(!civic.some((c) => /mandir|masjid|gurudwara|jain/i.test(c.name)), 'faith building in civic list');
+for (const p of a.placements) if (p.layer < 0 || p.layer > 3) fails++;
+console.log(`runtime ${ms.toFixed(0)} ms; deterministic: ${same}; failures ${fails}`);
+process.exit(fails ? 1 : 0);
