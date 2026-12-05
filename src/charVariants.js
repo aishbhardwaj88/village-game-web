@@ -100,7 +100,7 @@ const FRAG_TINT = `
     shirt = max(shirt, collar * (1.0 - legR));
     // 5 Dec (d): where shirt and trousers overlap (belt line) the two mixes left part of the white base showing (white waist patch): blend the two
     // cloth colours by their share and apply them once with the larger coverage, so no base colour leaks between them
-    float cov = max(shirt * uTop.a, trou * uBot.a), tShare = trou * uBot.a / max(shirt * uTop.a + trou * uBot.a, 1e-4);
+    float cov = max(shirt * uTop.a, trou * uBot.a), tShare = mix(trou * uBot.a / max(shirt * uTop.a + trou * uBot.a, 1e-4), 1.0, belt * step(0.5, trou)); // below the belt line the trousers win (no pale shirt/trouser 50:50 mix on the lap)
     outc = mix(outc, mix(uTop.rgb * even, uBot.rgb * evenB, tShare), cov);
   } else {                                                     // rider: light cloth = shirt, blue cloth = trousers
     // 2 Dec (d): by region, not colour. arm = forearm/hand weight (measured on riderbase: < 0.2 is 98% shirt texels, > 0.8 is 100% skin, pale cuff texels reach 0.67), so the
@@ -343,7 +343,7 @@ function patchMaterial(mat, base, spec) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint; vReg = aReg;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_TINT);
   };
-  mat.customProgramCacheKey = () => prevKey() + 'cvar13';
+  mat.customProgramCacheKey = () => prevKey() + 'cvar14';
   mat.needsUpdate = true;
 }
 
