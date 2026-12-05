@@ -1,7 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 311: no-op. gh still denied, CC0 sites still 403, missions
-399/0/3 re-run live (0 fail) - all 3 cheap blockers re-tested this run (last tested
-run 307/301, cadence "every few runs" per project rule against repeat audits). List
+Last updated: 5 Dec, run 312: no-op. missions 399/0/3 (0 fail) re-run live; gh still denied; list items unchanged (done or need real browser).
 items temple/sabzi/load done run 302; rest needs real browser. Deadline 25 Nov passed.
 New since run 309: docs/asset-baseline.md landed (earlier session, not this loop) -
 real draw-call/tri numbers for 5 cameras, informational, doesn't unblock anything
