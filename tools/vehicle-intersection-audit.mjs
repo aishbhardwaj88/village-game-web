@@ -40,6 +40,26 @@ const { rectCorners } = await import(U('../src/kit/housesPlan.js'));
 const { softCap, SOFT, collectObstacles, limitSpeed, keepOut } = await import(U('../src/playerVehicleGuard.js'));
 const { VILLAGE_VEHICLES } = await import(U('../src/villageVehicles.js'));
 
+// ---- 6 Dec: REAL walkers and animals. crowd.js / animals.js read performance.now() and window.__traffic.vehicles, so the audit supplies a SIM clock (deterministic)
+// and the same vehicle list the game publishes (roamingTraffic.js tr.vehicles). Installed AFTER every other module is loaded so nothing else sees the stub.
+let SIMMS = 1e6; const tickClock = () => { SIMMS += 50; };
+Object.defineProperty(globalThis, 'performance', { value: { now: () => SIMMS }, configurable: true, writable: true });
+const TRAFFIC = { list: [] }; globalThis.window = { __traffic: { vehicles: () => TRAFFIC.list } };
+{ const { register } = await import('node:module'); // animals.js imports a .json without an import attribute (fine in vite, refused by node): a tiny loader hook serves it as JSON
+  register('data:text/javascript,' + encodeURIComponent("export async function load(url, ctx, next) { if (url.endsWith('.json')) { const fs = await import('node:fs'); return { format: 'json', shortCircuit: true, source: fs.readFileSync(new URL(url)) }; } return next(url, ctx); }"), import.meta.url); }
+{ const noop = () => noopP, noopP = new Proxy(noop, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' || k === 'height' ? 1 : noopP), apply: () => noopP, set: () => true }); // texture canvases are irrelevant in node: a do-nothing canvas
+  globalThis.document = { createElement: () => ({ width: 1, height: 1, style: {}, getContext: () => noopP, addEventListener() {}, toDataURL: () => '' }), createElementNS: () => ({ width: 1, height: 1, style: {}, getContext: () => noopP, addEventListener() {} }) }; }
+const crowd = await import(U('../src/crowd.js'));
+const THREE_ = await import('three');
+let animalsMod = null, animalsErr = null; const _ce = console.error; console.error = () => {}; // animal GLB fetch failures are expected in node (code-built geometry stays)
+try { animalsMod = await import(U('../src/animals.js')); } catch (e) { animalsErr = String(e && e.message || e).slice(0, 120); }
+// wiring of the petrol loop as the CURRENT src/roamingTraffic.js writes it (the audit follows whatever is on main when it runs; dress / update need three + GLBs and cannot load in node)
+const RT_SRC = fs.readFileSync(new URL('../src/roamingTraffic.js', import.meta.url), 'utf8');
+const pumpObsLine = (RT_SRC.match(/const pumpObs = pump\.vehicles\.map\(\(o\) => \(\{([^}]*)\}\)\)/) || [])[1] || '';
+const PUMP_OBS_BOX = /yaw:\s*o\.yaw/.test(pumpObsLine) && /hl:\s*o\.hl/.test(pumpObsLine), PUMP_OBS_R = +((/r:\s*([\d.]+)/.exec(pumpObsLine) || [])[1] || 1.0);
+const pumpStepLine = (RT_SRC.match(/pump\.step\(dt,[^\n]*/) || [''])[0], PUMP_SEES_YAW = /core\.vehicles\.map\(\(o\) => \(\{[^}]*yaw:\s*o\.yaw/.test(pumpStepLine);
+const SRC_HASH = (() => { let h = 0; for (const f of ['roamingTraffic', 'petrolTraffic', 'yieldCore', 'laneGraph', 'crowd', 'animals', 'agents']) for (const ch of fs.readFileSync(new URL(`../src/${f}.js`, import.meta.url), 'utf8')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h.toString(16); })();
+
 const QUICK = process.argv.includes('--quick');
 const SIM_T = QUICK ? 90 : 300, DT = 0.05, SEEDS = [1, 2, 3];
 const STATIC_MARGIN = 0.1, DYN_GAP = 0.2;
@@ -152,6 +172,9 @@ const g = buildLaneGraph();
 const lanes = [...g.roadLanes, ...g.connectors];
 const stepLimitOf = (k) => (k === 'bicycle' ? STEP_LIMIT.cycle : k === 'old_tractor' ? STEP_LIMIT.tractor : STEP_LIMIT.motor);
 log(`vehicle-intersection-audit  ${new Date().toISOString().slice(0, 10)}  sim ${SIM_T} s  seeds ${SEEDS.join(',')}  ${QUICK ? '(quick)' : ''}`);
+log(`source hash (roamingTraffic petrolTraffic yieldCore laneGraph crowd animals agents): ${SRC_HASH}   deterministic: fixed seeds, fixed step ${DT} s, sim clock`);
+log(`petrol wiring read from src/roamingTraffic.js: roaming core sees pump vehicles as ${PUMP_OBS_BOX ? 'oriented boxes (x z yaw hl hw)' : `a ${PUMP_OBS_R} m circle`}; pump core sees roaming vehicles as ${PUMP_SEES_YAW ? 'oriented boxes' : 'axis-less boxes (x z hl hw, NO heading)'}  [MIRRORED from source text: roamingTraffic.update needs three and GLBs]`);
+log(`REAL game code driven: src/crowd.js step (walkers), src/animals.js ${animalsMod ? 'createCattleHerd / createDogPack update (roamers)' : 'NOT LOADED: ' + animalsErr}, src/yieldCore.js, src/agents.js, createTrafficCore, createPetrolCore.  MIRRORED: cyclistEvents2.js brakeForAgents. STAND-IN (scripted, no loadable module): goat herd / cattle crossing / hens (roadEvents.js), player cycle (main.js).`);
 log(`roamingTraffic.js: ${HAS_STEER ? 'STEER table present (nose-first steering revision)' : 'no STEER table in this revision (rig swing assumed +-0.2 rad)'}`);
 log(`graph: ${g.roadLanes.length} road lanes, ${g.connectors.length} connectors, ${g.noMotor ? g.noMotor.length : 0} lanes gated off (graph.noMotor); obstacles: ${srcInfo.houses} houses, ${srcInfo.shops} shops/other buildings, ${srcInfo.walls} wall runs, ${srcInfo.trees} trees, ${srcInfo.props} props/poles, ${srcInfo.parked} parked vehicles/carts`);
 
@@ -206,19 +229,54 @@ const BODY = { // len along heading, wid, r = what the registry circle says (src
   cat: { len: 0.45, wid: 0.2, r: 0.15, kind: 'animal', col: 'small' }, goat: { len: 0.9, wid: 0.35, r: 0.22, kind: 'animal', col: 'small' }, hen: { len: 0.3, wid: 0.15, r: 0.12, kind: 'animal', col: 'small' },
   monkey: { len: 0.45, wid: 0.25, r: 0.2, kind: 'animal', col: 'monkey' }, cycle: { len: 1.8, wid: 0.6, r: 0.6, kind: 'player', col: 'vehicle' },
 };
-const EVENTS = ['person_cross', 'person_stepout_2m', 'person_seated', 'person_along_same', 'person_along_oncoming', 'dog_dart', 'cattle_cross', 'cattle_stand', 'cat_dash', 'goat_group', 'hen_flock', 'monkey_dart', 'player_cycle_oncoming', 'player_cycle_head_on'];
-const POLITE = new Set(['person_cross', 'person_along_same', 'person_along_oncoming', 'cattle_cross', 'goat_group', 'hen_flock']);
-const evCol = (e) => ({ person_cross: 'person', person_stepout_2m: 'person', person_seated: 'seated', person_along_same: 'person', person_along_oncoming: 'person', dog_dart: 'dog', cattle_cross: 'cattle', cattle_stand: 'cattle', cat_dash: 'small', goat_group: 'small', hen_flock: 'small', monkey_dart: 'monkey', player_cycle_oncoming: 'vehicle', player_cycle_head_on: 'vehicle' })[e];
+const EVENTS = ['person_cross', 'person_stepout_2m', 'person_seated', 'person_along_same', 'person_along_oncoming', 'person_lane_same', 'person_lane_oncoming', 'dog_dart', 'cattle_cross', 'cattle_stand', 'cat_dash', 'goat_group', 'hen_flock', 'monkey_dart', 'player_cycle_oncoming', 'player_cycle_head_on'];
+const POLITE = new Set(['cattle_cross', 'goat_group', 'hen_flock']); // STAND-IN scripted ones that keep 0.6 m from a stopped vehicle as crowd.js does (the real walkers now run crowd.step themselves)
+// CATEGORY: ordinary = everyday behaviour, must be zero FAIL before the art director tests; sudden = adversarial, reported separately with the physical stop distance v*v/14 (YC.MAXDEC 7 m/s2)
+const SUDDEN = new Set(['person_stepout_2m', 'dog_dart', 'cat_dash', 'monkey_dart', 'person_lane_same', 'person_lane_oncoming']);
+const REALEV = new Set(['person_cross', 'person_seated', 'person_along_same', 'person_along_oncoming', 'cow_roam', 'dog_roam']); // driven through the real crowd.step / animals.js
+const COVER = (ev) => (REALEV.has(ev) ? 'REAL' : SUDDEN.has(ev) ? 'SCRIPTED-SUDDEN' : /player/.test(ev) ? 'STAND-IN (player)' : 'STAND-IN');
+const EPI = new Map(); // sudden episodes: key row|ev|seed|id -> { entered, v, free, stop, min, viol, ovl }
+const evCol = (e) => ({ cow_roam: 'cattle', dog_roam: 'dog', person_lane_same: 'person', person_lane_oncoming: 'person', person_cross: 'person', person_stepout_2m: 'person', person_seated: 'seated', person_along_same: 'person', person_along_oncoming: 'person', dog_dart: 'dog', cattle_cross: 'cattle', cattle_stand: 'cattle', cat_dash: 'small', goat_group: 'small', hen_flock: 'small', monkey_dart: 'monkey', player_cycle_oncoming: 'vehicle', player_cycle_head_on: 'vehicle' })[e];
 /** Spawn the agents of event `ev` ahead of the subject. A(d) -> { x, z, tx, tz, W } lane frame d metres ahead of the subject centre. Left of travel = (tz, -tx). */
-function spawnEvent(ev, A, hl, rnd, uid) {
+/** a person driven through the REAL crowd.step (src/crowd.js). The caller loop mirrors what the game's walker drivers do: the ideal spot advances at walking speed times p.slow,
+ *  never more than 1 m ahead of the person; p.turn reverses the walk; pathOff = signed offset of the ideal spot from the road centre line along the walker's normal. */
+function mkWalker(ev, uid, sx, sz, ex, ez, speed, road, o = {}) {
+  const d = Math.hypot(ex - sx, ez - sz) || 1, hx = (ex - sx) / d, hz = (ez - sz) / d, p = crowd.person(0); crowd.register(p, sx, sz); p.dl = 0; p.vwait = 0; if (o.still) p.still = true;
+  const R = { p, tx: sx, tz: sz, hx, hz, nx: -hz, nz: hx, goal: { x: ex, z: ez }, home: { x: sx, z: sz }, speed, cx: road.cx, cz: road.cz, half: road.half, cross: !!road.cross, still: !!o.still, linger: o.linger || 3 };
+  R.lat0 = (sx - road.cx) * R.nx + (sz - road.cz) * R.nz;
+  return { id: `${ev}:${uid}:0`, ev, type: o.still ? 'seated' : 'person', ...BODY[o.still ? 'seated' : 'person'], kind: 'person', x: sx, z: sz, vx: 0, vz: 0, hd: Math.atan2(hx, hz), static: false, end: null, linger: R.linger, t: 0, real: R };
+}
+function stepWalker(a, dt) { // false when finished
+  const R = a.real, p = R.p; a.t += dt;
+  if (R.still) { crowd.step(p, p.x, p.z, R.nx, R.nz, R.lat0, R.half, R.hx, R.hz, dt, false); crowd.update(p, p.x, p.z); a.x = p.x; a.z = p.z; a.static = true; a.vx = a.vz = 0; return a.t < R.linger + 5; }
+  if (R.doneT === undefined) {
+    const gx = R.goal.x - R.tx, gz = R.goal.z - R.tz, d = Math.hypot(gx, gz), mv = Math.min(d, R.speed * dt * p.slow);
+    if (d > 1e-6) { R.tx += gx / d * mv; R.tz += gz / d * mv; }
+    const lead = (R.tx - p.x) * R.hx + (R.tz - p.z) * R.hz; if (lead > 1.0) { R.tx -= R.hx * (lead - 1.0); R.tz -= R.hz * (lead - 1.0); }
+    if (d < 0.05 && Math.hypot(p.x - R.goal.x, p.z - R.goal.z) < 0.6) R.doneT = a.t;
+  }
+  const tx = R.doneT === undefined ? R.tx : p.x, tz = R.doneT === undefined ? R.tz : p.z, lat = R.cross ? (tx - R.cx) * R.nx + (tz - R.cz) * R.nz : R.lat0;
+  const r = crowd.step(p, tx, tz, R.nx, R.nz, lat, R.half, R.hx, R.hz, dt, false); crowd.update(p, r.x, r.z);
+  if (p.turn) { p.turn = false; const g = R.goal; R.goal = R.home; R.home = g; R.hx = -R.hx; R.hz = -R.hz; R.nx = -R.hz; R.nz = R.hx; R.lat0 = (p.x - R.cx) * R.nx + (p.z - R.cz) * R.nz; R.turned = true; }
+  a.x = p.x; a.z = p.z; a.hd = p.yaw; a.vx = p.mvx; a.vz = p.mvz; a.static = Math.hypot(p.mvx, p.mvz) < 0.15;
+  if (R.doneT !== undefined && a.t - R.doneT > R.linger) return false;
+  return a.t < 90;
+}
+const dropAgent = (a) => { if (a.real) crowd.remove(a.real.p); };
+function spawnEvent(ev, A, hl, rnd, uid, real = false) {
   const out = [], mk = (type, x, z, vx, vz, o = {}) => ({ id: `${ev}:${uid}:${out.length}`, ev, type, ...BODY[type], x, z, vx, vz, hd: Math.atan2(vx, vz), static: !(vx || vz), end: o.end || null, linger: 4, t: 0, ...o });
   const cross = (type, dn, startOff, speed, jitter = 0) => { const q = A(hl + dn), W = q.W, lx = q.tz, lz = -q.tx, a = W / 4 + startOff, b = -(3 * W / 4 + 1.2), tx = lx * b + q.x, tz = lz * b + q.z, sx = q.x + lx * a, sz = q.z + lz * a, d = Math.hypot(tx - sx, tz - sz); return mk(type, sx, sz, (tx - sx) / d * speed, (tz - sz) / d * speed, { end: { x: tx, z: tz } }); };
+  const road = (q) => ({ cx: q.x - q.tz * q.W / 4, cz: q.z + q.tx * q.W / 4, half: q.W / 2 }); // road centre line: lane centre + W/4 to the right of travel; half width W/2
+  const wCross = (dn, off, speed) => { const q = A(hl + dn), W = q.W, lx = q.tz, lz = -q.tx, a = W / 4 + off, b = -(3 * W / 4 + 1.2); return mkWalker(ev, uid, q.x + lx * a, q.z + lz * a, q.x + lx * b, q.z + lz * b, speed, { ...road(q), cross: true }); };
+  const wAlong = (dn, dir, len) => { const q = A(hl + dn), W = q.W, a = W / 4 + 0.9, sx = q.x + q.tz * a, sz = q.z - q.tx * a; return mkWalker(ev, uid, sx, sz, sx + q.tx * dir * len, sz + q.tz * dir * len, 1.2, road(q)); };
   switch (ev) {
-    case 'person_cross': out.push(cross('person', 10 + rnd() * 8, 1.2, 1.3)); break;
+    case 'person_cross': if (real) out.push(wCross(10 + rnd() * 8, 1.2, 1.3)); else out.push(cross('person', 10 + rnd() * 8, 1.2, 1.3)); break;
+    case 'person_lane_same': { const q = A(hl + 7), u = (rnd() - 0.5) * 0.6; out.push(mk('person', q.x + q.tz * u, q.z - q.tx * u, q.tx * 1.2, q.tz * 1.2, { end: { x: q.x + q.tx * 60, z: q.z + q.tz * 60 } })); break; }
+    case 'person_lane_oncoming': { const q = A(hl + 30), u = (rnd() - 0.5) * 0.6; out.push(mk('person', q.x + q.tz * u, q.z - q.tx * u, -q.tx * 1.2, -q.tz * 1.2, { end: { x: q.x - q.tx * 40, z: q.z - q.tz * 40 } })); break; }
     case 'person_stepout_2m': out.push(cross('person', 2.0, 0.4, 1.6)); break;
-    case 'person_seated': { const q = A(hl + 14 + rnd() * 6), u = (rnd() - 0.5) * 1.0; out.push(mk('seated', q.x + q.tz * u, q.z - q.tx * u, 0, 0, { linger: 20 })); break; }
-    case 'person_along_same': { const q = A(hl + 7), u = (rnd() - 0.5) * 0.6; out.push(mk('person', q.x + q.tz * u, q.z - q.tx * u, q.tx * 1.2, q.tz * 1.2, { end: { x: q.x + q.tx * 60, z: q.z + q.tz * 60 } })); break; }
-    case 'person_along_oncoming': { const q = A(hl + 30), u = (rnd() - 0.5) * 0.6; out.push(mk('person', q.x + q.tz * u, q.z - q.tx * u, -q.tx * 1.2, -q.tz * 1.2, { end: { x: q.x - q.tx * 40, z: q.z - q.tz * 40 } })); break; }
+    case 'person_seated': { const q = A(hl + 14 + rnd() * 6), u = (rnd() - 0.5) * 1.0; if (real) { out.push(mkWalker(ev, uid, q.x + q.tz * u, q.z - q.tx * u, q.x + q.tz * u, q.z - q.tx * u + 0.001, 0, road(q), { still: true, linger: 20 })); break; } out.push(mk('seated', q.x + q.tz * u, q.z - q.tx * u, 0, 0, { linger: 20 })); break; }
+    case 'person_along_same': if (real) { out.push(wAlong(7, 1, 25)); break; } else { const q = A(hl + 7), u = (rnd() - 0.5) * 0.6; out.push(mk('person', q.x + q.tz * u, q.z - q.tx * u, q.tx * 1.2, q.tz * 1.2, { end: { x: q.x + q.tx * 60, z: q.z + q.tz * 60 } })); break; }
+    case 'person_along_oncoming': if (real) { out.push(wAlong(30, -1, 25)); break; } else { const q = A(hl + 30), u = (rnd() - 0.5) * 0.6; out.push(mk('person', q.x + q.tz * u, q.z - q.tx * u, -q.tx * 1.2, -q.tz * 1.2, { end: { x: q.x - q.tx * 40, z: q.z - q.tz * 40 } })); break; }
     case 'dog_dart': out.push(cross('dog', 3 + rnd() * 3, 0.6, 5.5)); break;
     case 'cattle_cross': out.push(cross('cattle', 12 + rnd() * 5, 1.8, 0.7)); break;
     case 'cattle_stand': { const q = A(hl + 20), u = (rnd() - 0.5) * 1.2; out.push(mk('cattle', q.x + q.tz * u, q.z - q.tx * u, 0, 0, { hd: rnd() * 6.28, linger: 20 })); break; }
@@ -232,6 +290,7 @@ function spawnEvent(ev, A, hl, rnd, uid) {
   return out;
 }
 function stepAgent(a, dt, rnd) { // returns false when finished
+  if (a.real) return stepWalker(a, dt);
   a.t += dt;
   if (a.wander) { if (rnd() < dt * 0.8) { const ang = rnd() * 6.28, s = 0.2 + rnd() * 0.5; a.vx = Math.sin(ang) * s; a.vz = Math.cos(ang) * s; a.hd = ang; } a.x += a.vx * dt; a.z += a.vz * dt; a.static = a.t % 3 < 0.7; if (a.static) { /* pecking: still */ } if (a.t > a.linger + 10) return false; return true; }
   if (a.end && (a.vx || a.vz)) { const dx = a.end.x - a.x, dz = a.end.z - a.z, d = Math.hypot(dx, dz), sp = Math.hypot(a.vx, a.vz); if (d < sp * dt) { a.x = a.end.x; a.z = a.end.z; a.vx = a.vz = 0; a.static = true; a.t0 = a.t; } else { a.x += a.vx * dt; a.z += a.vz * dt; } }
@@ -248,9 +307,36 @@ function noteDyn(row, ev, gap, a, v, extra) {
   if (gap < d.min) d.min = gap;
   if (gap < DYN_GAP) { d.ep.add(a.id); if (v.speed > 0.05) d.movingViol++; }
   if (gap < 0) d.epOverlap.add(a.id);
+  if (SUDDEN.has(ev)) { // adversarial: kept out of the ordinary matrix; one episode per agent, with the physical stop distance at the moment it enters the vehicle's corridor
+    const ek = `${row}|${ev}|${extra.seed}|${a.id}`; let e = EPI.get(ek); if (!e) EPI.set(ek, e = { row, ev, seed: extra.seed, min: 1e9, entered: false, viol: false, ovl: false });
+    if (!e.entered && v.hl !== undefined) { const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), dx = a.x - v.x, dz = a.z - v.z, lon = dx * fx + dz * fz - v.hl, lat = Math.abs(dx * fz - dz * fx) - v.hw - a.wid / 2;
+      if (lat < 0.3 && lon > -0.2) { e.entered = true; e.v = v.speed; e.free = lon; e.stop = v.speed * v.speed / (2 * YC.MAXDEC); } }
+    if (gap < e.min) { e.min = gap; e.vMin = v.speed; } if (gap < DYN_GAP) e.viol = true; if (gap < 0) e.ovl = true; return;
+  }
   rec(row, evCol(ev), gap, DYN_GAP, { gkey: `${row}|${ev}`, kind: row, ev, id: a.id, x: a.x, z: a.z, speed: v.speed, ...extra });
 }
 
+/** REAL animals: src/animals.js createCattleHerd / createDogPack placed on the verges along the subject's route (their own roadEmptyPlacements drops any that stand on a drawn road),
+ *  stepped through their own update(dt) (roamer: radius 1.6 m, never onto a road, waits for vehicles), body = true box read back from the instance matrices. */
+function makeRoamers(ahead, rnd) {
+  if (!animalsMod) return null;
+  const pl = { cow: [], dog: [] }, mk = (list, n, off0, stepD) => { for (let i = 0; i < n; i++) { const q = ahead(14 + i * stepD), side = i % 2 ? 1 : -1, W = q.W, off = side > 0 ? W / 4 + W / 2 + off0 + (i % 3) * 0.7 : -(3 * W / 4 + off0 + (i % 3) * 0.7); list.push({ x: q.x + q.tz * off, z: q.z - q.tx * off, rotationY: rnd() * 6.28, buffalo: i % 4 === 0 }); } };
+  mk(pl.cow, 10, 1.0, 22); mk(pl.dog, 10, 0.8, 22);
+  let herds = [];
+  try { herds = [['cow_roam', 'cattle', animalsMod.createCattleHerd(pl.cow)], ['dog_roam', 'dog', animalsMod.createDogPack(pl.dog)]]; } catch (e) { roamErr = String(e && e.message || e).slice(0, 100); return null; }
+  const m4 = new THREE_.Matrix4(), cnt = (h) => h.mesh.count;
+  let ag = null;
+  return {
+    step(dt) {
+      if (!ag) { ag = []; for (const [ev, type, h] of herds) for (let i = 0; i < cnt(h); i++) { h.mesh.getMatrixAt(i, m4); ag.push({ id: `${ev}:${i}`, ev, type, ...BODY[type], x: m4.elements[12], z: m4.elements[14], hd: 0, vx: 0, vz: 0, static: true, roam: true, h, i, t: 0 }); } }
+      for (const [, , h] of herds) { h.mesh.onBeforeRender && h.mesh.onBeforeRender(null, null, { getWorldPosition: (v) => v.set(ag.find((a) => a.h === h)?.x || 0, 0, ag.find((a) => a.h === h)?.z || 0) }); h.update(dt); }
+      for (const a of ag) { a.h.mesh.getMatrixAt(a.i, m4); const e = m4.elements; a.x = e[12]; a.z = e[14]; a.hd = Math.atan2(e[8], e[10]); }
+      return ag;
+    },
+    clear() { for (const a of ag || []) agents.remove(a.h === herds[0][2] ? 'cow:' + a.i : 'dog:' + a.i); },
+  };
+}
+let roamErr = null;
 /** One long run of one subject with events; core = roaming core (subject = a core vehicle) or pump core (subject = a pump vehicle). */
 function runEvents(row, kind, seed, mode) {
   agents.clear();
@@ -269,20 +355,25 @@ function runEvents(row, kind, seed, mode) {
     ahead = (d) => { let s = sub.s + d, i = 0; while (i < sub.plan.length - 1 && s > sub.plan[i].len) { s -= sub.plan[i].len; i++; } const L = sub.plan[i], q = sampleLane(L, Math.max(0, Math.min(s, L.len))); return { x: q.x, z: q.z, tx: q.tx, tz: q.tz, W: L.width || 6 }; };
   }
   let live = [], nextEv = 3, evIdx = 0, uid = 0; const order = EVENTS.slice().sort(() => rnd() - 0.5);
+  const roam = mode === 'pump' ? null : makeRoamers(ahead, rnd), pumpV = pcore ? pcore.vehicles : [];
   for (let k = 0; k * DT < SIM_T; k++) {
-    const t = k * DT;
-    if (t >= nextEv) { nextEv = t + 4 + rnd() * 4; const ev = order[evIdx++ % order.length]; for (const a of spawnEvent(ev, ahead, sub.hl, rnd, uid++)) live.push(a); }
+    const t = k * DT; tickClock();
+    if (t >= nextEv) { nextEv = t + 4 + rnd() * 4; const ev = order[evIdx++ % order.length]; for (const a of spawnEvent(ev, ahead, sub.hl, rnd, uid++, true)) live.push(a); }
     agents.tick();
+    TRAFFIC.list = [...core.vehicles, ...pumpV].map((o) => ({ pos: { x: o.x, z: o.z }, heading: o.yaw, halfLen: o.hl, halfWid: o.hw, speed: o.speed })); // what roamingTraffic.js publishes as window.__traffic.vehicles
     const sp0 = bodyPoly(sub);
-    live = live.filter((a) => { if (POLITE.has(a.ev) && sub.speed < 0.3 && polyGap(sp0, agentPoly(a)) < 0.6) { a.held = true; return true; } a.held = false; const ok = stepAgent(a, DT, rnd); return ok && Math.hypot(a.x - sub.x, a.z - sub.z) < 120; }); // scripted walkers keep 0.6 m from a STOPPED vehicle (as crowd.js does); sudden events never do
-    for (const a of live) agents.put(a.id, a.kind, a.x, a.z, a.r, a.held ? 0 : a.vx, a.held ? 0 : a.vz, !!a.static || a.held);
+    live = live.filter((a) => !a.roam).filter((a) => { if (POLITE.has(a.ev) && sub.speed < 0.3 && polyGap(sp0, agentPoly(a)) < 0.6) { a.held = true; return true; } a.held = false; const ok = stepAgent(a, DT, rnd), keep = ok && Math.hypot(a.x - sub.x, a.z - sub.z) < 120; if (!keep) dropAgent(a); return keep; }); // stand-in walkers keep 0.6 m from a STOPPED vehicle (as crowd.js does); sudden events never do; REAL walkers run crowd.step
+    if (roam) for (const a of roam.step(DT)) live.push(a);
+    for (const a of live) if (!a.real && !a.roam) agents.put(a.id, a.kind, a.x, a.z, a.r, a.held ? 0 : a.vx, a.held ? 0 : a.vz, !!a.static || a.held);
     const near = agents.near(sub.x, sub.z, 400).map((e) => ({ ...e }));
     if (pcore) pcore.step(DT, near, agents.markYield); else core.step(DT, null, near);
+    crowd.endFrame();
     if (mode !== 'pump') widths.add(core.vehicles.includes(sub) ? (sub.lane.width || 0) : 0);
     const poly = bodyPoly(sub);
     for (const a of live) { const dx = a.x - sub.x, dz = a.z - sub.z; if (dx * dx + dz * dz > 100) continue; noteDyn(row, a.ev, polyGap(poly, agentPoly(a)), a, sub, { mode, seed, lane: sub.lane ? sub.lane.id : 'petrol', roadId: sub.lane ? sub.lane.roadId : 'petrol', x: a.x, z: a.z, vkind: kind }); }
     if (pcore && sub.done) { pcore.remove(sub); sub = pcore.tryAdd({ len: K.len, wid: K.wid, cruise: (K.speed[0] + K.speed[1]) / 2 }, 3); if (!sub) break; }
   }
+  for (const a of live) dropAgent(a); if (roam) roam.clear(); TRAFFIC.list = [];
   if (mode !== 'pump' && K.rig) { const w = [...widths].filter((x) => x > 0); if (w.length) rigMinW = Math.min(rigMinW, ...w); }
 }
 let rigMinW = 99;
@@ -305,9 +396,9 @@ function runPopulation(seed) {
     if (hwy && t >= nextHw) { nextHw = t + 12; if (core.vehicles.filter((v) => v.lane === hwy.lane).length < 3) { const kn = NAMES[Math.floor(rnd() * 5)], v = core.tryAdd({ kind: kn, len: KINDS[kn].len, wid: KINDS[kn].wid, cruise: KINDS[kn].speed[1] }, hwy.lane, Math.max(8, hwy.s - 60 - rnd() * 40)); if (v) v.kindName = kn; } }
     if (pc && pc.vehicles.length < 2 && t >= (pc.next || 1)) { pc.next = t + 6; const f = PUMP_SPEC.files[Math.floor(rnd() * PUMP_SPEC.files.length)], v = pc.tryAdd({ len: KINDS[f].len, wid: KINDS[f].wid, cruise: (KINDS[f].speed[0] + KINDS[f].speed[1]) / 2 }, 3 + rnd() * 20); if (v) v.kindName = f; }
     agents.tick();
-    const pumpObs = pc ? pc.vehicles.map((o) => ({ id: `pump${o.id}`, kind: 'vehicle', x: o.x, z: o.z, r: 1.0 })) : [];
+    const pumpObs = pc ? pc.vehicles.map((o) => (PUMP_OBS_BOX ? { id: `pump${o.id}`, kind: 'vehicle', x: o.x, z: o.z, yaw: o.yaw, hl: o.hl, hw: o.hw } : { id: `pump${o.id}`, kind: 'vehicle', x: o.x, z: o.z, r: PUMP_OBS_R })) : []; // as roamingTraffic.js writes it today (detected from its source)
     core.step(DT, null, pumpObs);
-    if (pc && pc.vehicles.length) { pc.step(DT, core.vehicles.map((o) => ({ x: o.x, z: o.z, hl: o.hl, hw: o.hw })), agents.markYield); for (const v of pc.vehicles.slice()) if (v.done) pc.remove(v); }
+    if (pc && pc.vehicles.length) { pc.step(DT, core.vehicles.map((o) => (PUMP_SEES_YAW ? { x: o.x, z: o.z, yaw: o.yaw, hl: o.hl, hw: o.hw } : { x: o.x, z: o.z, hl: o.hl, hw: o.hw })), agents.markYield); for (const v of pc.vehicles.slice()) if (v.done) pc.remove(v); }
     const all = [...core.vehicles.map((v) => ({ v, row: v.kindName || v.spec.kind, pump: false })), ...(pc ? pc.vehicles.map((v) => ({ v, row: 'petrol loop', pump: true })) : [])];
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
       const A = all[i], B = all[j], dx = A.v.x - B.v.x, dz = A.v.z - B.v.z; if (dx * dx + dz * dz > 64) continue;
@@ -334,8 +425,8 @@ function runScriptedTractor(seed) {
   let live = [], nextEv = 2, evIdx = 0, uid = 0; const order = EVENTS.slice().sort(() => rnd() - 0.5), buf = [];
   for (let k = 0; k * DT < Math.min(SIM_T, 60) && ST.s < lane.len - 20; k++) {
     const t = k * DT;
-    if (t >= nextEv) { nextEv = t + 3 + rnd() * 3; const ev = order[evIdx++ % order.length]; if (!/player/.test(ev)) for (const a of spawnEvent(ev, aheadT, 4, rnd, uid++)) live.push(a); }
-    agents.tick(); live = live.filter((a) => stepAgent(a, DT, rnd)); for (const a of live) agents.put(a.id, a.kind, a.x, a.z, a.r, a.vx, a.vz, !!a.static);
+    if (t >= nextEv) { nextEv = t + 3 + rnd() * 3; const ev = order[evIdx++ % order.length]; if (!/player/.test(ev)) for (const a of spawnEvent(ev, aheadT, 4, rnd, uid++, true)) live.push(a); }
+    tickClock(); agents.tick(); live = live.filter((a) => { const ok = stepAgent(a, DT, rnd); if (!ok) dropAgent(a); return ok; }); TRAFFIC.list = core.vehicles.map((o) => ({ pos: { x: o.x, z: o.z }, heading: o.yaw, halfLen: o.hl, halfWid: o.hw, speed: o.speed })); for (const a of live) if (!a.real) agents.put(a.id, a.kind, a.x, a.z, a.r, a.vx, a.vz, !!a.static);
     const body = bodyAt(ST.s);
     { // mirror of brakeForAgents (cyclistEvents2.js, 6 Dec version: people / animals / pets from the registry + roaming vehicles as chains of circles along their true body + crawl past a static one + stall counter)
       const v = ST.cur, look = v * 2 + 4; agents.near(body.x, body.z, look + TR.hl + 3, buf); let free = Infinity, crawl = false;
@@ -350,10 +441,12 @@ function runScriptedTractor(seed) {
     ST.s += ST.cur * DT; // register the 5 circles as the live code does, then the roaming core steps (it sees them through agents.near, as roamingTraffic.update passes them)
     { const q = bodyAt(ST.s), fx = Math.sin(q.yaw), fz = Math.cos(q.yaw); [-2.7, -1.35, 0, 1.35, 2.7].forEach((o, i) => agents.put('tractor:' + i, 'vehicle', q.x + fx * o, q.z + fz * o, 1.5, fx * ST.cur, fz * ST.cur, false)); }
     { const obsReg = []; agents.near(core.vehicles[0] ? core.vehicles[0].x : 0, core.vehicles[0] ? core.vehicles[0].z : 0, 1e5, obsReg); core.step(DT, null, obsReg.filter((o) => o.kind === 'vehicle' || o.kind === 'person' || o.kind === 'animal' || o.kind === 'pet')); }
+    crowd.endFrame();
     const b2 = bodyAt(ST.s), poly = bodyPoly(b2);
-    for (const a of live) { const dx = a.x - b2.x, dz = a.z - b2.z; if (dx * dx + dz * dz > 225) continue; noteDyn(row, a.ev, polyGap(poly, agentPoly(a)), a, { speed: ST.cur }, { mode: 'scripted', seed, lane: lane.id, roadId: 'highway', vkind: row }); }
+    for (const a of live) { const dx = a.x - b2.x, dz = a.z - b2.z; if (dx * dx + dz * dz > 225) continue; noteDyn(row, a.ev, polyGap(poly, agentPoly(a)), a, { ...b2, speed: ST.cur }, { mode: 'scripted', seed, lane: lane.id, roadId: 'highway', vkind: row }); }
     for (const v of core.vehicles) { const dx = v.x - b2.x, dz = v.z - b2.z; if (dx * dx + dz * dz > 225) continue; const gp = polyGap(poly, bodyPoly(v)); rec(row, 'vehicle', gp, DYN_GAP, { gkey: `tractor~${v.kindName}`, kind: `scripted tractor vs ${v.kindName}`, id: `tractor~${v.kindName}`, x: v.x, z: v.z, seed, lane: lane.id, speed: ST.cur }); const pk = `scripted tractor vs ${v.kindName}`, d = popPairs.get(pk) || { min: 1e9, n: 0 }; d.min = Math.min(d.min, gp); if (gp < DYN_GAP) d.n++; popPairs.set(pk, d); }
   }
+  for (const a of live) dropAgent(a); TRAFFIC.list = [];
   log(`  scripted tractor seed ${seed}: sim ${(ST.t || 0).toFixed(0)} s, slowest ${ST.minV.toFixed(1)} m/s, stopped ${(ST.stopT || 0).toFixed(1)} s, ${ST.dropped ? 'DROPPED by the stall rule' : 'ran its stretch'}`);
 }
 for (const seed of SEEDS) runScriptedTractor(seed);
@@ -377,7 +470,7 @@ function runPlayerCycle(seed, sprint) {
       sp = limitSpeed(sp, DT, x, z, 0, HL, HW, obst, prev); prev = sp;
       const pos = { x, z: z + sp * DT }; keepOut(pos, 0, HW, HL, obst, null, x, z); x = pos.x; z = pos.z;
       const poly = corners(x, z, 0, HL, HW);
-      for (const a of live) { if (Math.hypot(a.x - x, a.z - z) > 8) continue; noteDyn(row, a.ev, polyGap(poly, agentPoly(a)), a, { speed: sp }, { mode: 'hard', seed, vkind: row }); }
+      for (const a of live) { if (Math.hypot(a.x - x, a.z - z) > 8) continue; noteDyn(row, a.ev, polyGap(poly, agentPoly(a)), a, { x, z, yaw: 0, hl: HL, hw: HW, speed: sp }, { mode: 'hard', seed, vkind: row }); }
       if (veh && Math.hypot(veh.x - x, veh.z - z) < 10) rec(row, 'vehicle', polyGap(poly, bodyPoly({ x: veh.x, z: veh.z, yaw: veh.yaw, hl: veh.hl, hw: veh.hw })), DYN_GAP, { gkey: `${row}|veh_oncoming`, kind: row, ev: 'veh_oncoming', id: 'veh', x, z, speed: sp, seed });
     }
   }
@@ -442,7 +535,8 @@ log('\n  Rig reachability: smallest lane width the tractor rig actually drove on
 log('\n  Dynamic event table: min gap (m) between true body boxes, and violating event instances / total instances (gap < 0.2). * = a vehicle was moving at the time');
 const evRows = [...NAMES, 'petrol loop', 'scripted tractor', 'player cycle', 'player tractor/cart'];
 log('  ' + pad('event', 24) + evRows.map((r) => pad(r.slice(0, 14), 16)).join(''));
-for (const ev of EVENTS) {
+log('  coverage per event: ' + [...EVENTS, 'cow_roam', 'dog_roam'].map((e) => `${e}=${COVER(e)}`).join(', '));
+for (const ev of [...EVENTS, 'cow_roam', 'dog_roam']) {
   const line = evRows.map((r) => { const d = detail.get(r + '|' + ev); return pad(d ? `${f2(d.min)} ${d.ep.size}/${d.tot.size}${d.movingViol ? '*' : ''}` : '-', 16); }).join('');
   log('  ' + pad(ev, 24) + line);
 }
@@ -452,7 +546,8 @@ for (const [k, d] of [...popPairs].sort((a, b) => a[1].min - b[1].min)) log(`   
 log('\n== NOTES (what is not covered, honest limits)');
 for (const n of NOTES) log('  - ' + n);
 
-log('\n== MATRIX (PASS | FAIL(violations, worst) | NOT-COVERED)');
+for (const row of MOVERS) for (const col of COLS) { const c = cell(row, col); if (!c.tests && !c.na && !(c.reg && c.reg.length)) c.na = 'no ORDINARY scenario produces this pair (sudden ones are in the SUDDEN table; scripted-stand-in or runtime-only objects are not generated for this row)'; }
+log('\n== MATRIX: ORDINARY behaviour only (PASS | FAIL(violations, worst) | NOT-COVERED). Sudden events are NOT in this grid, see SUDDEN below.');
 const W0 = 18, W1 = 24;
 log(pad('', W0) + COLS.map((c) => pad(COLNAME[c], W1)).join(''));
 let anyFail = false; const notCoveredReasons = new Map();
@@ -471,9 +566,8 @@ const L_ = { skip: at('src/yieldCore.js', /if \(t > 0 && free < stopD/), softcap
 for (const r of unregAll.filter((x) => x.exp === 'road')) F.push({ score: 5000, title: `UNREGISTERED movers: ${r.name} (${r.loc}) [${r.cols.join(', ')}]`, cause: `never calls agents.put / reportAnimal (${at('src/agents.js', /export function put/)}); traffic only reads agents.near() (src/roamingTraffic.js update, src/petrolTraffic.js step), so every vehicle kind is blind to these bodies and drives straight through them.` });
 for (const r of unregAll.filter((x) => x.exp === 'unverified')) F.push({ score: 1500, title: `UNREGISTERED (road exposure not verified): ${r.name} (${r.loc}) [${r.cols.join(', ')}]`, cause: 'no agents.put / reportAnimal found by grep; if any of these can stand or walk on a lane, traffic cannot see them.' });
 // (2) dynamic groups: per (row, event)
-const SUDDEN = new Set(['person_stepout_2m', 'dog_dart', 'cat_dash', 'monkey_dart']);
 for (const [k, d] of detail) {
-  if (!d.ep.size) continue; const [row, ev] = k.split('|');
+  if (!d.ep.size) continue; const [row, ev] = k.split('|'); if (SUDDEN.has(ev)) continue; // sudden events are judged in the SUDDEN section (stop distance vs gap)
   const minGap = d.min, ov = d.epOverlap.size;
   let cause;
   if (/^player /.test(row)) cause = `hard rule (src/playerVehicleGuard.js limitSpeed + keepOut): a finding here means the push-out did not keep the box clear; check the true agent box vs the registry circle (cattle / dog boxes are larger than their circles).`;
@@ -500,7 +594,42 @@ log('\n== FINDINGS (worst first; causes are likely, not proven by a fix; top 10 
 F.forEach((f, i) => log(`${pad(i + 1 + '.', 4)}${f.title}\n      cause: ${f.cause}`));
 for (const row of MOVERS) for (const col of COLS) if (cellText(row, col).startsWith('FAIL')) anyFail = true;
 
-log(`\nRESULT: ${anyFail ? 'FAIL' : 'PASS'} (${F.length} findings)`);
+// ================================================================================================ SUDDEN + VERDICT
+log('\n== SUDDEN / ADVERSARIAL events (step-out 2 m ahead, dog / cat / monkey dart, walker already in the lane). Separate from ordinary walking.');
+log('   stop distance = v*v/(2*7) (YC.MAXDEC 7 m/s2, no reaction time: a lower bound). UNAVOIDABLE = violated AND stop distance > free nose gap at the moment the agent entered the vehicle corridor - 0.2 m. AVOIDABLE-FAIL = violated although physics allowed a stop (a code fault).');
+const sudRows = new Map(); // row -> { eps, viol, unav, av, lines }
+for (const e of EPI.values()) {
+  const r = sudRows.get(e.row) || sudRows.set(e.row, { eps: 0, viol: 0, unav: 0, av: 0, byEv: new Map(), worstU: [] }).get(e.row); r.eps++;
+  const k = r.byEv.get(e.ev) || r.byEv.set(e.ev, { n: 0, viol: 0, unav: 0, av: 0, min: 1e9, ex: null, exA: null }).get(e.ev); k.n++; if (e.min < k.min) k.min = e.min;
+  if (!e.viol) continue; r.viol++; k.viol++;
+  e.stopped = e.vMin < 0.3; const unav = e.stopped || (e.entered && e.stop > e.free - DYN_GAP); // stopped = the vehicle was standing (< 0.3 m/s) at the closest moment: the scripted walker walked into it
+  if (unav) { r.unav++; k.unav++; if (!k.ex || e.free < k.ex.free) k.ex = e; } else { r.av++; k.av++; if (!k.exA || e.min < k.exA.min) k.exA = e; }
+}
+let avoidableSudden = 0, unavoidableSudden = 0;
+for (const row of MOVERS) { const r = sudRows.get(row); if (!r) continue; avoidableSudden += r.av; unavoidableSudden += r.unav;
+  for (const [ev, k] of r.byEv) { if (!k.viol) continue;
+    log(`  ${pad(row, 18)} ${pad(ev, 20)} ${k.viol}/${k.n} violated (min gap ${k.min.toFixed(2)} m): ${k.unav} UNAVOIDABLE${k.ex ? ` (e.g. ${k.ex.stopped ? `vehicle STANDING at contact (${k.ex.vMin.toFixed(1)} m/s): the scripted walker walked into it` : `speed ${k.ex.v.toFixed(1)} m/s, stop distance ${k.ex.stop.toFixed(1)} m vs free gap ${k.ex.free.toFixed(1)} m`}, seed ${k.ex.seed})` : ''}, ${k.av} AVOIDABLE-FAIL${k.exA ? ` (worst gap ${k.exA.min.toFixed(2)} m${k.exA.entered ? `, speed ${k.exA.v.toFixed(1)}, stop ${k.exA.stop.toFixed(1)} vs free ${k.exA.free.toFixed(1)} m` : ', never entered the corridor'}, seed ${k.exA.seed})` : ''}`); } }
+log(`  total sudden episodes ${[...sudRows.values()].reduce((n, r) => n + r.eps, 0)}: violated-unavoidable ${unavoidableSudden}, violated-avoidable ${avoidableSudden}`);
+
+log('\n== PER-ROW SUMMARY');
+const ordFails = [], notCov = [];
+for (const row of MOVERS) {
+  const fl = [], nc = []; for (const col of COLS) { const t = cellText(row, col); if (t.startsWith('FAIL')) fl.push(`${COLNAME[col]} ${t.slice(4)}`); else if (t === 'NOT-COVERED') nc.push(COLNAME[col]); }
+  const r = sudRows.get(row) || { eps: 0, viol: 0, unav: 0, av: 0 };
+  ordFails.push(...fl.map((x) => `${row} x ${x}`)); notCov.push(...nc.map((x) => `${row} x ${x}`));
+  log(`  ${pad(row, 18)} ordinary FAIL cells ${fl.length}${fl.length ? ' [' + fl.join('; ') + ']' : ''} | sudden ${r.viol}/${r.eps} violated (${r.unav} unavoidable, ${r.av} avoidable) | not covered ${nc.length}`);
+}
+log('\n== FINAL VERDICT');
+log(`1. ORDINARY FAIL cells (must be ZERO before the art director tests): ${ordFails.length}`); ordFails.forEach((x) => log('     - ' + x));
+log(`2. SUDDEN events that FAIL only because they are physically unavoidable (stop distance > gap): ${unavoidableSudden} episodes`);
+for (const row of MOVERS) { const r = sudRows.get(row); if (!r) continue; for (const [ev, k] of r.byEv) if (k.unav) log(`     - ${row} x ${ev}: ${k.unav} episodes, ${k.ex.stopped ? 'vehicle standing at contact, walker walked into it (scripted walker never reacts)' : `worst case stop ${k.ex.stop.toFixed(1)} m vs free ${k.ex.free.toFixed(1)} m at ${k.ex.v.toFixed(1)} m/s`}`); }
+log(`3. SUDDEN events that FAIL although a stop was physically possible (counts as a real failure, must be ZERO): ${avoidableSudden} episodes`);
+for (const row of MOVERS) { const r = sudRows.get(row); if (!r) continue; for (const [ev, k] of r.byEv) if (k.av) log(`     - ${row} x ${ev}: ${k.av} episodes, worst gap ${k.exA.min.toFixed(2)} m`); }
+log(`4. NOT-COVERED cells (${notCov.length}); reasons:`);
+for (const [why, ks] of byReason) log(`     - ${ks.length} cells, e.g. ${ks.slice(0, 3).join('; ')}: ${why.slice(0, 140)}`);
+if (roamErr || !animalsMod) log(`     - animals.js roamers did not run (${roamErr || animalsErr}): cow_roam / dog_roam NOT COVERED`);
+anyFail = anyFail || avoidableSudden > 0;
+log(`\nRESULT: ${anyFail ? 'FAIL' : 'PASS'} (${F.length} findings; ordinary FAIL cells ${ordFails.length}, avoidable sudden ${avoidableSudden}, unavoidable sudden ${unavoidableSudden}, not covered ${notCov.length})`);
 fs.mkdirSync(ROOT + 'tmp', { recursive: true });
 fs.writeFileSync(ROOT + 'tmp/vehicle-audit.txt', out.join('\n') + '\n');
 process.exit(anyFail ? 1 : 0);
