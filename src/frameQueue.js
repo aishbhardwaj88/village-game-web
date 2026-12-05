@@ -92,6 +92,19 @@ let installed = false;
 // One fetch + decode per URL: Blink's memory cache dedupes repeated <img> loads of one URL, fetch() does not (several
 // modules load the same maps through their own TextureLoader caches), so without this the same file downloads again.
 const bitmapByUrl = new Map();
+const blobByUrl = new Map();
+/** One network fetch per file for every caller that needs the raw bytes (the bitmap TextureLoader below, src/kit/housesMaterial.js's atlas
+ *  maps): a second fetch() of the same url downloaded concrete/wood again. Keyed by absolute url; each caller decodes the blob itself. */
+export function sharedBlob(url, init) {
+  const key = new URL(url, document.baseURI).href;
+  let p = blobByUrl.get(key);
+  if (!p) {
+    p = fetch(url, init).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); });
+    blobByUrl.set(key, p);
+    p.catch(() => blobByUrl.delete(key));
+  }
+  return p;
+}
 function installBitmapTextureLoader() {
   if (installed || !bitmapsSupported()) return;
   installed = true;
@@ -110,8 +123,7 @@ function installBitmapTextureLoader() {
     let p = bitmapByUrl.get(full);
     if (!p) {
       // priority 'low' = what Blink gives an <img>: textures must not take 4G bandwidth from the opening-view models
-      p = fetch(full, { credentials: crossOrigin === 'use-credentials' ? 'include' : 'same-origin', priority: 'low' })
-        .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); })
+      p = sharedBlob(full, { credentials: crossOrigin === 'use-credentials' ? 'include' : 'same-origin', priority: 'low' })
         // Same pixels the <img> path uploads: flipped (three's default flipY), unpremultiplied, no colour conversion.
         // WebGL ignores UNPACK_FLIP_Y for an ImageBitmap, so clones made before the load (still flipY=true) are right too.
         .then((blob) => createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));

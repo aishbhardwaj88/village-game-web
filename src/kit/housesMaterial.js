@@ -2,6 +2,7 @@ import { deferredTask } from '../deferredMaps.js'; // normal/roughness atlas can
 import * as THREE from 'three';
 import { houseQuality } from './housesQuality.js';
 import { ver } from '../assetUrl.js';
+import { sharedBlob } from '../frameQueue.js'; // one fetch per file, shared with the bitmap TextureLoader
 import { afterReady } from '../afterReady.js';
 import { track } from './lateBuild.js';
 
@@ -45,7 +46,7 @@ const SETS = [
 ];
 
 function loadBitmap(url) {
-  return fetch(ver(url)).then((r) => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.blob(); }).then((b) => createImageBitmap(b));
+  return sharedBlob(ver(url)).then((b) => createImageBitmap(b));
 }
 
 /** Smooth value noise mask (0..1) as a canvas, for the whitewash patches and mud mottling. */
