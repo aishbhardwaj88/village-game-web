@@ -1,4 +1,5 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Asset gap audit (5 Dec, Sonnet agent, medium effort, chosen as the default for build work): 111 slim models wanted, 109 placed, 5 flipped to SKIP with evidence, 2 thalis placed, kite/train left as questions (NEEDS_YOU). slim-placement-check, plant, lane-wall, roaming, vehicle-overlap PASS, build:unchecked 0, camera-measure crashed (software GL). Details docs/asset-gaps.md. No other agents.
 - Run 325 (5 Dec): no-op. LOOKS LIST 1-8 settled/reported (run ~140, STATE.md), not
   redone. BACKLOG [ACTIVE] items re-scanned: all still gated-her, need-real-browser,
   need-CC0-network, or shops-worker cross-scope (landLayout.js consumer swap) - none

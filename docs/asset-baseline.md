@@ -35,3 +35,7 @@ The pane renders slowly (fps 2-14 while still streaming), so frame time is NOT c
 | pond 493.8,29.7 | 261 | 1469k | 98 | 8 |
 
 Note: the live game already exceeds the old CLAUDE.md caps (150 draw calls, 400k tris). Limits for this project: at each camera draw calls at most +100 over this table, frame time at most 10 percent worse.
+
+## 5 Dec gap-audit run (after 2 thali rows)
+- slim folder 23.4 MB (116 files, unchanged), public/assets 241 MB (`du`), no file added or shrunk, so bytes to Play unchanged (slim loads after Play)
+- Draw calls, triangles, frame time: NOT re-measured. tools/camera-measure.mjs crashed on main road ("Target crashed") and chowk. perf-check-calls and perf-check.js not run (same software GL limit). Added load is 2 instanced thalis (0.06 MB model), no shadows

@@ -2,11 +2,11 @@
 
 Source: 3d models_slim_for_game/manifest.json. Verdicts come from file names, tier, size and what the game already has. **Contact-sheet renders not done yet**: FIX rows may only need a look. Tripo characters untouched. Real brand marks mean FIX (strip) or SKIP.
 
-Counts: KEEP 95, FIX 21, SKIP 102
+Counts: KEEP 93, FIX 18, SKIP 107 (was 95 / 21 / 102 before the 5 Dec gap audit; see docs/asset-gaps.md)
 
 | file | tier | MB | verdict | reason | target zone |
 |---|---|---|---|---|---|
-| objects/animals/52cffc22bf2441468739ac3ba6d599aa.glb | core | 0.32 | FIX | unknown animal, identify in contact sheet before use | yards |
+| objects/animals/52cffc22bf2441468739ac3ba6d599aa.glb | core | 0.32 | SKIP | 5 Dec gap audit: credit title says Great blue heron, a North American bird, not a UP village bird |  |
 | objects/animals/an_animated_cat.glb | core | 0.23 | KEEP | village cat, animated within 30 m only | yards |
 | objects/animals/animated_flying_fluttering_butterfly_loop.glb | core | 0.35 | KEEP | sparse flying life, animated | fields, yards |
 | objects/animals/boer_goat__3d_model_free.glb | core | 0.2 | SKIP | goat already in game |  |
@@ -140,8 +140,8 @@ Counts: KEEP 95, FIX 21, SKIP 102
 | objects/props_sketchfab/wooden_bucket_sprinkler_4_part_25_mb.glb | core | 0.17 | KEEP | well buckets | well |
 | objects/props_sketchfab/wooden_chair.glb | core | 0.02 | KEEP | barber and tea seat | barber spot, tea stall |
 | objects/props_sketchfab/wooden_gate.glb | core | 0.03 | KEEP | yard gate | yards |
-| objects/railway/indian_railway_station_platform.glb | core | 0.12 | KEEP | station platform | railway |
-| objects/railway/indian_railway_track_terrain_modular.glb | core | 0.32 | KEEP | modular track | railway |
+| objects/railway/indian_railway_station_platform.glb | core | 0.12 | SKIP | gap audit: src/kit/railway.js already builds platform z -112..-72 and rails; a second one would overlap |  |
+| objects/railway/indian_railway_track_terrain_modular.glb | core | 0.32 | SKIP | gap audit: src/kit/railway.js already builds the rails and ballast |  |
 | objects/shop_items/bangles.glb | core | 0.05 | KEEP | bangle seller | bazaar |
 | objects/shop_items/burlap_sack.glb | core | 0.04 | KEEP | grain sack | kirana, fields |
 | objects/shop_items/cc0_-_shirt_on_hanger.glb | core | 0.07 | KEEP | cloth shop | bazaar |
@@ -161,8 +161,8 @@ Counts: KEEP 95, FIX 21, SKIP 102
 | objects/shop_items/teracota_handi.glb | core | 0.03 | KEEP | potter and kitchens | yards |
 | objects/shop_items/tractor_tire.glb | core | 0.1 | KEEP | fields, yards | fields |
 | objects/shop_items/worn_flip_flop.glb | core | 0.1 | KEEP | footwear stall | bazaar |
-| objects/signage/funny_indian_road_sign_2.glb | core | 0.03 | FIX | carries unwanted text; replace with plain painted panel | main road |
-| objects/signage/funny_indian_road_sign_3.glb | core | 0.03 | FIX | carries unwanted text; replace with plain painted panel | main road |
+| objects/signage/funny_indian_road_sign_2.glb | core | 0.03 | SKIP | gap audit: plain panel with no pole would float; no text left to show |  |
+| objects/signage/funny_indian_road_sign_3.glb | core | 0.03 | SKIP | gap audit: plain panel with no pole would float; no text left to show |  |
 | objects/signage/metal_road_billboard_single_sided.glb | core | 0.06 | SKIP | billboard text |  |
 | objects/signage/road_barrier.glb | core | 0.07 | SKIP | animated duplicate |  |
 | objects/signage/road_barrier_collection.glb | core | 0.08 | KEEP | road works | main road |

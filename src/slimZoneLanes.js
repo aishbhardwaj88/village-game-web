@@ -55,4 +55,5 @@ export const SLIM_ZONE_LANES = [
   { key: 'indian_old_man_walking', zone: 'lanes', items: [{ x: 541.38, z: -0.68, yaw: 0.2, scale: 1.04 }], opts: {} },
   { key: 'woman', zone: 'lanes', items: [{ x: 596.76, z: -1.36, yaw: 1.4, scale: 0.99 }], opts: { height: 1.55 } },
   { key: 'indian_man_in_dhoti', zone: 'lanes', items: [{ x: 583.51, z: -13.87, yaw: 0.5, scale: 1.02 }], opts: {} },
+  { key: 'pooja_aarti_thali', zone: 'bazaar', items: [{ x: 608.9, z: 34.2, yaw: 0.6, scale: 1.01 }, { x: 609.9, z: 34.1, yaw: 2.1, scale: 0.98 }], opts: {} }, // pooja shop (607.8..614.8 x 34.4..38.8): its west front is the road, so stock sits at the NW corner; stock, not at any faith building
 ];
