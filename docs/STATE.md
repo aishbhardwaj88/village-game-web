@@ -1,6 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 307: no-op. Same 3 blockers re-tested live and unchanged:
-gh denied, polyhaven/ambientcg 403, no real browser here. missions 399/0/3 (run 306).
+Last updated: 5 Dec, run 308: no-op. gh still denied, missions 399/0/3 re-run live (0 fail),
+list items temple/sabzi/load already done run 302; rest needs real browser. Deadline 25 Nov passed.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
