@@ -135,6 +135,9 @@ export function createShadowDistanceManager({ scene, sun, player, radius = SHADO
   blobs.mesh.name = 'perf_character_blobs';
   blobs.mesh.userData.noCollide = true;
   scene.add(blobs.mesh);
+  const FP_SLOTS = 120; // 5 Dec (Q6): footprint blobs for big casters beyond the sun-shadow radius and for small casters under the size limit (ONE instanced draw)
+  const fpBlobs = buildContactShadows([], FP_SLOTS); fpBlobs.mesh.name = 'perf_footprint_blobs'; fpBlobs.mesh.userData.noCollide = true; scene.add(fpBlobs.mesh);
+  const fpEntries = Array.from({ length: FP_SLOTS }, () => ({ x: 0, z: -9999, radiusX: 0, radiusZ: 0 })), fpCand = [], _fb = new THREE.Box3();
   const blobEntries = Array.from({ length: BLOB_SLOTS }, () => ({ x: 0, z: -9999, radiusX: 0, radiusZ: 0 }));
   const stats = { casters: 0, castingNow: 0, tinySkipped: 0, characters: 0, blobs: 0, lastTickMs: 0 };
 
@@ -156,10 +159,25 @@ export function createShadowDistanceManager({ scene, sun, player, radius = SHADO
     });
   }
 
+  const FAR_BLOB_M = 170, TINY_BLOB_M = 32;
+  function farBlob(o, px, pz) { // static footprint of a big mesh (axis aligned world box, ellipse at 0.85 of it)
+    _fb.copy(o.geometry.boundingBox || (o.geometry.computeBoundingBox(), o.geometry.boundingBox)).applyMatrix4(o.matrixWorld);
+    const cx = (_fb.min.x + _fb.max.x) / 2, cz = (_fb.min.z + _fb.max.z) / 2, d = Math.hypot(cx - px, cz - pz);
+    if (d > FAR_BLOB_M) return;
+    fpCand.push({ d, x: cx, z: cz, rx: Math.max(0.6, (_fb.max.x - _fb.min.x) * 0.5 * 0.85 + 0.3), rz: Math.max(0.6, (_fb.max.z - _fb.min.z) * 0.5 * 0.85 + 0.3) });
+  }
+  function tinyBlob(o, px, pz) { // small prop that casts no real shadow: blob of its own size (instanced: every instance near the player)
+    const r = Math.max(0.25, casterSize(o) * 0.55);
+    if (o.isInstancedMesh) {
+      const a = o.instanceMatrix.array, n = Math.min(o.count, a.length / 16);
+      for (let i = 0; i < n; i++) { _v.set(a[i * 16 + 12], a[i * 16 + 13], a[i * 16 + 14]).applyMatrix4(o.matrixWorld); const d = Math.hypot(_v.x - px, _v.z - pz); if (d <= TINY_BLOB_M && _v.y < 0.6 && a[i * 16] !== 0) fpCand.push({ d, x: _v.x, z: _v.z, rx: r, rz: r }); }
+    } else { o.getWorldPosition(_v); const d = Math.hypot(_v.x - px, _v.z - pz); if (d <= TINY_BLOB_M && _v.y < 0.6) fpCand.push({ d, x: _v.x, z: _v.z, rx: r, rz: r }); }
+  }
+
   function tick() {
     const t0 = performance.now();
     const px = player.position.x, pz = player.position.z;
-    let casting = 0, tiny = 0;
+    let casting = 0, tiny = 0; fpCand.length = 0;
     for (let i = casters.length - 1; i >= 0; i--) {
       const c = casters[i], o = c.o;
       if (!o.parent) { casters.splice(i, 1); known.delete(o); continue; } // torn down with its zone
@@ -169,8 +187,9 @@ export function createShadowDistanceManager({ scene, sun, player, radius = SHADO
         o.getWorldPosition(_v);
         near = Math.hypot(_v.x - px, _v.z - pz) <= charRadius + (o.castShadow ? 5 : 0);
       } else if (MIN_CASTER_M > 0 && casterSize(o) < MIN_CASTER_M) {
-        near = false; // under 1 m: costs a shadow draw, adds nothing the eye reads
+        near = false; // under the limit: costs a shadow draw, so it gets a soft contact blob instead (below)
         tiny++;
+        if (casterSize(o) >= 0.2 && shownInScene(o)) tinyBlob(o, px, pz);
       } else if (o.isBatchedMesh) {
         near = batchNear(o, px, pz, radius + (o.castShadow ? HYST_M : 0));
       } else {
@@ -180,6 +199,7 @@ export function createShadowDistanceManager({ scene, sun, player, radius = SHADO
       }
       if (o.castShadow !== near) o.castShadow = near;
       if (near) casting++;
+      else if (!c.char && !o.isBatchedMesh && !o.isInstancedMesh && o.geometry && casterSize(o) >= 2.5 && shownInScene(o)) farBlob(o, px, pz); // a building past the shadow radius: footprint blob
     }
     // blobs for characters between charRadius and BLOB_MAX_DISTANCE that are actually shown
     let n = 0;
@@ -194,6 +214,9 @@ export function createShadowDistanceManager({ scene, sun, player, radius = SHADO
     }
     for (let i = n; i < BLOB_SLOTS; i++) { const e = blobEntries[i]; e.x = 0; e.z = -9999; e.radiusX = 0; e.radiusZ = 0; }
     blobs.update(blobEntries);
+    fpCand.sort((a, b) => a.d - b.d);
+    for (let i = 0; i < FP_SLOTS; i++) { const e = fpEntries[i], q = fpCand[i]; if (q) { e.x = q.x; e.z = q.z; e.radiusX = q.rx; e.radiusZ = q.rz; } else { e.x = 0; e.z = -9999; e.radiusX = 0; e.radiusZ = 0; } }
+    fpBlobs.update(fpEntries); stats.footprintBlobs = Math.min(FP_SLOTS, fpCand.length);
     stats.casters = casters.length; stats.castingNow = casting; stats.tinySkipped = tiny; stats.characters = chars.size; stats.blobs = n;
     stats.lastTickMs = +(performance.now() - t0).toFixed(2);
   }
@@ -202,6 +225,8 @@ export function createShadowDistanceManager({ scene, sun, player, radius = SHADO
     for (const c of casters) if (c.o.userData.wantsShadow) c.o.castShadow = true;
     for (const e of blobEntries) { e.x = 0; e.z = -9999; e.radiusX = 0; e.radiusZ = 0; }
     blobs.update(blobEntries);
+    for (const e of fpEntries) { e.x = 0; e.z = -9999; e.radiusX = 0; e.radiusZ = 0; }
+    fpBlobs.update(fpEntries);
   }
 
   const enabled = typeof location === 'undefined' || new URLSearchParams(location.search).get('shadowdist') !== '0';

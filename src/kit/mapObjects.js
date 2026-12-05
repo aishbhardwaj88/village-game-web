@@ -58,7 +58,7 @@ class ObjBatch {
       const bm = new THREE.BatchedMesh(e.count, e.verts, e.idx, materialFor(mat));
       bm.name = `${this.name}_${mat}`;
       bm.receiveShadow = true;
-      bm.castShadow = false;
+      bm.castShadow = !/sign|paint|grass|plant|decal|glass/i.test(mat); // 5 Dec (Q6): structural map objects (walls, platforms, concrete kit) cast; the distance manager (src/renderer.js) limits it to the shadow radius
       bm.userData.noAutoCollider = true;
       const gids = new Map();
       for (const k of e.keys) gids.set(k, bm.addGeometry(this.designs.get(k)[mat]));

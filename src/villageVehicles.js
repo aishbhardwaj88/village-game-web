@@ -107,6 +107,7 @@ function buildCluster(c, gltfs, group, groundAt) {
     const box = new THREE.Box3().setFromObject(m);
     const size = box.getSize(new THREE.Vector3());
     const k = L(v) / Math.max(size.x, size.z);
+    const fitWid = Math.min(3, Math.max(0.45, Math.min(size.x, size.z) * k)); // 5 Dec (Q6): the shadow takes the FITTED width of the model, not the hand table (cycles 0.6 vs real ~0.55, tractor 2.2 vs ~1.5), so it meets the body edge
     const ctr = box.getCenter(new THREE.Vector3());
     const holder = new THREE.Group();
     holder.name = `village_${v.file}`;
@@ -120,8 +121,8 @@ function buildCluster(c, gltfs, group, groundAt) {
     const ry = v.yaw + frontFix(v.file);
     const sy = vehicleSurfaceY(groundAt, v.x, v.z); // terrain or the drawn road surface, whichever is higher
     holder.position.set(v.x, sy, v.z);
-    shadows.place(vi, v.x, sy, v.z, v.yaw, L(v), WIDTH[v.file] || 1.4);
-    whenSurfaceReady(() => { const y2 = vehicleSurfaceY(groundAt, v.x, v.z); holder.position.y = y2; shadows.place(vi, v.x, y2, v.z, v.yaw, L(v), WIDTH[v.file] || 1.4); holder.updateMatrixWorld(true); }); // road surface loads lazily: re-seat once it is known
+    shadows.place(vi, v.x, sy, v.z, v.yaw, L(v), fitWid);
+    whenSurfaceReady(() => { const y2 = vehicleSurfaceY(groundAt, v.x, v.z); holder.position.y = y2; shadows.place(vi, v.x, y2, v.z, v.yaw, L(v), fitWid); holder.updateMatrixWorld(true); }); // road surface loads lazily: re-seat once it is known
     holder.rotation.y = ry;
     m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     holder.updateMatrixWorld(true);

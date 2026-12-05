@@ -150,7 +150,7 @@ export async function createMapGates() {
 
   const woodMesh = new THREE.Mesh(mergeGeometries(wood, false), woodMat);
   woodMesh.name = 'map_gates_wood';
-  woodMesh.castShadow = false;
+  woodMesh.castShadow = true; // 5 Dec (Q6)
   woodMesh.receiveShadow = true;
   woodMesh.userData.colliderBoxes = colliders;
   group.add(woodMesh);

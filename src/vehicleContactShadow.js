@@ -11,17 +11,20 @@
 import * as THREE from 'three';
 
 export const SHADOW_LIFT = 0.015; // m above the surface the vehicle stands on
+const SUN_DX = -0.16, SUN_DZ = -0.06; // m, along the ground projection of the sun's light (sun sits on the +x/+z side, src/scene.js createSun)
 let TEX = null, GEO = null, MAT = null;
 
 function texture() {
   // 3 Dec (owner: shadow sat away from the vehicle, it looked like it flew): the old texture was a radial blob whose dark core hid UNDER the body and whose faint rim was the only part
   // visible. Now a rounded-rectangle footprint (dense right up to the body edge, soft only on the outer rim) plus a darker contact spot at each wheel (front / rear axle, both sides).
   if (TEX) return TEX;
+  // 5 Dec (Q6, art director: still floating): the old core was only ~55% of the quad and the quad itself sat at 1.2 x the model width, so the dense part hid UNDER the body and only a faint
+  // rim showed, a gap-looking halo. Now the dense core runs to ~85% of the quad (= the body edge plus a few cm), soft only on the outer 12%, and place() nudges it a little away from the sun.
   const size = 256, canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d'), rr = (i, r) => { const x = i, y = i, w = size - 2 * i; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, w, r); else ctx.rect(x, y, w, w); ctx.fill(); };
-  for (let k = 0; k < 10; k++) { ctx.fillStyle = 'rgba(0,0,0,0.075)'; rr(4 + k * 6, 70 - k * 3); } // nested layers: outer rim soft, inner body footprint ~0.6 opaque
-  for (const [cx, cy] of [[0.2, 0.22], [0.8, 0.22], [0.2, 0.78], [0.8, 0.78]]) { // wheel contact spots
-    const g = ctx.createRadialGradient(cx * size, cy * size, 0, cx * size, cy * size, 0.13 * size); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
+  for (let k = 0; k < 14; k++) { ctx.fillStyle = 'rgba(0,0,0,0.085)'; rr(3 + k * 2.2, 60 - k * 3.2); } // nested layers: soft outer rim, dense body footprint (about 0.7 opaque)
+  for (const [cx, cy] of [[0.22, 0.2], [0.78, 0.2], [0.22, 0.8], [0.78, 0.8]]) { // wheel contact spots
+    const g = ctx.createRadialGradient(cx * size, cy * size, 0, cx * size, cy * size, 0.12 * size); g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
   }
   TEX = new THREE.CanvasTexture(canvas); TEX.colorSpace = THREE.SRGBColorSpace; TEX.anisotropy = 4;
   return TEX;
@@ -41,7 +44,8 @@ export function createVehicleShadowSet(capacity, name = 'vehicle_contact_shadows
   return {
     mesh,
     place(i, x, y, z, yaw, len, wid) {
-      _p.set(x, y + SHADOW_LIFT, z); _q.setFromAxisAngle(_up, yaw); _s.set(wid * 1.2, 1, len * 1.1); // plane x = width, plane z = length (heading axis)
+      _p.set(x, y + SHADOW_LIFT, z); _q.setFromAxisAngle(_up, yaw); _s.set(wid * 1.18, 1, len * 1.1); // plane x = width, plane z = length (heading axis)
+      _p.x += SUN_DX; _p.z += SUN_DZ; // small shift away from the sun so a dark edge shows on the shadow side
       mesh.setMatrixAt(i, _m.compose(_p, _q, _s)); mesh.instanceMatrix.needsUpdate = true;
     },
     hide(i) { mesh.setMatrixAt(i, _zero); mesh.instanceMatrix.needsUpdate = true; },

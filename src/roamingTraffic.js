@@ -360,7 +360,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
       m.scale.multiplyScalar(k); m.position.set(-ctr.x * k, footOffsetY(file, box.min.y, size.y, k), -ctr.z * k); // tyre contact on y 0, not Box3.min.y
       fix.add(m); fix.rotation.y = KINDS[file].axis;
       if (KINDS[file].rig) { m.position.z += RIG.SHIFT; fix.add(await makeRigTrolley({ getGLTFLoader, fetchModel, assetUrl, exemptModelUrls }, fitLen, footOffsetY)); } // 4 Dec: tractor forward, trolley behind
-      models.set(file, { state: 'ready', tpl: fix }); loaded.add(file);
+      const rigK = !!KINDS[file].rig; models.set(file, { state: 'ready', tpl: fix, sLen: rigK ? KINDS[file].len : Math.max(size.x, size.z) * k, sWid: rigK ? KINDS[file].wid : Math.min(3, Math.max(0.45, Math.min(size.x, size.z) * k)) }); loaded.add(file); // 5 Dec (Q6): contact shadow uses the FITTED size of the drawn model
     } catch (e) {
       console.warn('[roamingTraffic] model failed', file, e); lastError = `${file}: ${e && e.message || e}`;
       const tries = (models.get(file).tries || 0) + 1; models.set(file, { state: 'failed', tries });
@@ -427,10 +427,10 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     const odds = PAX_ODDS[file]; let want = 0; if (odds && drivers) { const r = rnd(); want = r < odds[0] ? 0 : r < odds[0] + odds[1] ? 1 : 2; }
     const pax = want && drivers ? drivers.makePassengers(file, want) : []; for (const p of pax) sway.add(p); // shared baked geometry, vehicle frame
     root.add(holder);
-    const v = { cv, file, K, holder, sway, model, rider, pax, cargo, slot: shadowSlots.pop(), phase: rnd() * 6.28, shadows: true };
+    const mdl = models.get(file), v = { sLen: mdl.sLen || K.len, sWid: mdl.sWid || K.wid, cv, file, K, holder, sway, model, rider, pax, cargo, slot: shadowSlots.pop(), phase: rnd() * 6.28, shadows: true };
     setShadows(v, false);
     const sy = vehicleSurfaceY(groundAt, cv.x, cv.z);
-    holder.position.set(cv.x, sy, cv.z); holder.rotation.y = cv.yaw; shadowSet.place(v.slot, cv.x, sy, cv.z, cv.yaw, K.len, K.wid);
+    holder.position.set(cv.x, sy, cv.z); holder.rotation.y = cv.yaw; shadowSet.place(v.slot, cv.x, sy, cv.z, cv.yaw, v.sLen, v.sWid);
     v.pump = isPump; active.push(v); return true;
   }
   /** 4 Dec: keeps up to PUMP_SPEC.max vehicles on the petrol pump loop whenever the player is within reach. Spawns off screen and 46+ m away like the roaming ones, at a random point of the approach or the forecourt (so someone is usually standing at the pump). */
@@ -473,7 +473,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
       if (v.pump && (c.done || dp > 230) && canSwap({ x: c.x, y: v.holder.position.y, z: c.z }, 5)) { remove(i); continue; } // drove away down the highway / player left
       if (!v.pump && dp > DESPAWN && canSwap({ x: c.x, y: v.holder.position.y, z: c.z }, 5)) { notePop('vehicle', { x: c.x, y: v.holder.position.y, z: c.z }, 5); remove(i); continue; } // never deleted for being stuck or while anyone can see it
       const g = vehicleSurfaceY(groundAt, c.x, c.z); // terrain or the drawn road surface, whichever is higher (the road lies 2 to 7 cm above groundAt)
-      v.holder.position.set(c.x, g, c.z); v.holder.rotation.y = c.yaw; shadowSet.place(v.slot, c.x, g, c.z, c.yaw, v.K.len, v.K.wid);
+      v.holder.position.set(c.x, g, c.z); v.holder.rotation.y = c.yaw; shadowSet.place(v.slot, c.x, g, c.z, c.yaw, v.sLen, v.sWid);
       const moving = Math.min(1, c.speed / 3), lean = v.K.cat === 'cycle' ? 0.03 : 0.012;
       v.sway.rotation.z = Math.sin(clock * 2.6 + v.phase) * lean * moving - c.dyaw * 0.25 * moving * (v.K.cat === 'auto' ? 0.15 : 1);
       v.sway.rotation.x = Math.sin(clock * 5.1 + v.phase) * 0.008 * moving;

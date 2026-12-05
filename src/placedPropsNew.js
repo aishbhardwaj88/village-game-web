@@ -57,7 +57,7 @@ function buildProp(p, g, group, gy) {
   holder.add(m);
   holder.position.set(p.x, gy(p.x, p.z), p.z);
   holder.rotation.y = p.yaw;
-  m.traverse((o) => { if (o.isMesh) { o.castShadow = z.n >= 1.5; o.receiveShadow = true; } });
+  m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); // 5 Dec (Q6): all cast; small ones get a contact blob from the distance manager (src/renderer.js)
   holder.updateMatrixWorld(true);
   group.add(holder);
 }

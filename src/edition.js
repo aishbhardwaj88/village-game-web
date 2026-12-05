@@ -110,11 +110,11 @@ const PRESETS = {
     charFar: 80,
     charMidHz: 20,
     charLoadRadius: 90,
-    shadowRadius: 50,
+    shadowRadius: 70, // 5 Dec (Q6, every object needs a shadow): was 50. Beyond it big casters get a footprint blob (src/renderer.js)
     charShadowRadius: 30,
     blobMaxDistance: 80,
     shadowMapSize: 2048,
-    shadowExtent: 50,
+    shadowExtent: 70, // 5 Dec (Q6): 2048 px over 140 m = 0.068 m per texel (was 0.049 at 50 m), still one 2048 map
     shadowFar: 200,
     pixelRatioMax: 1.5, // 25 Nov: was 1.0. Measured live on a 2x screen (1320x1336 css): p50 frame 31.2 ms at 1.0 vs 32.4 ms at 1.5, p95 40.9 both; faces were blurry at 1.0
     pixelRatioUpMax: 1.5, // adaptive resolution may climb to this when frames are fast (src/dynamicRes.js)
@@ -122,7 +122,7 @@ const PRESETS = {
     zoneSightExtra: 300,
     zoneVisExtra: 130,
     sunShadows: true,
-    shadowMinCasterM: 1.0,
+    shadowMinCasterM: 0.8, // 5 Dec (Q6): was 1.0
     adaptiveRes: true,
     canvasAA: false,
   }),

@@ -168,7 +168,7 @@ function buildCluster(c, gltfs, group, groundAt) {
     if (v.on) { const h = c.list.find((o) => o.file === v.on && Math.hypot(o.x - v.x, o.z - v.z) < 0.05); lift = h ? SIZES[v.on].top * h.s : 0; }
     holder.position.set(v.x, (groundAt ? groundAt(v.x, v.z) : 0) + lift, v.z);
     holder.rotation.y = v.yaw;
-    wrap.traverse((o) => { if (o.isMesh) { o.castShadow = len >= 1.0; o.receiveShadow = true; } });
+    wrap.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); // 5 Dec (Q6): all cast; small ones get a contact blob from the distance manager (src/renderer.js)
     holder.updateMatrixWorld(true);
     if (z.solid) holder.userData.colliderBoxes = [colliderBoxFromTransform(z.fp[0] * v.s, z.fp[1] * v.s, new THREE.Matrix4().makeRotationY(v.yaw).setPosition(v.x, 0, v.z))];
     group.add(holder);

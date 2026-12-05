@@ -283,7 +283,8 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
   const mats = kitMaterials(['plaster', 'plaster_j', 'plaster_m', 'plaster_p', 'brick', 'brick_b', 'concrete', 'concrete_f', 'wood', 'rust', 'metal_shop', 'plaster_e', 'concrete_tiles_02']);
   mats.goods = typeof document !== 'undefined' ? goodsMaterial() : new THREE.MeshStandardMaterial({ roughness: 0.5 }); // 2 Dec: the shared goods atlas = ONE extra batched mesh (+1 draw call) for every shop's real-shaped stock
   mats.goods3d = shopModelMaterial() || mats.goods; // only used when a model file replaced a kind: ONE more batched mesh for every shop together
-  const bodies = kit.finalize(mats);
+  const bodies = kit.finalize(mats, { castShadow: true }); // 5 Dec (Q6): shop bodies had NO real shadow (finalize default false); the stock atlases stay out of the shadow pass
+  bodies.traverse((o) => { if (o.isBatchedMesh && /goods/.test(o.name)) o.castShadow = false; });
   group.add(bodies);
 
   yield;
