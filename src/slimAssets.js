@@ -19,6 +19,7 @@
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { getGLTFLoader, assetUrl } from './loaders.js';
+import { mipBiasMaterial, mipBiasObject } from './characterLight.js';
 import { dipHeightRaw } from './dips.js';
 import { getPlantFocus } from './realPlants.js';
 
@@ -126,6 +127,7 @@ function loadModel(name, strip) {
     modelCache.set(name, loader.loadAsync(assetUrl(`assets/slim/${name}.glb`)).then((gltf) => {
       const mats = new Map();
       gltf.scene.traverse((o) => { if (o.isMesh) { const arr = Array.isArray(o.material) ? o.material : [o.material]; const out = arr.map((m) => { if (!mats.has(m)) mats.set(m, matteMaterial(m, strip)); return mats.get(m); }); o.material = Array.isArray(o.material) ? out : out[0]; } });
+      if (/^animals_/.test(name)) mipBiasObject(gltf.scene);
       return gltf;
     }));
   }

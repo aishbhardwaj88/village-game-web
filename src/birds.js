@@ -73,6 +73,7 @@ export function planBirds({ houses = [], wires = [], walls = MAP_COMPOUND_WALLS 
 export async function createBirds(scene) {
   if (typeof window === 'undefined') return null;
   await new Promise((r) => setTimeout(r, 4000)); // after boot: nothing here is in the opening frame
+  const { mipBiasMaterial } = await import('./characterLight.js');
   const [{ getGLTFLoader }, H, P] = await Promise.all([import('./loaders.js'), import('./kit/houses.js'), import('./utilityPoles.js')]);
   const gltf = await getGLTFLoader().loadAsync(BIRD_URL);
   gltf.scene.updateWorldMatrix(true, true);
@@ -80,6 +81,7 @@ export async function createBirds(scene) {
   gltf.scene.traverse((o) => { if (o.isMesh && !geo) { geo = o.geometry.clone().applyMatrix4(o.matrixWorld); mat = o.material; } });
   if (!geo) return null;
   geo.morphAttributes = {}; geo.morphTargetsRelative = false; // 5 Dec: the stripped rig left morph targets; an InstancedMesh without morphTargetInfluences made the renderer throw every frame (black screen)
+  mipBiasMaterial(mat);
   const MAX = 24;
   const mesh = new THREE.InstancedMesh(geo, mat, MAX);
   mesh.name = 'perched_pigeons'; mesh.castShadow = false; mesh.receiveShadow = false; mesh.frustumCulled = false; mesh.userData.noAutoCollider = true;

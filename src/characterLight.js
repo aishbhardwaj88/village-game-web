@@ -17,6 +17,20 @@ export function clampCloth(c) {
   if (l > CLOTH_MAX_LUM) c.multiplyScalar(CLOTH_MAX_LUM / l);
   return c;
 }
+const biased = new WeakSet();
+const MIP_BIAS_RE = [[/texture2D\(\s*map,\s*vMapUv\s*\)/g, 'texture2D( map, vMapUv, -1.0 )'], [/texture\(\s*map,\s*vMapUv\s*\)/g, 'texture( map, vMapUv, -1.0 )']];
+export function mipBiasMaterial(m) { // 5 Dec: ONLY the map_fragment mip bias -1 (no albedo cap, no lighting change); chained after any existing onBeforeCompile, own cache key; idempotent
+  if (!m || biased.has(m)) return m; biased.add(m);
+  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => '';
+  m.onBeforeCompile = (sh, rd) => {
+    if (prev) prev(sh, rd);
+    if (sh.fragmentShader.includes('#include <map_fragment>') && !sh.fragmentShader.includes('vMapUv, -1.0')) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', MIP_BIAS_RE.reduce((c, [re, to]) => c.replace(re, to), THREE.ShaderChunk.map_fragment));
+  };
+  m.customProgramCacheKey = () => prevKey() + 'mipb1';
+  m.needsUpdate = true;
+  return m;
+}
+export function mipBiasObject(root) { root.traverse((o) => { if (o.isMesh && o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mipBiasMaterial); }); return root; }
 const capped = new WeakSet(); // per material object (a clone is a new object: it gets its own cap, idempotent if its copied handler already has one)
 export function capClothAlbedo(m) { capAlbedo(m); m.needsUpdate = true; } // 3 Dec: for materials that skip applyCharLight (static people: instanced, no env), same #dcd6c6 albedo cap
 function capAlbedo(m) { // chained after whatever onBeforeCompile the material already has; the cap sits after map_fragment / color_fragment (variant tints included), before lighting

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { getGLTFLoader } from './loaders.js';
+import { mipBiasMaterial, mipBiasObject } from './characterLight.js';
 import { urlExists } from './assetSlots.js';
 import { keepOnGround, markFigure, settleDy } from './standOn.js';
 import { drawnRoadClearance, roadEmptyPush, ROAD_EMPTY_MARGIN } from './mapRoads.js';
@@ -436,7 +437,7 @@ function loadAnimalModel(kind) {
       geometry.translate(-c.x, -geometry.boundingBox.min.y, -c.z);
       geometry.scale(k, k, k);
       geometry.computeBoundingSphere();
-      const m = material.clone();
+      const m = mipBiasMaterial(material.clone());
       m.roughness = Math.max(m.roughness ?? 1, 0.8);
       m.metalness = 0;
       return { geometry, material: m };

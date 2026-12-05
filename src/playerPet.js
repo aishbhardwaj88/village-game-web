@@ -9,10 +9,12 @@ import { createFollower, hopOffset } from './petFollow.js';
 
 const DOG_H = 0.36, DOG_R = 0.2;
 
+import { mipBiasMaterial, mipBiasObject } from './characterLight.js';
 export async function startPlayerPet({ scene, player, groundAt, resolveMove, personBoxes }) {
   const { fetchModel, getGLTFLoader, assetUrl, exemptModelUrls } = await import('./loaders.js');
   const url = assetUrl('assets/models/characters/dog.glb'); exemptModelUrls.add(url);
   const g = await getGLTFLoader().parseAsync(await fetchModel(url), url.slice(0, url.lastIndexOf('/') + 1));
+  mipBiasObject(g.scene);
   const pivot = new THREE.Group(); pivot.name = 'player_dog';
   const model = g.scene; pivot.add(model); model.updateMatrixWorld(true);
   const b = new THREE.Box3().setFromObject(model), s = DOG_H / Math.max(1e-3, b.max.y - b.min.y);

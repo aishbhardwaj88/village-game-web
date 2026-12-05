@@ -10,12 +10,14 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 export const BULL = { height: 1.7, walkSpeed: 1.0 /* m/s the walk clip's feet cover the ground at timeScale 1 */ };
 let cached = null;
 
+import { mipBiasMaterial, mipBiasObject } from './characterLight.js';
 export async function loadZebu() {
   if (cached) return cached;
   cached = (async () => {
     const { fetchModel, getGLTFLoader, assetUrl, exemptModelUrls } = await import('./loaders.js');
     const url = assetUrl('assets/vehicles_free/zebu_bull.glb'); exemptModelUrls.add(url);
     const g = await getGLTFLoader().parseAsync(await fetchModel(url), url.slice(0, url.lastIndexOf('/') + 1));
+    mipBiasObject(g.scene);
     return g;
   })();
   return cached;

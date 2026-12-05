@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { colliderBoxFromTransform } from './collision.js';
 import { registerPropSite } from './propGate.js';
+import { mipBiasMaterial, mipBiasObject } from './characterLight.js';
 import { createVehicleShadowSet, vehicleSurfaceY } from './vehicleContactShadow.js';
 import { addCartCargo } from './cartCargo.js'; // 4 Dec: loaded carts
 import { PM, BULL_CARTS, UNWIRED, UNWIRED_SIZES } from './propModelsData.js';
@@ -34,6 +35,7 @@ export function registerBullCarts(scene, groundAt) {
 function buildSet(c, gltfs, group, groundAt, idx) {
   const [cartG, bullG] = gltfs;
   if (!cartG || !bullG) return;
+  mipBiasObject(bullG.scene);
   const set = new THREE.Group();
   set.name = `bull_cart_set_${idx}`;
   // cart: scaled to CART_LEN along z, standing on y 0, centred on x, its rear at local z CART_BACK
