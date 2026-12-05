@@ -39,7 +39,8 @@ for (const seed of seeds) {
     return !(Math.sign(off) * vel < 0 && d / Math.max(0.1, Math.abs(vel)) < w.look[0]) ;
   });
   let dogGap = 1e9, overlaps = 0, minGap = 1e9, minEdge = 1e9, maxStop = 0, yields = 0, holdStarts = 0, holdEnds = 0, crossings = 0, travelled = 0, worst = '';
-  const wasHold = new Map();
+  const wasHold = new Map(), prevY = new Map(); let cornerOut = 0, maxYawRate = 0, traceId = null, lastTr = -9; const trace = [];
+  const wrapA = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
   for (let k = 0, steps = Math.round(minutes * 60 / DT); k < steps; k++) {
     for (const w of walkers) {
       if (w.mode === 'wait') { w.vx = w.vz = 0; w.wait -= DT; if (w.wait <= 0 && clearToGo(w)) w.mode = 'go'; }
@@ -57,6 +58,14 @@ for (const seed of seeds) {
     for (const v of core.vehicles.slice()) { const m = sampleLane(L, L.len / 2); if (Math.hypot(v.x - m.x, v.z - m.z) > 160 && core.vehicles.length >= N) { core.remove(v); addOnL(4); } }
     while (core.vehicles.length < N && addOnL(4 + rnd() * 3)) { /* refill */ }
     if (process.env.TRV) { const v = core.vehicles.find((q) => q.id === +process.env.TRV), d = walkers[1]; if (v && k*DT > 3 && k*DT < 5.4) { const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), dx = d.x - v.x, dz = d.z - v.z; console.log('TRV', (k*DT).toFixed(2), 'sp', v.speed.toFixed(2), 'a', (dx*fx+dz*fz).toFixed(2), 'si', (dx*-fz+dz*fx).toFixed(2), d.mode); } }
+    for (const v of core.vehicles) { // 5 Dec steering assert: during a pass (lat off the lane centre) all four body corners stay inside the road, heading changes are bounded (no snap), and the nose follows the sideways motion
+      const pv = prevY.get(v.id); prevY.set(v.id, v.yaw);
+      if (v.lane.kind !== 'road' || Math.abs(v.lat) < 0.05) continue;
+      const q = sampleLane(v.lane, v.s), rx = -q.tz, rz = q.tx, fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), W2 = v.lane.width;
+      for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const cx = v.x + fx * v.hl * a + (-fz) * v.hw * b, cz = v.z + fz * v.hl * a + fx * v.hw * b; const lat = (cx - q.x) * rx + (cz - q.z) * rz; if (lat > 3 * W2 / 4 || lat < -3 * W2 / 4) { cornerOut++; } }
+      if (pv !== undefined) { const r = Math.abs(wrapA(v.yaw - pv)) / DT; if (r > maxYawRate) { maxYawRate = r; if (process.env.YAWDBG) console.log("YAW", (k * DT).toFixed(2), v.id, r.toFixed(2), "lat", v.lat.toFixed(2), "sp", v.speed.toFixed(2), v.lane.kind, "s", v.s.toFixed(2), "/", v.lane.len.toFixed(1), "pass", !!v.pass, "tyaw-yaw", (v.tyaw - v.yaw).toFixed(2)); } }
+      if (process.env.PASSTRACE && v.speed > 0) { const t = k * DT; if (traceId === null) traceId = v.id; if (v.id === traceId && t - lastTr >= 0.5) { lastTr = t; trace.push(`t ${t.toFixed(1)} speed ${v.speed.toFixed(2)} lat ${v.lat.toFixed(2)} yaw-lane ${wrapA(v.yaw - q.yaw).toFixed(3)}`); } }
+    }
     for (const v of core.vehicles) {
       travelled += v.speed * DT; if (v.stopT > maxStop) maxStop = v.stopT;
       if (process.env.DBG && v.stopT > 14 && k % 40 === 0) console.log("STUCK", (k*DT).toFixed(0), v.id, v.lane.kind, v.lane.roadId, "lat", v.lat.toFixed(2), "->", v.latTarget.toFixed(2), "pass", !!v.pass, "hold", !!v.agentHold, "obsT", v.obsT.toFixed(1), "holds", v.holds && v.holds.id, "qnode", v.qnode && v.qnode.id, "s", v.s.toFixed(1), "/", v.lane.len.toFixed(0), "sitter d", Math.hypot(v.x-sitter.x, v.z-sitter.z).toFixed(1), "walker d", Math.hypot(v.x-walkers[0].x, v.z-walkers[0].z).toFixed(1));
@@ -71,9 +80,10 @@ for (const seed of seeds) {
       }
     }
   }
-  const openHolds = holdStarts - holdEnds, bad = overlaps > 0 || minGap < 2 || dogGap < 1.2 || maxStop > 15 || yields === 0 || openHolds > 3 || travelled < 500;
+  const openHolds = holdStarts - holdEnds, bad = overlaps > 0 || minGap < 2 || dogGap < 1.2 || maxStop > 15 || yields === 0 || openHolds > 3 || travelled < 500 || cornerOut > 0 || maxYawRate > 1.2;
   if (bad) fail = true;
   console.log(`seed ${seed} lane ${L.roadId} (w ${W} m, ${L.len.toFixed(0)} m): crossings ${crossings}  yields(frames) ${yields}  holds ${holdStarts}/${holdEnds} resumed  passes ${core.stats.passes || 0}`);
   console.log(`  overlaps ${overlaps}${worst ? ' first: ' + worst : ''}  min gap when stopped: people ${minGap === 1e9 ? '-' : minGap.toFixed(2)} m, dog ${dogGap === 1e9 ? '-' : dogGap.toFixed(2)} m  closest edge ${minEdge.toFixed(2)} m  max stop ${maxStop.toFixed(1)} s  distance ${travelled.toFixed(0)} m  ${bad ? 'FAIL' : 'ok'}`);
+  console.log(`  steering: corners outside road ${cornerOut}, max heading rate ${maxYawRate.toFixed(2)} rad/s`); if (trace.length) console.log(trace.slice(0, 24).join('\n'));
 }
 console.log(fail ? 'FAIL' : 'PASS'); process.exit(fail ? 1 : 0);

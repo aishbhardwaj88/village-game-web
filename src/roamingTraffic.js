@@ -82,7 +82,7 @@ export function laneAt(path, s, dir, offset = LANE_OFFSET) {
 // Vehicles drive the lane graph (src/laneGraph.js): lane + s, a short route plan (lane chain with random connectors), car-following on the
 // plan, one claim token per junction node (first come first served, small priority to the wider road, exit lane must have room for the
 // whole vehicle), overtaking of a long-stopped vehicle only when the opposite lane is clear, and a watchdog against deadlock.
-const TC = { GAP: 2, HEAD: 1, DECEL: 3.5, MAXDEC: 7, ACC: 2, LOOK: 50, REQ: 14, GRANT: 10, WD: 10, EDGE: 0.4, LAT_SPEED: 1.6, OT_CLEAR: 20, MAIN_BONUS: 2, OBS_SIDE: 0.35, OBS_LOOK: 8, OBS_GAP: 0.6, OBS_WAIT: 3 };
+const TC = { GAP: 2, HEAD: 1, DECEL: 3.5, MAXDEC: 7, ACC: 2, LOOK: 50, REQ: 14, GRANT: 10, WD: 10, EDGE: 0.4, LAT_SPEED: 1.6, LAT_K: 0.35, LAT_K_RIG: 0.18, LAT_CREEP: 0.3, LAT_ACC: 0.6, ROLL_LOOK: 10, ANG_MAX: 0.4, OT_CLEAR: 20, MAIN_BONUS: 2, OBS_SIDE: 0.35, OBS_LOOK: 8, OBS_GAP: 0.6, OBS_WAIT: 3 };
 export function createTrafficCore(graph, rnd, markYield = null) {
   const vehicles = [], ns = new Map(); let clock = 0, uid = 0;
   const stats = { watchdog: 0, grants: 0, overtakes: 0 };
@@ -169,7 +169,7 @@ export function createTrafficCore(graph, rnd, markYield = null) {
     const body = o.static || (o.kind && o.kind !== 'vehicle' && o.id !== 'player'); // 5 Dec: a person / animal gets 1.2 m; if that does not fit, a crawl at OBS_SIDE
     const w = L.width, lo = -(w / 4) + 0.15, own = w / 4 - v.hw - 0.05, hiOpp = (3 * w) / 4 - 0.15;
     for (const side of body ? [YC.STATIC_SIDE, TC.OBS_SIDE] : [TC.OBS_SIDE]) {
-      const need = v.hw + o.r + side + 0.1;
+      const need = v.hw + o.r + side + 0.1 + v.hl * 0.12; // 5 Dec: + room for the corner swing while the nose is turned
       const cands = [oR - need, oR + need].filter((l) => l >= lo && l <= hiOpp).sort((p, q) => Math.abs(p - v.lat) - Math.abs(q - v.lat));
       for (const l of cands) {
         if (l > own && !oppClear(v, o)) continue;
@@ -231,12 +231,14 @@ export function createTrafficCore(graph, rnd, markYield = null) {
           if (c.crawl) { crawl = true; continue; }
           target = Math.min(target, stopCap(c.free, o.id === 'player' || o.kind === 'vehicle' ? TC.OBS_GAP : YC.STOP_GAP));
           if (markYield && o.kind && o.kind !== 'vehicle') markYield(o.id);
-          const a = (o.x - v.x) * fx + (o.z - v.z) * fz; if (!blocked || a < blocked.a) blocked = { o, a };
+          const a = (o.x - v.x) * fx + (o.z - v.z) * fz; if (!blocked || a < blocked.a) blocked = { o, a, free: c.free };
         }
         if (crawl) target = Math.min(target, YC.CREEP);
         if (blocked) { v.clrT = 0; if (v.speed < 0.1) v.agentHold = true; }
         else if (v.agentHold) { v.clrT = (v.clrT || 0) + dt; if (v.clrT < YC.CLEAR_T) target = 0; else if (v.clrT < YC.CLEAR_T + YC.CREEP_T) target = Math.min(target, YC.CREEP); else v.agentHold = false; }
-        const still = blocked && !(blocked.o.vx || blocked.o.vz) ; // only pass round a standing / seated body; a moving one walks out of the way
+        const still = blocked && !(blocked.o.vx || blocked.o.vz) ;
+        // 5 Dec: start the pass WHILE ROLLING, when a still obstacle is ROLL_LOOK m ahead, so the sideways shift is an arc at speed (heading follows it, below), not a crab at a stop. The tractor rig never swerves at speed: it waits, then creeps.
+        if (still && !v.pass && v.speed >= 0.1 && blocked.free <= TC.ROLL_LOOK && v.hl < 2.5 && v.lat < 0.05) planPass(v, blocked.o); // only pass round a standing / seated body; a moving one walks out of the way
         if (still && v.speed < 0.1) { v.obsT += dt; if (v.obsT > TC.OBS_WAIT) { planPass(v, blocked.o); v.obsT = TC.OBS_WAIT - 0.7; } } // re-plans while still blocked (a turn swings the nose back towards it)
         else if (!blocked) v.obsT = 0;
         if (v.pass) { // done once the obstacle is behind the tail (or gone), then pull back into the lane
@@ -252,15 +254,20 @@ export function createTrafficCore(graph, rnd, markYield = null) {
       const a = Math.max(-TC.MAXDEC, Math.min(TC.ACC, (target - v.speed) / (target < v.speed ? 0.25 : 0.6)));
       v.speed = Math.max(0, v.speed + a * dt); if (target <= 0 && v.speed < 0.05) v.speed = 0;
       v.stopT = v.speed < 0.1 ? v.stopT + dt : 0;
-      v.lat += Math.max(-TC.LAT_SPEED * dt, Math.min(TC.LAT_SPEED * dt, v.latTarget - v.lat));
+      { // 5 Dec: sideways rate scales with forward speed (a vehicle steers, it does not slide); a slow creep keeps a stopped one from deadlocking
+        const k = v.hl > 2.5 ? TC.LAT_K_RIG : TC.LAT_K, rate = Math.min(TC.LAT_SPEED, Math.max(v.speed * k, v.stopT > 0.5 ? TC.LAT_CREEP : 0));
+        const want = Math.max(-rate, Math.min(rate, (v.latTarget - v.lat) * 1.5)), dv = TC.LAT_ACC * dt; // eased: the sideways speed ramps up and down, so the heading eases too (no snap)
+        v.latV = (v.latV || 0) + Math.max(-dv, Math.min(dv, want - (v.latV || 0))); v.lat += v.latV * dt; v.latRate = v.latV;
+      }
       const s0 = v.s; v.s += v.speed * dt;
       if (L.kind === 'road' && v.plan[1] && v.holds !== L.to) { const lim = Math.max(s0, L.len - v.hl - 0.05); if (v.s > lim) { v.s = lim; v.speed = 0; } } // hard gate: never into a junction without its token
       while (v.s >= v.lane.len && v.plan.length > 1) {
         v.s -= v.lane.len; v.plan.shift(); v.lane = v.plan[0];
-        if (v.lane.kind === 'connector' && !v.pass) { v.lat = 0; v.latTarget = 0; v.overtake = null; }
+        if (v.lane.kind === 'connector' && !v.pass) { v.latTarget = 0; v.overtake = null; if (Math.abs(v.lat) < 0.3) v.lat = 0; }
       }
       if (v.s > v.lane.len) v.s = v.lane.len;
       place(v, false);
+      { const want = v.speed > 0.3 && v.latRate ? -Math.max(-TC.ANG_MAX, Math.min(TC.ANG_MAX, Math.atan2(v.latRate, v.speed))) : 0; v.angOff = (v.angOff || 0) + (want - (v.angOff || 0)) * Math.min(1, dt * 3); v.tyaw += v.angOff; } // eased, so braking to a stop never snaps the nose back // heading follows the path: lat > 0 is to the right, which is a smaller yaw
       v.dyaw = wrapA(v.tyaw - v.yaw); v.yaw += v.dyaw * Math.min(1, dt * 8);
     }
     // 4. release tokens once the tail has cleared the junction; watchdog

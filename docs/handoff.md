@@ -632,3 +632,4 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
   none newly unblocked. NEEDS_YOU.md tail re-read, no new reply from her. No code
   touched, no agents.
 - Run 324 (5 Dec): no-op. missions-check 401 pass/0 fail. origin/main == HEAD, no new commits, blockers unchanged. No agents.
+- Agent (5 Dec): Sonnet, medium effort, roaming vehicle steering (src/roamingTraffic.js): sideways shift now speed-scaled, nose follows the arc, pass starts while rolling; chosen as normal build work, no Opus needed.
