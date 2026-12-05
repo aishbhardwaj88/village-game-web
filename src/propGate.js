@@ -298,7 +298,7 @@ export const propGateDone = () => gateDone;
 export function startGate(scene, getPlayerPos, spawns, onChange) {
   gateOpen = true; getPos = getPlayerPos;
   for (const s of SITES) s.onChange = onChange;
-  const reach = (s) => spawns.some((sp) => edgeDist(s, sp) < (s.gateRadius ?? s.showMax)); // gateRadius 0 = never in the gate, streams after Play // every site whose show radius reaches the spawn
+  const reach = (s) => spawns.some((sp) => edgeDist(s, sp) < (s.gateRadius ?? s.showMax) || edgeDist(s, sp) < Math.min(HOLD_M, s.showMax)); // 5 Dec (one loading screen): a site the stream hold would wait on (inside HOLD_M of the spawn) must be in the gate, else the title closes and a second 8 s hold screen appears // gateRadius 0 = never in the gate, streams after Play // every site whose show radius reaches the spawn
   const near = SITES.filter(reach);
   for (const s of near) { gateSites.add(s); s.prio = -1e9; loadSite(s, scene); }
   const check = () => {
