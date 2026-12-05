@@ -24,10 +24,11 @@ function capAlbedo(m) { // chained after whatever onBeforeCompile the material a
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => '';
   m.onBeforeCompile = (sh, rd) => {
     if (prev) prev(sh, rd);
+    if (sh.fragmentShader.includes('#include <map_fragment>')) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', THREE.ShaderChunk.map_fragment.replace(/texture2D\(\s*map,\s*vMapUv\s*\)/g, 'texture2D( map, vMapUv, -1.0 )').replace(/texture\(\s*map,\s*vMapUv\s*\)/g, 'texture( map, vMapUv, -1.0 )')); // 5 Dec: mip bias -1 on the base colour map, characters only: atlas islands have ~4 px gaps and mips 2-3 bleed neighbours (faint seams); 0 bytes
     if (sh.fragmentShader.includes('float capHead')) return; // a cloned material copies a handler that already carries the cap (and its head mask): never add a second, unmasked one
     sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', `#include <alphatest_fragment>\n{ float cLum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)); float capHead = /*capHead*/0.0; diffuseColor.rgb *= mix(min(1.0, ${CLOTH_MAX_LUM.toFixed(3)} / max(cLum, 0.0001)), 1.0, capHead); }`); // 3 Dec: CLOTH only. flatFaceLight (chained after this) swaps /*capHead*/0.0 for its head mask, so eye whites and teeth (head zone) pass uncapped
   };
-  m.customProgramCacheKey = () => prevKey() + 'wcap2';
+  m.customProgramCacheKey = () => prevKey() + 'wcap2mb';
   m.needsUpdate = true;
 }
 
