@@ -129,9 +129,19 @@ function build() {
     if (/Clay pit pond/.test(o.name)) { for (const r of o.rings || []) poly(Z.dry, r, 1); continue; }
     if (/pond|temple_tank|Temple pond|^new_channel|Water channel/i.test(o.prefix + ' ' + o.name) && !/canal bank/i.test(o.name)) for (const r of o.rings || []) poly(Z.wet, r, 1.5);
   }
-  for (const id of ['johad', 'pond']) if (ANCHORS[id]) circle(Z.wet, ANCHORS[id].x, ANCHORS[id].z, 12);
-  if (ANCHORS.tubewell) circle(Z.wet, ANCHORS.tubewell.x, ANCHORS.tubewell.z, 3.5);
-  for (const o of getObjects('solids')) if (/Hand pump|^new_Well|^new_well|^new_tubewell/.test(o.prefix)) circle(Z.wet, o.cx ?? 0, o.cz ?? 0, 2.2);
+  // pond and johad: wet mud follows the real water outline (same blob formula and R / seed as src/dips.js BLOB_DIPS and src/water.js; z is mirrored)
+  const blobRing = (a, R, seed, k) => Array.from({ length: 48 }, (_, i) => {
+    const t = (i / 48) * Math.PI * 2, e = R * k * (1 + 0.16 * Math.sin(t * 2 + seed) + 0.09 * Math.sin(t * 3 + seed * 2.3) + 0.05 * Math.sin(t * 5 + seed * 0.7));
+    return [a.x + Math.cos(t) * e, a.z - Math.sin(t) * e];
+  });
+  if (ANCHORS.pond) poly(Z.wet, blobRing(ANCHORS.pond, 6.7, 1.3, 1.9)); // water edge out to the bank toe, grass_path creeps in at the rim
+  if (ANCHORS.johad) poly(Z.wet, blobRing(ANCHORS.johad, 5.4, 4.1, 1.9));
+  // churned mud: dung-cake / gobar yard, dairy, gaushala, khalihan, tubewell and hand-pump surrounds
+  for (const id of ['dairy', 'gaushala', 'khalihan']) if (ANCHORS[id]) circle(Z.churn, ANCHORS[id].x, ANCHORS[id].z, 9);
+  if (ANCHORS.tubewell) circle(Z.churn, ANCHORS.tubewell.x, ANCHORS.tubewell.z, 4.5);
+  for (const o of getObjects('solids')) if (/Hand pump|^new_Well|^new_well|^new_tubewell|^new_Old well|Dung cake/.test(o.prefix + ' ' + o.name)) circle(Z.churn, o.cx ?? 0, o.cz ?? 0, 2.4);
+  // dry cracked earth around the brick kiln (bhatta) and its empty plots
+  if (ANCHORS.yard_bhatta) circle(Z.dry, ANCHORS.yard_bhatta.x, ANCHORS.yard_bhatta.z, 16);
 
   // 3. railway bed and station: gravel
   for (const o of getObjects('new_rail_bed')) for (const r of o.rings || []) poly(Z.rail, r, 3);
@@ -158,6 +168,9 @@ function build() {
   // 7. farm plots: every third non-sugarcane field is red soil (sugarcane fields are left to their own code)
   for (const o of getObjects('crops')) if (o.name !== 'Sugarcane' && hash(o.id) % 3 === 0) for (const r of o.rings || []) poly(Z.red, r);
 
+  // 7b. field edges: a red-soil band along the border of every non-sugarcane field (the plot interiors stay as above)
+  for (const o of getObjects('crops')) if (o.name !== 'Sugarcane') for (const r of o.rings || []) { const xs = r.map((p) => p[0]), zs = r.map((p) => p[1]); put({ zone: Z.red, ring: r, edge: 1.6, x0: Math.min(...xs) - 1.6, x1: Math.max(...xs) + 1.6, z0: Math.min(...zs) - 1.6, z1: Math.max(...zs) + 1.6 }); }
+
   // 8. dust around houses
   for (const o of getObjects('new_house')) if (o.cx != null) circle(Z.edge, o.cx, o.cz, 14);
   return grid;
@@ -170,7 +183,8 @@ export function zoneAt(x, z) {
   if (arr) {
     for (const s of arr) {
       if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue;
-      if (s.ring) { if (inRing(s.ring, x, z) || (s.pad && s.ring.some((p, i) => segDist2(x, z, s.ring[(i + s.ring.length - 1) % s.ring.length], p) < s.pad * s.pad))) return s.zone; }
+      if (s.edge) { if (s.ring.some((p, i) => segDist2(x, z, s.ring[(i + s.ring.length - 1) % s.ring.length], p) <= s.edge * s.edge)) return s.zone; }
+      else if (s.ring) { if (inRing(s.ring, x, z) || (s.pad && s.ring.some((p, i) => segDist2(x, z, s.ring[(i + s.ring.length - 1) % s.ring.length], p) < s.pad * s.pad))) return s.zone; }
       else if (s.a) { if (segDist2(x, z, s.a, s.b) <= s.hw * s.hw) return s.zone; }
       else if (s.r != null) { if ((x - s.cx) ** 2 + (z - s.cz) ** 2 <= s.r * s.r) return s.zone; }
       else return s.zone; // axis-aligned box
