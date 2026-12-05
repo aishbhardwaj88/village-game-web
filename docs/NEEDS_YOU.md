@@ -140,3 +140,5 @@ item as a single line (do not wrap it across lines), ending in `- status: open` 
 - 5 Dec poster walls: please look at water tank, tubewell, school, health centre posters and say if any float - status: open
 - 5 Dec slim assets (340 placed) and mid-game freeze cap (1.2 s): please walk the village and ride a bicycle fast; tell me what looks wrong - status: open
 - 5 Dec headless test crashes ("Target crashed") on 3 of 5 cameras, so draw calls could not be compared everywhere; the 2 that ran were below baseline - status: open
+- Roaming and petrol-pump vehicles slow to 4.5 m/s (about 16 km/h) whenever a person or animal is within 12 m of the road ahead, so they can always stop before someone who steps out 2 m in front - status: decided by Claude, art director may veto
+- The tractor with trolley no longer drives the two tight ring road bends (too sharp for a 6.6 m rigid rig; it stuck 0.2 m over the kerb even when driven perfectly); 52 road lanes remain open to it - status: decided by Claude, art director may veto
