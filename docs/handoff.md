@@ -720,3 +720,8 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
   HEAD==origin/main, clean tree. gh check not repeated today (A6, already confirmed
   denied run 336). NEEDS_YOU.md tail re-read, no new reply from her. No agents.
 - Run 339 (5 Dec): no-op. Temple/sabzi decided 2 Dec (AS_DRAWN, faces -z), load 3.74 MB, moved-place coords anchor-driven, land layer needs real browser. missions-check 402: 401/0/1. gh denied, Actions unconfirmable. No agents.
+- Run 340 (5 Dec): no-op, 40th straight (since run 301). HEAD==origin/main at 4f5cac1,
+  clean tree, no new commits from other workers. Every BACKLOG [ACTIVE] item and the
+  LOOKS LIST still gated-her, needs-real-browser, needs-CC0-network, or shops-worker
+  cross-scope - none newly unblocked. gh/network check not repeated today (A6,
+  confirmed denied run 336). NEEDS_YOU.md tail re-read, no new reply from her. No agents.
