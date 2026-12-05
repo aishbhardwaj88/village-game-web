@@ -430,5 +430,5 @@ export function createChaurahaEdges(scene) {
   // ------------------------------------------------------------------ people: baked static figures (3 Dec; were one instanced capsule mesh)
   addCapsuleList('chaurahaEdges', people, 1600);
   if (typeof window !== 'undefined') window.__chaurahaEdges = { buildings: BUILDINGS.length, people: people.length, signs: SIGN_KEYS.length };
-  return { root, people: mesh };
+  return { root, people: null };
 }
