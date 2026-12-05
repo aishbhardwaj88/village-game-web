@@ -133,3 +133,10 @@ item as a single line (do not wrap it across lines), ending in `- status: open` 
 - School desks and blackboard, and pigeons are not built: the link to your Mac dropped overnight, so I could not read the school layout notes or the pigeon model. Open the Claude desktop app on the Mac and keep it online, and I will do them. - status: open
 - Licence check fails: 32 shipped files have no licence record (vehicles_baked, vehicles_free, characters, signage atlas); I cannot invent licences, tell me where each vehicle model came from (Sketchfab links) - status: open
 - Slim 3D assets (218): I cannot read "3d models_slim_for_game" on your Mac until you click Allow on the folder prompt in the Claude desktop app (it timed out). Until then I only measure the baseline. Reply "retry" when the app is open - status: open
+- 5 Dec ground and water look: new mud at pond/johad outlines, yards, kiln circle (size is a guess), red soil field edges, canal bank and channel mud, field soil colour/brightness. Needs your look verdict - status: open
+- 5 Dec canal pebble layer: a river-pebble lower bank needs 1 extra material and about 1 draw call. Yes or no? - status: open
+- 5 Dec temple bell: an ambient bell at the mandir with no task exists as a warning in the missions check. Keep or remove? - status: open
+- 5 Dec licence sources: 17 older files still have no known source (cat, cow, dog, hero man, hero woman, thief characters; old tractor; signage atlas). Tell me where each came from - status: open
+- 5 Dec poster walls: please look at water tank, tubewell, school, health centre posters and say if any float - status: open
+- 5 Dec slim assets (340 placed) and mid-game freeze cap (1.2 s): please walk the village and ride a bicycle fast; tell me what looks wrong - status: open
+- 5 Dec headless test crashes ("Target crashed") on 3 of 5 cameras, so draw calls could not be compared everywhere; the 2 that ran were below baseline - status: open
