@@ -2962,7 +2962,7 @@ if (!DBG_OFF.has('props3d')) {
       const mx = player.position.x - bx, mz = player.position.z - bz;
       const along = (mx * sx + mz * cz) / want; // fraction of the intended step made along the heading (either direction)
       if (along < 0.995) {
-        if (along < 0.35) {
+        if (along < 0.35 && (cycleSpeed > 1.2 || along < 0.1)) { // Q1 (7 Dec): slow + still sliding (along >= 0.1) = scrape along it (glancing below), never a creep at 0
           // head-on: a small bounce back (never a dead stop that holding W re-sticks), a soft thud
           r.wall = 'head-on';
           if (cycleSpeed > 1.2) {

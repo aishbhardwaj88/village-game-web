@@ -86,7 +86,14 @@ const hardBuf = [];
  *  oriented boxes. `roamList` = roaming.active (entries with .cv {x, z, yaw, hl, hw}); `extra` = optional [{x, z, yaw, hl, hw}]. */
 export function collectObstacles(x, z, R, roamList, out = []) {
   out.length = 0;
-  for (const e of agents.near(x, z, R, hardBuf)) if (e.kind !== 'player') out.push({ id: e.id, box: false, x: e.x, z: e.z, r: e.r + (e.r >= 0.7 ? HARD.PAD_BIG : e.r < 0.2 ? HARD.PAD_TINY : HARD.PAD), kind: e.kind });
+  for (const e of agents.near(x, z, R, hardBuf)) {
+    // Q1 (7 Dec): never the player itself, never the player's own pet (it keeps out of the ride itself, src/playerPet.js; braking for it
+    // stopped the cycle 'with nothing around'). The scripted tractor's circles (kind 'vehicle', r 1.5 along a 2.4 m wide body) were padded
+    // to 1.75 m = a 3.5 m wide wall: use them unpadded and no wider than the body's true half width (1.2 m).
+    if (e.kind === 'player' || e.kind === 'pet') continue;
+    const r = e.kind === 'vehicle' ? Math.min(e.r, 1.2) : e.r + (e.r >= 0.7 ? HARD.PAD_BIG : e.r < 0.2 ? HARD.PAD_TINY : HARD.PAD);
+    out.push({ id: e.id, box: false, x: e.x, z: e.z, r, kind: e.kind });
+  }
   if (roamList) for (const v of roamList) {
     const c = v.cv; if (!c) continue;
     const dx = c.x - x, dz = c.z - z; if (dx * dx + dz * dz > (R + 4) * (R + 4)) continue;
@@ -115,9 +122,14 @@ export function brakeCap(x, z, hx, hz, nose, halfW, obst) {
     if (a + ea <= 0) continue; // wholly behind the reference point
     const lat = sd - halfW - el; // clear width between the paths (negative: in the path)
     if (lat >= HARD.SIDE) continue;
+    // Q1 (7 Dec, hero stuck): a body ALONGSIDE (its near end not ahead of the nose) and not overlapping sideways can never be hit by going
+    // straight on: no cap (a vehicle box alongside: walking pace, HARD.SLOW). Before, a person / dog / tractor beside the saddle (or left touching the side by a glancing push-out) gave gap < 0
+    // -> cap 0 forever, so the cycle froze and only reversing helped. Contact while steering stays with pushOut (slide, never inside).
+    const along = lat >= 0 && a - ea < nose;
+    if (along && !o.box) continue;
     const gap = a - ea - nose - HARD.GAP;
     let cap = capFor(gap);
-    if (lat >= HARD.PATH) cap = Math.max(cap, HARD.SLOW); // beside the path: slow to walking pace, never a stop
+    if (lat >= HARD.PATH || along) cap = Math.max(cap, HARD.SLOW); // beside the path (or a vehicle alongside the body): slow to walking pace, never a stop
     if (cap < hres.cap) { hres.cap = cap; hres.gap = gap; hres.id = o.id; hres.near = lat >= HARD.PATH; }
   }
   return hres;

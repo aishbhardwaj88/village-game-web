@@ -644,11 +644,10 @@ export function vehicleSolidBoxes(vehicle) {
 /** An axis-aligned box matching a vehicle's current footprint, for blocking other
  * vehicles/the player while this one is parked (or just driving around). */
 export function vehicleFootprintBox(vehicle) {
-  const p = vehicle.preset;
-  const halfDiag = Math.hypot(p.body.w, p.body.d) / 2;
-  const x = vehicle.group.position.x;
-  const z = vehicle.group.position.z;
-  return { minX: x - halfDiag, maxX: x + halfDiag, minZ: z - halfDiag, maxZ: z + halfDiag };
+  // Q1 (7 Dec, art director: the hero is held off parked vehicles from far away): the exact axis-aligned bounds of the turned body
+  // (+5 cm), not the old half-diagonal square, which stood ~1 m clear of a parked tractor's sides at yaw 0.
+  const p = vehicle.preset, b = orientedFootprintBox(vehicle.group.position.x, vehicle.group.position.z, vehicle.group.rotation.y || 0, p.body.w / 2 + 0.05, p.body.d / 2 + 0.05);
+  return b;
 }
 
 // Bugfix (real playtest bug, reproduced with real keyboard input, not teleports):
