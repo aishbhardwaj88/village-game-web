@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 318: no-op. missions 402/0/1 (0 fail). Blockers unchanged (gh denied, CC0 blocked, browser steps need real GPU).
+Last updated: 5 Dec, run 319: no-op. missions 402/0/1 (0 fail). Blockers unchanged (gh denied, CC0 blocked, browser steps need real GPU).
 Items temple/sabzi/load done run 302; rest needs real browser. Deadline 25 Nov passed.
 New since run 309: docs/asset-baseline.md landed (earlier session, not this loop) -
 real draw-call/tri numbers for 5 cameras, informational, doesn't unblock anything
@@ -22,6 +22,8 @@ after Play on this container's SwiftShader software GL).
   shadow culling, posters v2 now LIVE per her order 4 Dec). public/assets
   187MB+ vs 56MB cap - characters (134MB) parked. handoff.md holds 4/5 Dec
   entries; rest in docs/archive/handoff-history.md, nothing lost.
+- Run 319: re-tested gh (denied) and CC0 network (polyhaven.com proxy 403),
+  both reconfirmed still blocked in this container, not newly fixed.
 ## Next items
 1. Watch for her reply (phone notification already sent run 140 + 220, not
    repeated since - her note: silence = keep schedule as is, don't re-push).
@@ -35,4 +37,4 @@ after Play on this container's SwiftShader software GL).
   steps die on software-GL CPU. `gh` denied by Bash permission layer since
   ~185 - CI can't be confirmed.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed 140+220): same 3
-  blockers, 190+ consecutive no-ops (run 301+) - already open, no dup needed.
+  blockers, 191+ consecutive no-ops (run 301+) - already open, no dup needed.
