@@ -1,12 +1,12 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 332. No code change. Re-checked OVERNIGHT_QUEUE.md with node
+Last updated: 5 Dec, run 334. No code change (333-334 also no-op, nothing newly
+unblocked). Re-checked OVERNIGHT_QUEUE.md with node
 tools only (no browser possible here): Q6 shadows, Q7/Q8 people, Q10 dog, Q11 cattle,
 Q12 plants all clean (plant-placement-check, animal-model-check, shadow-audit) - all
 code-complete, blocked only on a real-game look this container can't give. Q1 still
 partial (run 331). Flagged a real problem: her "load lane"/"missions lane" scheduled
 tasks have NO repo access, fired hourly 3+ days doing nothing (15+/9+ wasted runs
-today) - NEEDS_YOU.md, urgent. Tier 1 green; licence-audit pre-existing fail, not
-mine. Deadline 25 Nov passed.
+today) - NEEDS_YOU.md, urgent. Tier 1 green; licence-audit pre-existing fail, not mine.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
@@ -35,6 +35,6 @@ after Play on this container's SwiftShader software GL).
   steps die on software-GL CPU. `gh` denied by Bash permission layer since ~185 - CI
   can't be confirmed.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed 140+220): same 3 blockers,
-  191+ consecutive no-ops (run 301+) - already open, no dup. This run's "load
-  lane"/"missions lane" finding is separate and more urgent (different sessions,
-  zero access, pure token waste), not a duplicate.
+  consecutive no-ops since run 301 - already open, no dup. The "load lane"/"missions
+  lane" no-repo-access finding is separate and more urgent (zero access, pure token
+  waste, different sessions), not a duplicate.
