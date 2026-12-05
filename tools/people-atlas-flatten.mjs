@@ -28,7 +28,7 @@ export function clothVertices(doc, key, joints) {
   }
   return out;
 }
-const PROTECT = 2.0, COVER = 1.0;
+const PROTECT = 2.0, COVER = 1.0, NEAR = 1.0;
 const lumOf = (px, i) => (0.299 * px[i * 3] + 0.587 * px[i * 3 + 1] + 0.114 * px[i * 3 + 2]) / 255;
 const satOf = (px, i) => { const r = px[i * 3], g = px[i * 3 + 1], b = px[i * 3 + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b); return (mx - mn) / Math.max(mx, 1); };
 const isSkin = (px, i) => satOf(px, i) > 0.2 && lumOf(px, i) > 0.2;
@@ -69,7 +69,10 @@ export function classify(doc, key, px, S) {
   }
   const own = new Uint8Array(S * S);
   for (let t = 0; t < T; t++) if (!triCloth[t]) raster(uvT[t][0], uvT[t][1], S, PROTECT, (i) => { own[i] = 1; });
-  for (let t = 0; t < T; t++) if (triCloth[t]) raster(uvT[t][0], uvT[t][1], S, COVER, (i) => { if (!own[i]) own[i] = 2; });
+  // 5 Dec (white specks on trousers): texels strictly INSIDE a cloth triangle but only in the 2 px protect halo of a neighbouring non-cloth triangle kept their original light texel (uneven tint = white specks). If they are further than NEAR px from every non-cloth triangle and in no non-cloth triangle, they become flat cloth too.
+  const near = new Uint8Array(S * S), inNon = new Uint8Array(S * S);
+  for (let t = 0; t < T; t++) if (!triCloth[t]) { raster(uvT[t][0], uvT[t][1], S, NEAR, (i, d) => { near[i] = 1; if (d === 0) inNon[i] = 1; }); }
+  for (let t = 0; t < T; t++) if (triCloth[t]) raster(uvT[t][0], uvT[t][1], S, COVER, (i, d) => { if (!own[i]) own[i] = 2; else if (own[i] === 1 && d === 0 && !inNon[i] && (!near[i] || (lumOf(px, i) > 0.6 && satOf(px, i) < 0.2))) own[i] = 2; }); // + light, low-sat texels inside a cloth tri even at its edge (shader mask would leave them half-tinted = white)
   return { S, triCloth, own, uvT };
 }
 async function decode(img, S) { return new Uint8Array(await sharp(Buffer.from(img)).resize(S, S).removeAlpha().raw().toBuffer()); }

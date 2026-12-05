@@ -39,7 +39,7 @@ export const SEAT_VARIANTS = [
   { id: 'tractor', label: 'TRACTOR DRIVER', h: 1.205, file: 'tractordriver', native: true }, // 2 Dec (l): owner: own seated TRACTOR DRIVER (tractordriver.glb, Tripo 03f9b032: olive kurta, off-white pyjama, grey stubble modelled): native colours, no recolour, no code moustache. h 1.205 = seated soles-to-head-top so seat-to-head = 0.87 (a ~1.70 m man) // 2 Dec (i): owner: own seated auto driver (autodriver.glb, khaki uniform + moustache modelled): native colours, no recolour, no code moustache. h 1.30 = seated soles-to-head-top of a ~1.70 m man
 ];
 export const RIDER_VARIANTS = [
-  { id: 'bike1', label: 'BIKE RIDER 1' },
+  { id: 'bike1', label: 'BIKE RIDER 1', shirt: '#e8e0cc' }, // 5 Dec: native Tripo shirt was pure white (owner: no pure white clothes), warm off-white
   { id: 'bike2', label: 'BIKE RIDER 2', shirt: '#6f9fd6', trousers: '#3b3e47' },
   { id: 'bike3', label: 'BIKE RIDER 3', shirt: '#8f3540', trousers: '#9b8b6b', moustache: { color: '#17120e', size: 1.0 } },
   { id: 'bike4', label: 'BIKE RIDER 4', shirt: '#6e7d48', hair: { grey: 0.5 }, moustache: { color: '#6a655d', size: 1.0 } },
