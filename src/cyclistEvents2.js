@@ -11,7 +11,9 @@ import { conflict, stopCap, YC } from './yieldCore.js';
 
 const TR_HL = 3.6, TR_HW = 1.2; // tractor + trailer body: centre 1.6 m behind the rear axle, half length 3.6 m, half width 1.2 m
 const TR_CENTRE = -1.6, TR_ACCEL = 2; // accel back to cruise after the road is clear (m/s2)
-const trAgents = [];
+const trAgents = [], trVeh = [];
+const TR_IDS = ['tractor:0', 'tractor:1', 'tractor:2', 'tractor:3', 'tractor:4'], TR_OFFS = [-2.7, -1.35, 0, 1.35, 2.7], TR_R = 1.5; // 5 circles r 1.5 m along the 7.2 x 2.4 body (corner gap <= 0.1 m past r)
+const TR_STALL_MAX = 9; // s: stopped behind something this long -> the event is dropped (never drives through, never waits forever)
 
 /**
  * The rest of "things that happen to the cyclist" (docs/VILLAGE_VOCABULARY.md section 8), all pure visuals, no colliders:
@@ -219,7 +221,7 @@ export function createCyclistEvents2(scene, { getPlayer, isOnCycle }) {
       const n = nearest(hwy, px, pz);
       if (n.d > hwy.hw + 1) return;
       tr.dir = (pl.hx * n.dx + pl.hz * n.dz) >= 0 ? 1 : -1;
-      tr.s = n.s - tr.dir * 55; tr.v = Math.max(11, pl.speed + 6); tr.cruise = tr.v; tr.cur = tr.v; tr.clearT = 0; tr.honked = 0; tr.t = 0;
+      tr.s = n.s - tr.dir * 55; tr.v = Math.max(11, pl.speed + 6); tr.cruise = tr.v; tr.cur = tr.v; tr.clearT = 0; tr.honked = 0; tr.t = 0; tr.stall = 0;
       if (tr.s < 0 || tr.s > hwy.len) { tr.cool = 8; return; }
       tr.on = true; info.tractor = 'approach';
     }
@@ -236,7 +238,8 @@ export function createCyclistEvents2(scene, { getPlayer, isOnCycle }) {
     if (tr.honked === 0 && ahead > -35) { honk(); tr.honked = 1; }
     if (tr.honked === 1 && ahead > -9) { honk(0.07); tr.honked = 2; info.tractor = 'overtaking'; }
     if (ahead > 0) info.tractor = 'passed';
-    if (ahead > 90 || tr.s < 0 || tr.s > hwy.len || tr.t > 40) {
+    if (ahead > 90 || tr.s < 0 || tr.s > hwy.len || tr.t > 40 || (tr.stall || 0) > TR_STALL_MAX) {
+      endTractor(); tr.stall = 0;
       tr.on = false; tr.cool = 70 + hash(info.tractorPasses) * 40; pose[IT] = null; sign.visible = false;
       info.tractor = 'idle'; info.tractorPasses++; return;
     }
@@ -252,6 +255,10 @@ export function createCyclistEvents2(scene, { getPlayer, isOnCycle }) {
     const tp = Math.max(-0.2, Math.min(0.2, -Math.atan2(gF - gT, 5.5))), sp = Math.sin(tp);
     tr.gy = Math.max(gR, gF + 1.7 * sp, gT - 3.8 * sp);
     setPose(IT, x, rumble + tr.gy, z, yaw, tp);
+    { // 6 Dec: be seen: 5 circles along the true 7.2 x 2.4 body (centre 1.6 m behind the rear axle), velocity = along the heading; roaming + pump vehicles yield to them
+      const bx = x + fx0 * TR_CENTRE, bz = z + fz0 * TR_CENTRE, vx = fx0 * tr.cur, vz = fz0 * tr.cur, still = tr.cur < 0.05;
+      for (let i = 0; i < TR_IDS.length; i++) agents.put(TR_IDS[i], 'vehicle', bx + fx0 * TR_OFFS[i], bz + fz0 * TR_OFFS[i], TR_R, still ? 0 : vx, still ? 0 : vz, false); // never 'static': a stopped scripted tractor is waited for, not passed round (it drops itself after TR_STALL_MAX)
+    }
     // tailboard sign: 5.1 m behind the rear axle, on the outside of the board, facing backwards
     const fx = Math.sin(yaw), fz = Math.cos(yaw), bz = -3.4 - 1.82;
     sign.position.set(x + fx * bz, 1.4 + rumble + tr.gy - bz * Math.sin(tp), z + fz * bz);
@@ -259,27 +266,50 @@ export function createCyclistEvents2(scene, { getPlayer, isOnCycle }) {
     sign.updateMatrixWorld(true); // onBeforeRender runs after the scene's matrix update: without this the board lags a frame
   }
 
+  /** Roaming + pump vehicles near (cx, cz) as chains of circles along their true oriented body (window.__traffic.vehicles, set by src/roamingTraffic.js). */
+  function nearVehicles(cx, cz, reach, out) {
+    out.length = 0;
+    const src = typeof window !== 'undefined' && window.__traffic && window.__traffic.vehicles, list = typeof src === 'function' ? src() : src;
+    if (!list) return out;
+    for (const w of list) {
+      const px = w.pos ? w.pos.x : w.x, pz = w.pos ? w.pos.z : w.z; if (px === undefined) continue;
+      const hl = w.halfLen || 1, hw = w.halfWid || 0.5, dx = px - cx, dz = pz - cz, rr = reach + hl;
+      if (dx * dx + dz * dz > rr * rr) continue;
+      const h = w.heading !== undefined ? w.heading : (w.yaw || 0), fx = Math.sin(h), fz = Math.cos(h), sp = w.speed || 0, r = hw + 0.15;
+      const n = Math.max(1, Math.ceil((hl - hw) * 2 / (hw * 1.2))) + 1;
+      for (let i = 0; i < n; i++) { const k = n > 1 ? -(hl - hw) + (2 * (hl - hw) * i) / (n - 1) : 0; out.push({ x: px + fx * k, z: pz + fz * k, r, vx: fx * sp, vz: fz * sp, static: false, kind: 'vehicle' }); }
+    }
+    return out;
+  }
+
   function brakeForAgents(dt, cx, cz, yaw) {
     const v = tr.cur, look = v * 2 + 4; // look distance = speed * 2 + 4 m
     agents.near(cx, cz, look + TR_HL + 3, trAgents); // +3 m covers the agent's radius and the side corridor
+    nearVehicles(cx, cz, look + 6, trVeh); // 6 Dec: other vehicles too, by their true body (oriented chain of circles)
     const body = { x: cx, z: cz, yaw, speed: v, hl: TR_HL, hw: TR_HW };
-    let free = Infinity;
+    let free = Infinity, crawl = false;
     for (const o of trAgents) {
-      if (o.kind !== 'person' && o.kind !== 'animal' && o.kind !== 'pet') continue; // the riding player is passed, not braked for
+      if (o.kind !== 'person' && o.kind !== 'animal' && o.kind !== 'pet') continue; // the riding player is passed, not braked for; own circles (kind 'vehicle') are skipped
       const c = conflict(body, o);
-      if (c && c.free !== undefined && c.free < free) free = c.free;
+      if (c && c.free !== undefined && c.free < free) free = c.free; else if (c && c.crawl) crawl = true;
     }
+    for (const o of trVeh) { const c = conflict(body, o); if (c && c.free !== undefined && c.free < free) free = c.free; }
     if (free === Infinity) { // road clear: resume cruise after 1 s
+      tr.stall = 0;
+      if (crawl) { tr.clearT = 0; if (tr.cur > YC.CREEP) tr.cur = Math.max(YC.CREEP, tr.cur - YC.MAXDEC * dt); return; } // a seated / standing one just off the lane: crawl past
       tr.clearT += dt;
       if (tr.clearT >= 1 && tr.cur < tr.cruise) tr.cur = Math.min(tr.cruise, tr.cur + TR_ACCEL * dt);
       return;
     }
     tr.clearT = 0;
+    if (tr.cur < 0.3) tr.stall = (tr.stall || 0) + dt; else tr.stall = 0;
     if (stopCap(free) >= v) return; // already slow enough to stop YC.STOP_GAP short
     const need = (v * v) / (2 * Math.max(0.05, free - YC.STOP_GAP)); // decel to stop exactly STOP_GAP short
     const rate = need <= YC.DECEL ? YC.DECEL : Math.min(YC.MAXDEC, need); // emergency 7 m/s2 when 3.5 is not enough
     tr.cur = Math.max(0, v - rate * dt);
   }
+
+  function endTractor() { for (const id of TR_IDS) agents.remove(id); }
 
   function nearRoad(x, z) {
     for (const r of roads) if (nearest(r, x, z).d < r.hw + 1.5) return true;
@@ -300,12 +330,16 @@ export function createCyclistEvents2(scene, { getPlayer, isOnCycle }) {
     else if (keep) kid.rel += (0.6 - kid.rel) * Math.min(1, dt * 2);
     else { kid.rel -= pl.speed * Math.min(1, (kid.t - 5.5) * 0.5) * dt; info.kid = 'dropping'; }
     const lat = kid.t < 2.2 ? 3.2 - 1.8 * (kid.t / 2.2) : 1.4;
-    if (kid.t > 11 || kid.rel < -30) { kid.on = false; kid.cool = 70 + hash(info.kidRuns) * 50; pose[IK] = null; info.kid = 'idle'; info.kidRuns++; return; }
+    if (kid.t > 11 || kid.rel < -30) { agents.remove('kid:run'); kid.lx = undefined; kid.on = false; kid.cool = 70 + hash(info.kidRuns) * 50; pose[IK] = null; info.kid = 'idle'; info.kidRuns++; return; }
     const x = px + pl.hx * kid.rel + pl.hz * lat * kid.side;
     const zz = pz + pl.hz * kid.rel - pl.hx * lat * kid.side;
     const running = keep || kid.t < 8;
     const bob = running ? Math.abs(Math.sin(elapsed * 14)) * 0.015 : 0; // 4 Dec: was 0.09 (a rigid kid hopping on both legs); the legs now run through staticPeople gait morphs
     kid.gy = followGround(kid, scene, x, zz, kid.gy || 0); // G3: feet on the surface under him, not y 0
+    { // 6 Dec: the running kid is a person to traffic (r 0.3 like the crowd's children), velocity from his own movement
+      let vx = 0, vz = 0; if (kid.lx !== undefined && dt > 0) { vx = Math.max(-12, Math.min(12, (x - kid.lx) / dt)); vz = Math.max(-12, Math.min(12, (zz - kid.lz) / dt)); }
+      kid.lx = x; kid.lz = zz; agents.put('kid:run', 'person', x, zz, 0.3, vx, vz, false);
+    }
     setPose(IK, x, bob + kid.gy, zz, Math.atan2(pl.hx, pl.hz), running ? 0.2 : 0, running ? Math.sin(elapsed * 7) * 0.08 : 0);
   }
 

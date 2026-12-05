@@ -11,6 +11,7 @@ import { batchLateGroup } from './placeBatch.js';
 import { keepOnGround, markFigure, settleDy, groundAt } from './standOn.js';
 import { settlingReleased, lazyDue } from './standOn.js';
 import { resolveMove } from './movement.js';
+import * as agents from './agents.js'; // 6 Dec: every cow, calf, buffalo, dog, goat and the goatherd is seen by traffic (src/roamingTraffic.js, src/petrolTraffic.js)
 
 /**
  * Things that happen to the cyclist, and the animals that make an afternoon (docs/VILLAGE_VOCABULARY.md sections 8 and 3):
@@ -37,6 +38,20 @@ import { resolveMove } from './movement.js';
 const TILE = { wood: 1.0, concrete: 1.0 };
 export const GOAT_FOOTPRINT_RADIUS = 0.22; // roughly the goat's own body half-width (buildGoatGeometry's barrel)
 export const HERDER_FOOTPRINT_RADIUS = 0.3; // matches the herder figure's body width
+/**
+ * 6 Dec (art director: no vehicle may pass through an animal or a person). One agents.put per body per frame, true body radius (circle that covers the
+ * body): cow 0.9 and buffalo 0.9 x scale (a lying one is as long as a standing one), calf the same x its scale, sleeping dog 0.45 x scale, goat 0.45 x scale
+ * (0.9 m long), goatherd 0.35 (as the crowd's people). Velocity comes from the body's own movement since the last put; standing / lying / grazing = static.
+ * Ids are cached on the object, so nothing is allocated per frame. Entries not put for 2 frames go stale by themselves (src/agents.js).
+ */
+export const RE_RADII = { cow: 0.9, goat: 0.45, dog: 0.45, herder: 0.35 };
+function reportBody(o, aid, kind, r, dt, forceStatic) {
+  let vx = 0, vz = 0;
+  if (o.rx !== undefined && dt > 0) { vx = (o.x - o.rx) / dt; vz = (o.z - o.rz) / dt; const sp = Math.hypot(vx, vz); if (sp > 6) { vx = vx / sp * 6; vz = vz / sp * 6; } }
+  o.rx = o.x; o.rz = o.z;
+  const still = forceStatic || vx * vx + vz * vz < 0.0025;
+  agents.put(aid, kind, o.x, o.z, r, still ? 0 : vx, still ? 0 : vz, still);
+}
 const rnd = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const jit = (c, i, amt = 0.08) => new THREE.Color(c).multiplyScalar(1 + (rnd(i) - 0.5) * 2 * amt).getHex();
 const P = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -446,6 +461,7 @@ export function createRoadEvents(scene) {
       if (g.px === undefined || Math.abs(g.x - g.px) + Math.abs(g.z - g.pz) > 0.15) { g.y = groundAt(scene, g.x, g.z, g.y ?? 0, false); g.px = g.x; g.pz = g.z; } const gy = g.y ?? 0; // re-probe the ground only after 15 cm of travel, on the cached index
       _q.setFromEuler(_e); _p.set(g.x, gy + (walking ? Math.abs(Math.sin(elapsed * 9 + g.ph)) * 0.02 : 0), g.z); _s.setScalar(g.s);
       goats.setMatrixAt(i, _m.compose(_p, _q, _s));
+      if (dt > 0) reportBody(g, g.aid || (g.aid = 're:goat:' + i), 'animal', RE_RADII.goat * g.s, dt, false);
     });
     goats.instanceMatrix.needsUpdate = true;
     // goatherd at the back of the file, a little to one side, lathi swinging with his stride
@@ -457,6 +473,7 @@ export function createRoadEvents(scene) {
     if (h.px === undefined || Math.abs(h.x - h.px) + Math.abs(h.z - h.pz) > 0.15) { h.y = groundAt(scene, h.x, h.z, h.y ?? 0, false); h.px = h.x; h.pz = h.z; }
     _q.setFromEuler(_e); _p.set(h.x, h.y + (hs > 0.1 ? Math.abs(Math.sin(elapsed * 4.5)) * 0.02 : 0), h.z); _s.set(1, 1, 1);
     herder.position.copy(_p); herder.quaternion.copy(_q);
+    if (dt > 0) reportBody(h, 're:goatherd', 'person', RE_RADII.herder, dt, false);
   }
 
   function animate(dt) {
@@ -471,6 +488,7 @@ export function createRoadEvents(scene) {
         _q.setFromEuler(_e); _p.set(a.x, a.y, a.z); _s.set(a.s[0] * br, a.s[1], a.s[2]);
         a.mesh.setMatrixAt(a.idx, _m.compose(_p, _q, _s));
         a.mesh.instanceMatrix.needsUpdate = true;
+        if (dt > 0) reportBody(a, a.aid || (a.aid = 're:bov:' + a.idx + (a.sit ? 'l' : 's') + a.tint), 'animal', RE_RADII.cow * Math.max(a.s[0], a.s[2]), dt, true);
       });
     }
     if (dogs) {
@@ -478,6 +496,7 @@ export function createRoadEvents(scene) {
         const br = 1 + Math.sin(elapsed * 1.4 + a.ph) * 0.035; // slow sleeping breath, ribs rising
         _e.set(0, a.yaw, 0); _q.setFromEuler(_e); _p.set(a.x, a.y || 0, a.z); _s.set(a.s, a.s * br, a.s);
         dogs.setMatrixAt(i, _m.compose(_p, _q, _s));
+        if (dt > 0) reportBody(a, a.aid || (a.aid = 're:dog:' + i), 'animal', RE_RADII.dog * a.s, dt, true);
       });
       dogs.instanceMatrix.needsUpdate = true;
     }

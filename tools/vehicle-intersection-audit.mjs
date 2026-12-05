@@ -337,17 +337,24 @@ function runScriptedTractor(seed) {
     if (t >= nextEv) { nextEv = t + 3 + rnd() * 3; const ev = order[evIdx++ % order.length]; if (!/player/.test(ev)) for (const a of spawnEvent(ev, aheadT, 4, rnd, uid++)) live.push(a); }
     agents.tick(); live = live.filter((a) => stepAgent(a, DT, rnd)); for (const a of live) agents.put(a.id, a.kind, a.x, a.z, a.r, a.vx, a.vz, !!a.static);
     const body = bodyAt(ST.s);
-    { // mirror of brakeForAgents (cyclistEvents2.js)
-      const v = ST.cur, look = v * 2 + 4; agents.near(body.x, body.z, look + TR.hl + 3, buf); let free = Infinity;
-      for (const o of buf) { if (o.kind !== 'person' && o.kind !== 'animal' && o.kind !== 'pet') continue; const c = conflict(body, o); if (c && c.free !== undefined && c.free < free) free = c.free; }
-      if (free === Infinity) { ST.clearT += DT; if (ST.clearT >= 1 && ST.cur < ST.cruise) ST.cur = Math.min(ST.cruise, ST.cur + 2 * DT); }
-      else { ST.clearT = 0; if (!(stopCap(free) >= v)) { const need = (v * v) / (2 * Math.max(0.05, free - YC.STOP_GAP)), rate = need <= YC.DECEL ? YC.DECEL : Math.min(YC.MAXDEC, need); ST.cur = Math.max(0, v - rate * DT); } }
+    { // mirror of brakeForAgents (cyclistEvents2.js, 6 Dec version: people / animals / pets from the registry + roaming vehicles as chains of circles along their true body + crawl past a static one + stall counter)
+      const v = ST.cur, look = v * 2 + 4; agents.near(body.x, body.z, look + TR.hl + 3, buf); let free = Infinity, crawl = false;
+      for (const o of buf) { if (o.kind !== 'person' && o.kind !== 'animal' && o.kind !== 'pet') continue; const c = conflict(body, o); if (c && c.free !== undefined && c.free < free) free = c.free; else if (c && c.crawl) crawl = true; }
+      for (const w of core.vehicles) { const dx = w.x - body.x, dz = w.z - body.z, rr = look + 6 + w.hl; if (dx * dx + dz * dz > rr * rr) continue; const fx = Math.sin(w.yaw), fz = Math.cos(w.yaw), r = w.hw + 0.15, n = Math.max(1, Math.ceil((w.hl - w.hw) * 2 / (w.hw * 1.2))) + 1;
+        for (let i = 0; i < n; i++) { const k = n > 1 ? -(w.hl - w.hw) + (2 * (w.hl - w.hw) * i) / (n - 1) : 0; const c = conflict(body, { x: w.x + fx * k, z: w.z + fz * k, r, vx: fx * w.speed, vz: fz * w.speed, static: false }); if (c && c.free !== undefined && c.free < free) free = c.free; } }
+      if (free === Infinity) { ST.stall = 0; if (crawl) { ST.clearT = 0; if (ST.cur > YC.CREEP) ST.cur = Math.max(YC.CREEP, ST.cur - YC.MAXDEC * DT); } else { ST.clearT += DT; if (ST.clearT >= 1 && ST.cur < ST.cruise) ST.cur = Math.min(ST.cruise, ST.cur + 2 * DT); } }
+      else { ST.clearT = 0; ST.stall = ST.cur < 0.3 ? (ST.stall || 0) + DT : 0; if (!(stopCap(free) >= v)) { const need = (v * v) / (2 * Math.max(0.05, free - YC.STOP_GAP)), rate = need <= YC.DECEL ? YC.DECEL : Math.min(YC.MAXDEC, need); ST.cur = Math.max(0, v - rate * DT); } }
+      if ((ST.stall || 0) > 9) { ST.dropped = true; break; } // TR_STALL_MAX: the live event drops itself
     }
-    ST.s += ST.cur * DT; core.step(DT, null, []); // roaming vehicles know nothing of the scripted tractor (it is in neither the agents registry nor core.vehicles)
+    ST.minV = Math.min(ST.minV ?? 1e9, ST.cur); ST.t = (ST.t || 0) + DT; if (ST.cur < 0.3) ST.stopT = (ST.stopT || 0) + DT;
+    ST.s += ST.cur * DT; // register the 5 circles as the live code does, then the roaming core steps (it sees them through agents.near, as roamingTraffic.update passes them)
+    { const q = bodyAt(ST.s), fx = Math.sin(q.yaw), fz = Math.cos(q.yaw); [-2.7, -1.35, 0, 1.35, 2.7].forEach((o, i) => agents.put('tractor:' + i, 'vehicle', q.x + fx * o, q.z + fz * o, 1.5, fx * ST.cur, fz * ST.cur, false)); }
+    { const obsReg = []; agents.near(core.vehicles[0] ? core.vehicles[0].x : 0, core.vehicles[0] ? core.vehicles[0].z : 0, 1e5, obsReg); core.step(DT, null, obsReg.filter((o) => o.kind === 'vehicle' || o.kind === 'person' || o.kind === 'animal' || o.kind === 'pet')); }
     const b2 = bodyAt(ST.s), poly = bodyPoly(b2);
     for (const a of live) { const dx = a.x - b2.x, dz = a.z - b2.z; if (dx * dx + dz * dz > 225) continue; noteDyn(row, a.ev, polyGap(poly, agentPoly(a)), a, { speed: ST.cur }, { mode: 'scripted', seed, lane: lane.id, roadId: 'highway', vkind: row }); }
     for (const v of core.vehicles) { const dx = v.x - b2.x, dz = v.z - b2.z; if (dx * dx + dz * dz > 225) continue; const gp = polyGap(poly, bodyPoly(v)); rec(row, 'vehicle', gp, DYN_GAP, { gkey: `tractor~${v.kindName}`, kind: `scripted tractor vs ${v.kindName}`, id: `tractor~${v.kindName}`, x: v.x, z: v.z, seed, lane: lane.id, speed: ST.cur }); const pk = `scripted tractor vs ${v.kindName}`, d = popPairs.get(pk) || { min: 1e9, n: 0 }; d.min = Math.min(d.min, gp); if (gp < DYN_GAP) d.n++; popPairs.set(pk, d); }
   }
+  log(`  scripted tractor seed ${seed}: sim ${(ST.t || 0).toFixed(0)} s, slowest ${ST.minV.toFixed(1)} m/s, stopped ${(ST.stopT || 0).toFixed(1)} s, ${ST.dropped ? 'DROPPED by the stall rule' : 'ran its stretch'}`);
 }
 for (const seed of SEEDS) runScriptedTractor(seed);
 
@@ -380,8 +387,8 @@ const REG = [
   ['animalsExtra.js pond buffalo + tank monkeys', 'src/animalsExtra.js', /reportAnimal\(/, true, ['cattle', 'monkey'], 'none'],
   ['playerPet.js pet dog', 'src/playerPet.js', /agents\.put\('pet'/, true, ['dog'], 'road'],
   ['cyclistEvents.js chasing dog', 'src/cyclistEvents.js', /agents\.put\('dog:chase'/, true, ['dog'], 'road'],
-  ['roadEvents.js cow / buffalo / calf / lying cattle, 2 dogs, 9 goats + goatherd, crossing cross_road (its own header says so)', 'src/roadEvents.js', /function stepHerd/, false, ['cattle', 'dog', 'small', 'person'], 'road'],
-  ['cyclistEvents2.js running kid (darts in beside the riding player; nearRoad() gate)', 'src/cyclistEvents2.js', /function stepKid/, false, ['person'], 'road'],
+  ['roadEvents.js cow / buffalo / calf / lying cattle, 2 dogs, 9 goats + goatherd, crossing cross_road (its own header says so)', 'src/roadEvents.js', /function stepHerd/, /reportBody\(g, .*'animal'[\s\S]*reportBody\(h, 're:goatherd'[\s\S]*reportBody\(a, .*'re:bov:[\s\S]*reportBody\(a, .*'re:dog:/, ['cattle', 'dog', 'small', 'person'], 'road'],
+  ['cyclistEvents2.js running kid (darts in beside the riding player; nearRoad() gate)', 'src/cyclistEvents2.js', /function stepKid/, /agents\.put\('kid:run', 'person'/, ['person'], 'road'],
   ['ambient.js hens, crows, cattle points, kids, walkers (Points, homesteads + chowk)', 'src/ambient.js', /ambient_hens/, false, ['small', 'cattle', 'person'], 'unverified'],
   ['natureModels.js placed goats, horse, buffalo, chickens (static GLB in yards / grazing)', 'src/natureModels.js', /A2 = \{ goat/, false, ['small', 'cattle'], 'unverified'],
   ['npc.js companions / village NPCs', 'src/npc.js', /position\./, false, ['person'], 'unverified'],
@@ -389,7 +396,7 @@ const REG = [
   ['roofMonkeys.js (on rooftop tanks)', 'src/roofMonkeys.js', /createRoofMonkeys/, false, ['monkey'], 'none'],
   ['cats: none drawn in the village (only the compareHeroes.js gallery has a cat)', 'src/compareHeroes.js', /id: 'cat'/, false, ['small'], 'none'],
 ];
-const regRows = REG.map(([name, file, re, ok, cols, exp]) => { const noWrite = !/agents\.|reportAnimal|crowd\.register|crowd\.step|crowd\.update/.test(fs.readFileSync(ROOT + file, 'utf8')); return { name, loc: at(file, re), registered: ok && !noWrite, cols, exp }; });
+const regRows = REG.map(([name, file, re, ok, cols, exp]) => { const txt = fs.readFileSync(ROOT + file, 'utf8'), noWrite = !/agents\.|reportAnimal|crowd\.register|crowd\.step|crowd\.update/.test(txt); return { name, loc: at(file, re), registered: (ok instanceof RegExp ? ok.test(txt) : ok) && !noWrite, cols, exp }; }); // ok: true | false | a regex that must match the file (6 Dec: the writer call itself, not just the import)
 log('\n== PART D: does every figure that can stand or move in the world write to src/agents.js (the only thing traffic looks at)? (grep based)');
 for (const r of regRows) log(`  ${r.registered ? 'REGISTERED     ' : 'NOT-IN-REGISTRY'}  road exposure: ${pad(r.exp, 10)} ${pad(r.name, 112)} ${r.loc}   [${r.cols.join(', ')}]`);
 const unregAll = regRows.filter((r) => !r.registered && r.exp !== 'none');
