@@ -546,3 +546,10 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
   BACKLOG [ACTIVE] re-scanned, none newly unblocked. NEEDS_YOU.md tail re-read, no new
   reply from her. No code touched, no note-tidying filler, no agents.
 - Run 308: no-op. missions 399/0/3 live, gh denied, list items done run 302, no agents.
+
+## 5 Dec day agents (load time)
+- Fable 5.2, medium default, 1 run: diagnosed slow load. Used because she ordered it by name on 5 Dec (standing Fable conditions overridden by her explicit order).
+- Sonnet, medium: moved pigeons, signs, walker models after Play; shared in-flight model fetches (bac4cc8). Before-Play download 5.6 MB to 3.7 MB.
+- Opus, medium: tried start-area-only Play gate; reverted, not safe (shop build order, collisions, +15 draw calls).
+- Decision (hers, delegated): option (a), keep Play fastest, accept pop-ins.
+- Also today: black screen fix (pigeon morph targets, a226859); plants x3 (0982a8d).
