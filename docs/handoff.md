@@ -713,3 +713,9 @@ HEAD == origin/main at b9c0162, clean tree. LOOKS LIST 1-8 and BACKLOG [ACTIVE] 
 match run 332-335's analysis: gated-her, needs-real-browser, needs-CC0-network, or
 shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
 - Run 337 (5 Dec): no-op. missions 401/0/1, build:unchecked ok. Temple/sabzi decided 2 Dec, moved-place coords anchor-driven, load size and land layers her call. gh denied (CI unconfirmable). No agents.
+- Run 338 (5 Dec): no-op, 38th straight (since run 301). build:unchecked green (exit 0,
+  same pre-existing budget overages as always: 196MB vs 90MB cap, parked chars).
+  Every BACKLOG [ACTIVE] item and the LOOKS LIST are still gated-her, needs-real-
+  browser, needs-CC0-network, or shops-worker cross-scope - none newly unblocked.
+  HEAD==origin/main, clean tree. gh check not repeated today (A6, already confirmed
+  denied run 336). NEEDS_YOU.md tail re-read, no new reply from her. No agents.
