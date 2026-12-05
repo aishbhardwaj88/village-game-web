@@ -54,12 +54,24 @@ export function setCharacter(c) {
   return chosen;
 }
 
+let positionProvider = null;
+/** 5 Dec: main.js registers () => ({ x, z, yaw }) so every saveGame call stores the player's spot and facing. */
+export function setPositionProvider(fn) { positionProvider = fn; }
+/** Where Continue puts the player: the saved x,z through safeSpawn() (never inside a building), plus the saved facing; null when the save has no spot. */
+export function savedSpawn(saved) {
+  if (!saved || !saved.player || !Number.isFinite(saved.player.x) || !Number.isFinite(saved.player.z)) return null;
+  const p = safeSpawn({ x: saved.player.x, z: saved.player.z });
+  return { x: p.x, z: p.z, yaw: Number.isFinite(saved.yaw) ? saved.yaw : null };
+}
+
 /** `roam` = { storyDone, pocket, discovered, jobsDone } (free-roam state, docs/MISSIONS_PLAN.md) — optional so older callers/saves keep working.
  * `player` = optional { x, z }; only ever restored through safeSpawn(). */
-export function saveGame({ questStep, quality, roam, player, character }) {
+export function saveGame({ questStep, quality, roam, player, character, yaw }) {
   try {
+    if (!player && positionProvider) { const p = positionProvider(); if (p) { player = p; if (yaw === undefined) yaw = p.yaw; } } // 5 Dec: every save carries where she stands, whoever calls it
     const data = { version: SAVE_VERSION, layout: layoutMode(), questStep, quality, roam, character: normaliseCharacter(character || chosen), travel: getTravel(), savedAt: Date.now() };
     if (player && Number.isFinite(player.x) && Number.isFinite(player.z)) data.player = { x: +player.x.toFixed(2), z: +player.z.toFixed(2) };
+    if (Number.isFinite(yaw) && data.player) data.yaw = +yaw.toFixed(3);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch (e) {
     // storage blocked/unavailable — session continues, just won't persist

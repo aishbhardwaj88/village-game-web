@@ -229,7 +229,7 @@ import { Dialogue } from './dialogue.js';
 import { createQuestState, QUEST_STEPS, OBJECTIVE_TEXT } from './quest.js';
 import { createWaypointGlow, updateWaypoint } from './waypoint.js';
 import { applyQuality, loadSavedQuality, saveQuality, loadSavedVolume, saveVolume } from './quality.js';
-import { loadSavedGame, saveGame, getCharacter, setCharacter, getTravel, setTravel } from './save.js';
+import { loadSavedGame, saveGame, getCharacter, setCharacter, getTravel, setTravel, setPositionProvider, savedSpawn } from './save.js';
 import { startPlayerPet } from './playerPet.js'; // 5 Dec: the family dog follows the player (lazy, after Play)
 import { initLayoutWiring } from './layout/layout-wiring-entry.js'; import { isNewLayout } from './layout/layout.js'; // S7 WIRING (layout): the approved map behind ?layout=new, docs/s7/layout.md
 import { setupPauseMenu } from './pause.js';
@@ -2303,7 +2303,8 @@ if (!DBG_OFF.has('props3d')) {
   if (REVIEW && !DBG_OFF.has('props')) registerFreeProps(propGround);
   const savedGame = loadSavedGame(); // item 7 — read once, before the title screen decides Play-vs-Continue
   const gateSpawns = [{ x: OPENING_SPAWN.x, z: OPENING_SPAWN.z }]; // the gate and the prefetch use the saved position too when a save has one
-  if (savedGame && savedGame.player && Number.isFinite(savedGame.player.x) && Number.isFinite(savedGame.player.z)) gateSpawns.push({ x: savedGame.player.x, z: savedGame.player.z });
+  const contSpawn = new URLSearchParams(window.location.search).get('at') ? null : savedSpawn(savedGame); // 5 Dec: Continue lands here (safeSpawn'd), so the gate waits on the same point
+  if (contSpawn) gateSpawns.push({ x: contSpawn.x, z: contSpawn.z });
   startGate(scene, propPos, gateSpawns, requestColliderRebuild); // loads the spawn-ring props now, the Play button waits for them
   { // the rest is prefetched (one file at a time) once the title gets its 'ready' class, and keeps going after Play
     const ov = document.getElementById('start-overlay');
@@ -2321,6 +2322,7 @@ if (!DBG_OFF.has('props3d')) {
     storyDone: !!(savedGame && (savedGame.roam?.storyDone || savedGame.questStep === 'all_complete' || savedGame.questStep === 'free_roam')),
     onStart: (isContinue) => {
       started = true;
+      if (isContinue && contSpawn) { player.position.set(contSpawn.x, 0, contSpawn.z); if (contSpawn.yaw !== null) camRig.yaw = contSpawn.yaw; } // 5 Dec: Continue restores the saved spot and facing, never the opening point
       if (isContinue && getTravel() === 'walk' && !new URLSearchParams(window.location.search).get('play')) onCycle = false;
       setTimeout(() => { startPlayerPet({ scene, player, groundAt: (x, z, y) => Math.max(groundHeightAt(x, z, y), moverSurfaceAt(scene, x, z, y || 0, 0.25)), resolveMove, personBoxes: (self) => otherVehicleBoxes(null).concat(crowdMod.personBoxes(self, self.position.x, self.position.z)) }).then((p) => { playerPet = p; }).catch((e) => console.warn('[player_pet]', e)); }, 2500); // lazy: after Play, after the first frames
       try { startWallPosters(scene).catch((e) => console.warn('[wall_posters]', e)); } catch (e) { console.warn('[wall_posters]', e); }
@@ -2494,6 +2496,9 @@ if (!DBG_OFF.has('props3d')) {
     // silently overwrite a real save with NOT_STARTED on every page load.
     if (started) saveGame({ questStep: quest.step, quality: currentQuality, roam: roamSnapshot() });
   }
+  setPositionProvider(() => { const o = mountedVehicle ? mountedVehicle.group.position : player.position; return { x: o.x, z: o.z, yaw: camRig.yaw }; });
+  setInterval(() => { if (started) saveGame({ questStep: quest.step, quality: currentQuality, roam: roamSnapshot() }); }, 15000); // 5 Dec: position is kept fresh between quest changes
+  window.addEventListener('pagehide', () => { if (started) saveGame({ questStep: quest.step, quality: currentQuality, roam: roamSnapshot() }); });
   updateObjective();
 
   // Continue (item 7) — restores quest.step only; world/NPC positions reset to their
