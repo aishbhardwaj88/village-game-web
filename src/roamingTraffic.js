@@ -115,8 +115,8 @@ export function createTrafficCore(graph, rnd, markYield = null) {
     while (rem < TC.LOOK && v.plan.length < 8) { const last = v.plan[v.plan.length - 1], nx = last.kind === 'road' ? pickConn(last, v.hl) : last.next[0]; if (!nx) break; v.plan.push(nx); rem += nx.len; }
   }
   function place(v, snap) {
-    const q = sampleLane(v.lane, v.s);
-    v.x = q.x - q.tz * v.lat; v.z = q.z + q.tx * v.lat; v.tyaw = q.yaw; // right of forward (sin, cos) is (-cos, sin)
+    const q = sampleLane(v.lane, v.s), qa = sampleLane(v.lane, v.s - 1), qb = sampleLane(v.lane, v.s + 1);
+    v.x = q.x - q.tz * v.lat; v.z = q.z + q.tx * v.lat; v.tyaw = (qb.x - qa.x) ** 2 + (qb.z - qa.z) ** 2 > 0.25 ? Math.atan2(qb.x - qa.x, qb.z - qa.z) : q.yaw; // right of forward (sin, cos) is (-cos, sin); 5 Dec (Opus): heading from a 2 m chord, so a lane polyline vertex is not a yaw jump
     if (snap) v.yaw = q.yaw;
   }
   /** Add a vehicle on a road lane at s if there is room (no vehicle within 9 m by centre, same lane clear). Returns the vehicle or null. */
@@ -169,11 +169,12 @@ export function createTrafficCore(graph, rnd, markYield = null) {
   const arcRoom = (v, o) => (o.hw + v.hw + 0.25) / (0.7 * Math.tan(v.S.psiMax)) + 0.8;
   function tryOvertake(v, lead) {
     const L = v.lane; if (v.overtake || v.lat > 0.05 || !L.twin || L.kind !== 'road' || v.holds || !lead || !lead.o || lead.o.lane !== L) return;
-    const o = lead.o; if (lead.free > arcRoom(v, o) + 2 || o.speed > 0.3 || o.stopT < 3 || o.holds || o.lane.len - o.s - o.hl < 30 || o.qnode) return;
-    const lo = v.s - 8, hi = o.s + o.hl + TC.OT_CLEAR + 5 + 5 * ((o.s - v.s + 2 * o.hl + 2 * v.hl + 3) / v.S.passV);
+    const o = lead.o; if (lead.free > arcRoom(v, o) + 2 || o.speed > 0.3 || o.stopT < 3 || o.holds || o.lane.len - o.s - o.hl < 2 * v.hl + 4.5 || o.qnode) return; // room past it to clear it before the junction (the arc back in may finish on the connector) (was a flat 30 m: stuck forever behind a vehicle stopped near a junction)
+    const T = (o.s - v.s + 2 * o.hl + 2 * v.hl + 3) / v.S.passV + 2, end = o.s + o.hl + v.hl * 2 + 5; // 5 Dec (Opus): pass time and where it ends
+    const lo = v.s - v.hl - 1, hi = end + TC.OT_CLEAR + 5 + 5 * T;
     for (const w of vehicles) {
       if (w === v || w === o) continue;
-      if (w.lane === L.twin) { const e = L.len - w.s; if (e > lo && e < hi) return; }
+      if (w.lane === L.twin) { const e = L.len - w.s; if (e > lo - w.hl && e < end + 10 + Math.max(w.speed, w.cruise, 1) * T) return; } // each oncoming one at its own speed (a flat 5 m/s made a slow bicycle block the road for 40 s)
       if (w.lane === L && w.s > o.s && w.s < hi + 10) return;
     }
     const S = v.S, sw = v.hl * Math.sin(S.psiMax), need = (o.lat || 0) + o.hw + o.hl * 0.12 + v.hw + 0.35 + sw + S.extra, hiOpp = (3 * L.width) / 4 - v.hw - 0.1 - sw;
@@ -183,8 +184,11 @@ export function createTrafficCore(graph, rnd, markYield = null) {
   let obs = [];
   /** Pass round a stopped obstacle o: shift sideways (lat > 0 = right, towards the road centre / oncoming half) to the nearest lateral position that clears
    * o by hw + r + OBS_SIDE, keeping the vehicle centre on the road. Into the oncoming half only when it is clear for OT_CLEAR m. Never passes if neither fits. */
-  function planPass(v, o, rolling = false, free = 0) {
-    const L = v.lane, fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), dx = o.x - v.x, dz = o.z - v.z, oR = v.lat + (dx * -fz + dz * fx); // obstacle's lateral in the lane frame
+  const passRoom = (v, dl) => Math.abs(dl) / (0.6 * Math.sin(v.S.psiMax)) + 1; // m of travel the nose-first arc needs for a sideways shift dl (heading capped at psiMax)
+  /** dry: only report the smallest arc room any passing line would need (null = no line fits), plan nothing. oRl: the obstacle's lane lateral when known (curves). */
+  function planPass(v, o, rolling = false, free = 0, oRl = null, dry = false) {
+    const L = v.lane, fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), dx = o.x - v.x, dz = o.z - v.z, oR = oRl !== null ? oRl : v.lat + (dx * -fz + dz * fx); // obstacle's lateral in the lane frame
+    let best = null;
     const body = o.static || (o.kind && o.kind !== 'vehicle' && o.id !== 'player'); // 5 Dec: a person / animal gets 1.2 m; if that does not fit, a crawl at OBS_SIDE
     const S = v.S, sw = v.hl * Math.sin(S.psiMax), w = L.width; // sw: corner swing while the nose is turned (all four corners stay on the road)
     const lo = -(w / 4) + v.hw + 0.1 + sw, own = w / 4 - v.hw - 0.05, hiOpp = (3 * w) / 4 - v.hw - 0.1 - sw;
@@ -192,16 +196,19 @@ export function createTrafficCore(graph, rnd, markYield = null) {
       const need = v.hw + o.r + side + 0.1 + sw + S.extra; // 5 Dec: + corner swing while the nose is turned + the kind's extra clearance
       const cands = [oR - need, oR + need].filter((l) => l >= lo && l <= hiOpp).sort((p, q) => Math.abs(p - v.lat) - Math.abs(q - v.lat));
       for (const l of cands) {
+        if (dry) { const r = passRoom(v, l - v.lat); if (best === null || r < best) best = r; continue; }
         if (l > own && !oppClear(v, o)) continue;
-        if (rolling && free < Math.abs(l - v.lat) / (0.6 * Math.sin(S.psiMax)) + 1) continue; // the arc must fit in the room left (heavy rigs: wait, then creep)
+        if (rolling && free < passRoom(v, l - v.lat)) continue; // the arc must fit in the room left (heavy rigs: wait, then creep)
         v.pass = { id: o.id, x: o.x, z: o.z, crawl: body }; v.latTarget = l; stats.passes = (stats.passes || 0) + 1; return;
       }
     }
+    return best;
   }
   function oppClear(v, o) { // nothing oncoming (or in our way) within OT_CLEAR m past the obstacle
-    const ax = Math.sin(v.yaw), az = Math.cos(v.yaw), dist = Math.hypot(o.x - v.x, o.z - v.z), reach = dist + TC.OT_CLEAR + 3.5 * ((dist + 2 * v.hl + 3) / v.S.passV); // 5 Dec: clear for the whole slow pass (oncoming closes ~3.5 m/s), not just 20 m: two vehicles never meet head-on mid-pass
+    const ax = Math.sin(v.yaw), az = Math.cos(v.yaw), dist = Math.hypot(o.x - v.x, o.z - v.z), T = (dist + 2 * v.hl + 3) / v.S.passV + 2; // 5 Dec (Opus): clear for the whole slow pass at each oncoming vehicle's OWN speed (a flat 3.5 m/s held cars back behind a sitter for 20 s+)
     for (const w of vehicles) {
       if (w === v) continue; const dx = w.x - v.x, dz = w.z - v.z, a = dx * ax + dz * az; if (a < 0 && Math.cos(w.yaw - v.yaw) > 0.3) continue; // 5 Dec: a vehicle queued behind us, same way, is never in the way
+      const reach = dist + 10 + (Math.cos(w.yaw - v.yaw) < 0 ? Math.max(w.speed, w.cruise, 1) * T : 0);
       if (a > -8 && a < reach && Math.abs(dx * az - dz * ax) < 4) return false;
     }
     return true;
@@ -255,6 +262,25 @@ export function createTrafficCore(graph, rnd, markYield = null) {
           if (markYield && o.kind && o.kind !== 'vehicle') markYield(o.id);
           const a = (o.x - v.x) * fx + (o.z - v.z) * fz; if (!blocked || a < blocked.a) blocked = { o, a, free: c.free };
         }
+        // 5 Dec (Opus): a STILL body in our line further ahead than the brake look. A nose-first arc needs travel (passRoom), and there is no
+        // reverse, so: plan the pass while rolling as soon as the arc fits; if it cannot start yet (oncoming), stop FAR enough back that it
+        // still fits from a standstill, then wait there. Never closer than the 2.6 m stop gap either way.
+        let far = null;
+        if (!v.pass && !v.overtake && L.kind === 'road') for (const o of obs) {
+          if (o.kind === 'vehicle' || o.vx || o.vz) continue;
+          const a = (o.x - v.x) * fx + (o.z - v.z) * fz, fr = a - v.hl - o.r; if (fr < 0 || fr > 45 || v.s + a > L.len) continue;
+          const q2 = sampleLane(L, v.s + a), oRl = (o.x - q2.x) * -q2.tz + (o.z - q2.z) * q2.tx;
+          if (Math.abs(oRl - v.lat) >= v.hw + o.r + YC.SIDE) continue;
+          if (!far || fr < far.free) far = { o, free: fr, oRl };
+        }
+        if (far) {
+          const room = planPass(v, far.o, false, 0, far.oRl, true);
+          if (room !== null && far.free <= room + 8) planPass(v, far.o, true, far.free, far.oRl);
+          if (!v.pass && room !== null) {
+            target = Math.min(target, stopCap(far.free, Math.max(YC.STOP_GAP, room)));
+            if (v.speed < 0.1 && far.free <= room + 1.5) { v.farT = (v.farT || 0) + dt; if (v.farT > 1) { planPass(v, far.o, false, 0, far.oRl); v.farT = 0.5; } }
+          }
+        } else v.farT = 0;
         if (crawl) target = Math.min(target, YC.CREEP);
         if (blocked) { v.clrT = 0; if (v.speed < 0.1) v.agentHold = true; }
         else if (v.agentHold) { v.clrT = (v.clrT || 0) + dt; if (v.clrT < YC.CLEAR_T) target = 0; else if (v.clrT < YC.CLEAR_T + YC.CREEP_T) target = Math.min(target, YC.CREEP); else v.agentHold = false; }
@@ -284,7 +310,7 @@ export function createTrafficCore(graph, rnd, markYield = null) {
         let pd = 0; if (ae > 0.01) { const c = Math.min(S.psiMax, ae / Math.max(S.ld, ve * S.look), Math.sqrt(1.2 * rMax * ae / Math.max(ve, 0.5))); pd = e < 0 ? -c : c; }
         const wd = Math.max(-rMax, Math.min(rMax, (pd - v.psi) * TC.PSI_GAIN)), dw = S.yawAcc * dt;
         v.psiW += Math.max(-dw, Math.min(dw, wd - v.psiW)); v.psi += v.psiW * dt;
-        if (ae < 0.01 && Math.abs(v.psi) < 0.015 && Math.abs(v.psiW) < 0.05) { v.lat = v.latTarget; v.psi = v.psiW = 0; } // settled (under 1 cm, under 1 degree)
+        if (ae < 0.01 && Math.abs(v.psi) < 0.015 && Math.abs(v.psiW) <= S.yawAcc * dt) { v.lat = v.latTarget; v.psi = v.psiW = 0; } // settled (under 1 cm, under 1 degree)
         v.latRate = sp * Math.sin(v.psi); v.lat += v.latRate * dt;
       }
       const s0 = v.s; v.s += v.speed * Math.cos(v.psi) * dt;
