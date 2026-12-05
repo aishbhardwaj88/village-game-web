@@ -631,3 +631,4 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
   gated-her, needs-real-browser, needs-CC0-network, or shops-worker cross-scope -
   none newly unblocked. NEEDS_YOU.md tail re-read, no new reply from her. No code
   touched, no agents.
+- Run 324 (5 Dec): no-op. missions-check 401 pass/0 fail. origin/main == HEAD, no new commits, blockers unchanged. No agents.
