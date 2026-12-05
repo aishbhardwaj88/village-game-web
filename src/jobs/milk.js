@@ -44,7 +44,8 @@ function newMapStops(DOODH = doodhAt()) {
   const inOther = (h) => mapHouses.some((o) => ringHas(o.rings[0], h.door.x, h.door.z) || inRect(o, h.door.x, h.door.z));
   // 26 Nov: places now sit exactly on their map spot; a door inside a named place's footprint (TV house etc.) is not a stop
   const inPlace = (h) => Object.entries(EXISTING_FOOTPRINTS).some(([id, fp]) => { const p = getPlace(id); if (!p || fp.open) return false; const [x0, x1, z0, z1] = fp.box, c = Math.cos(p.ry), s = Math.sin(p.ry), dx = h.door.x - p.x, dz = h.door.z - p.z, lx = dx * c - dz * s, lz = dx * s + dz * c; return lx > x0 - 1 && lx < x1 + 1 && lz > z0 - 1 && lz < z1 + 1; });
-  for (const h of near) { if (onLane(h) || inOther(h) || inPlace(h)) continue; if (picked.every((p) => Math.hypot(p.door.x - h.door.x, p.door.z - h.door.z) > 12)) picked.push(h); if (picked.length === STOP_ROWS.length) break; }
+  const stepOff = (h) => { const ox = h.door.x - h.x, oz = h.door.z - h.z, l = Math.hypot(ox, oz) || 1; return [0.8, 0.5, 0.25].some((d) => !roadUnder(getRoads(), h.door.x + ox / l * d, h.door.z + oz / l * d, 0.1)); };
+  for (const h of near) { if (onLane(h) || !stepOff(h) || inOther(h) || inPlace(h)) continue; if (picked.every((p) => Math.hypot(p.door.x - h.door.x, p.door.z - h.door.z) > 12)) picked.push(h); if (picked.length === STOP_ROWS.length) break; }
   if (picked.length < STOP_ROWS.length) return null;
   return picked.map((h, i) => {
     const ox = h.door.x - h.x, oz = h.door.z - h.z, l = Math.hypot(ox, oz) || 1, ux = ox / l, uz = oz / l;
