@@ -725,3 +725,4 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
   LOOKS LIST still gated-her, needs-real-browser, needs-CC0-network, or shops-worker
   cross-scope - none newly unblocked. gh/network check not repeated today (A6,
   confirmed denied run 336). NEEDS_YOU.md tail re-read, no new reply from her. No agents.
+## Run 341 (5 Dec): no-op. Temple/sabzi decided 2 Dec (faces -z as drawn); no hard-coded moved coords; load 3.74 MB measured (run 302), land layers her call. missions-check 401/0/1, build:unchecked pass. gh denied, CI unconfirmed. No agents.
