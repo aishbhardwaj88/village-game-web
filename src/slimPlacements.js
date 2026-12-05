@@ -6,6 +6,10 @@
  * Zone batches append rows below; nothing is placed yet.
  */
 import { SLIM_ZONE_MAIN } from './slimZoneMain.js';
+import { SLIM_ZONE_LANES } from './slimZoneLanes.js';
+import { SLIM_ZONE_YARDS } from './slimZoneYards.js';
 export const SLIM_PLACEMENTS = [
+  ...SLIM_ZONE_YARDS,
+  ...SLIM_ZONE_LANES,
   ...SLIM_ZONE_MAIN,
 ];
