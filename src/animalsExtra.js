@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { buildBovineGeometry, buildMonkeyMesh, createHideMaterial } from './animals.js';
+import { buildBovineGeometry, buildMonkeyMesh, createHideMaterial, initAgentIds, reportAnimal } from './animals.js';
 import { getTiledMaterial } from './materials.js';
 import { figureMesh } from './staticPeople.js';
 import { ANCHORS } from './anchors.js';
@@ -84,6 +84,7 @@ export function createAnimalsExtra(scene) {
   const buff = new THREE.InstancedMesh(buildBovineGeometry({ legs: false, udder: false }), hideMat, wallow.length);
   buff.name = 'animals_extra_wallow_buffalo';
   wallow.forEach((w, i) => buff.setColorAt(i, _c.setHex(w.tint)));
+  initAgentIds(wallow, 'buffalo');
   pondGroup.add(buff);
 
   // dhobi on the bank, facing the water, and his stone
@@ -123,6 +124,7 @@ export function createAnimalsExtra(scene) {
     { r: 1.9, th: 0.6, y: TANK_TOP, s: 1.2 }, { r: 2.2, th: 2.4, y: TANK_TOP, s: 1.05 }, { r: 1.7, th: 4.0, y: TANK_TOP, s: 1.15 },
     { r: 2.9, th: Math.PI * 1.25, y: TANK_LEDGE, s: 1.1 }, // the slab corner that sticks out past the tank wall
   ].map((p, i) => ({ x: TANK.x + Math.cos(p.th) * p.r, z: TANK.z + Math.sin(p.th) * p.r, y: p.y, s: p.s, ry: p.th + Math.PI / 2 + (rnd(i + 9) - 0.5) * 1.2, ph: i * 1.7 }));
+  initAgentIds(sits, 'monkey');
   const monkeys = new THREE.InstancedMesh(mk.geometry, mk.material, sits.length);
   monkeys.name = 'animals_extra_monkeys'; monkeys.castShadow = false; monkeys.frustumCulled = false; monkeys.userData.noAutoCollider = true;
   tankGroup.add(monkeys);
@@ -147,6 +149,7 @@ export function createAnimalsExtra(scene) {
       wallow.forEach((w, i) => {
         const breath = Math.sin(t * 0.7 + w.ph) * 0.012;
         place(buff, i, w.x, WATER - 0.82 + breath, w.z, 0, w.ry + Math.sin(t * 0.15 + w.ph) * 0.05, 0, w.s[0], w.s[1] * (1 + breath * 0.5), w.s[2]);
+        reportAnimal(w, 'animal', 0.9, dt); // lying in the pond: resting, so static
       });
       buff.instanceMatrix.needsUpdate = true;
       // beat, lift, beat: a slow stroke of about 1.4 s with a pause between every few
@@ -157,6 +160,7 @@ export function createAnimalsExtra(scene) {
       sits.forEach((m, i) => {
         const scratch = Math.max(0, Math.sin(t * 0.8 + m.ph)) ** 6; // an occasional shift of the head and shoulders
         place(monkeys, i, m.x, m.y, m.z, 0, m.ry + scratch * 0.25, 0, m.s, m.s * (1 + 0.04 * scratch), m.s);
+        reportAnimal(m, 'animal', 0.35, dt); // sitting on the tank: resting, so static
       });
       monkeys.instanceMatrix.needsUpdate = true;
     }
