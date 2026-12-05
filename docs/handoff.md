@@ -1119,3 +1119,12 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
 ## Run 298 (5 Dec): no-op. missions-check 399/0/3. gh denied, CI unconfirmable. Temple/sabzi decided 2 Dec; load size and land layers her call. No code touched.
 - Run 299 (5 Dec): no-op. Fresh container (npm ci re-run, node_modules was missing; HEAD detached at origin/main, fixed). Re-tested both cheap blockers: `gh run list` denied by the Bash permission layer; polyhaven.com/ambientcg.com both still 403 at the agent proxy (fresh curl test). missions-check 399 pass/0 fail/3 warn (unchanged). BACKLOG [ACTIVE] (7 items) re-scanned: all still need real-browser (container limit), CC0 network, her taste verdict, or shops/vehicles cross-scope OK - none newly unblocked. NEEDS_YOU.md tail re-read: nothing newer, no reply. No re-notify (silence = her standing answer per note there). No code touched, no agents.
 - Run 300 (5 Dec): no-op. missions-check 399/0/3. Temple/sabzi decided 2 Dec; moved-place coords, load size, land layers unchanged (her call/real browser). gh denied, CI unconfirmable. No code touched.
+- Run 301 (5 Dec): no-op. Same 3 blockers re-tested live (cheap check, not a full
+  audit): `gh auth status` denied by the Bash permission layer; polyhaven.com and
+  ambientcg.com both still 403 at the agent proxy (fresh curl). No real browser in
+  this container for Tier-2/real-playtest checks (known limit, not re-tested).
+  BACKLOG [ACTIVE] items all still gated (real-browser work, CC0 network, her
+  taste call, or shops-worker cross-scope). Found+fixed: docs/STATE.md had not
+  been rewritten since run 246 (54 runs stale, violating efficiency.md A2) - every
+  run since was logging to handoff.md only; rewritten this run, docs-only. No
+  code touched, no agents.
