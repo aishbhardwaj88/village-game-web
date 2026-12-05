@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { batchLiveMesh } from './placeBatch.js';
 import { figureMesh } from './staticPeople.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { buildBovineGeometry, buildDogGeometry, createHideMaterial } from './animals.js';
+import { buildBovineGeometry, buildDogGeometry, createHideMaterial, vehicleBodyNear, vehicleCantStopAt } from './animals.js';
 import { getTiledMaterial } from './materials.js';
 import { registerInteraction } from './interactions.js';
 import { mapRoadLines } from './mapRoads.js';
@@ -419,7 +419,13 @@ export function createRoadEvents(scene) {
       const lx = (player.position.x - hx) * f.dx + (player.position.z - hz) * f.dz;
       blocked = ax * c.dir > -2 && ax * c.dir < 5.5 && Math.abs(lx) < 2.6;
     }
+    // 6 Dec: the herd never walks into a vehicle body (stopped or moving, 0.6 m + the herd's 2 m spread) and never STARTS across in front of one that cannot stop in time (v*v/14 + 1 m);
+    // after 8 s of waiting for a body in the way it turns back. One already mid-road keeps going (the vehicle yields: it is registered).
+    { const hx = f.x + f.nx * c.u, hz = f.z + f.nz * c.u, ax = hx + f.nx * c.dir * 1.5, az = hz + f.nz * c.dir * 1.5;
+      c.vhold = vehicleBodyNear(ax, az, 2.6) || (Math.abs(c.u) > c.half - 2 && c.wait <= 0 && vehicleCantStopAt(ax, az));
+      c.vt = c.vhold ? (c.vt || 0) + dt : 0; if (c.vt > 8) { c.dir = -c.dir; c.vt = 0; } }
     if (c.wait > 0) { c.wait -= dt; c.speed = 0; }
+    else if (c.vhold) { c.speed += (0 - c.speed) * Math.min(1, dt * 4); }
     else {
       c.speed += ((blocked ? 0.06 : 0.5) - c.speed) * Math.min(1, dt * 2);
       c.u += c.dir * c.speed * dt;

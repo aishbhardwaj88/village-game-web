@@ -15,6 +15,7 @@ import { getRoads } from './layout/layout.js';
 import { pointAt } from './roamingTraffic.js';
 import * as THREE from 'three';
 import * as agents from './agents.js'; // 5 Dec: every person reports to the shared registry (vehicles never hit anyone)
+import { YC } from './yieldCore.js'; // 6 Dec: MAXDEC gives the vehicle's stop distance v*v/(2*MAXDEC) = v*v/14 (read only)
 
 const CELL = 4, R = 0.35, MIN_GAP = 0.6, VEH_NEAR = 15, STATIC_R = 0.4;
 const LAT = [0, 0.3, 0.6, 0.9, 1.3]; // 3 Dec (art director: people drift and merge): at most 1.3 m sideways, eased slowly, never a jump
@@ -87,19 +88,48 @@ function loadVehicles() {
     vehs.push({ x: px, z: pz, s: Math.sin(h), c: Math.cos(h), hl: (v.halfLen || 1) , hw: (v.halfWid || 0.5), speed: v.speed || 0 });
   }
 }
-function vehHit(x, z, margin) { for (const v of vehs) { const dx = x - v.x, dz = z - v.z; if (dx * dx + dz * dz > 100) continue; const lx = dx * v.c - dz * v.s, lz = dx * v.s + dz * v.c; if (Math.abs(lx) < v.hw + margin && Math.abs(lz) < v.hl + margin) return true; } return false; }
+/** a vehicle's box: the roaming list (window.__traffic) AND the shared registry (6 Dec): the scripted tractor (5 circles r 1.5, kind 'vehicle') and the player's cycle / tractor / cart
+ *  (kind 'player' with a true body hl / hw / yaw). A circle entry is a square of half-side r (never smaller than the circle). dx, dz = unit direction of travel. */
+const avs = [], _avq = [];
+function loadAgentVehicles(x, z) {
+  avs.length = 0; agents.near(x, z, VEH_NEAR + 6, _avq);
+  for (const e of _avq) {
+    const body = e.hl > 0 && e.hw > 0; if (!(e.kind === 'vehicle' || (e.kind === 'player' && body))) continue;
+    const sp = Math.hypot(e.vx || 0, e.vz || 0), s = body ? Math.sin(e.yaw || 0) : 0, c = body ? Math.cos(e.yaw || 0) : 1;
+    avs.push({ x: e.x, z: e.z, s, c, hl: body ? e.hl : e.r, hw: body ? e.hw : e.r, speed: sp, dx: sp > 0.3 ? e.vx / sp : s, dz: sp > 0.3 ? e.vz / sp : c });
+  }
+}
+/** signed distance (Chebyshev, same metric as the old box test) from a point to the nearest vehicle body; negative = inside; 99 when none is near */
+function vehDist(x, z) {
+  let m = 99;
+  for (let pass = 0; pass < 2; pass++) { const arr = pass ? avs : vehs; for (const v of arr) { const dx = x - v.x, dz = z - v.z; if (dx * dx + dz * dz > 144) continue; const lx = dx * v.c - dz * v.s, lz = dx * v.s + dz * v.c, d = Math.max(Math.abs(lx) - v.hw, Math.abs(lz) - v.hl); if (d < m) m = d; } }
+  return m;
+}
+function vehHit(x, z, margin) { return vehDist(x, z) < margin; }
 /** a vehicle that is moving and will reach (x, z) within about 3 s (distance <= speed*3 + half length + 4, capped at VEH_NEAR), or any vehicle within 4 m */
-function vehNear(x, z) { for (const v of vehs) { const dx = x - v.x, dz = z - v.z, d2 = dx * dx + dz * dz; if (d2 < 16) return true; const reach = Math.min(VEH_NEAR, v.speed * 3 + v.hl + 4); if (v.speed > 0.3 && d2 < reach * reach) return true; } return false; }
-const VEH_WAIT = 4;
+function vehNear(x, z) { for (let pass = 0; pass < 2; pass++) { const arr = pass ? avs : vehs; for (const v of arr) { const dx = x - v.x, dz = z - v.z, d2 = dx * dx + dz * dz; if (d2 < 16) return true; const reach = Math.min(VEH_NEAR, v.speed * 3 + v.hl + 4); if (v.speed > 0.3 && d2 < reach * reach) return true; } } return false; }
+/** a moving vehicle heading at (x, z) that can no longer stop short of it (free gap < v*v/(2*MAXDEC) + 1 m): never START a crossing into it, whatever the wait timer says */
+function cantStop(x, z) {
+  for (let pass = 0; pass < 2; pass++) { const arr = pass ? avs : vehs; for (const v of arr) {
+    if (!(v.speed > 0.3)) continue; const fx = pass ? v.dx : v.s, fz = pass ? v.dz : v.c, dx = x - v.x, dz = z - v.z, a = dx * fx + dz * fz;
+    if (a < -v.hl || Math.abs(dx * fz - dz * fx) > v.hw + 1.2) continue;
+    if (a - v.hl < v.speed * v.speed / (2 * YC.MAXDEC) + 1) return true;
+  } }
+  return false;
+}
+const VEH_WAIT = 4, VEH_CLEAR = 0.7;
 
 // ---- the step ---------------------------------------------------------------------------------------------------------------------------------
 function peopleClear(p, x, z, gap) { for (const q of query(x, z, gap)) if (q !== p) return false; return true; }
+let curVd = 99; // distance of the walker's CURRENT spot to the nearest vehicle body (set per step): a move that leaves a vehicle's 0.7 m skirt is always allowed, so nobody freezes inside one
 function ok(p, x, z, lat, roadHalf, vnear) {
   if (!staticClear(x, z)) return false;
-  if (vehs.length && vehHit(x, z, 0.7)) return false;
+  if (curVd < 99 || vehs.length || avs.length) { const d = vehDist(x, z); if (d < VEH_CLEAR && !(d > curVd + 0.02)) return false; } // keep VEH_CLEAR (0.7 m, over the 0.6 m rule) from every vehicle body, stopped or moving
   if (vnear && Math.abs(lat) < roadHalf + 0.2) return false;
   return true;
 }
+/** vehicle skirt test alone (no collider / person test): clear of every body by VEH_CLEAR, or moving away from one */
+function vehOk(x, z) { const d = vehDist(x, z); return d >= VEH_CLEAR || d > curVd + 0.02; }
 const out = { x: 0, z: 0, yaw: 0, ok: true };
 /**
  * p: person; (tx, tz) ideal spot; (nx, nz) unit left normal of the path forward direction at that spot; pathOff: signed lateral offset of the ideal spot from the
@@ -109,10 +139,13 @@ export function step(p, tx, tz, nx, nz, pathOff, roadHalf, hx, hz, dt, snap) {
   const t0 = performance.now(); const r = step0(p, tx, tz, nx, nz, pathOff, roadHalf, hx, hz, dt, snap); stepMs += performance.now() - t0; return r;
 }
 function step0(p, tx, tz, nx, nz, pathOff, roadHalf, hx, hz, dt, snap) {
-  loadVehicles();
-  let vnear = vehs.length > 0 && vehNear(tx, tz); const vraw = vnear;
+  loadVehicles(); loadAgentVehicles(tx, tz); curVd = vehDist(p.x, p.z);
+  const anyV = vehs.length > 0 || avs.length > 0;
+  let vnear = anyV && vehNear(tx, tz); const vraw = vnear;
   // 5 Dec: hold at the lane edge while a moving vehicle is about to arrive; go once a vehicle has stopped for me (agents.yieldedTo) or after 4 s (the vehicle yields)
   if (vraw && !snap) { p.vwait += dt; if (p.vwait > VEH_WAIT || agents.yieldedTo(p.aid)) vnear = false; } else if (p.vwait > 0) p.vwait = Math.max(0, p.vwait - dt * 2);
+  // 6 Dec: ...but never START onto the carriageway in front of a vehicle that cannot stop in time (v*v/14 + 1 m), even after the 4 s; one already on the road keeps going (freezing mid-road is worse)
+  if (anyV && !snap && !vnear && Math.abs(pathOff + p.dl) >= roadHalf + 0.2 && (cantStop(tx, tz) || cantStop(p.x, p.z))) vnear = true;
   // candidate order: nearest to the ideal spot, the walker's LEFT first on ties (walker's left = n * sign(walking dir . path fwd) ; the caller passes n already for the walker)
   let best = null, bestDl = 0, wantDl = p.dl;
   const tryDl = (dl) => {
@@ -146,7 +179,9 @@ function step0(p, tx, tz, nx, nz, pathOff, roadHalf, hx, hz, dt, snap) {
     ox = tx + nx * p.dl; oz = tz + nz * p.dl;
     // final guard on the SMOOTHED spot: hard clear (no overlap with any collider, vehicle, person under 0.5 m); else EASE toward the chosen clear spot (max 5 cm a frame), else hold
     if (!ok(p, ox, oz, pathOff + p.dl, roadHalf, vnear) || !peopleClear(p, ox, oz, 0.5)) {
-      if (found) { const e = wantDl - prevDl, m2 = Math.min(EASE_STEP, 3 * dt); p.dl = prevDl + Math.max(-m2, Math.min(m2, e)); ox = tx + nx * p.dl; oz = tz + nz * p.dl; }
+      if (found) { const e = wantDl - prevDl, m2 = Math.min(EASE_STEP, 3 * dt); p.dl = prevDl + Math.max(-m2, Math.min(m2, e)); ox = tx + nx * p.dl; oz = tz + nz * p.dl;
+        // 6 Dec: the sideways shift is slower than a walker's approach, so the eased spot can still be inside a vehicle's 0.7 m skirt: slide sideways only (no forward step) until clear, else hold
+        if (anyV && !vehOk(ox, oz)) { const sl = p.dl - prevDl; ox = p.x + nx * sl; oz = p.z + nz * sl; if (!vehOk(ox, oz)) { p.dl = prevDl; ox = p.x; oz = p.z; chk.vehHolds = (chk.vehHolds || 0) + 1; } } }
       else { p.dl = prevDl; ox = p.x; oz = p.z; }
     }
     out.ok = found;

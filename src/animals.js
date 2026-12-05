@@ -465,15 +465,41 @@ function swapInAnimalModel(mesh, kind) {
 // ---- 5 Dec: shared agents registry + waiting for vehicles ---------------------------------------------------------------------------------------------
 // Each animal keeps a cached id and its previous spot; one agents.put per animal per frame, no allocation. Roamers never wander onto a road (ROAD_EMPTY_MARGIN),
 // but one that is about to step towards a moving vehicle's lane holds for up to 4 s (or until a vehicle has stopped for it: agents.yieldedTo), then goes on.
-const _veh = []; let _vehT = -1e9;
+const _veh = [], _avBuf = []; let _vehT = -1e9;
+/** every vehicle the animals must respect, refreshed every 250 ms: the roaming traffic (window.__traffic) AND the shared registry (6 Dec: the scripted tractor = 5 circles r 1.5, the player's cycle / tractor / cart with its true body hl / hw / yaw).
+ *  { x, z, sp (m/s), hl, hw (half length / width; a circle entry = square of half-side r), s, c (sin / cos of the heading; forward = (s, c)) } */
 function movingVehicles(now) {
   if (now - _vehT < 250) return _veh; _vehT = now; _veh.length = 0;
-  const src = typeof window !== 'undefined' && window.__traffic && window.__traffic.vehicles, list = typeof src === 'function' ? src() : src; if (!list) return _veh;
-  for (const v of list) { const px = v.pos ? v.pos.x : v.x, pz = v.pos ? v.pos.z : v.z; if (px === undefined || !((v.speed || 0) > 0.3)) continue; _veh.push({ x: px, z: pz, sp: v.speed }); }
+  const src = typeof window !== 'undefined' && window.__traffic && window.__traffic.vehicles, list = typeof src === 'function' ? src() : src;
+  if (list) for (const v of list) { const px = v.pos ? v.pos.x : v.x, pz = v.pos ? v.pos.z : v.z; if (px === undefined) continue; const h = v.heading !== undefined ? v.heading : (v.yaw || 0); _veh.push({ x: px, z: pz, sp: v.speed || 0, hl: v.halfLen || 1, hw: v.halfWid || 0.5, s: Math.sin(h), c: Math.cos(h) }); }
+  agents.near(0, 0, 1e5, _avBuf);
+  for (const e of _avBuf) {
+    const body = e.hl > 0 && e.hw > 0; if (!(e.kind === 'vehicle' || (e.kind === 'player' && body))) continue;
+    const sp = Math.hypot(e.vx || 0, e.vz || 0); _veh.push({ x: e.x, z: e.z, sp, hl: body ? e.hl : e.r, hw: body ? e.hw : e.r, s: body ? Math.sin(e.yaw || 0) : (sp > 0.3 ? e.vx / sp : 0), c: body ? Math.cos(e.yaw || 0) : (sp > 0.3 ? e.vz / sp : 1) });
+  }
   return _veh;
 }
-/** true when a moving vehicle will be within 3 s / near (x, z) */
-function vehicleSoon(x, z, now) { for (const v of movingVehicles(now)) { const dx = x - v.x, dz = z - v.z, R = Math.min(30, v.sp * 3 + 5); if (dx * dx + dz * dz < R * R) return true; } return false; }
+/** true when a moving vehicle will be within 3 s / near (x, z), or one that could not stop short of it (v*v/14 m plus its length) is heading at it */
+function vehicleSoon(x, z, now) {
+  for (const v of movingVehicles(now)) {
+    if (!(v.sp > 0.3)) continue; const dx = x - v.x, dz = z - v.z, R = Math.min(30, Math.max(v.sp * 3 + 5, v.sp * v.sp / 14 + v.hl + 5));
+    if (dx * dx + dz * dz < R * R) return true;
+  }
+  return false;
+}
+/** a moving vehicle heading at (x, z) that cannot stop short of it (free gap < v*v/14 + 1 m, the stop distance of src/yieldCore.js MAXDEC 7): an animal never starts across, whatever its wait timer says */
+function vehicleCantStop(x, z, now) {
+  for (const v of movingVehicles(now)) { if (!(v.sp > 0.3)) continue; const dx = x - v.x, dz = z - v.z, a = dx * v.s + dz * v.c; if (a < -v.hl || Math.abs(dx * v.c - dz * v.s) > v.hw + 1.5) continue; if (a - v.hl < v.sp * v.sp / 14 + 1) return true; }
+  return false;
+}
+/** true when (x, z) is within `clear` m of any vehicle body, stopped or moving (6 Dec: an animal never steps into a body; keeps 0.6 m + its own radius) */
+function vehicleBody(x, z, clear, now) {
+  for (const v of movingVehicles(now)) { const dx = x - v.x, dz = z - v.z; if (dx * dx + dz * dz > 400) continue; if (Math.abs(dx * v.c - dz * v.s) < v.hw + clear && Math.abs(dx * v.s + dz * v.c) < v.hl + clear) return true; }
+  return false;
+}
+/** shared with src/roadEvents.js / animalsExtra.js (6 Dec): is (x, z) within `clear` m of any vehicle body / is a vehicle heading at it that cannot stop */
+export function vehicleBodyNear(x, z, clear) { return vehicleBody(x, z, clear, performance.now()); }
+export function vehicleCantStopAt(x, z) { return vehicleCantStop(x, z, performance.now()); }
 const _AG_VMIN = 0.05;
 export function initAgentIds(instances, prefix) { for (let i = 0; i < instances.length; i++) { const n = instances[i]; n.aid = prefix + ':' + i; n.px = n.x; n.pz = n.z; n.vw = 0; } }
 /** one put per animal; velocity from the previous frame; resting animals are static. Exported for tools/agents-writers-check.mjs */
@@ -513,7 +539,9 @@ function makeRoamer(mesh, instances, { radius, speed, pauseMin, pauseMax, bodyR 
       n.rotY += da * Math.min(1, dt * 2.5);
       if (Math.abs(da) < 0.7) {
         const nowMs = performance.now();
-        if (n.aid && vehicleSoon(n.x + (dx / dist) * 1.5, n.z + (dz / dist) * 1.5, nowMs)) { n.vw += dt; if (n.vw < 4 && !agents.yieldedTo(n.aid)) continue; } else if (n.vw > 0) n.vw = Math.max(0, n.vw - dt * 2);
+        // 6 Dec: never walk into a vehicle body (stopped or moving): stand, then pick a new spot after the wait (= go round); a body right at the animal's own spot lets it step away freely
+        if (n.aid && vehicleBody(n.x + (dx / dist) * Math.min(dist, 0.8), n.z + (dz / dist) * Math.min(dist, 0.8), 0.6 + bodyR, nowMs) && !vehicleBody(n.x, n.z, 0.6 + bodyR, nowMs)) { n.tx = n.x; n.tz = n.z; n.wait = 1 + (n.seed % 3); n.vw = 0; continue; }
+        if (n.aid && vehicleSoon(n.x + (dx / dist) * 1.5, n.z + (dz / dist) * 1.5, nowMs)) { n.vw += dt; if ((n.vw < 4 && !agents.yieldedTo(n.aid)) || vehicleCantStop(n.x + (dx / dist) * 1.5, n.z + (dz / dist) * 1.5, nowMs)) continue; } else if (n.vw > 0) n.vw = Math.max(0, n.vw - dt * 2);
         const st = Math.min(dist, speed * dt); n.x += (dx / dist) * st; n.z += (dz / dist) * st; }
     }
     return true;

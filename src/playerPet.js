@@ -8,7 +8,17 @@ import * as THREE from 'three';
 import * as agents from './agents.js'; // 5 Dec: the dog reports to the shared registry
 import { createFollower, hopOffset } from './petFollow.js';
 
-const DOG_H = 0.36, DOG_R = 0.2;
+const DOG_H = 0.36, DOG_R = 0.2, PET_CLEAR = 0.8; // 6 Dec: the dog keeps 0.6 m + its own radius from any vehicle body that is not its owner's
+const _pq = [];
+/** Chebyshev distance from (x, z) to the nearest vehicle body: roaming traffic (window.__traffic) and the scripted tractor (registry, kind 'vehicle'); the player's own ride is skipped; 99 = none near */
+function vehBodyDist(x, z) {
+  let m = 99;
+  const src = typeof window !== 'undefined' && window.__traffic && window.__traffic.vehicles, list = typeof src === 'function' ? src() : src;
+  if (list) for (const v of list) { const px = v.pos ? v.pos.x : v.x, pz = v.pos ? v.pos.z : v.z; if (px === undefined) continue; const dx = x - px, dz = z - pz; if (dx * dx + dz * dz > 400) continue; const h = v.heading !== undefined ? v.heading : (v.yaw || 0), sn = Math.sin(h), cs = Math.cos(h); m = Math.min(m, Math.max(Math.abs(dx * cs - dz * sn) - (v.halfWid || 0.5), Math.abs(dx * sn + dz * cs) - (v.halfLen || 1))); }
+  agents.near(x, z, 12, _pq);
+  for (const e of _pq) if (e.kind === 'vehicle') m = Math.min(m, Math.max(Math.abs(x - e.x), Math.abs(z - e.z)) - e.r);
+  return m;
+}
 
 import { mipBiasMaterial, mipBiasObject } from './characterLight.js';
 export async function startPlayerPet({ scene, player, groundAt, resolveMove, personBoxes }) {
@@ -43,6 +53,7 @@ export async function startPlayerPet({ scene, player, groundAt, resolveMove, per
         const dx = pivot.position.x - px, dz = pivot.position.z - pz;
         pivot.position.x = px; pivot.position.z = pz;                       // take the move back, then redo it through the collision resolver
         resolveMove(pivot.position, dx, dz, DOG_R, personBoxes(pivot));
+        { const d1 = vehBodyDist(pivot.position.x, pivot.position.z); if (d1 < PET_CLEAR && d1 < vehBodyDist(px, pz) - 1e-3) { pivot.position.x = px; pivot.position.z = pz; } } // never step INTO a vehicle body: stand until it has gone (the owner moves on, or the 14 m catch-up)
         pivot._hop = hop; pivot._speed = speed;
       }
       const sp = pivot._speed || 0;
