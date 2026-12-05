@@ -17,7 +17,7 @@
  *         (dog darting 3 to 6 m ahead, a person stepping out 2 m ahead of the nose). Body-box vs body-box SAT every frame (true agent
  *         dimensions, not the registry circle). Violation = overlap or gap < 0.2 m.
  * PART C  vehicle vs vehicle: a crowded mixed population (all kinds, roaming + petrol-pump loop wired as roamingTraffic.update does),
- *         the scripted tractor (mirrored brakeForAgents) against roaming vehicles, and the player cycle's soft-cap rule against agents.
+ *         the scripted tractor (mirrored brakeForAgents) against roaming vehicles, and the player's cycle / tractor HARD contact rule (limitSpeed + keepOut) against agents and an oncoming vehicle.
  * PART D  registry coverage: which figures that move or stand in the world write to src/agents.js (grep based, file:line).
  * Then the matrix (rows = movers, columns = obstacle types), the findings with likely causes (file:line), and the exit code.
  */
@@ -37,7 +37,7 @@ const { conflict, stopCap, YC } = await import(U('../src/yieldCore.js'));
 const { noVehicleAt, STEP_LIMIT } = await import(U('../src/noVehicle.js'));
 const { MAP_COMPOUND_WALLS, createMapCompoundWall } = await import(U('../src/mapCompoundWalls.js'));
 const { rectCorners } = await import(U('../src/kit/housesPlan.js'));
-const { softCap, SOFT } = await import(U('../src/playerVehicleGuard.js'));
+const { softCap, SOFT, collectObstacles, limitSpeed, keepOut } = await import(U('../src/playerVehicleGuard.js'));
 const { VILLAGE_VEHICLES } = await import(U('../src/villageVehicles.js'));
 
 const QUICK = process.argv.includes('--quick');
@@ -358,22 +358,29 @@ function runScriptedTractor(seed) {
 }
 for (const seed of SEEDS) runScriptedTractor(seed);
 
-// ---- C3: player cycle, soft-cap rule (src/main.js stepCycle lines ~2884-2891 mirrored; softCap is the real function)
+// ---- C3: the player's own vehicles, HARD contact rule (6 Dec: src/playerVehicleGuard.js limitSpeed + keepOut are the real functions main.js stepCycle /
+// the mounted-vehicle block call; the loop below mirrors their order: pedal ramp, limitSpeed, move, keepOut). Bodies: cycle, tractor / cart (the tractor
+// body; the cart assembly and trolley are covered by tools/player-vehicle-hard-check.mjs). Agents gap = TRUE agent box vs the vehicle box (not the circle).
 function runPlayerCycle(seed, sprint) {
   agents.clear(); let sd = seed * 31 + 1; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
-  const row = 'player cycle', top = sprint ? 32 / 3.6 : 25 / 3.6, HL = 0.9, HW = 0.3;
-  for (const ev of ['person_seated', 'hen_flock', 'dog_dart', 'cat_dash', 'person_cross', 'goat_group', 'monkey_dart']) {
-    agents.clear(); let x = 0, z = 0, sp = top, live = [];
+  for (const [row, HL, HW, top, accel] of [['player cycle', 0.9, 0.3, sprint ? 32 / 3.6 : 25 / 3.6, 2.2], ['player tractor/cart', 1.75, 0.95, sprint ? 3.2 : 2.0, 1.1]]) {
+  for (const ev of ['person_seated', 'hen_flock', 'dog_dart', 'cat_dash', 'person_cross', 'goat_group', 'monkey_dart', 'person_stepout_2m', 'cattle_cross', 'cattle_stand', 'veh_oncoming']) {
+    agents.clear(); let x = 0, z = 0, sp = 0, prev = 0, live = [], veh = null;
     const A = (d) => ({ x: 0, z: d, tx: 0, tz: 1, W: 6 });
-    const evs = spawnEvent(ev, A, HL, rnd, 0).map((a) => { if (a.type === 'seated' || a.type === 'cattle' || a.type === 'hen') { a.x = (rnd() - 0.5) * 0.4; a.z = 40; } return a; });
-    live = evs;
+    if (ev === 'veh_oncoming') veh = { x: 0.3, z: 45, yaw: Math.PI, hl: 1.4, hw: 0.7, vz: -6.9 }; // a non-yielding auto driving at the player: the worst case
+    else live = spawnEvent(ev, A, HL, rnd, 0).map((a) => { if (a.type === 'seated' || a.type === 'cattle' || a.type === 'hen') { a.x = (rnd() - 0.5) * 0.4; a.z = 40; } return a; });
     for (let k = 0; k * DT < 14; k++) {
       agents.tick(); live = live.filter((a) => stepAgent(a, DT, rnd)); for (const a of live) agents.put(a.id, a.kind, a.x, a.z, a.r, a.vx, a.vz, !!a.static);
-      if (sp > SOFT.SPEED) { const sc = softCap(x, z, 0, 1, HL, HW, sp); if (sc.ring) sp = Math.max(sc.cap, sp - 12 * DT); }
-      if (sp < top) sp = Math.min(top, sp + 2 * DT); // pedal held: assumed ~2 m/s2 (main.js cycleAccelAt not mirrored)
-      z += sp * DT; const poly = corners(x, z, 0, HL, HW);
-      for (const a of live) { if (Math.hypot(a.x - x, a.z - z) > 8) continue; noteDyn(row, a.ev, polyGap(poly, agentPoly(a)), a, { speed: sp }, { mode: 'softcap', seed, vkind: row }); }
+      if (veh) veh.z += veh.vz * DT;
+      sp = Math.min(top, sp + accel * DT); // pedal held
+      const obst = collectObstacles(x, z, 14, veh ? [{ cv: veh }] : null, []);
+      sp = limitSpeed(sp, DT, x, z, 0, HL, HW, obst, prev); prev = sp;
+      const pos = { x, z: z + sp * DT }; keepOut(pos, 0, HW, HL, obst, null, x, z); x = pos.x; z = pos.z;
+      const poly = corners(x, z, 0, HL, HW);
+      for (const a of live) { if (Math.hypot(a.x - x, a.z - z) > 8) continue; noteDyn(row, a.ev, polyGap(poly, agentPoly(a)), a, { speed: sp }, { mode: 'hard', seed, vkind: row }); }
+      if (veh && Math.hypot(veh.x - x, veh.z - z) < 10) rec(row, 'vehicle', polyGap(poly, bodyPoly({ x: veh.x, z: veh.z, yaw: veh.yaw, hl: veh.hl, hw: veh.hw })), DYN_GAP, { gkey: `${row}|veh_oncoming`, kind: row, ev: 'veh_oncoming', id: 'veh', x, z, speed: sp, seed });
     }
+  }
   }
 }
 for (const seed of SEEDS) { runPlayerCycle(seed, false); runPlayerCycle(seed, true); }
@@ -404,10 +411,9 @@ for (const row of NAMES) for (const col of COLS) { const list = unregAll.filter(
 for (const row of ['petrol loop', 'scripted tractor']) for (const col of COLS) { const list = unregAll.filter((r) => r.cols.includes(col) && r.exp === 'road'); if (list.length) cell(row, col).reg = list; }
 
 // ================================================================================================ not-covered reasons
-notCovered('player cycle', 'cattle', 'cattle / buffalo keep their own HARD collision boxes for the cycle (main.js comment at stepCycle softCap); those boxes are runtime colliders, not simulated');
 const BROWSER = 'needs the live scene (colliders are rasterised from meshes at runtime: src/autoColliders.js, src/collision.js STATIC_COLLIDERS); node cannot build them';
 const MOVERS = [...NAMES, 'petrol loop', 'scripted tractor', 'player cycle', 'player tractor/cart'];
-for (const col of COLS) { notCovered('player cycle', col, BROWSER); notCovered('player tractor/cart', col, `same path as the cycle (src/main.js ${at('src/main.js', /softCap\(vehicle\.group/).split(':')[1]} softCap + riseBlocked) but speed, body and colliders are runtime data in src/vehicles.js presets; not simulated`); }
+for (const col of COLS) { notCovered('player cycle', col, BROWSER); notCovered('player tractor/cart', col, `tractor body only at 2 and 3.2 m/s (cart assembly, bike, trolley: tools/player-vehicle-hard-check.mjs); static colliders need the live scene`); }
 for (const col of ['building', 'wall', 'tree', 'prop', 'zone']) { notCovered('scripted tractor', col, 'static line swept (highway lane); see PART A'); }
 for (const r of NAMES) for (const col of ['seated']) notCovered(r, col, 'no event generated');
 notCovered('petrol loop', 'monkey', 'not generated (monkeys only on roofs / water tank)');
@@ -434,7 +440,7 @@ log(`  ... ${allGroups.length} (kind, obstacle) groups in total`);
 log('\n  Rig reachability: smallest lane width the tractor rig actually drove on in PART B: ' + (rigMinW === 99 ? 'n/a' : rigMinW.toFixed(1) + ' m') + ' (spawn needs >= 4.4 m, route choice has no width filter: ' + at('src/roamingTraffic.js', /function pickConn/) + ')');
 
 log('\n  Dynamic event table: min gap (m) between true body boxes, and violating event instances / total instances (gap < 0.2). * = a vehicle was moving at the time');
-const evRows = [...NAMES, 'petrol loop', 'scripted tractor', 'player cycle'];
+const evRows = [...NAMES, 'petrol loop', 'scripted tractor', 'player cycle', 'player tractor/cart'];
 log('  ' + pad('event', 24) + evRows.map((r) => pad(r.slice(0, 14), 16)).join(''));
 for (const ev of EVENTS) {
   const line = evRows.map((r) => { const d = detail.get(r + '|' + ev); return pad(d ? `${f2(d.min)} ${d.ep.size}/${d.tot.size}${d.movingViol ? '*' : ''}` : '-', 16); }).join('');
@@ -470,7 +476,7 @@ for (const [k, d] of detail) {
   if (!d.ep.size) continue; const [row, ev] = k.split('|');
   const minGap = d.min, ov = d.epOverlap.size;
   let cause;
-  if (row === 'player cycle') cause = `soft by design: softCap caps at ${SOFT.SPEED} m/s and never stops (${L_.softcap}); stepCycle in src/main.js applies it with no hard box for people / animals, so a 1.5 m/s cycle still rides through a standing body.`;
+  if (/^player /.test(row)) cause = `hard rule (src/playerVehicleGuard.js limitSpeed + keepOut): a finding here means the push-out did not keep the box clear; check the true agent box vs the registry circle (cattle / dog boxes are larger than their circles).`;
   else if (row === 'scripted tractor') cause = `${L_.tr}: brake looks only at people / animals / pets via conflict() with the registry circle; 11 to 15 m/s at max decel 7 m/s2 needs ${(11 * 11 / 14).toFixed(1)} to ${(15 * 15 / 14).toFixed(1)} m plus the 2.6 m STOP_GAP; and the tractor is not in any registry or vehicle list.`;
   else if (SUDDEN.has(ev)) cause = `appears inside the stopping distance: conflict() deliberately skips a conflict it can no longer stop for ("carrying on clears it", ${L_.skip}), and braking is capped at MAXDEC 7 m/s2; the agent's true box is larger than its registry circle.`;
   else if (/player_cycle/.test(ev)) cause = `the player's cycle reaches the roaming core only as one registry circle r 0.6 (src/main.js agents.put 'player') although it is 1.8 x 0.6; a head-on rider is a circle the vehicle may stop short of or clip, and the cycle has no hard box against roaming vehicles (${L_.otherVeh}).`;

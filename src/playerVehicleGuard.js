@@ -66,3 +66,148 @@ export function softCap(x, z, fx, fz, noseL, halfW, speed) {
   }
   return res;
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// HARD contact (6 Dec 2026, art director: vehicles rode through people and animals). The player's cycle / tractor / cart can never
+// enter a person, animal or another vehicle: a smooth braking curve first (constant DECEL, so it starts early enough to stop GAP short),
+// then, if something steps out too close for that, a hard limit at contact (push-out along the contact normal = slide, never a freeze;
+// reversing always moves away). Pure JS; tools/player-vehicle-hard-check.mjs drives the real functions below.
+//   HARD.DECEL      m/s2 comfortable braking curve (the stop is planned with it)       tune: 4 gentle .. 8 sharp
+//   HARD.EMERGENCY  m/s2 most the speed may drop in one frame when the curve asks for more (a sudden step-out)
+//   HARD.GAP        m kept between the nose and the body when the curve stops it
+//   HARD.SIDE       m beyond the body width: something this close beside the path slows it to SLOW, never stops it
+//   HARD.SLOW       m/s walking-pace floor for near-path bodies
+//   HARD.SKIN       m extra clearance the push-out leaves, so a contact is never a shared surface
+//   HARD.PAD        m added to every person / animal registry radius (small animals' true bodies are longer than their circle); PAD_BIG for cattle (r >= 0.7, body 2.2 m long), PAD_TINY for hens / cats (r < 0.2)
+export const HARD = { DECEL: 5.5, EMERGENCY: 9, GAP: 0.25, SIDE: 0.45, SLOW: 1.5, SKIN: 0.05, PATH: 0.12, PAD: 0.1, PAD_BIG: 0.25, PAD_TINY: 0.2 };
+
+const hardBuf = [];
+/** Everything a player vehicle must never touch near (x, z): agents (not the player) as circles, other vehicles (roaming / pump) as
+ *  oriented boxes. `roamList` = roaming.active (entries with .cv {x, z, yaw, hl, hw}); `extra` = optional [{x, z, yaw, hl, hw}]. */
+export function collectObstacles(x, z, R, roamList, out = []) {
+  out.length = 0;
+  for (const e of agents.near(x, z, R, hardBuf)) if (e.kind !== 'player') out.push({ id: e.id, box: false, x: e.x, z: e.z, r: e.r + (e.r >= 0.7 ? HARD.PAD_BIG : e.r < 0.2 ? HARD.PAD_TINY : HARD.PAD), kind: e.kind });
+  if (roamList) for (const v of roamList) {
+    const c = v.cv; if (!c) continue;
+    const dx = c.x - x, dz = c.z - z; if (dx * dx + dz * dz > (R + 4) * (R + 4)) continue;
+    out.push({ id: null, box: true, x: c.x, z: c.z, yaw: c.yaw, hl: c.hl, hw: c.hw, kind: 'vehicle' });
+  }
+  return out;
+}
+
+/** extents of obstacle `o` seen from a heading (hx, hz): [half length along the heading, half width across it] */
+function extents(o, hx, hz) {
+  if (!o.box) return [o.r, o.r];
+  const fx = Math.sin(o.yaw), fz = Math.cos(o.yaw), cs = Math.abs(fx * hx + fz * hz), sn = Math.abs(fx * hz - fz * hx);
+  return [o.hl * cs + o.hw * sn, o.hl * sn + o.hw * cs];
+}
+
+/** speed from which a constant HARD.DECEL stop ends exactly `gap` short, corrected for one 60 Hz frame of travel so the discrete curve never overshoots */
+const A_DT = HARD.DECEL / 60;
+export const capFor = (gap) => Math.sqrt(A_DT * A_DT + 2 * HARD.DECEL * Math.max(0, gap)) - A_DT;
+const hres = { cap: Infinity, gap: Infinity, id: null, near: false };
+/** Speed cap along the travel direction (hx, hz unit). `nose` = reference point to the leading end (m), `halfW` body half width.
+ *  Returns { cap, gap, id, near } (shared object). cap = sqrt(2 DECEL gap) for a body in the path, >= SLOW for one merely close beside. */
+export function brakeCap(x, z, hx, hz, nose, halfW, obst) {
+  hres.cap = Infinity; hres.gap = Infinity; hres.id = null; hres.near = false;
+  for (const o of obst) {
+    const dx = o.x - x, dz = o.z - z, a = dx * hx + dz * hz, sd = Math.abs(dx * hz - dz * hx), [ea, el] = extents(o, hx, hz);
+    if (a + ea <= 0) continue; // wholly behind the reference point
+    const lat = sd - halfW - el; // clear width between the paths (negative: in the path)
+    if (lat >= HARD.SIDE) continue;
+    const gap = a - ea - nose - HARD.GAP;
+    let cap = capFor(gap);
+    if (lat >= HARD.PATH) cap = Math.max(cap, HARD.SLOW); // beside the path: slow to walking pace, never a stop
+    if (cap < hres.cap) { hres.cap = cap; hres.gap = gap; hres.id = o.id; hres.near = lat >= HARD.PATH; }
+  }
+  return hres;
+}
+
+/** Penetration of the oriented box (centre c, yaw, hw, hl) with circle (ox, oz, r): { nx, nz, pen } normal from the box towards the circle. */
+function boxCircle(cx, cz, yaw, hw, hl, ox, oz, r, o) {
+  const s = Math.sin(yaw), c = Math.cos(yaw), dx = ox - cx, dz = oz - cz;
+  const lx = dx * c - dz * s, lz = dx * s + dz * c;
+  const qx = Math.max(-hw, Math.min(hw, lx)), qz = Math.max(-hl, Math.min(hl, lz));
+  let ex = lx - qx, ez = lz - qz, d = Math.hypot(ex, ez);
+  if (d < 1e-6) { // centre inside the box: leave by the shallowest face
+    const px = hw - Math.abs(lx), pz = hl - Math.abs(lz);
+    if (px < pz) { ex = Math.sign(lx || 1); ez = 0; o.pen = px + r; } else { ex = 0; ez = Math.sign(lz || 1); o.pen = pz + r; }
+    d = 1;
+  } else o.pen = r - d;
+  ex /= d; ez /= d;
+  o.nx = ex * c + ez * s; o.nz = -ex * s + ez * c;
+  return o;
+}
+
+/** SAT between two oriented boxes: { nx, nz, pen } normal from A towards B, pen > 0 when they overlap. */
+function boxBox(ax, az, ayaw, ahw, ahl, bx, bz, byaw, bhw, bhl, o) {
+  let best = Infinity, bnx = 0, bnz = 0;
+  const axes = [[Math.cos(ayaw), -Math.sin(ayaw)], [Math.sin(ayaw), Math.cos(ayaw)], [Math.cos(byaw), -Math.sin(byaw)], [Math.sin(byaw), Math.cos(byaw)]];
+  const ra = (ux, uz) => ahw * Math.abs(Math.cos(ayaw) * ux - Math.sin(ayaw) * uz) + ahl * Math.abs(Math.sin(ayaw) * ux + Math.cos(ayaw) * uz);
+  const rb = (ux, uz) => bhw * Math.abs(Math.cos(byaw) * ux - Math.sin(byaw) * uz) + bhl * Math.abs(Math.sin(byaw) * ux + Math.cos(byaw) * uz);
+  for (const [ux, uz] of axes) {
+    const d = (bx - ax) * ux + (bz - az) * uz, ov = ra(ux, uz) + rb(ux, uz) - Math.abs(d);
+    if (ov <= 0) { o.pen = ov; o.nx = Math.sign(d || 1) * ux; o.nz = Math.sign(d || 1) * uz; return o; }
+    if (ov < best) { best = ov; bnx = Math.sign(d || 1) * ux; bnz = Math.sign(d || 1) * uz; }
+  }
+  o.pen = best; o.nx = bnx; o.nz = bnz; return o;
+}
+
+const hit = { nx: 0, nz: 0, pen: 0 };
+/** Deepest remaining overlap (m, > 0 = inside) of the box with any obstacle, for tests and the revert guard. */
+export function overlapDepth(cx, cz, yaw, hw, hl, obst, skin = 0) {
+  let worst = -Infinity;
+  for (const o of obst) {
+    const h = o.box ? boxBox(cx, cz, yaw, hw, hl, o.x, o.z, o.yaw, o.hw, o.hl, hit) : boxCircle(cx, cz, yaw, hw, hl, o.x, o.z, o.r, hit);
+    const p = hit.pen + skin; if (p > worst) worst = p;
+  }
+  return worst;
+}
+
+const pushRes = { px: 0, pz: 0, n: 0 };
+/** Move the box centre `pos` ({x, z}) out of every obstacle it overlaps: along the contact normal, so a glancing contact SLIDES and a
+ *  head-on one stops. Up to 4 passes. Returns { px, pz, n } = total displacement and number of contacts (shared object). */
+export function pushOut(pos, yaw, hw, hl, obst) {
+  pushRes.px = 0; pushRes.pz = 0; pushRes.n = 0;
+  for (let it = 0; it < 4; it++) {
+    let moved = false;
+    for (const o of obst) {
+      if (o.box) boxBox(pos.x, pos.z, yaw, hw, hl, o.x, o.z, o.yaw, o.hw, o.hl, hit); else boxCircle(pos.x, pos.z, yaw, hw, hl, o.x, o.z, o.r, hit);
+      if (hit.pen <= -HARD.SKIN + 1e-6) continue;
+      const pen = hit.pen + HARD.SKIN;
+      pos.x -= hit.nx * pen; pos.z -= hit.nz * pen; pushRes.px -= hit.nx * pen; pushRes.pz -= hit.nz * pen; pushRes.n++; moved = true;
+    }
+    if (!moved) break;
+  }
+  return pushRes;
+}
+
+/** (prev = last frame's limited signed speed) The speed limit step both main.js and the check use. `speed` signed along the heading (forward = (sin yaw, cos yaw)), reference centre
+ *  (x, z), nose = half length. Returns the new signed speed; `info.id` (obstacle id or null) and `info.gap` describe what it is braking for. */
+const info = { id: null, gap: Infinity, braking: false };
+export function limitSpeed(speed, dt, x, z, yaw, nose, halfW, obst, prev = speed) {
+  info.id = null; info.gap = Infinity; info.braking = false;
+  const mag = Math.abs(speed);
+  if (mag < 1e-6 || !obst.length) return speed;
+  const dir = speed > 0 ? 1 : -1, bc = brakeCap(x, z, Math.sin(yaw) * dir, Math.cos(yaw) * dir, nose, halfW, obst);
+  info.id = bc.id; info.gap = bc.gap;
+  if (bc.cap >= mag) return speed;
+  info.braking = true;
+  const pm = Math.max(0, prev * dir); // last frame's speed in this direction: the emergency limit is measured from it, so a held throttle cannot cancel the brake
+  return dir * Math.min(mag, Math.max(bc.cap, pm - HARD.EMERGENCY * dt));
+}
+
+/** Contact limit: push the box centre `pos` out of every obstacle (slide along the contact normal), re-apply the walls through
+ *  `wallFn(pos)` (main.js: resolveOrientedCollisions with the wall boxes), and if the walls squeezed it back into something worse than at
+ *  (bx, bz) put it back there. Returns true if pos changed. */
+export function keepOut(pos, yaw, hw, hl, obst, wallFn, bx, bz) {
+  if (!obst.length) return false;
+  const x0 = pos.x, z0 = pos.z;
+  if (overlapDepth(pos.x, pos.z, yaw, hw, hl, obst, HARD.SKIN) <= 0) return false;
+  pushOut(pos, yaw, hw, hl, obst);
+  if (wallFn) wallFn(pos);
+  const d = overlapDepth(pos.x, pos.z, yaw, hw, hl, obst);
+  if (d > 1e-4 && d > overlapDepth(bx, bz, yaw, hw, hl, obst)) { pos.x = bx; pos.z = bz; }
+  return pos.x !== x0 || pos.z !== z0;
+}
+export const hardLimitInfo = () => info;

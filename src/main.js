@@ -7,7 +7,7 @@ import { createRoamingTraffic } from './roamingTraffic.js';
 import { createWomenBystanders } from './womenBystanders.js';
 import * as crowdMod from './crowd.js'; // 3 Dec: crowd registry + avoidance
 import * as agents from './agents.js'; // 5 Dec (L5): the player reports to the shared registry so traffic yields to its true size
-import { zoneBoxes, riseBlocked, softCap, SOFT } from './playerVehicleGuard.js'; // 5 Dec (L5): player vehicles vs raised ground + soft people
+import { zoneBoxes, riseBlocked, SOFT, HARD, collectObstacles, brakeCap, limitSpeed, hardLimitInfo, keepOut } from './playerVehicleGuard.js'; // 5 Dec (L5): player vehicles vs raised ground + soft people
 import { STEP_LIMIT } from './noVehicle.js';
 import { createKidsBystanders } from './kidsBystanders.js';
 import { createMenBystanders } from './menBystanders.js'; // 3 Dec: men bystanders walking far from the player // 3 Dec: child bystanders in small groups near the school, pond and houses // 2 Dec: women bystanders roaming far from the player // 26 Nov: autos, bikes, bicycles roam the roads
@@ -2862,11 +2862,25 @@ if (!DBG_OFF.has('props3d')) {
     player.position.y = groundHeightAt(player.position.x, player.position.z, player.position.y);
   }
 
+  // 6 Dec: the oriented body a player vehicle presents to people / animals / other vehicles: centre, yaw, half width, half length.
+  // Cart = its whole assembly (platform + bullocks); bike / tractor = the body box at the group position.
+  function hardBodyOf(v) {
+    const p = v.preset, yaw = v.group.rotation.y;
+    if (p.assembly) return { cx: v.group.position.x + p.assembly.cz * Math.sin(yaw), cz: v.group.position.z + p.assembly.cz * Math.cos(yaw), yaw, hw: p.assembly.hw, hl: p.assembly.hd };
+    return { cx: v.group.position.x, cz: v.group.position.z, yaw, hw: p.body.w / 2, hl: p.body.d / 2 };
+  }
+
+  // 6 Dec: the contact limit for every player vehicle. Pushes the box centre `pos` out of every person / animal / other vehicle along the
+  // contact normal (a glancing touch slides, a head-on one stops), re-applies the walls, and if that squeezed it back INTO something worse than
+  // where it started, puts it back at (bx, bz). Returns true if the position was changed.
+  const hardObstBuf = [];
+  function hardKeepOut(pos, yaw, hw, hl, obst, wallBoxes, bx, bz) { return keepOut(pos, yaw, hw, hl, obst, (q) => resolveOrientedCollisions(q, yaw, hw, hl, wallBoxes), bx, bz); }
+
   // The ONE cycle step (docs/PARALLEL.md C, 10 Nov): the per-frame loop and tools/cycle-course.mjs (window.__dopahar.stepCycle)
   // both call this. pedal: W/stick forward (+1) .. S/stick back (-1); steer: D/stick right = +1. Never stuck: A/D turn the cycle
   // at a standstill, S at a standstill walks it backwards, a head-on wall bounces it back a little, a glancing wall slides it along.
   function stepCycle(dt, pedal, steerIn, sprint) {
-    const r = { wall: null };
+    const r = { wall: null }, cycleSpeed0 = cycleSpeed; // 6 Dec: last frame's speed, the base of the hard limiter's emergency decel
     // Speed (signed: negative = walked backwards).
     if (pedal > 0.1) {
       const top = (sprint ? CYCLE_SPRINT_SPEED : CYCLE_TOP_SPEED) * Math.min(1, pedal) * (playerCycle.speedScale || 1); // 4 Dec: up to 12% slower on rough ground (src/cycleRoughness.js), 1 on tarmac
@@ -2878,16 +2892,19 @@ if (!DBG_OFF.has('props3d')) {
     } else if (cycleSpeed > 0) cycleSpeed = Math.max(0, cycleSpeed - CYCLE_COAST * dt);
     else cycleSpeed = Math.min(0, cycleSpeed + 3 * dt);
     if (Math.abs(cycleSpeed) > 0.3) cycleLookedAtRest = false;
-    // 5 Dec (L5): people and animals are SOFT for the cycle: one ahead within 1.2 m of the front wheel eases it to 1.5 m/s and rings
-    // the bell (never a wall, never a dead stop). Cattle / buffalo keep their own hard boxes.
-    if (cycleSpeed > SOFT.SPEED) {
-      const sc = softCap(player.position.x, player.position.z, Math.sin(cycleHeading), Math.cos(cycleHeading), CYCLE_HALF_L, CYCLE_HALF_W, cycleSpeed);
-      if (sc.ring) {
-        cycleSpeed = Math.max(sc.cap, cycleSpeed - 12 * dt);
-        const t = performance.now();
-        if (t - cycleSoftBellAt > 3000) { cycleSoftBellAt = t; try { playerCycle.ringBell(audio); } catch (e) { /* sound never breaks riding */ } }
-      }
-    }
+    // 6 Dec: people, animals and other vehicles are HARD for the cycle (src/playerVehicleGuard.js): a braking curve (HARD.DECEL) plans a stop
+    // HARD.GAP short of anything in the path, a sudden step-out is limited by HARD.EMERGENCY, and the push-out below leaves no overlap.
+    // Reversing is its own direction (only what is behind is considered), so it can always back away.
+    const hardObst = collectObstacles(player.position.x, player.position.z, 14, roaming ? roaming.active : null, hardObstBuf);
+    { const mag0 = Math.abs(cycleSpeed), ns = limitSpeed(cycleSpeed, dt, player.position.x, player.position.z, cycleHeading, CYCLE_HALF_L, CYCLE_HALF_W, hardObst, cycleSpeed0);
+      if (ns !== cycleSpeed) {
+        cycleSpeed = ns;
+        if (hardLimitInfo().id !== null && hardLimitInfo().gap < 8) agents.markYield(hardLimitInfo().id); // the walker / animal may walk on: the cycle is stopping for it
+        if (mag0 > SOFT.SPEED && Math.abs(ns) < mag0 - 0.5) {
+          const t = performance.now();
+          if (t - cycleSoftBellAt > 3000) { cycleSoftBellAt = t; try { playerCycle.ringBell(audio); } catch (e) { /* sound never breaks riding */ } }
+        }
+      } }
 
     // Handlebar: eases to the key's angle (0.12 s) or back to centre (0.2 s); its limit shrinks with speed.
     const barMax = Math.atan(CYCLE_WHEELBASE / cycleTurnRadius(cycleSpeed));
@@ -2907,7 +2924,7 @@ if (!DBG_OFF.has('props3d')) {
     const dYaw = -cycleYawRate * dt;
     cycleHeading += dYaw;
     const boxes = otherVehicleBoxes(null).concat(zoneBoxes(player.position.x, player.position.z, CYCLE_HALF_L, STEP_LIMIT.cycle)); // 5 Dec (L5): + raised zones
-    if (Math.abs(dYaw) > 1e-6) resolveOrientedCollisions(player.position, cycleHeading, CYCLE_HALF_W, CYCLE_HALF_L, boxes); // turning on the spot near a wall pushes it clear, never into it
+    if (Math.abs(dYaw) > 1e-6) { resolveOrientedCollisions(player.position, cycleHeading, CYCLE_HALF_W, CYCLE_HALF_L, boxes); hardKeepOut(player.position, cycleHeading, CYCLE_HALF_W, CYCLE_HALF_L, hardObst, boxes, player.position.x, player.position.z); } // turning on the spot near a wall pushes it clear, never into it (6 Dec: nor into a person / animal / vehicle)
 
     const sx = Math.sin(cycleHeading), cz = Math.cos(cycleHeading);
     const want = cycleSpeed * dt;
@@ -2941,6 +2958,7 @@ if (!DBG_OFF.has('props3d')) {
         else { player.position.x = bx; player.position.z = bz; }
         resolveOrientedCollisions(player.position, cycleHeading, CYCLE_HALF_W, CYCLE_HALF_L, boxes);
       }
+      hardKeepOut(player.position, cycleHeading, CYCLE_HALF_W, CYCLE_HALF_L, hardObst, boxes, bx, bz); // 6 Dec: contact limit, slides along the body, never inside it
       const mx = player.position.x - bx, mz = player.position.z - bz;
       const along = (mx * sx + mz * cz) / want; // fraction of the intended step made along the heading (either direction)
       if (along < 0.995) {
@@ -3364,7 +3382,9 @@ if (!DBG_OFF.has('props3d')) {
         const pp = mountedVehicle ? mountedVehicle.group.position : player.position, px = pp.x, pz = pp.z;
         const pr = mountedVehicle ? (mountedVehicle.preset.kind === 'tractor' ? 1.6 : Math.max(0.6, Math.hypot(mountedVehicle.preset.body.w, mountedVehicle.preset.body.d) / 2)) : onCycle ? 0.6 : 0.35;
         const ok = Number.isFinite(lastAgentPX) && dt > 0;
-        agents.put('player', 'player', px, pz, pr, ok ? (px - lastAgentPX) / dt : 0, ok ? (pz - lastAgentPZ) / dt : 0, false);
+        // 6 Dec: the true oriented body rides along (hl, hw, yaw) for readers that want more than the circle; the cart reports at its assembly centre
+        const hbd = mountedVehicle ? hardBodyOf(mountedVehicle) : onCycle ? { cx: px, cz: pz, yaw: cycleHeading, hw: CYCLE_HALF_W, hl: CYCLE_HALF_L } : null;
+        agents.put('player', 'player', hbd ? hbd.cx : px, hbd ? hbd.cz : pz, pr, ok ? (px - lastAgentPX) / dt : 0, ok ? (pz - lastAgentPZ) / dt : 0, false, hbd ? hbd.hl : 0, hbd ? hbd.hw : 0, hbd ? hbd.yaw : 0);
         lastAgentPX = px; lastAgentPZ = pz;
       }
       if (roaming) { try { roaming.update(dt); } catch (e) { roaming = null; console.warn('[roaming_traffic]', e); } }
@@ -3455,10 +3475,22 @@ if (!DBG_OFF.has('props3d')) {
         // 5 Dec (L5): soft for people / animals (ease to 1.5 m/s when one is within 1.2 m of the nose), solid for raised zones,
         // and a rise guard so no player vehicle climbs a kerb or plinth (src/playerVehicleGuard.js).
         const pendLen = Math.hypot(vehicle.pendingDx, vehicle.pendingDz);
-        if (pendLen > SOFT.SPEED * dt) {
-          const sc = softCap(vehicle.group.position.x, vehicle.group.position.z, vehicle.pendingDx / pendLen, vehicle.pendingDz / pendLen, p.body.d / 2 + (p.assembly ? Math.max(0, p.assembly.cz + p.assembly.hd - p.body.d / 2) : 0), p.body.w / 2, pendLen / dt);
-          if (sc.ring) { const k = Math.max(sc.cap * dt, pendLen - 12 * dt * dt) / pendLen; vehicle.pendingDx *= k; vehicle.pendingDz *= k; vehicle.speed *= k; }
+        // 6 Dec: HARD for people, animals and other vehicles (src/playerVehicleGuard.js): braking curve planned HARD.GAP short of the body
+        // in the path (the tractor's trolley counts as a second body), emergency decel limit for a step-out, push-out below. Reverse = other side.
+        const hb = hardBodyOf(vehicle), hObst = collectObstacles(hb.cx, hb.cz, 16, roaming ? roaming.active : null, hardObstBuf);
+        if (pendLen > 1e-4 && hObst.length) {
+          const ux = vehicle.pendingDx / pendLen, uz = vehicle.pendingDz / pendLen;
+          let bc = brakeCap(hb.cx, hb.cz, ux, uz, hb.hl, hb.hw, hObst), cap = bc.cap, id = bc.id, gap = bc.gap;
+          const tw = vehicle.trolley && vehicle.trolley.attached ? vehicle.trolley : null;
+          if (tw) { const tc = brakeCap(tw.group.position.x, tw.group.position.z, ux, uz, TROLLEY_HALF_LENGTH, TROLLEY_HALF_WIDTH, hObst); if (tc.cap < cap) { cap = tc.cap; id = tc.id; gap = tc.gap; } }
+          const spd = pendLen / dt;
+          if (cap < spd) {
+            const prev = vehicle.hardPrevSpd !== undefined ? vehicle.hardPrevSpd : spd, k = Math.min(spd, Math.max(cap, prev - HARD.EMERGENCY * dt)) / spd;
+            vehicle.pendingDx *= k; vehicle.pendingDz *= k; vehicle.speed *= k;
+            if (id !== null && gap < 10) agents.markYield(id);
+          }
         }
+        vehicle.hardPrevSpd = dt > 0 ? Math.hypot(vehicle.pendingDx, vehicle.pendingDz) / dt : 0;
         const drivenBx = drivenBoxes(vehicle), vy0 = groundHeightAt(preCollisionX, preCollisionZ, 0);
         if (p.kind === 'tractor') {
           resolveOrientedMove(vehicle.group.position, vehicle.group.rotation.y, vehicle.pendingDx, vehicle.pendingDz, p.body.w / 2, p.body.d / 2, drivenBx);
@@ -3469,6 +3501,18 @@ if (!DBG_OFF.has('props3d')) {
         vehicle.group.position.z = THREE.MathUtils.clamp(vehicle.group.position.z, -GROUND_HALF_Z, GROUND_HALF_Z);
         { const nx = vehicle.group.position.x, nz = vehicle.group.position.z;
           if (riseBlocked(vy0, groundHeightAt(nx, nz, 0), Math.hypot(nx - preCollisionX, nz - preCollisionZ), STEP_LIMIT[VEH_CLASS[p.kind]] ?? STEP_LIMIT.cart, nx, nz)) { vehicle.group.position.x = preCollisionX; vehicle.group.position.z = preCollisionZ; } }
+        if (hObst.length) { // 6 Dec: contact limit (the tractor + trolley are pushed as one rigid pair, as the wall rule does)
+          const hb2 = hardBodyOf(vehicle), tw = p.kind === 'tractor' && vehicle.trolley && vehicle.trolley.attached ? vehicle.trolley : null;
+          const c = { x: hb2.cx, z: hb2.cz }, wallBx = drivenBx;
+          hardKeepOut(c, hb2.yaw, hb2.hw, hb2.hl, hObst, wallBx, hb2.cx - (vehicle.group.position.x - preCollisionX), hb2.cz - (vehicle.group.position.z - preCollisionZ));
+          vehicle.group.position.x += c.x - hb2.cx; vehicle.group.position.z += c.z - hb2.cz;
+          if (tw) {
+            const tp = { x: tw.group.position.x + (c.x - hb2.cx), z: tw.group.position.z + (c.z - hb2.cz) };
+            const tx0 = tp.x, tz0 = tp.z;
+            hardKeepOut(tp, tw.group.rotation.y, TROLLEY_HALF_WIDTH, TROLLEY_HALF_LENGTH, hObst, wallBx, tx0, tz0);
+            vehicle.group.position.x += tp.x - tx0; vehicle.group.position.z += tp.z - tz0;
+          }
+        }
         const collisionCorrection = Math.hypot(vehicle.group.position.x - preCollisionX, vehicle.group.position.z - preCollisionZ);
         const properlyBlocked = Math.hypot(vehicle.pendingDx, vehicle.pendingDz) - collisionCorrection > 0.01;
         if (properlyBlocked) {

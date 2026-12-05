@@ -10,6 +10,8 @@
  *        id       any unique key (string/number), e.g. 'crowd:12', 'cow:3', 'pet', 'player'
  *        kind     'person' | 'animal' | 'player' | 'pet'
  *        x, z     world position (m); r body radius (m): person 0.3, dog 0.35, cow 0.9, riding player ~1.2
+ *        hl, hw, yaw  OPTIONAL true oriented body (half length, half width, heading: forward = (sin, cos)); 0 = just the circle r.
+ *                 Written for the player's cycle / tractor / cart (6 Dec); readers may use it instead of the circle.
  *        vx, vz   velocity (m/s), 0 when standing; isStatic true = seated / standing still near a lane edge (vehicles go round)
  *        Call every frame for every live agent; an entry not put for 2 frames is stale and ignored (no cleanup needed).
  *   agents.remove(id)                              optional: drop at once (despawn)
@@ -33,14 +35,14 @@ export function tick() {
   frameNo++;
   if ((frameNo & 63) === 0) for (const e of byId.values()) if (!live(e)) remove(e.id); // occasional sweep of stale entries
 }
-export function put(id, kind, x, z, r = 0.3, vx = 0, vz = 0, isStatic = false) {
+export function put(id, kind, x, z, r = 0.3, vx = 0, vz = 0, isStatic = false, hl = 0, hw = 0, yaw = 0) {
   if (!Number.isFinite(x) || !Number.isFinite(z)) return;
   let e = byId.get(id);
   const k = key(cellOf(x), cellOf(z));
-  if (!e) { e = { id, kind, x, z, r, vx, vz, static: !!isStatic, f: frameNo, k }; byId.set(id, e); addCell(k, e); }
+  if (!e) { e = { id, kind, x, z, r, vx, vz, static: !!isStatic, f: frameNo, k, hl, hw, yaw }; byId.set(id, e); addCell(k, e); }
   else {
     if (e.k !== k) { dropCell(e.k, e); addCell(k, e); e.k = k; }
-    e.kind = kind; e.x = x; e.z = z; e.r = r; e.vx = vx || 0; e.vz = vz || 0; e.static = !!isStatic; e.f = frameNo;
+    e.kind = kind; e.x = x; e.z = z; e.r = r; e.vx = vx || 0; e.vz = vz || 0; e.static = !!isStatic; e.f = frameNo; e.hl = hl; e.hw = hw; e.yaw = yaw;
   }
 }
 export function remove(id) { const e = byId.get(id); if (!e) return; dropCell(e.k, e); byId.delete(id); yields.delete(id); }
