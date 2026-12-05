@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 303: no-op, stale Nov-24 LOOKS LIST prompt fired again
+Last updated: 5 Dec, run 304: no-op, same 3 blockers (gh denied, CC0 403, no real browser). missions 399/0/3.
 (items 1-8 already settled/reported run ~140, not re-touched). Same 3 blockers:
 gh denied, polyhaven/ambientcg 403, no real browser here.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
