@@ -291,13 +291,8 @@ export const SLIM_ZONE_YARDS = [
     { x: 687.92, z: -76.65, yaw: 1.52, scale: 0.94 },
     { x: 643.1, z: -93.57, yaw: 5.06, scale: 0.92 },
   ] },
-  { key: "acaciatree", zone: "roadside", items: [
-    { x: 558.34, z: -114.86, yaw: 6.05, scale: 1 },
-    { x: 685.01, z: -107.09, yaw: 0.41, scale: 1 },
-    { x: 518.02, z: 30.28, yaw: 4.08, scale: 1 },
-    { x: 613, z: 70, yaw: 0.63, scale: 1 },
-    { x: 449.37, z: -14.93, yaw: 4.81, scale: 1 },
-  ] },
+  // Q4 (5 Dec, her bug): the 5 'acaciatree' placements (trees_acaciatree.glb, leaf material M_Leaf11K has no alpha mask, so every leaf card
+  // drew as an opaque white paper shard) are removed; one stood at 613,70 beside the bangle shop. Asset file kept, nothing places it.
   { key: "crops_mango_tree", zone: "yards", items: [
     { x: 522.75, z: 57.62, yaw: 3.24, scale: 1 },
     { x: 459.86, z: 112.24, yaw: 6.01, scale: 1 },

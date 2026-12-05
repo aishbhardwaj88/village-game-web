@@ -361,11 +361,7 @@ export function kiosk({ W, D, kind = 'gumti', seed = 1, lite = false, goods = nu
       for (let k = 0; k < 6; k++) P.box('concrete', -w / 2 + 0.25 + k * (w - 0.4) / 5, y0 + 1.36 + l * 0.35, -d / 2 + 0.2, 0.16, 0.2, 0.2, { color: GOODS[(seed + k + l * 3) % GOODS.length] });
     }
     if (goods && !LITE && STOCK) stockStall(P, goods, -w / 2 + 0.1, w / 2 - 0.1, zf - 0.15, y0 + 0.945, seed);
-    // the flap awning propped up on two rods
-    const fl = 0.7;
-    const flap = new THREE.Matrix4().makeTranslation(0, y0 + h - 0.05, zf).multiply(new THREE.Matrix4().makeRotationX(-0.35));
-    P.box('metal_shop', 0, 0, fl / 2, w, 0.03, fl, { color: col, matrix: flap });
-    for (const s of [-1, 1]) P.box('rust', s * (w / 2 - 0.1), y0 + h - 0.25, zf + 0.5, 0.02, 0.5, 0.02, { color: IRON });
+    // Q3 (5 Dec, her bug): the flap awning propped over the front crossed the shop name board, so it is gone.
     return { geo: P.build(), sign: { x: 0, y: y0 + h + 0.06, z: zf - 0.1, w: w * 0.95, h: 0.42 } };
   }
   // stall: plank table, four poles, rusted corrugated sheet roof, crates of goods
@@ -382,7 +378,7 @@ export function kiosk({ W, D, kind = 'gumti', seed = 1, lite = false, goods = nu
   }
   if (goods && !LITE && STOCK) stockStall(P, goods, -w / 2 + 0.1, w / 2 - 0.1, 0.1, 1.07, seed);
   if (goods && !LITE && STOCK) hangStrips(P, -w / 2 + 0.1, w / 2 - 0.1, h - 0.05, d / 2 + 0.04, seed);
-  return { geo: P.build(), sign: { x: 0, y: h - 0.5, z: d / 2 + 0.06, w: w * 0.85, h: 0.4 } };
+  return { geo: P.build(), sign: { x: 0, y: h - 0.45, z: d / 2 + 0.3, w: w * 0.85, h: 0.4 } }; // Q3: z 0.3 puts the board in front of the roof sheet's front lip (it overhangs 0.25 m and covered the board's top)
 }
 
 /** Thela cart on two spoked wheels with a canopy. */

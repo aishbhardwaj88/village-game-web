@@ -10,6 +10,7 @@ import { batchPlaceModelWhenRooted } from './placeBatch.js';
 import { dipHeightRaw } from './dips.js';
 import { drawnRoadClearance } from './mapRoads.js';
 import { isNewLayout } from './layout/layout.js';
+import { LAMP_MAX_SAG, LAMP_SECOND_CORE_DY } from './wireGeom.js';
 
 // 25 Nov, her order (ROADS MUST BE EMPTY). A street lamp pole stands at least LAMP_ROAD_CLEAR beyond the DRAWN edge of every map road
 // (band + edge wander, mapRoads.js drawnRoadClearance; 0.3 m for the pole's body + its 0.17 m radius). A lamp that would not is slid along
@@ -307,7 +308,7 @@ export function createStreetLamps(segments, { everyMetres = 22, type = 'rcc', cl
   const hash = (k) => { const s = Math.sin(k * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
   const TILE = 1.2;
   const H0 = type === 'solar' ? 4.8 : 6.4; // model pole height (tools/blender/build_street_lamp.py)
-  const TOP = type === 'solar' ? 0 : H0 + 0.15; // overhead-wire anchor (porcelain insulator tip); solar poles carry no wire
+  const TOP = type === 'solar' ? 0 : H0 + 0.15; // = LAMP_TOP in src/wireGeom.js (6.55), asserted by tools/wire-height-check.mjs // overhead-wire anchor (porcelain insulator tip); solar poles carry no wire
   // Box-projected world-scale UVs so any primitive carries the texture at real size.
   const tex = (g, color) => {
     g.computeVertexNormals();
@@ -388,8 +389,8 @@ export function createStreetLamps(segments, { everyMetres = 22, type = 'rcc', cl
         // Sagging overhead wire to the previous pole in this run (two parallel cores).
         if (prevTop) {
           const span = prevTop.distanceTo(top);
-          const sag = Math.min(0.9, span * 0.045);
-          for (const dy of [0, -0.12]) {
+          const sag = Math.min(LAMP_MAX_SAG, span * 0.045);
+          for (const dy of [0, LAMP_SECOND_CORE_DY]) {
             let a = prevTop.clone(); a.y += dy;
             for (let s = 1; s <= 8; s++) {
               const u = s / 8;

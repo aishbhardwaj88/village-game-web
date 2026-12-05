@@ -12,7 +12,8 @@ export const SPACING_MIN = 30, SPACING_MAX = 45, MAX_SPAN = 56;
 export const EDGE_MIN = 0.9, EDGE_MAX = 1.6; // metres beyond the drawn edge
 export const HOUSE_CLEAR = 2.2;  // pole stays this far off every house footprint (doors)
 export const NODE_CLEAR = 7;     // and this far from a lane-graph junction node
-export const POLE_H = 8.6, ARM_Y = 8.05, LOW_Y = 6.7;
+import { POLE_H, ARM_Y, LOW_Y, DROP_Y, DROP_SAG, MIN_OVER_ROAD } from './wireGeom.js';
+export { POLE_H, ARM_Y, LOW_Y };
 const hash01 = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + 17.3) * 43758.5453; return s - Math.floor(s); };
 
 function nearHouse(houses, x, z, pad) {
@@ -25,7 +26,7 @@ function nearHouse(houses, x, z, pad) {
 }
 
 /** env = natureScatter env (envFromWorld); extra = { nodes: [{x,z}], avoid: [[x,z]] (existing lamps) }. */
-export function planPoles(env, { nodes = [], avoid = [] } = {}) {
+export function planPoles(env, { nodes = [], avoid = [], roadClear = null } = {}) {
   const ok = makeOk(env);
   const poles = [], spans = [], drops = [];
   const okAt = (x, z) => {
@@ -92,8 +93,15 @@ export function planPoles(env, { nodes = [], avoid = [] } = {}) {
     const dx = p.x - h.x, dz = p.z - h.z, co = Math.cos(h.ry), s = Math.sin(h.ry), lx = dx * co - dz * s, lz = dx * s + dz * co;
     const ex = Math.max(-h.w / 2, Math.min(h.w / 2, lx)), ez = Math.max(-h.d / 2, Math.min(h.d / 2, lz)); // nearest footprint point (local)
     const wx = h.x + ex * co + ez * s, wz = h.z - ex * s + ez * co;
+    // Q5: a drop never crosses a drawn road below 5.5 m (the line runs from the low arm at ~7.4 m down to DROP_Y at the house)
+    if (roadClear) {
+      const a0 = [p.x, LOW_Y + 0.2, p.z], span = Math.hypot(wx - p.x, wz - p.z);
+      let low = false;
+      for (let i = 0; i <= 20 && !low; i++) { const u = i / 20, y = a0[1] + (DROP_Y - a0[1]) * u - span * DROP_SAG * 4 * u * (1 - u); if (y < MIN_OVER_ROAD && roadClear(p.x + (wx - p.x) * u, p.z + (wz - p.z) * u) < 0.3) low = true; }
+      if (low) continue;
+    }
     used.add(c.pi);
-    drops.push({ pole: c.pi, x: wx, z: wz, y: 3.1 });
+    drops.push({ pole: c.pi, x: wx, z: wz, y: DROP_Y });
   }
   return { poles, spans, drops };
 }

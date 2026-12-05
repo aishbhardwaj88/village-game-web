@@ -672,3 +672,5 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
 
 - run 330 (5 Dec): no-op. missions 401/0/1, build:unchecked green, gh still denied (CI unconfirmed). Blockers unchanged.
 - Agent (5 Dec, Sonnet, medium, no Fable): Q6 shadows. Vehicle blob rebuilt (dense core to body edge, fitted width from the model, small shift away from the sun); sun shadows now cover 70 m (was 50), min caster 0.8 m; shop bodies, map-object batches, gates and all placed props now cast; footprint blobs (one draw) for big buildings 70-170 m out and for small ground props within 32 m (src/renderer.js); tools/shadow-audit.mjs. Not verified in a live frame by this agent unless noted in OVERNIGHT_QUEUE Q6.
+
+- Agent (5 Dec, Q3 to Q5): Sonnet, medium effort, one agent only: three small separable code fixes (shop kit, tree placement, wire geometry) needing code reading, not hard reasoning. Real-game check in the built-in browser was NOT completed (the deployed pane stalled on the loading screen); verified by node checks and build only.

@@ -13,10 +13,11 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { getTiledMaterial } from './materials.js';
-import { planPoles, POLE_H, ARM_Y, LOW_Y } from './utilityPolesPlan.js';
+import { planPoles } from './utilityPolesPlan.js';
+import { ARM_Y, LOW_Y, DROP_MAST_Y, anchorOf, wirePolylines } from './wireGeom.js';
 
 const DRAW_RADIUS = 190, CELL = 100, MOVE = 15;
-const SAG = 0.03, WIRE_R = 0.014, WIRE_GREY = 0x26272a;
+const WIRE_R = 0.014, WIRE_GREY = 0x26272a;
 
 function colored(geo, hex, k = 1) {
   const c = new THREE.Color(hex).multiplyScalar(k), n = geo.attributes.position.count, a = new Float32Array(n * 3);
@@ -43,7 +44,6 @@ function tube(pts, r, hex) {
   g.setIndex(idx);
   return colored(g, hex);
 }
-const sagLine = (a, b, n) => { const out = [], span = a.distanceTo(b), sag = span * SAG; for (let i = 0; i <= n; i++) { const u = i / n, p = a.clone().lerp(b, u); p.y -= sag * 4 * u * (1 - u); out.push(p); } return out; };
 
 /** Merges per-cell geometry lists into one mesh whose index range is re-written to the cells near the camera. */
 function culledMesh(name, perCell, material) {
@@ -89,7 +89,7 @@ export async function initUtilityPoles(scene) {
   const nodes = LG.buildLaneGraph(L.getRoads()).nodes;
   const avoid = []; // lamps already in the scene: keep a pole 2.5 m clear of each (best effort, lamps that stream in later are not seen)
   scene.traverse((o) => { if (o.isMesh && o.name === 'street_lamp_poles' && Array.isArray(o.userData.colliderBoxes)) for (const b of o.userData.colliderBoxes) avoid.push([(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2]); });
-  const { poles, spans, drops } = planPoles(env, { nodes, avoid });
+  const { poles, spans, drops } = planPoles(env, { nodes, avoid, roadClear: M.drawnRoadClearance });
   if (!poles.length) return null;
 
   const cellOf = (x, z) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
@@ -111,19 +111,15 @@ export async function initUtilityPoles(scene) {
     for (const ox of [-0.7, 0, 0.7]) { const ins = new THREE.CylinderGeometry(0.035, 0.05, 0.2, 6); ins.translate(ox, ARM_Y + 0.14, 0); ins.applyMatrix4(tmp); put('metal', p.x, p.z, colored(ins, 0xc9c3b4)); }
     { const ins = new THREE.CylinderGeometry(0.03, 0.045, 0.16, 6); ins.translate(0.1, LOW_Y + 0.11, 0.38); ins.applyMatrix4(tmp); put('metal', p.x, p.z, colored(ins, 0xc9c3b4)); }
     colliders.push({ minX: p.x - 0.2, maxX: p.x + 0.2, minZ: p.z - 0.2, maxZ: p.z + 0.2 });
-    p.anchor = (ox, y, oz) => new THREE.Vector3(ox, y, oz).applyMatrix4(tmp);
   });
-  // wires: three on the arm + one low, per span; arm axis is local X (across the road)
-  for (const [ai, bi] of spans) {
-    const a = poles[ai], b = poles[bi], n = Math.max(6, Math.round(a.anchor(0, 0, 0).distanceTo(b.anchor(0, 0, 0)) / 5));
-    WIRE_SPANS.push({ a: a.anchor(0, ARM_Y + 0.26, 0).toArray(), b: b.anchor(0, ARM_Y + 0.26, 0).toArray() });
-    for (const [ox, y, oz] of [[-0.7, ARM_Y + 0.26, 0], [0, ARM_Y + 0.26, 0], [0.7, ARM_Y + 0.26, 0], [0.1, LOW_Y + 0.2, 0.38]]) {
-      put('wire', (a.x + b.x) / 2, (a.z + b.z) / 2, tube(sagLine(a.anchor(ox, y, oz), b.anchor(ox, y, oz), n), WIRE_R, WIRE_GREY));
-    }
+  // wires: three on the arm + one low, per span, and the service drops (geometry shared with tools/wire-height-check.mjs, src/wireGeom.js)
+  for (const w of wirePolylines(poles, spans, drops)) {
+    const mid = w.pts[w.pts.length >> 1];
+    put('wire', mid.x, mid.z, tube(w.pts, w.kind === 'drop' ? WIRE_R * 0.8 : WIRE_R, WIRE_GREY));
   }
-  for (const d of drops) {
-    const a = poles[d.pole].anchor(0.1, LOW_Y + 0.2, 0.38), b = new THREE.Vector3(d.x, d.y, d.z);
-    put('wire', (a.x + b.x) / 2, (a.z + b.z) / 2, tube(sagLine(a, b, 6), WIRE_R * 0.8, WIRE_GREY));
+  for (const [ai, bi] of spans) WIRE_SPANS.push({ a: anchorOf(poles[ai], 0, ARM_Y + 0.26, 0).toArray(), b: anchorOf(poles[bi], 0, ARM_Y + 0.26, 0).toArray() });
+  for (const d of drops) { // a short iron mast on the eave carries the drop at 4.6 m (never a wire hanging down to body height)
+    const mast = new THREE.CylinderGeometry(0.02, 0.025, d.y - DROP_MAST_Y, 5); mast.translate(d.x, (d.y + DROP_MAST_Y) / 2, d.z); put('metal', d.x, d.z, colored(mast, 0x4a4b4d));
   }
   const group = new THREE.Group();
   group.name = 'utility_poles';
