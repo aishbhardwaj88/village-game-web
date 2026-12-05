@@ -8,6 +8,9 @@
  * road verges get a rare weed. Roads, lanes and paths are always empty: every spot must stand beyond the drawn road edge.
  */
 
+import { planBuildingPlants, ROAD_MIN } from './plantClusters.js';
+export { ROAD_MIN };
+
 const hash01 = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 function rngFor(...k) { let s = 0x9e3779b9; for (const v of k) s = (Math.imul(s ^ Math.floor(v * 1000), 0x85ebca6b) + 0x27d4eb2f) >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -82,7 +85,7 @@ const centreOf = (rg) => { let sx = 0, sz = 0; for (const [x, z] of rg) { sx += 
 /**
  * Builds the placement environment from the world modules (L = layout.js, M = mapRoads.js, V = vegetation.js or null, houses = [{x,z,ry,w,d,...}], walls = MAP_COMPOUND_WALLS).
  */
-export function envFromWorld({ L, M, V, houses, walls, anchors = {} }) {
+export function envFromWorld({ L, M, V, houses, walls, anchors = {}, avoid = [] }) {
   const ground = L.getObjects('ground'), solids = L.getObjects('solids');
   const nm = (o) => (o.label.split('|')[1] || '').trim();
   const withRing = (list) => list.filter((o) => o.rings && o.rings[0]).map((o) => ({ o, rg: o.rings[0], bb: bboxOf(o.rings[0]) }));
@@ -98,7 +101,7 @@ export function envFromWorld({ L, M, V, houses, walls, anchors = {} }) {
     roads: L.getRoads(),
     canalOk: (x) => !(Math.abs(x - canal.centre_x) < canal.width / 2 + canal.bank + 4),
     keepOut: V && V.inKeepOut ? V.inKeepOut : () => false,
-    noGo, builds, houses, walls, ponds,
+    noGo, builds, houses, walls, ponds, avoid,
     waterRings: water.filter((g) => /pond$|^Temple pond$/.test(nm(g.o))).map((g) => g.rg),
     edgeRings: G.filter((g) => /Water channel|Green strip|canal bank|Mango baagh|Greenery/.test(nm(g.o))).map((g) => ({ rg: g.rg, label: nm(g.o) })),
     trees: L.getObjects('trees').filter((t) => t.r <= 5.2).map((t) => ({ x: t.cx, z: t.cz, r: t.r })),
@@ -109,7 +112,7 @@ export function envFromWorld({ L, M, V, houses, walls, anchors = {} }) {
 /** The single gate every scattered plant passes: beyond the drawn road edge (+0.3 m), off canal, keep-outs, water/drain/yard rings and every building. */
 export function makeOk(env) {
   const hit = (list, x, z) => { for (const g of list) { const b = g.bb; if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue; if (inRing(g.rg, x, z)) return true; } return false; };
-  return (x, z, roadMin = 0.9) => {
+  return (x, z, roadMin = ROAD_MIN) => { // 5 Dec order: every village plant stands 2.5 m beyond the drawn road / lane edge
     if (env.roadClear(x, z) < roadMin) return false;
     if (!env.canalOk(x) || env.keepOut(x, z)) return false;
     for (const p of env.ponds) if (Math.hypot(x - p.x, z - p.z) < p.r0 + 0.3) return false;
@@ -188,65 +191,27 @@ export function planScatter(env) {
     const r = rngFor(6, ei), p = /Water channel/.test(e.label) ? 0.3 : 0.18;
     walkRing(e.rg, 3.2, 0.4, 1.5, (x, z, nx, nz, lo, hi) => { if (r() < p) { const d = lo + r() * (hi - lo); add('field', 'field', x + nx * d, z + nz * d, r, 2 + Math.floor(r() * 4), 1.1); } });
   });
-  // houses: patchy corner / wall-base weeds on about a third of the houses, most walls stay bare
-  env.houses.forEach((h, i) => {
-    const r = rngFor(7, i);
-    if (hash01(i, 17) > 0.66) return; // 4 Dec: about two houses in three get ground-grown corner / wall-base plants
-    stats.houseCornerHouses++;
-    const c = Math.cos(h.ry), s = Math.sin(h.ry), at = (lx, lz) => [h.x + lx * c + lz * s, h.z - lx * s + lz * c];
-    const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
-    const n = 1 + (r() < 0.5 ? 1 : 0);
-    for (let q = 0; q < n; q++) {
-      const [sx, sz] = corners[Math.floor(r() * 4)], [x, z] = at(sx * (h.w / 2 + 0.4), sz * (h.d / 2 + 0.4));
-      add('house', 'house', x, z, r, 2 + Math.floor(r() * 3), 0.55);
-    }
-    // 4 Dec: plants grown from the ground along the side and back wall base (0.45 m off the wall, never at the door side of the front)
-    if (r() < 0.6) {
-      const sx = r() < 0.5 ? -1 : 1, runs = 1 + Math.floor(r() * 2);
-      for (let q = 0; q < runs; q++) { const lz = (r() - 0.5) * (h.d - 0.6), [x, z] = at(sx * (h.w / 2 + 0.45), lz); add('house', 'houseW', x, z, r, 2 + Math.floor(r() * 3), 0.5); }
-      if (r() < 0.5) { const lx = (r() - 0.5) * (h.w - 0.8), [x, z] = at(lx, -(h.d / 2 + 0.45)); add('house', 'houseW', x, z, r, 2 + Math.floor(r() * 2), 0.5); }
-    }
-  });
-  // verges: a rare weed beyond the drawn edge of lanes, back lanes and tracks
-  env.roads.forEach((rd, ri) => {
-    if (rd.kind === 'highway' || rd.kind === 'path') return;
-    const r = rngFor(8, ri);
-    for (let i = 0; i + 1 < rd.pts.length; i++) {
-      const [ax, az] = rd.pts[i], [bx, bz] = rd.pts[i + 1], len = Math.hypot(bx - ax, bz - az); if (len < 1) continue;
-      const ux = (bx - ax) / len, uz = (bz - az) / len;
-      for (let t = r() * 30; t < len; t += 28 + r() * 30) {
-        const side = r() < 0.5 ? -1 : 1, off = rd.width / 2 + 1.3 + r() * 1.2;
-        add('verge', 'verge', ax + ux * t - uz * off * side, az + uz * t + ux * off * side, r, 1 + Math.floor(r() * 2), 0.5);
-      }
-    }
-  });
+  // 5 Dec order: house plants are planned by src/plantClusters.js (rule-based, beside the wall, 2.5 m off every road), see the end of this function
+  // 5 Dec order: no verge weeds (nothing is planted within 2.5 m of a road or lane edge)
 
   // ---- her 4 Dec additions: marigold (genda), rose, tulsi. No marigold/rose/tulsi model exists in her downloads, so they reuse existing models
   // (zinnia_a = marigold, zinnia_b dark ruby = rose, pot_pothos on a brick base = tulsi); same keys, so ZERO extra draw calls from these species.
   const sp2 = { marigold: 0, rose: 0, tulsi: 0 }; stats.species = sp2; const tulsi = []; stats.tulsiSites = tulsi;
   const seen = []; const put = (name, key, x, z, r, sc) => { if (!ok(x, z) || seen.some((q) => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 0.09)) return false; seen.push([x, z]); (byKey[key] || (byKey[key] = [])).push({ x, z, yaw: r() * 6.2832, scale: sc, sp: name }); sp2[name]++; return true; };
   const clump = (name, key, x, z, r, n, spread, lo, hi) => { for (let k = 0; k < n * PLANT_MULT; k++) { const a = r() * 6.2832, d = Math.sqrt(r()) * spread; put(name, key, x + Math.cos(a) * d, z + Math.sin(a) * d, r, lo + r() * (hi - lo)); } };
-  env.houses.forEach((h, i) => {
-    const r = rngFor(9, i), c = Math.cos(h.ry), s = Math.sin(h.ry), at = (lx, lz) => [h.x + lx * c + lz * s, h.z - lx * s + lz * c];
-    const fz = h.fz ?? h.d / 2, dx1 = h.dx1 ?? 0.5;
-    const pots = housePotLocal(h, i);
-    if (pots.length && hash01(i, 91) < 0.9) { const side = pots[0].lx > 0 ? 1 : -1, [x, z] = at(pots[0].lx + side * (pots.length > 1 ? 1.3 : 0.8), fz + 0.45); clump('marigold', 'zinnia_a', x, z, r, 2 + Math.floor(r() * 2), 0.35, 0.5, 0.85); }
-    else if (!pots.length && hash01(i, 92) < 0.25) { const [x, z] = at((r() < 0.5 ? -1 : 1) * (h.w / 2 + 0.5), h.d / 2 + 0.35); clump('marigold', 'zinnia_a', x, z, r, 3, 0.4, 0.5, 0.85); }
-    if (hash01(i, 93) < 0.25) { const sx = r() < 0.5 ? -1 : 1, [x, z] = at(sx * (h.w / 2 + 0.55), -h.d / 2 - 0.5 + r() * (h.d + 1)); clump('rose', 'zinnia_b', x, z, r, 1 + Math.floor(r() * 2), 0.3, 0.55, 0.85); }
-    if (hash01(i, 97) < 0.06) { // tulsi chabutra in the front courtyard, on the side away from the door
-      const sx = -Math.sign(dx1 || 1) * Math.min(h.w / 2 - 0.5, 1.2);
-      for (const [lx, lz] of [[sx, fz + 0.9], [sx, fz + 1.6], [-sx, fz + 0.9], [Math.sign(sx || 1) * (h.w / 2 + 1.1), fz - 1.2], [-Math.sign(sx || 1) * (h.w / 2 + 1.1), fz - 1.2]]) { const [x, z] = at(lx, lz); if (ok(x, z, 1.1) && tulsi.every((t) => Math.hypot(t.x - x, t.z - z) > 4)) { const yaw = r() * 6.2832, sc = 0.48 + r() * 0.14; tulsi.push({ x, z, yaw, scale: sc }); (byKey.pot_pothos || (byKey.pot_pothos = [])).push({ x, z, yaw, scale: sc, dy: TULSI_BASE_H, sp: 'tulsi' }); sp2.tulsi++; break; } }
-    }
-  });
   env.wells.forEach((w, i) => { const r = rngFor(10, w.x, w.z); if (r() < 0.6) { const a = r() * 6.2832; clump('marigold', 'zinnia_a', w.x + Math.cos(a) * 1.6, w.z + Math.sin(a) * 1.6, r, 3, 0.5, 0.5, 0.85); } if (r() < 0.12) { const a = r() * 6.2832; clump('rose', 'zinnia_b', w.x + Math.cos(a) * 2.2, w.z + Math.sin(a) * 2.2, r, 2, 0.4, 0.55, 0.85); } });
-  env.walls.forEach((wl, wi) => {
-    const r = rngFor(11, wi);
-    for (const line of wl.lines) for (let i = 0; i + 1 < line.length; i++) {
-      const [ax, az] = line[i], [bx, bz] = line[i + 1], len = Math.hypot(bx - ax, bz - az); if (len < 1) continue;
-      const ux = (bx - ax) / len, uz = (bz - az) / len;
-      for (let t = r() * 3; t < len; t += 3) { if (r() > 0.1) continue; const side = r() < 0.5 ? -1 : 1, off = 0.55 + r() * 0.4, rose = r() < 0.4; clump(rose ? 'rose' : 'marigold', rose ? 'zinnia_b' : 'zinnia_a', ax + 600 + ux * t - uz * off * side, az + uz * t + ux * off * side, r, 2, 0.4, 0.5, 0.85); }
-    }
-  });
+  // 5 Dec order: rule-based clusters beside every building and yard wall (src/plantClusters.js), 2.5 m off every road; tulsi pots capped at 5% of houses, 4 m apart
+  const tulsiCap = Math.floor(env.houses.length * 0.05);
+  planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor });
+  {
+    const keepT = [];
+    for (const it of (byKey.pot_pothos || [])) if (it.sp === 'tulsi') { if (keepT.length < tulsiCap && keepT.every((q) => Math.hypot(q.x - it.x, q.z - it.z) > 4)) keepT.push(it); else { it.sp = 'pot'; it.dy = 0; } }
+    stats.tulsiSites = keepT.map((t) => ({ x: t.x, z: t.z, yaw: t.yaw, scale: t.scale }));
+    const cnt = (k, f) => (byKey[k] || []).filter(f).length;
+    sp2.tulsi = keepT.length; sp2.marigold += cnt('zinnia_a', (q) => q.cl); sp2.rose += cnt('zinnia_b', (q) => q.cl);
+    stats.species = { ...sp2, ...Object.fromEntries(['zinnia_d', 'gazania', 'shrub', 'banana', 'snail_vine', 'tomato', 'pot_urn', 'pot_one', 'pot_plain', 'pot_med'].map((k) => [k + '_cl', cnt(k, (q) => q.cl)])) };
+    stats.houseCornerHouses = [...stats.clusterBuildings].filter((bi) => bi < env.houses.length).length;
+  }
   stats.counts = Object.fromEntries(Object.entries(byKey).map(([k, v]) => [k, v.length]));
   stats.total = Object.values(stats.counts).reduce((a, b) => a + b, 0);
   return { byKey, stats };

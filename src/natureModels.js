@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { addPlantInstances } from './realPlants.js';
 import { texturedBox } from './materials.js';
-import { planScatter, envFromWorld, housePotLocal, houseYardPotLocal, POT_KEYS, OTLA_Y, TULSI_BASE_H } from './natureScatter.js';
+import { planScatter, envFromWorld, ROAD_MIN, housePotLocal, houseYardPotLocal, POT_KEYS, OTLA_Y, TULSI_BASE_H } from './natureScatter.js';
 
 /** key -> { f: file in models_nature, h: real height in metres of an unscaled copy, r: draw radius in metres }. */
 export const NATURE = {
@@ -28,6 +28,7 @@ export const NATURE = {
   pot_urn: { f: 'pot_flower', h: 0.7, r: 32 }, pot_pothos: { f: 'pot_pothos', h: 0.65, r: 32 }, pot_one: { f: 'pot_one', h: 0.55, r: 32 },
   pot_plain: { f: 'pot_plain', h: 0.65, r: 32 }, pot_med: { f: 'pot_med', h: 0.9, r: 32 }, snail_vine: { f: 'snail_vine', h: 0.45, r: 28 },
   // pond
+  gazania: { f: 'flower_gazania', dir: 'plants3d', h: 0.4, r: 32 }, shrub: { f: 'shrub_01', dir: 'plants3d', h: 0.55, r: 36 }, // 5 Dec: the two Poly Haven (CC0) scans the game already ships
   cattail: { f: 'cattail_b', h: 1.3, r: 42 }, lotus: { f: 'lotus', h: 0.28, r: 42 }, lotus_leaf: { f: 'lotus_leaf', h: 0.02, r: 42 }, lily: { f: 'water_lily', h: 0.8, r: 42 },
   // farm props and animals
   scarecrow: { f: 'scarecrow', h: 1.8, r: 60 }, fence: { f: 'fence', h: 1.0, r: 45 },
@@ -40,7 +41,7 @@ const OFF = typeof location !== 'undefined' && /[?&]nonature=1/.test(location.se
 export function addNature(group, key, items, opts = {}) {
   const m = NATURE[key];
   if (!m || !items.length || OFF) return group;
-  return addPlantInstances(group, `models_nature/${m.f}`, m.h, items, { tint: 0.12, seed: ++seedN, castShadow: false, radius: m.r, ...opts });
+  return addPlantInstances(group, `${m.dir || 'models_nature'}/${m.f}`, m.h, items, { tint: 0.12, seed: ++seedN, castShadow: false, radius: m.r, ...opts });
 }
 
 const hash01 = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -171,7 +172,7 @@ export async function initNature(scene) {
           const side = hash01(t * 1.7, id + i) < 0.5 ? -1 : 1, off = r.width / 2 + 3.2 + hash01(t, i) * 3.5;
           const x = ax + ux * t - uz * off * side, z = az + uz * t + ux * off * side;
           const kind = list[Math.floor(hash01(x, z) * list.length)];
-          if (!free(x, z, 2.4) || !far(x, z)) continue;
+          if (!free(x, z, ROAD_MIN) || !far(x, z)) continue; // 5 Dec: 2.5 m beyond the drawn edge (code-generated verge trees, not a map avenue)
           placed.push([x, z]);
           out[kind].push({ x, z, scale: 0.85 + hash01(z, x) * 0.4, yaw: hash01(x * 3, z) * 6.28 });
         }
@@ -227,30 +228,11 @@ export async function initNature(scene) {
       if (h.noStrip || h.dx0 == null) return;
       const c = Math.cos(h.ry), s = Math.sin(h.ry);
       const at = (lx, lz) => ({ x: h.x + lx * c + lz * s, z: h.z - lx * s + lz * c });
-      const potSites = housePotLocal(h, i); // seeded ~30% of houses: a pot, sometimes two, on the threshold (natureScatter.js)
-      if (potSites.length) {
-        potSites.forEach((ps, pn) => {
-          const p = at(ps.lx, ps.lz);
-          if (M.drawnRoadClearance(p.x, p.z) >= 0.3 && !taken(p.x, p.z)) out[pots[Math.floor(hash01(i, 9 + pn * 5) * pots.length)]].push({ ...p, y: DIP.dipHeightRaw(p.x, p.z) + OTLA_Y, yaw: hash01(i, 2 + pn) * 6.28 }); // on the otla: road-free (the door side of her fronts sits at the road edge)
-        });
-      } else if (hash01(i, 72) < 0.5) { // a small zinnia patch (houses without a pot)
-        const base = at(h.dx0 - 1.2, h.fz + 1.9);
-        if (free(base.x, base.z, 1.6) && !taken(base.x, base.z)) { const k = zin[Math.floor(hash01(i, 13) * zin.length)]; for (let n = 0; n < 3; n++) out[k].push({ x: base.x + (n - 1) * 0.4 + (hash01(n, i) - 0.5) * 0.2, z: base.z + (hash01(i, n) - 0.5) * 0.4, yaw: hash01(n, i) * 6.28 }); }
-      } else if (hash01(i, 73) < 0.16) { // two or three hens in the front yard
+      // 5 Dec order: the old front-threshold pots, zinnia patches and yard planters (placed in the house frame, flush with the lane) are gone; plants now come from src/plantClusters.js (beside the walls, 2.5 m off every road)
+      if (hash01(i, 73) < 0.16) { // two or three hens in the front yard
         const base = at((hash01(i, 6) - 0.5) * 3, h.fz + 3.2);
         if (free(base.x, base.z, 2.2) && !taken(base.x, base.z)) for (let n = 0; n < 2 + (i % 2); n++) out.chicken.push({ x: base.x + (hash01(n, i) - 0.5) * 1.6, z: base.z + (hash01(i, n + 3) - 0.5) * 1.6, yaw: hash01(n, i + 9) * 6.28 });
       }
-    });
-    // 5 Dec order (3x plants, flowers, planters): 1-3 ground planters in each front yard beside the otla, never in the door line, mixed pot kinds, a flower clump beside some
-    HS.forEach((h, i) => {
-      if (h.noStrip || h.dx0 == null) return;
-      const c = Math.cos(h.ry), s = Math.sin(h.ry), at = (lx, lz) => ({ x: h.x + lx * c + lz * s, z: h.z - lx * s + lz * c });
-      houseYardPotLocal(h, i).forEach((ps, pn) => {
-        const p = at(ps.lx, ps.lz);
-        if (M.drawnRoadClearance(p.x, p.z) < 0.5 || taken(p.x, p.z) || !free(p.x, p.z, 1.2)) return;
-        out[pots[Math.floor(hash01(i, 31 + pn * 7) * pots.length)]].push({ ...p, y: DIP.dipHeightRaw(p.x, p.z), yaw: hash01(i, 41 + pn) * 6.28, scale: 0.85 + hash01(i, 51 + pn) * 0.4 });
-        if (hash01(i, 61 + pn) < 0.5) { const k = zin[Math.floor(hash01(i, 71 + pn) * zin.length)], q = at(ps.lx + 0.45, ps.lz + 0.2); if (free(q.x, q.z, 1.2) && !taken(q.x, q.z)) out[k].push({ x: q.x, z: q.z, y: DIP.dipHeightRaw(q.x, q.z), yaw: hash01(i, 81 + pn) * 6.28 }); }
-      });
     });
     for (const k of Object.keys(out)) { addNature(root, k, out[k]); report.pots += pots.includes(k) ? out[k].length : 0; report.flowers += zin.includes(k) ? out[k].length : 0; }
     report.animals.chicken_houses = out.chicken.length; report.at.house_pot = pots.flatMap((k) => out[k].slice(0, 2)).slice(0, 4).map((p) => [Math.round(p.x), Math.round(p.z)]); report.at.house_zinnia = zin.flatMap((k) => out[k].slice(0, 2)).slice(0, 3).map((p) => [Math.round(p.x), Math.round(p.z)]);
@@ -260,7 +242,8 @@ export async function initNature(scene) {
   try {
     const [W, D] = await Promise.all([import('./mapCompoundWalls.js'), import('./dips.js')]);
     const anchors = { pond: A.pt('pond'), johad: A.pt('johad') };
-    const mkEnv = (houses) => envFromWorld({ L, M, V, houses, walls: W.MAP_COMPOUND_WALLS, anchors });
+    const avoid = (await import('./slimPlacements.js')).SLIM_PLACEMENTS.flatMap((row) => (row.items || []).map((it) => ({ x: it.x, z: it.z }))); // 0.8 m from every slim prop
+    const mkEnv = (houses) => envFromWorld({ L, M, V, houses, walls: W.MAP_COMPOUND_WALLS, anchors, avoid });
     const plan0 = (await import('./kit/housesPlanData.json')).default;
     const houses = plan0.rows.map((r) => ({ x: r[1], z: r[2], ry: r[3], w: r[4], d: r[5] }));
     const { byKey, stats } = planScatter(mkEnv(houses));
@@ -285,7 +268,7 @@ export async function initNature(scene) {
     for (let n = 0; n < 5; n++) spots.push([-hw + 1 + n * 2.2, hd + 1.3]); // along the south wall
     spots.forEach(([lx, lz], n) => {
       const p = T.templeXZ(P0.x + lx, P0.z + lz);
-      if (V.inKeepOut(p.x, p.z) || M.drawnRoadClearance(p.x, p.z) < 1.4) return;
+      if (V.inKeepOut(p.x, p.z) || M.drawnRoadClearance(p.x, p.z) < ROAD_MIN) return;
       const k = ['zinnia_a', 'zinnia_b', 'zinnia_d'][n % 3];
       for (let q = 0; q < 2; q++) out[k].push({ x: p.x + (q - 0.5) * 0.5, z: p.z + (hash01(n, q) - 0.5) * 0.3, yaw: hash01(q, n) * 6.28 });
       if (n % 3 === 0) out.pot_urn.push({ x: p.x + 0.9, z: p.z, yaw: 0 });

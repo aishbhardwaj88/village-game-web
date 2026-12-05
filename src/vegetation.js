@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { pt } from './anchors.js';
 import { PALETTE, darken, schoolXZ } from './village.js';
 import { addPlantInstances } from './realPlants.js';
+import { isNewLayout } from './layout/layout.js';
 
 /**
  * Item 3b (real playtest report — "the village reads as desert", no vegetation
@@ -312,6 +313,7 @@ export function lanesideClusters(start, end, laneWidth, { everyMetres = 7, margi
 export function buildVegetation(tuftAnchors, scrubAnchors) {
   const group = new THREE.Group();
   group.name = 'vegetation';
+  if (isNewLayout()) return group; // 5 Dec order: these lane-side tufts and shrubs sat on old-layout coordinates (on lanes, away from buildings); the approved map's plants come from src/plantClusters.js
 
   // Real Poly Haven scans (src/realPlants.js), thinned to ~40% of the old card count: grass only where it would grow
   // (the keep-outs already exclude drains, kerbs, canal, floors) and in small clumps, not a carpet.
@@ -341,6 +343,7 @@ export const GARDEN_KIND = { MARIGOLD: 0, BANANA: 1, TULSI: 2, BOUGAINVILLEA: 3,
 export function buildGardenPlants(plants) {
   const group = new THREE.Group();
   group.name = 'flowering_plants';
+  if (isNewLayout()) return group; // 5 Dec order: legacy gazania beds at old-layout verges are replaced by the rule-based clusters (src/plantClusters.js)
   const beds = plants.filter((p) => p.kind === GARDEN_KIND.MARIGOLD && !inKeepOut(p.x, p.z));
   addPlantInstances(group, 'flower_gazania', 0.4, beds.map((p) => ({ x: p.x, z: p.z, y: p.y ?? 0, scale: (p.scale ?? 1) * 1.15 })), { seed: 11, tint: 0.2, radius: 38 });
   return group;
