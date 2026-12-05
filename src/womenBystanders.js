@@ -59,7 +59,7 @@ const FRAG = `
   float sat = (mx - mn) / max(mx, 0.001), lum = dot(s, vec3(0.299, 0.587, 0.114));
   float y = vWom.x, arm = vWom.y, fz = vWom.z, xx = vWom.w;
   float body = (1.0 - smoothstep(0.855, 0.865, y)) * (1.0 - smoothstep(0.15, 0.5, vHd));
-  float cl = (1.0 - smoothstep(0.16, 0.26, sat)) * smoothstep(0.50, 0.62, lum) * body * smoothstep(0.025, 0.045, y);
+  float cl = (1.0 - smoothstep(0.24, 0.36, sat)) * smoothstep(0.30, 0.42, lum) * body * smoothstep(0.025, 0.045, y);
   float even = clamp(mix(lum, 0.86, 0.7) / 0.86, 0.78, 1.0); // 3 Dec: never brighter than the palette colour (no white clothes)
   vec3 col = uSaree;
   if (uPat.x > 0.5 && uPat.x < 1.5) col = mix(col, uBorder, 1.0 - smoothstep(0.075, 0.085, y));       // hem border band

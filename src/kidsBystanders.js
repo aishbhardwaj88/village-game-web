@@ -62,7 +62,7 @@ const FRAG = `
   float mx = max(s.r, max(s.g, s.b)), mn = min(s.r, min(s.g, s.b));
   float sat = (mx - mn) / max(mx, 0.001), lum = dot(s, vec3(0.299, 0.587, 0.114));
   float y = vWom.x, fz = vWom.z, xx = vWom.w, girl = 1.0 - uKid.y, pat = uKid.x;
-  float light = (1.0 - smoothstep(0.16, 0.26, sat)) * smoothstep(0.40, 0.55, lum);
+  float light = (1.0 - smoothstep(0.24, 0.36, sat)) * smoothstep(0.30, 0.42, lum);
   float cl = light * (1.0 - smoothstep(0.855, 0.865, y)) * (1.0 - smoothstep(0.15, 0.5, vHd)) * smoothstep(0.035, 0.055, y);
   float even = clamp(mix(lum, 0.86, 0.7) / 0.86, 0.78, 1.0);
   vec3 col = uTop;
