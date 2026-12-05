@@ -573,6 +573,14 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
 ## Run 310 (5 Dec)
 - No-op: missions 402 tests 399/0/3, no code change. Moved-places coords + unsliced land-layer need real browser, still blocked. gh denied, CI unconfirmed.
 
+## Run 313 (5 Dec)
+- No-op: re-confirmed this firing (not re-logged from memory) the 3 standing blockers
+  all still live: gh denied by Bash permission layer; polyhaven.com and ambientcg.com
+  both still 403 at the agent proxy (tested fresh); every ACTIVE BACKLOG item needs
+  real-browser Play-state checks, CC0 network, her taste verdict, or shops-worker
+  cross-scope. No unblock since run 312. NEEDS_YOU.md unchanged, no new reply from her.
+  No code change this run.
+
 ## Agents run 3-5 Dec 2026 (characters chat)
 - 3 Dec, Sonnet medium: built main man and woman in Tripo (280 credits), then dog, cat, cow (440 credits). Reason: Tripo browser work.
 - 4 Dec, Sonnet medium: shrank 6 Tripo models, Heroes & pets review view, cat heart, dog hops, thief oily skin, seated test (commit 3f0c7e48). Reason: build work.
