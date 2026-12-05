@@ -1,7 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 315: no-op. Re-confirmed (not new): CC0 network still
-blocked (polyhaven.com proxy 403), gh still denied by Bash permission layer.
-missions 399/0/3, list items unchanged (need real browser or her call).
+Last updated: 5 Dec, run 316: no-op. missions 401/0/1 (0 fail). Blockers unchanged (gh denied, CC0 blocked, browser steps need real GPU).
 Items temple/sabzi/load done run 302; rest needs real browser. Deadline 25 Nov passed.
 New since run 309: docs/asset-baseline.md landed (earlier session, not this loop) -
 real draw-call/tri numbers for 5 cameras, informational, doesn't unblock anything
