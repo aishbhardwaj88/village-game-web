@@ -640,3 +640,4 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
   touched, no agents.
 - Run 324 (5 Dec): no-op. missions-check 401 pass/0 fail. origin/main == HEAD, no new commits, blockers unchanged. No agents.
 - Agent (5 Dec): Sonnet, medium effort, roaming vehicle steering (src/roamingTraffic.js): sideways shift now speed-scaled, nose follows the arc, pass starts while rolling; chosen as normal build work, no Opus needed.
+- Agent (5 Dec): Sonnet, medium effort, built tools/vehicle-intersection-audit.mjs + docs/vehicle-audit.md (audit only, no src edits); chosen as normal tool-building work. The audit is ready to be added to the full chain in docs/efficiency.md (not edited here, needs her merged order); it exits 1 today (many FAIL cells), so wire it as a report, not a gate, until the fixes land.
