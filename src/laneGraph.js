@@ -70,6 +70,7 @@ export const NO_MOTOR_LANES = [
   { road: 'inner_loop', at: [589.4, -34.2], why: 'house #432, 0.79 m' },
   { road: 'inner_loop', at: [623.9, -28.8], why: 'houses #18 / #19, 0.43 m' },
   { road: '13_Outer lane, east (tractor route)', at: [689.7, 68.4], why: 'connector at a join beside house #77, 0.29 m' },
+  { road: 'inner_se', at: [622.26, 22.73], why: 'left-turn connector onto cross_road_e clips the Crockery signboard (new_sign#114), auto / tuk tuk -0.01 m; the right-turn connector beside it stays' },
 ];
 const distToPts = (pts, x, z) => { let d = 1e9; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)); d = Math.min(d, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return d; };
 function applyMotorGate(g) {
@@ -90,6 +91,45 @@ function applyMotorGate(g) {
   for (const l of g.lanes) { l.noMotor = gone.has(l); if (l.kind === 'road') l.next = l.next.filter((c) => !gone.has(c)); }
   g.roadLanes = g.roadLanes.filter((l) => !gone.has(l)); g.connectors = g.connectors.filter((l) => !gone.has(l));
   g.noMotor = [...gone];
+  return g;
+}
+
+/**
+ * 5 Dec RIG GATE (art director: no vehicle may intersect a building, wall or prop). The tractor + trolley rig is 6.6 m x 1.8 m and swings
+ * +-0.2 rad, so it needs a lane at least RIG_MIN_W wide (the same 4.4 m the roamingTraffic.js spawn gate uses). lane.noRig = true marks every
+ * lane (road or connector) the rig must never be on: narrower than RIG_MIN_W, or listed in NO_RIG_LANES (swept-box violations the audit
+ * found on wide lanes), plus every lane that would leave the rig with no allowed way on (pruned like the motor gate) and every connector that
+ * leads from or into a noRig lane. Other kinds are unaffected: noRig lanes stay in graph.roadLanes / connectors / lane.next.
+ * graph.noRig lists them; rigNext(lane) is the list a rig may continue on (use it in pickConn); rigLaneOk(lane) is the spawn / placement test.
+ */
+export const RIG_MIN_W = 4.4;
+export const NO_RIG_LANES = [ // { road, at: [x, z], why }: same matching as NO_MOTOR_LANES; why = worst swept-box gap of the rig (+-0.2 rad swing), tools/vehicle-intersection-audit.mjs
+  { road: '13_Outer lane, east (tractor route)', at: [707.5, -74.5], why: 'one lane, signboards #95 #103 #76 (-0.11 m), Tailor, tubewell wall' },
+  { road: '13_Outer lane, east (tractor route)', at: [687.9, 60.6], why: 'Mobile recharge shop, -0.09 m' },
+  { road: 'ring_road', at: [541.7, -71.2], why: 'house #404, 0.00 m' },
+  { road: 'ring_road', at: [528.0, 2.1], why: 'connector at Kirana #1, +0.01 m' },
+  { road: 'ring_road', at: [672.7, -22.6], why: 'haveli wall, +0.05 m' },
+  { road: 'chauraha_ring', at: [597.2, 10.2], why: 'connector at Tea stall wall, +0.07 m' },
+];
+export const rigLaneOk = (lane) => !!lane && !lane.noRig;
+export const rigNext = (lane) => (lane && lane.next ? lane.next.filter((c) => !c.noRig) : []);
+function applyRigGate(g) {
+  const bad = new Set();
+  for (const l of g.lanes) if (l.width < RIG_MIN_W) bad.add(l);
+  for (const e of NO_RIG_LANES) for (const l of g.lanes) {
+    const road = l.kind === 'road' ? l.roadId : l.src?.roadId;
+    if (road === e.road && distToPts(l.pts, e.at[0], e.at[1]) < 0.3) bad.add(l);
+  }
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const l of g.lanes) {
+      if (bad.has(l) || l.noMotor) continue;
+      if (l.kind === 'connector' && (bad.has(l.src) || bad.has(l.dst))) { bad.add(l); changed = true; continue; }
+      if (l.kind === 'road' && l.next.length && l.next.every((c) => bad.has(c))) { bad.add(l); changed = true; }
+    }
+  }
+  for (const l of g.lanes) l.noRig = bad.has(l) || !!l.noMotor;
+  g.noRig = g.lanes.filter((l) => l.noRig && !l.noMotor);
   return g;
 }
 
@@ -259,7 +299,7 @@ export function buildLaneGraph(roads) {
     c.len = c.cum.at(-1); c.next = [b]; a.next.push(c); connectors.push(c);
   }
   for (const n of nodes) { n.incoming = n.incoming.slice(); n.outgoing = n.outgoing.slice(); }
-  return applyMotorGate({ nodes, lanes, roadLanes, connectors, paths });
+  return applyRigGate(applyMotorGate({ nodes, lanes, roadLanes, connectors, paths }));
 }
 
 /** All lanes within r metres of (x, z): [{ lane, s, dist }], nearest first. Linear scan over lane samples (a few thousand points). */
