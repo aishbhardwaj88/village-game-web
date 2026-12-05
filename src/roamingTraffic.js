@@ -82,7 +82,7 @@ export function laneAt(path, s, dir, offset = LANE_OFFSET) {
 // Vehicles drive the lane graph (src/laneGraph.js): lane + s, a short route plan (lane chain with random connectors), car-following on the
 // plan, one claim token per junction node (first come first served, small priority to the wider road, exit lane must have room for the
 // whole vehicle), overtaking of a long-stopped vehicle only when the opposite lane is clear, and a watchdog against deadlock.
-const TC = { GAP: 2, HEAD: 1, DECEL: 3.5, MAXDEC: 7, ACC: 2, LOOK: 50, REQ: 14, GRANT: 10, WD: 10, EDGE: 0.4, LAT_SPEED: 1.6, LAT_K: 0.35, LAT_K_RIG: 0.18, LAT_CREEP: 0.3, LAT_ACC: 0.6, ROLL_LOOK: 10, ANG_MAX: 0.4, OT_CLEAR: 20, MAIN_BONUS: 2, OBS_SIDE: 0.35, OBS_LOOK: 8, OBS_GAP: 0.6, OBS_WAIT: 3 };
+const TC = { GAP: 2, HEAD: 1, DECEL: 3.5, MAXDEC: 7, ACC: 2, LOOK: 50, REQ: 14, GRANT: 10, WD: 10, EDGE: 0.4, LAT_SPEED: 1.6, LAT_K: 0.35, LAT_K_RIG: 0.18, LAT_CREEP: 0.3, LAT_ACC: 0.6, ROLL_LOOK: 10, ANG_MAX: 0.4, OT_CLEAR: 20, MAIN_BONUS: 2, OBS_SIDE: 0.35, OBS_LOOK: 8, OBS_GAP: 0.6, OBS_WAIT: 3, BIG_ANIMAL_PAD: 0.25 };
 const PASS_V = 2; // m/s: slow assumed speed of a pass round a stopped body (judging oncoming gaps); no per-kind table on this steering
 export function createTrafficCore(graph, rnd, markYield = null) {
   const vehicles = [], ns = new Map(); let clock = 0, uid = 0;
@@ -184,6 +184,21 @@ export function createTrafficCore(graph, rnd, markYield = null) {
       }
     }
   }
+  /** 5 Dec (audit fix): true when moving sideways by dl (m, + = lane right, which moves an obstacle at sd by +dl) would bring the body box within LAT_MARGIN m of a person / animal / player circle AND closer than now.
+   * Sideways moves (a pass shift, the pull back into the lane, the stopped creep) were unchecked: a vehicle held beside a hen slid into it. Boxes of pump vehicles are not
+   * tested here (their own yield handles them). Never blocks a move that opens the gap. */
+  const LAT_MARGIN = 0.3;
+  function latBlocked(v, dl) {
+    const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
+    for (const o of obs) {
+      if (o.hl || !(o.r > 0)) continue;
+      const dx = o.x - v.x, dz = o.z - v.z; if (dx * dx + dz * dz > (v.hl + v.hw + o.r + 3) * (v.hl + v.hw + o.r + 3)) continue;
+      const a = Math.abs(dx * fx + dz * fz), sd = dx * fz - dz * fx, ex = Math.max(0, a - v.hl);
+      const g0 = Math.hypot(ex, Math.max(0, Math.abs(sd) - v.hw)) - o.r, g1 = Math.hypot(ex, Math.max(0, Math.abs(sd + dl) - v.hw)) - o.r;
+      if (g1 < LAT_MARGIN && g1 < g0 - 1e-5) return true;
+    }
+    return false;
+  }
   function oppClear(v, o) { // nothing oncoming (or in our way) within OT_CLEAR m past the obstacle
     const ax = Math.sin(v.yaw), az = Math.cos(v.yaw), dist = Math.hypot(o.x - v.x, o.z - v.z), T = (dist + 2 * v.hl + 3) / PASS_V + 2; // clear for the whole slow pass at each oncoming vehicle's OWN speed
     for (const w of vehicles) {
@@ -196,7 +211,9 @@ export function createTrafficCore(graph, rnd, markYield = null) {
   /** obstacles: [{ id, x, z, r }] (player + people). Vehicles brake for them and pass round a stopped one. */
   function step(dt, playerPos, obstacles) {
     clock += dt;
-    obs = obstacles ? obstacles.slice() : []; if (playerPos) obs.push({ id: 'player', x: playerPos.x, z: playerPos.z, r: 0.45 });
+    obs = obstacles ? obstacles.slice() : [];
+    for (let i = 0; i < obs.length; i++) { const o = obs[i]; if (o.kind === 'animal' && o.r > 0.6 && !o.hl) obs[i] = { ...o, r: o.r + TC.BIG_ANIMAL_PAD }; } // 5 Dec (audit): the registry circle of cattle / buffalo (r 0.9) is shorter than the 2.2 m body, so a pass at the circle's clearance clipped the head or tail
+    if (playerPos) obs.push({ id: 'player', x: playerPos.x, z: playerPos.z, r: 0.45 });
     // 1. queue up at the junction ahead
     for (const v of vehicles) {
       const L = v.lane;
@@ -267,7 +284,9 @@ export function createTrafficCore(graph, rnd, markYield = null) {
       { // 5 Dec: sideways rate scales with forward speed (a vehicle steers, it does not slide); a slow creep keeps a stopped one from deadlocking
         const k = v.hl > 2.5 ? TC.LAT_K_RIG : TC.LAT_K, rate = Math.min(TC.LAT_SPEED, Math.max(v.speed * k, v.stopT > 0.5 ? TC.LAT_CREEP : 0));
         const want = Math.max(-rate, Math.min(rate, (v.latTarget - v.lat) * 1.5)), dv = TC.LAT_ACC * dt; // eased: the sideways speed ramps up and down, so the heading eases too (no snap)
-        v.latV = (v.latV || 0) + Math.max(-dv, Math.min(dv, want - (v.latV || 0))); v.lat += v.latV * dt; v.latRate = v.latV;
+        v.latV = (v.latV || 0) + Math.max(-dv, Math.min(dv, want - (v.latV || 0)));
+        if (v.latV && latBlocked(v, v.latV * dt)) v.latV = 0; // 5 Dec (audit): a stopped vehicle used to creep sideways (pass shift or pull-back to the lane) into a hen / cattle / person beside it
+        v.lat += v.latV * dt; v.latRate = v.latV;
       }
       const s0 = v.s; v.s += v.speed * dt;
       if (L.kind === 'road' && v.plan[1] && v.holds !== L.to) { const lim = Math.max(s0, L.len - v.hl - 0.05); if (v.s > lim) { v.s = lim; v.speed = 0; } } // hard gate: never into a junction without its token

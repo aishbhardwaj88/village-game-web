@@ -27,7 +27,7 @@ export function conflict(v, o) {
     const t = n ? (tc * i) / n : 0, at = a + va * t, st = sd + vs * t;
     if (Math.abs(st) >= clr || at > look + v.hl + o.r || at < -v.hl - o.r) continue;
     const free = at - v.hl - o.r;
-    if (t > 0 && free < stopD + 0.3 && at < sp * t + v.hl + o.r) continue; // can't stop before it and it would meet our side: carrying on is the safe move
+    if (t > 0 && free < stopD && at < sp * t + v.hl + o.r) continue; // 5 Dec (audit): was stopD + 0.3: a moped at 4.5 m/s with 1.6 m free (it CAN stop in 1.43 m) skipped the brake and was walked into // can't stop before it and it would meet our side: carrying on is the safe move
     if (best === null || free < best) best = free;
   }
   if (best !== null) return { free: best };
