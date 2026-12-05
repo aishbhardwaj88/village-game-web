@@ -192,6 +192,13 @@
       #choose-overlay .choose-hi { margin: -10px 0 0; font-size: 1.05rem; opacity: 0.8; font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
       #choose-cards { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
       .choose-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(40vw, 190px); min-width: 130px; min-height: 48px; padding: 14px 10px 16px; font-family: inherit; color: #f8ead0; background: #7a3f22; border: 3px solid transparent; border-radius: 22px; cursor: pointer; box-shadow: 0 10px 26px rgba(42, 24, 16, 0.3); touch-action: manipulation; }
+      #choose-overlay .choose-sub { font-size: 1.2rem; margin-top: 6px; }
+      #travel-cards { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+      .travel-card { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 104px; min-height: 48px; padding: 10px 14px; font-family: inherit; color: #f8ead0; background: #7a3f22; border: 3px solid transparent; border-radius: 16px; cursor: pointer; touch-action: manipulation; }
+      .travel-card.selected { border-color: #f6dcae; background: #8f4a28; }
+      .travel-card .card-en { font-size: 1.05rem; font-weight: 700; }
+      .travel-card .card-hi { font-size: 0.8rem; opacity: 0.85; font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      #choose-go { width: auto; min-width: 150px; padding: 10px 24px; background: #3d6b3a; }
       .choose-card.selected { border-color: #f6dcae; background: #8f4a28; }
       .choose-card:active { transform: scale(0.96); }
       .choose-card svg { width: 70%; height: auto; fill: #f2d9b0; }
@@ -1402,13 +1409,21 @@
         <div id="choose-cards">
           <button class="choose-card" type="button" data-char="man">
             <svg viewBox="0 0 100 140" aria-hidden="true"><circle cx="50" cy="24" r="17"/><path d="M22 138V74q0-24 28-24t28 24v64z"/></svg>
-            <span class="card-en">Boy</span><span class="card-hi">लड़का</span>
+            <span class="card-en">Young man</span><span class="card-hi">नौजवान</span>
           </button>
           <button class="choose-card" type="button" data-char="girl">
             <svg viewBox="0 0 100 140" aria-hidden="true"><circle cx="50" cy="24" r="17"/><path d="M33 40q-12 40-10 70 4 10 10 6V60q17 8 34 0v56q6 4 10-6 2-30-10-70z"/><path d="M26 138l8-70h32l8 70z"/></svg>
-            <span class="card-en">Girl</span><span class="card-hi">लड़की</span>
+            <span class="card-en">Young woman</span><span class="card-hi">नौजवान लड़की</span>
           </button>
         </div>
+        <p class="choose-en choose-sub">How do you travel?</p>
+        <p class="choose-hi">कैसे चलोगे?</p>
+        <div id="travel-cards">
+          <button class="travel-card" type="button" data-travel="walk"><span class="card-en">Walk</span><span class="card-hi">पैदल</span></button>
+          <button class="travel-card" type="button" data-travel="bicycle"><span class="card-en">Bicycle</span><span class="card-hi">साइकिल</span></button>
+          <button class="travel-card" type="button" data-travel="motorbike"><span class="card-en">Motorbike</span><span class="card-hi">मोटरसाइकिल</span></button>
+        </div>
+        <button id="choose-go" class="choose-card" type="button"><span class="card-en">Start</span><span class="card-hi">शुरू करें</span></button>
       </div>
       <div id="start-overlay">
         <p class="title-en">Dopahar</p>

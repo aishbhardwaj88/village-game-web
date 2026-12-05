@@ -164,7 +164,7 @@ export function setupLoadingScreen() {
  * Web Audio AudioContext (iOS/Safari requires this inside a user gesture) should
  * create/resume it there, not after an await.
  */
-export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart, character = 'man', onChoose = null }) {
+export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart, character = 'man', travel = 'bicycle', onChoose = null }) {
   const overlay = document.getElementById('start-overlay');
   const touchControls = document.getElementById('touch-controls');
   const playBtn = document.getElementById('play-btn');
@@ -250,11 +250,16 @@ export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart
     if (started || choosing) return;
     if (!chooseEl || !onChoose) { start(false); return; }
     choosing = true;
-    const cards = [...chooseEl.querySelectorAll('.choose-card')];
-    cards.forEach((c) => c.classList.toggle('selected', c.dataset.char === character));
+    const cards = [...chooseEl.querySelectorAll('.choose-card[data-char]')], trav = [...chooseEl.querySelectorAll('.travel-card')], go = chooseEl.querySelector('#choose-go');
+    let selC = character, selT = travel;
+    const paint = () => { cards.forEach((c) => c.classList.toggle('selected', c.dataset.char === selC)); trav.forEach((c) => c.classList.toggle('selected', c.dataset.travel === selT)); };
+    paint();
     chooseEl.classList.add('open');
-    const pick = (id) => { cards.forEach((c) => c.removeEventListener('click', c._pick)); chooseEl.classList.remove('open'); choosing = false; try { onChoose(id); } catch (e) { console.warn('character choice failed', e); } start(false); };
-    cards.forEach((c) => { c._pick = () => pick(c.dataset.char); c.addEventListener('click', c._pick); });
+    const offs = [];
+    const on = (el, fn) => { el.addEventListener('click', fn); offs.push(() => el.removeEventListener('click', fn)); };
+    cards.forEach((c) => on(c, () => { selC = c.dataset.char; paint(); }));
+    trav.forEach((c) => on(c, () => { selT = c.dataset.travel; paint(); }));
+    on(go, () => { offs.forEach((f) => f()); chooseEl.classList.remove('open'); choosing = false; try { onChoose(selC, selT); } catch (e) { console.warn('character choice failed', e); } start(false); });
   };
   const startContinue = () => start(true);
 

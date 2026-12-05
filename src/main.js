@@ -229,7 +229,8 @@ import { Dialogue } from './dialogue.js';
 import { createQuestState, QUEST_STEPS, OBJECTIVE_TEXT } from './quest.js';
 import { createWaypointGlow, updateWaypoint } from './waypoint.js';
 import { applyQuality, loadSavedQuality, saveQuality, loadSavedVolume, saveVolume } from './quality.js';
-import { loadSavedGame, saveGame, getCharacter, setCharacter } from './save.js';
+import { loadSavedGame, saveGame, getCharacter, setCharacter, getTravel, setTravel } from './save.js';
+import { startPlayerPet } from './playerPet.js'; // 5 Dec: the family dog follows the player (lazy, after Play)
 import { initLayoutWiring } from './layout/layout-wiring-entry.js'; import { isNewLayout } from './layout/layout.js'; // S7 WIRING (layout): the approved map behind ?layout=new, docs/s7/layout.md
 import { setupPauseMenu } from './pause.js';
 import { setupCredits } from './credits.js';
@@ -2310,15 +2311,18 @@ if (!DBG_OFF.has('props3d')) {
     if (!ov || ov.classList.contains('ready')) go();
     else { const mo = new MutationObserver(() => { if (ov.classList.contains('ready')) { mo.disconnect(); go(); } }); mo.observe(ov, { attributes: true, attributeFilter: ['class'] }); }
   }
-  let started = false;
+  let started = false, playerPet = null;
   setupStartOverlay({
     isTouch: touch,
     hasSave: !!savedGame,
     character: getCharacter(),
-    onChoose: (id) => { setCharacter(id); playerCycle.attachRider(assetSlots, null, getCharacter()); },
+    travel: getTravel(),
+    onChoose: (id, trav) => { setCharacter(id); setTravel(trav); if (getTravel() === 'walk') onCycle = false; else { onCycle = true; playerCycle.attachRider(assetSlots, null, getCharacter()); } }, // 5 Dec: walk starts on foot (no rider download; C mounts later and bakes it then); motorbike is saved but rides the cycle for now
     storyDone: !!(savedGame && (savedGame.roam?.storyDone || savedGame.questStep === 'all_complete' || savedGame.questStep === 'free_roam')),
     onStart: (isContinue) => {
       started = true;
+      if (isContinue && getTravel() === 'walk' && !new URLSearchParams(window.location.search).get('play')) onCycle = false;
+      setTimeout(() => { startPlayerPet({ scene, player, groundAt: (x, z, y) => Math.max(groundHeightAt(x, z, y), moverSurfaceAt(scene, x, z, y || 0, 0.25)), resolveMove, personBoxes: (self) => otherVehicleBoxes(null).concat(crowdMod.personBoxes(self, self.position.x, self.position.z)) }).then((p) => { playerPet = p; }).catch((e) => console.warn('[player_pet]', e)); }, 2500); // lazy: after Play, after the first frames
       try { startWallPosters(scene).catch((e) => console.warn('[wall_posters]', e)); } catch (e) { console.warn('[wall_posters]', e); }
       try { roaming = createRoamingTraffic(scene, { getPlayer: () => player.position, groundAt: (x, z) => groundHeightAt(x, z, 0), getPeople: () => crowdMod.obstacles(), assetSlots }); } catch (e) { console.warn('[roaming_traffic]', e); }
       try { women = createWomenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[women]', e); }
@@ -3229,6 +3233,7 @@ if (!DBG_OFF.has('props3d')) {
   const toggleCycle = (auto = false) => {
     if (!onCycle && insideBuilding()) return; // no remounting indoors
     onCycle = !onCycle;
+    if (onCycle) playerCycle.attachRider(assetSlots, null, getCharacter()); // idempotent; a walker who mounts later gets the chosen rider then
     cycleSpeed = 0; cycleBar = 0; cycleLookedAtRest = true; // getting on: the first pedal stroke points the cycle where the camera looks
     cycleBtn?.classList.toggle('off', !onCycle);
     const key = touch ? 'the cycle button' : 'C';
@@ -3530,6 +3535,7 @@ if (!DBG_OFF.has('props3d')) {
           movePlayerBy(moveDir.x * MOVE_SPEED * dt, moveDir.z * MOVE_SPEED * dt);
         }
         const underSurface = surfaceAt(player.position.x, player.position.z);
+        playerPet?.update(dt);
         playerCycle.update(dt, onCycle, moveDir.x, moveDir.z, { pedalling: onCycle && cyclePedalling, surface: underSurface, heading: cycleHeading, speed: cycleSpeed, bar: cycleBar });
         audio.setCycleRide?.(onCycle, Math.abs(cycleSpeed), onCycle && cyclePedalling, playerCycle.roughness);
         if (onCycle && !bellHintShown && !touch && playerCycle.ridingSeconds > 5) {
