@@ -1,5 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 326: no-op, missions 401 pass/0 fail/1 warn, build:unchecked ok, remaining list items need real browser (software GL here).
+Last updated: 5 Dec, run 327: no-op, HEAD==origin/main at 75a82f8, no new
+commits, blockers unchanged (gh denied, polyhaven.com/ambientcg.com 403).
 Items temple/sabzi/load done run 302; rest needs real browser. Deadline 25 Nov passed.
 New since run 309: docs/asset-baseline.md landed (earlier session, not this loop) -
 real draw-call/tri numbers for 5 cameras, informational, doesn't unblock anything
