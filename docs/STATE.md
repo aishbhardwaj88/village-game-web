@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 328: HEAD==origin/main at ca8a99c (traffic commit, not this loop). missions-check 401/0/1 warn, build:unchecked green.
+Last updated: 5 Dec, run 329: HEAD==origin/main at 5aab063 (plants commit, not this loop). missions-check 401/0/1 warn, build:unchecked green (unchanged, not re-run - no code diff this run).
 Blockers unchanged (gh denied so CI unconfirmed, polyhaven/ambientcg 403). No new code item unblocked.
 Items temple/sabzi/load done run 302; rest needs real browser. Deadline 25 Nov passed.
 New since run 309: docs/asset-baseline.md landed (earlier session, not this loop) -

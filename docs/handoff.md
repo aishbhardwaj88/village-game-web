@@ -649,6 +649,15 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
 - Agent (5 Dec, Sonnet, medium, no Fable): ported only the safety parts of wip/kinematic-steering to main (nose-first steering NOT ported): near-crowd 4.5 m/s cap (roaming + pump), rig honours lane.noRig (ring_road lanes 38, 46 closed to it), pump vehicles as true boxes (yieldCore boxAhead), overtake-near-junction 2*hl+4.5 m, oncoming gaps at own speed, latHit convoy fix; yield-sim 1/2/3 and all sims green; last-resort emergency steer-away skipped (cap makes a 2 m step-out stoppable); why Sonnet: hand-port of a small diff
 - Agent (6 Dec, Sonnet, medium, no Fable): tools/vehicle-intersection-audit.mjs now drives the real crowd.step and animals.js roamers, deterministic petrol rows with wiring read from main, sudden events split out (stop distance vs gap), per-row summary + final verdict; docs/vehicle-audit.md updated. Why Sonnet: build work on a tool, no hard reasoning.
 
+## 5 Dec run 329 (hourly loop)
+- No-op, not re-tested (A6: 319/322/327 already re-tested this container,
+  nothing re-verifiable changed since). LOOKS LIST 1-8 settled/reported
+  (don't re-report per her silence=keep-schedule note). Every BACKLOG
+  [ACTIVE] item still gated-her, needs-real-browser, needs-CC0-network, or
+  shops-worker cross-scope - none newly unblocked. HEAD == origin/main at
+  5aab063, no uncommitted changes. NEEDS_YOU.md tail re-read (18 open
+  lines), no new reply from her. No code touched, no agents.
+
 ## 5 Dec run 327 (hourly loop)
 - No-op, not re-tested (A6: 319/322 re-tested this container already, nothing
   re-verifiable changed since run 326). LOOKS LIST 1-8 settled/reported; every
