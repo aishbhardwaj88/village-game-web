@@ -590,3 +590,15 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
 - 5 Dec, Opus medium: texture re-bake test (hard: UV unwrap and bake without Blender).
 - 5 Dec, Sonnet medium x2: start screen character/travel choice + dog follow; woman dupatta stretch diagnosis.
 - 5 Dec, Haiku low: this log.
+
+## 5 Dec slim-asset agents
+- Sonnet, medium, zone batch A (main road, railway): placed slim road and vehicle rows; railway skipped, the kit already builds it. Why: zone build work.
+- Sonnet, medium, zone batch B (lanes, chowk, bazaar): placed slim shop and street rows from the map. Why: zone build work.
+- Sonnet, medium, zone batch C (yards, well, fields, pond, life): placed slim yard, field and pond rows. Why: zone build work.
+- Sonnet, medium, poster spread: even poster spread, civic themed art, every 3rd building covered (commit 68e4a5c). Why: build work.
+- Sonnet, medium, poster follow-up: follow-up fix to the poster spread. Why: build work.
+- Sonnet, medium, texture double-download fix: stopped the same texture being fetched twice. Why: load-time bug fix.
+- Haiku, docs (this agent): CREDITS.md slim credits table and this agent list. Why: simple, repetitive docs work.
+- Fable 5.2, medium, x1: diagnosed the slow load earlier today. Why: used only on her explicit order, by name.
+- Opus, medium, x1: reason not recorded in the brief for this agent.
+- Sonnet, medium, x6: baseline, loader, FIX clean, byte trim, load-time, gate. Why: build and measurement work, cheapest model that could do each step.

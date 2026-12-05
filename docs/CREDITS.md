@@ -545,3 +545,113 @@ Skipped (not shipped): acacia_b/c, banana_plant, banana_low_poly, mango_tree (13
 | Asian Mini Truck (slim vehicles_trucks_asian_mini_truck) | [Sketchfab](https://sketchfab.com/3d-models/asian-mini-truck-b5a40b838b414d248db2d2fab6a2bb56) | CC BY 4.0 | Evan Hiltz | 5 Dec slim batch: licence read from the GLB metadata |
 | EICHER TRUCK (slim vehicles_trucks_eicher_truck) | [Sketchfab](https://sketchfab.com/3d-models/eicher-truck-516d4dcfc0d2447ab558f6ed1363efed) | CC BY 4.0 | rmihir560 | 5 Dec slim batch: licence read from the GLB metadata |
 | TATA ACE (slim vehicles_trucks_tata_ace) | [Sketchfab](https://sketchfab.com/3d-models/tata-ace-a7d929f5c0c74838984fcfb6641c4612) | CC BY 4.0 | rmihir560 | 5 Dec slim batch: licence read from the GLB metadata |
+
+## Slim models (placed 5 Dec)
+
+Keys are the placed `key` values in `src/slimZoneMain.js`, `src/slimZoneLanes.js` and `src/slimZoneYards.js`. Files and credits read from `public/assets/slim/slim-manifest.json` and the existing slim rows above.
+
+| Key | File | Source | Licence | Author |
+|---|---|---|---|---|
+| 36_zinnias_white_gem | `public/assets/slim/flowers_36_zinnias_white_gem.glb` | [Sketchfab](https://sketchfab.com/3d-models/36-zinnias-white-gem-e38f6e6e0df24f5ebdfb24e986153c89) | CC BY 4.0 | cailenlp |
+| acaciatree | `public/assets/slim/trees_acaciatree.glb` | [Sketchfab](https://sketchfab.com/3d-models/acaciatree-a5f1cf12dd08415e9fa20060ce4ad3aa) | CC BY 4.0 | Alexis Ramos |
+| an_animated_cat | `public/assets/slim/animals_an_animated_cat.glb` | [Sketchfab](https://sketchfab.com/3d-models/an-animated-cat-aec25699660043a29595f9572149d1e8) | CC BY 4.0 | Evil_Katz |
+| animals_bull | `public/assets/slim/animals_bull.glb` | [Sketchfab](https://sketchfab.com/3d-models/bull-d0f2ff31252a4c9cb084b1ac3a2e4d8b) | CC BY 4.0 | stealth86 |
+| asian_mini_truck | `public/assets/slim/vehicles_trucks_asian_mini_truck.glb` | [Sketchfab](https://sketchfab.com/3d-models/asian-mini-truck-b5a40b838b414d248db2d2fab6a2bb56) | CC BY 4.0 | Evan Hiltz |
+| autosan_d46 | `public/assets/slim/vehicles_trailers_tankers_autosan_d46_farming_trailer_pack.glb` | [Sketchfab](https://sketchfab.com/3d-models/autosan-d46-farming-trailer-pack-0b033f7a2e904aca940dfba0230e29d9) | CC BY 4.0 | Armored Wave |
+| bangles | `public/assets/slim/shop_items_bangles.glb` | [Sketchfab](https://sketchfab.com/3d-models/bangles-9b33ec424f474514abfc48a284dd0c7c) | CC BY 4.0 | Magesh |
+| barber_chair | `public/assets/slim/barber_shop_barber_chair.glb` | [Sketchfab](https://sketchfab.com/3d-models/barber-chair-6458816e73534df0a26ddc6567395d2c) | CC BY 4.0 | Tyron |
+| bhelpuri_shop | `public/assets/slim/vendors_bhelpuri_shop_by_ajay_indian_local_shop.glb` | [Sketchfab](https://sketchfab.com/3d-models/bhelpuri-shop-by-ajay-indian-local-shop-b8449c559da9434fbcdfcfcc92a5a082) | CC BY 4.0 | AJ_AY |
+| burlap_sack | `public/assets/slim/shop_items_burlap_sack.glb` | [Sketchfab](https://sketchfab.com/3d-models/burlap-sack-e3b01fcc08e745758e65b1a997d52bf2) | CC BY 4.0 | Clockwork Creations |
+| bus_sign | `public/assets/slim/bus_stops_bus_sign.glb` | [Sketchfab](https://sketchfab.com/3d-models/bus-sign-76333622b3464662adb87ccb8d3c3e28) | CC BY 4.0 | HyperProduct |
+| bus_stop_shelter | `public/assets/slim/bus_stops_bus_stop_shelter.glb` | [Sketchfab](https://sketchfab.com/3d-models/bus-stop-shelter-bca23ba2d6794c4aab20c9a3d6e01b6a) | CC BY 4.0 | R3indeer |
+| butterfly | `public/assets/slim/animals_animated_flying_fluttering_butterfly_loop.glb` | [Sketchfab](https://sketchfab.com/3d-models/animated-flying-fluttering-butterfly-loop-80f8d9a6dadc411e89ca366cb0cfb0d9) | CC BY 4.0 | LasquetiSpice |
+| chappal | `public/assets/slim/shop_items_chappal.glb` | [Sketchfab](https://sketchfab.com/3d-models/chappal-39e80a5521a5441aafe5a35978c57ca9) | CC BY 4.0 | Amad Junaid |
+| clothesline | `public/assets/slim/shop_items_clothesline.glb` | [Sketchfab](https://sketchfab.com/3d-models/clothesline-d3bd63036ab4405695f29625f8d9fcd6) | CC BY 4.0 | amurray56 |
+| cooking_pot | `public/assets/slim/shop_items_cooking_pot.glb` | [Sketchfab](https://sketchfab.com/3d-models/cooking-pot-d7029881366d4749bfd34e8eec2996d0) | CC BY 4.0 | ChoboiAssets |
+| crochet | `public/assets/slim/bags_crochet_shoulder_bag.glb` | [Sketchfab](https://sketchfab.com/3d-models/crochet-shoulder-bag-ae720683ec9240e580885bd6a4aacf9b) | CC BY 4.0 | eeelabvisual |
+| crops_mango_tree | `public/assets/slim/crops_mango_tree.glb` | [Sketchfab](https://sketchfab.com/3d-models/mango-tree-4b186052228d43d8b3fbb63213677de8) | CC BY 4.0 | stealth86 |
+| crow | `public/assets/slim/animals_crow.glb` | [Sketchfab](https://sketchfab.com/3d-models/crow-45a169ef98804f06a9b7a4af1a04d6f9) | CC BY 4.0 | zixisun02 |
+| david_brown | `public/assets/slim/vehicles_tractors_david_brown_25d_tractor.glb` | [Sketchfab](https://sketchfab.com/3d-models/david-brown-25d-tractor-85720bad20b341ec8508ddbc84f11795) | CC BY 4.0 | Lassi Kaukonen |
+| dog | `public/assets/slim/animals_dog.glb` | [Sketchfab](https://sketchfab.com/3d-models/dog-e395f26615ca445ab32f01ded17ff3bf) | CC BY 4.0 | neighbor |
+| dress_form | `public/assets/slim/mannequins_vintage_dress_form_tailor_mannequin_pbr.glb` | [Sketchfab](https://sketchfab.com/3d-models/vintage-dress-form-tailor-mannequin-pbr-a84e3425e3d74d56b10aa71750ca7d77) | CC BY 4.0 | Renend Studio |
+| drying_airer | `public/assets/slim/shop_items_foldable_metal_clothes_drying_airer.glb` | [Sketchfab](https://sketchfab.com/3d-models/foldable-metal-clothes-drying-airer-a2725a8a625e4ea9830ac0fc6873095a) | CC BY 4.0 | KABURA KURIA |
+| eggplant | `public/assets/slim/crops_eggplant_game_ready_2k_pbr.glb` | [Sketchfab](https://sketchfab.com/3d-models/eggplant-game-ready-2k-pbr-334a3ab0383f49d1bd34575a36ddf4d6) | CC BY 4.0 | Meerschaum Digital |
+| eicher_truck | `public/assets/slim/vehicles_trucks_eicher_truck.glb` | [Sketchfab](https://sketchfab.com/3d-models/eicher-truck-516d4dcfc0d2447ab558f6ed1363efed) | CC BY 4.0 | rmihir560 |
+| farm_cow_animated | `public/assets/slim/animals_farm_cow_animated_dairy_cattle.glb` | [Sketchfab](https://sketchfab.com/3d-models/farm-cow-animated-dairy-cattle-0e780cb5ab6d457198ded7d4e191a03e) | CC BY 4.0 | Rukh3D |
+| fence_pack | `public/assets/slim/farm_props_fence_pack_low_poly_game_ready.glb` | [Sketchfab](https://sketchfab.com/3d-models/fence-pack-low-poly-game-ready-f2ed9f555ff64eae95b408409cbff602) | CC BY 4.0 | TampaJoey |
+| flying_pigeon | `public/assets/slim/vehicles_bicycles_bicycle_flying_pigeon_game_ready.glb` | [Sketchfab](https://sketchfab.com/3d-models/bicycle-flying-pigeon-game-ready-77ee88b9a92c48469cf0fca3ee485c78) | CC BY 4.0 | karthikrav1997 |
+| free_indian_bull_cart | `public/assets/slim/vehicles_carts_free_indian_bull_cart.glb` | [Sketchfab](https://sketchfab.com/3d-models/free-indian-bull-cart-2b8eb6bae8114183b5d981cd3d8ebccb) | CC BY 4.0 | rakshigames |
+| girl | `public/assets/slim/people_girl_3d_model_free.glb` | [Sketchfab](https://sketchfab.com/3d-models/girl-3d-model-free-0eebeec9debe4cdaacfc928173a669ad) | CC BY 4.0 | Priyanshu |
+| grind_stone | `public/assets/slim/props_sketchfab_grind_stone.glb` | [Sketchfab](https://sketchfab.com/3d-models/grind-stone-824ff2b6929b457fbb27c8deb44a27b3) | CC BY 4.0 | GetDeadEntertainment |
+| hangers_and_long_sleeve_shirt | `public/assets/slim/shop_items_hangers_and_long_sleeve_shirt.glb` | [Sketchfab](https://sketchfab.com/3d-models/hangers-and-long-sleeve-shirt-14cc81980a06473a820f811596418fae) | CC BY 4.0 | dudecon |
+| hay_bales | `public/assets/slim/haystacks_hay_bales.glb` | [Sketchfab](https://sketchfab.com/3d-models/hay-bales-6b775049e57e4d9da87977905493ebfb) | CC BY 4.0 | FrodoUndead |
+| haystack | `public/assets/slim/haystacks_haystack.glb` | [Sketchfab](https://sketchfab.com/3d-models/haystack-f9e0ae0859fa4e71a2d7dbe55810c1a8) | CC BY 4.0 | ljungman |
+| haystack_1 | `public/assets/slim/haystacks_haystack_1.glb` | [Sketchfab](https://sketchfab.com/3d-models/haystack-1-a1bbf38e91b74b08aba7851a00917843) | CC BY 4.0 | Frice |
+| haystack_2 | `public/assets/slim/haystacks_haystack_2.glb` | [Sketchfab](https://sketchfab.com/3d-models/haystack-2-b0f9bf31bec0474fb20f3d911f427a8c) | CC BY 4.0 | Frice |
+| hibiscous_flower | `public/assets/slim/flowers_hibiscous_flower.glb` | [Sketchfab](https://sketchfab.com/3d-models/hibiscous-flower-b3cd2a88889c4ca3ab2a3de29e60de94) | CC BY 4.0 | _j.did |
+| ice_cream_thela | `public/assets/slim/vendors_ice_cream_thela.glb` | [Sketchfab](https://sketchfab.com/3d-models/ice-cream-thela-5cfff6fc5ef6408f8e165ee66906d853) | CC BY 4.0 | Adarsh Sahu |
+| indian_bed_charpayi | `public/assets/slim/props_sketchfab_indian_bed_charpayi.glb` | [Sketchfab](https://sketchfab.com/3d-models/indian-bed-charpayi-5dba679f351f47de9304ad5fdcd46116) | CC BY 4.0 | Prem Rastogi |
+| indian_bus | `public/assets/slim/vehicles_buses_indian_bus.glb` | [Sketchfab](https://sketchfab.com/3d-models/indian-bus-67b7998f0f3341a8a96655f96adc1a77) | CC BY 4.0 | Parth |
+| indian_man_in_dhoti | `public/assets/slim/people_indian_man_in_dhoti.glb` | [Sketchfab](https://sketchfab.com/3d-models/indian-man-in-dhoti-54b9e050d0d6424b848a04bec02a85d0) | CC BY 4.0 | anandmohan662 |
+| indian_man_in_pattern_shirt | `public/assets/slim/people_indian_man_in_pattern_shirt.glb` | [Sketchfab](https://sketchfab.com/3d-models/indian-man-in-pattern-shirt-13b46cdd311043d7a460245276c9771b) | CC BY 4.0 | Pixel_Monster |
+| indian_man_in_tshirt | `public/assets/slim/people_indian_man_in_tshirt.glb` | [Sketchfab](https://sketchfab.com/3d-models/indian-man-in-tshirt-091381a4eeb14e3b9814e3aaf075ac59) | CC BY 4.0 | Pixel_Monster |
+| indian_old_man_walking | `public/assets/slim/people_indian_old_man_walking.glb` | [Sketchfab](https://sketchfab.com/3d-models/indian-old-man-walking-e70a140ad4334c2e8648ac78d61545b3) | CC BY 4.0 | anandmohan662 |
+| indian_terracotta_matka | `public/assets/slim/props_sketchfab_indian_terracotta_matka_red_clay_water_pot.glb` | [Sketchfab](https://sketchfab.com/3d-models/indian-terracotta-matka-red-clay-water-pot-fd710056e1ae4da1b7b7cd8f02f233ec) | CC BY 4.0 | Rahul Barate |
+| indian_thela | `public/assets/slim/vehicles_handcarts_indian_thela_3d_model.glb` | [Sketchfab](https://sketchfab.com/3d-models/indian-thela-3d-model-f462804d62e74fe2bee1ec7da9ed6a91) | CC BY 4.0 | IndieDever YT |
+| kettle | `public/assets/slim/props_sketchfab_kettle.glb` | [Sketchfab](https://sketchfab.com/3d-models/kettle-0a1e47c63bf643fd9abdec7517dbd7e1) | CC BY 4.0 | bloooob |
+| leather_shoes | `public/assets/slim/shop_items_leather_shoes.glb` | [Sketchfab](https://sketchfab.com/3d-models/leather-shoes-6bb1f2610a484afbb7d531ba51669429) | CC BY 4.0 | 3dAssetsForGames |
+| mango | `public/assets/slim/crops_mango.glb` | [Sketchfab](https://sketchfab.com/3d-models/mango-e5fd174d7a2e4ac894e3e69a4550d1e2) | CC BY 4.0 | Meerschaum Digital |
+| mats_mat | `public/assets/slim/mats_mat.glb` | [Sketchfab](https://sketchfab.com/3d-models/mat-c3d62eaeac8f46da9f4441145194e981) | CC BY 4.0 | National Heritage Administration |
+| mats_straw_mat | `public/assets/slim/mats_straw_mat.glb` | [Sketchfab](https://sketchfab.com/3d-models/straw-mat-a345f9daa7664fbabc6331ed8ec3c2e0) | CC BY 4.0 | National Heritage Administration |
+| milk_can | `public/assets/slim/props_sketchfab_milk_can.glb` | [Sketchfab](https://sketchfab.com/3d-models/milk-can-12395e6ea77c4f519e0bd37bb086f86f) | CC BY 4.0 | hellboy_hunts |
+| milk_churn | `public/assets/slim/props_sketchfab_milk_churn.glb` | [Sketchfab](https://sketchfab.com/3d-models/milk-churn-4f7c368efcef452ea4cb85beb42d8878) | CC BY 4.0 | pandi9496 |
+| monkey | `public/assets/slim/animals_realsitic_monkey.glb` | [Sketchfab](https://sketchfab.com/3d-models/realsitic-monkey-50e4b1da03494429b1265fc095f2c530) | CC BY 4.0 | TdoubleU8 |
+| old_bicycle | `public/assets/slim/vehicles_bicycles_old_bicycle.glb` | [Sketchfab](https://sketchfab.com/3d-models/old-bicycle-17ab00cb733443a2b552a2b620a68087) | CC BY 4.0 | Tidominer |
+| old_fruit_cart | `public/assets/slim/vendors_old_fruit_cart.glb` | [Sketchfab](https://sketchfab.com/3d-models/old-fruit-cart-d77e57b59be34c3ea0ee30b0b8fec82f) | CC BY 4.0 | Boris Korotkov |
+| old_red_bicycle | `public/assets/slim/vehicles_bicycles_old_red_bicycle.glb` | [Sketchfab](https://sketchfab.com/3d-models/old-red-bicycle-577376dfd2f142359dbac143a49a2489) | CC BY 4.0 | patrakeevasveta |
+| old_tire | `public/assets/slim/shop_items_old_tire.glb` | [Sketchfab](https://sketchfab.com/3d-models/old-tire-ab243c5c71864670a329721d4e64a130) | CC BY 4.0 | Joel Wood |
+| old_village_well | `public/assets/slim/props_sketchfab_old_village_well.glb` | [Sketchfab](https://sketchfab.com/3d-models/old-village-well-f17be5e2abf447f59d800b253322e013) | CC BY 4.0 | Amagitsune |
+| pani_puri_thela | `public/assets/slim/vendors_pani_puri_thela_golgappa_thela_chant_redi.glb` | [Sketchfab](https://sketchfab.com/3d-models/pani-puri-thela-golgappa-thela-chant-redi-311e5c7658f140dcb6b5480f67317e32) | CC BY 4.0 | web4click |
+| parrot | `public/assets/slim/animals_parrot_rebuilt.glb` | [Sketchfab](https://sketchfab.com/3d-models/parrot-rebuilt-adf292ed43964e229bf75d58ae750388) | CC BY 4.0 | kenchoo |
+| pitchfork | `public/assets/slim/props_sketchfab_pitchfork.glb` | [Sketchfab](https://sketchfab.com/3d-models/pitchfork-24e08392fa484f9b8de902982eded814) | CC BY 4.0 | DJMaesen |
+| pressure_cooker | `public/assets/slim/props_sketchfab_pressure_cooker.glb` | [Sketchfab](https://sketchfab.com/3d-models/pressure-cooker-b19091a1e1f040e08c8ae3641385bc40) | CC BY 4.0 | GiyoP |
+| purse | `public/assets/slim/bags_purse.glb` | [Sketchfab](https://sketchfab.com/3d-models/purse-1e2b45735eb340588a4adecbb4bf5ef0) | CC BY 4.0 | Jogetsu |
+| raju_talking_standing | `public/assets/slim/people_raju_talking_standing.glb` | [Sketchfab](https://sketchfab.com/3d-models/raju-talking-standing-7bd00a65e8854c20a9aca19d037a6e62) | CC BY 4.0 | faizalramlan |
+| red_backpack | `public/assets/slim/bags_red_backpack.glb` | [Sketchfab](https://sketchfab.com/3d-models/red-backpack-95e44b7b6a694ce48e4e1e2eb561d942) | CC BY 4.0 | AwesomeAmbz |
+| red_onion | `public/assets/slim/crops_produce_red_onion_game_ready_2k_pbr.glb` | [Sketchfab](https://sketchfab.com/3d-models/red-onion-game-ready-2k-pbr-963d2cf536db4128b23e6597bc78dd23) | CC BY 4.0 | Meerschaum Digital |
+| road_barrier | `public/assets/slim/signage_road_barrier_collection.glb` | [Sketchfab](https://sketchfab.com/3d-models/road-barrier-collection-bbc824137db540cabcccb0091fcd3222) | CC BY 4.0 | Miguel Teixeira |
+| road_sign | `public/assets/slim/signage_road_sign.glb` | [Sketchfab](https://sketchfab.com/3d-models/road-sign-45d81eb635764006afa0d46123e168c7) | CC BY 4.0 | shevchukmaks |
+| rusty_motorbike | `public/assets/slim/vehicles_motorbikes_scooters_rusty_motorbike.glb` | [Sketchfab](https://sketchfab.com/3d-models/rusty-motorbike-2633c99a142a4f7eafbdfaa2328d9041) | CC BY 4.0 | cansuaydin |
+| shirt_on_hanger | `public/assets/slim/shop_items_cc0_shirt_on_hanger.glb` | [Sketchfab](https://sketchfab.com/3d-models/cc0-shirt-on-hanger-846d8f285fcb426498033ae67aee2d10) | CC BY 4.0 | plaggy |
+| sickle | `public/assets/slim/props_sketchfab_sickle.glb` | [Sketchfab](https://sketchfab.com/3d-models/sickle-0c3d6826668b4c7ea9477484d4ebeed4) | CC BY 4.0 | ViktorKom |
+| signpost | `public/assets/slim/signage_signpost.glb` | [Sketchfab](https://sketchfab.com/3d-models/signpost-493bcedc8b344a38a9a67587b14bfcff) | CC BY 4.0 | Tetiana_Denysenko |
+| slipper | `public/assets/slim/shop_items_slipper.glb` | [Sketchfab](https://sketchfab.com/3d-models/slipper-67722becfa704005aaea966803d8e46c) | CC BY 4.0 | Vipin Bhonde |
+| snow_goose | `public/assets/slim/animals_snow_goose_bird_3d_model_free.glb` | [Sketchfab](https://sketchfab.com/3d-models/snow-goose-bird-3d-model-free-d2719a2573c348379310eb27d55e9745) | CC BY 4.0 | iRahulRajput |
+| sparrow | `public/assets/slim/animals_sparrow.glb` | [Sketchfab](https://sketchfab.com/3d-models/sparrow-fc347fa4d3b84a3c99df887a36c4e2fe) | CC BY 4.0 | hendrikReyneke |
+| squirrel | `public/assets/slim/animals_realistic_squirrel_3d_model.glb` | [Sketchfab](https://sketchfab.com/3d-models/realistic-squirrel-3d-model-b492079385ff407ab68aa7f72c88f828) | CC BY 4.0 | mgddeldeen9020 |
+| store_mannequin | `public/assets/slim/mannequins_store_mannequin.glb` | [Sketchfab](https://sketchfab.com/3d-models/store-mannequin-a404eb4a7297442d8168004cae1568ee) | CC BY 4.0 | A-in Architecture |
+| straw_mat | `public/assets/slim/mats_straw_mat.glb` | [Sketchfab](https://sketchfab.com/3d-models/straw-mat-a345f9daa7664fbabc6331ed8ec3c2e0) | CC BY 4.0 | National Heritage Administration |
+| tata_ace | `public/assets/slim/vehicles_trucks_tata_ace.glb` | [Sketchfab](https://sketchfab.com/3d-models/tata-ace-a7d929f5c0c74838984fcfb6641c4612) | CC BY 4.0 | rmihir560 |
+| teen_boy | `public/assets/slim/people_teen_boy.glb` | [Sketchfab](https://sketchfab.com/3d-models/teen-boy-fff65cd5b0934eff8e3a281766a52bf5) | CC BY 4.0 | theskipper |
+| teracota_handi | `public/assets/slim/shop_items_teracota_handi.glb` | [Sketchfab](https://sketchfab.com/3d-models/teracota-handi-f153e6be228c436b9fd7309ed1d9d9fc) | CC BY 4.0 | sourav panja |
+| thela_gadi | `public/assets/slim/vehicles_handcarts_thela_gadi.glb` | [Sketchfab](https://sketchfab.com/3d-models/thela-gadi-6a935b13bb5f4c6f844bdea8c2713c5e) | CC BY 4.0 | bikramthapa |
+| thela_street_food_stall | `public/assets/slim/vendors_thela_street_food_stall.glb` | [Sketchfab](https://sketchfab.com/3d-models/thela-street-food-stall-9407e18db7404bd5855707dd12ecd149) | CC BY 4.0 | anandmohan662 |
+| tractor_tire | `public/assets/slim/shop_items_tractor_tire.glb` | [Sketchfab](https://sketchfab.com/3d-models/tractor-tire-2155e7ba7d4d4e50a981bd5cb4340364) | CC BY 4.0 | Kyle Burton |
+| trunk | `public/assets/slim/props_sketchfab_trunk.glb` | [Sketchfab](https://sketchfab.com/3d-models/trunk-d0577f0b70ef4e02b9bf06aa57b4f566) | CC BY 4.0 | Samad.Ahmed |
+| tuk_tuk | `public/assets/slim/vehicles_three_wheelers_autorikshaw_indian_tuk_tuk.glb` | [Sketchfab](https://sketchfab.com/3d-models/autorikshaw-indian-tuk-tuk-5775d012693741008acff9dad410e92d) | CC BY 4.0 | bhagathartworks |
+| vehicles_tractors_tractor | `public/assets/slim/vehicles_tractors_tractor.glb` | [Sketchfab](https://sketchfab.com/3d-models/tractor-278fc1e0516c401eba358d3aa2e55635) | CC BY 4.0 | le0tard |
+| vespa_scooty | `public/assets/slim/vehicles_motorbikes_scooters_vespa_scooty.glb` | [Sketchfab](https://sketchfab.com/3d-models/vespa-scooty-3faa866d4e764e93af4e03d402cf6c61) | CC BY 4.0 | yogendraprajapati298 |
+| village_head | `public/assets/slim/people_village_head.glb` | [Sketchfab](https://sketchfab.com/3d-models/village-head-600e821c90e74cc8ae1bb078609327f0) | CC BY 4.0 | Hipuff |
+| vintage_sewing_machine | `public/assets/slim/props_sketchfab_vintage_sewing_machine.glb` | [Sketchfab](https://sketchfab.com/3d-models/vintage-sewing-machine-4f6c74f9f904439b8554078d1be14821) | CC BY 4.0 | Halil Kantarci |
+| warning_signs | `public/assets/slim/signage_warning_signs_set.glb` | [Sketchfab](https://sketchfab.com/3d-models/warning-signs-set-2e8ef8f837c445578e3d08bdcd37ee3b) | CC BY 4.0 | Caboose3d |
+| water_tanker | `public/assets/slim/vehicles_trailers_tankers_water_tower_water_tanker_14_mb.glb` | [Sketchfab](https://sketchfab.com/3d-models/water-tower-water-tanker-14-mb-69811beb5b2d4c31901b3c99e1fcf219) | CC BY 4.0 | Mehdi Shahsavan |
+| wheelbarrow | `public/assets/slim/props_sketchfab_wheelbarrow_13_mb.glb` | [Sketchfab](https://sketchfab.com/3d-models/wheelbarrow-13-mb-4bc60cee597d4330998d411d71ac58e3) | CC BY 4.0 | Mehdi Shahsavan |
+| white_zinnia_angustifolia | `public/assets/slim/flowers_white_zinnia_angustifolia.glb` | [Sketchfab](https://sketchfab.com/3d-models/white-zinnia-angustifolia-07a518bbd3c844d483a5494dacc123f6) | CC BY 4.0 | Adithya Jayan |
+| willy_jeep | `public/assets/slim/vehicles_jeeps_willy_jeep.glb` | [Sketchfab](https://sketchfab.com/3d-models/willy-jeep-b635f6d5a7a045cf9bae3cc71952cd23) | CC BY 4.0 | Ranger_08 |
+| woman | `public/assets/slim/people_woman.glb` | [Sketchfab](https://sketchfab.com/3d-models/woman-5ac7e1f0153646539e49c2cb49e08fa1) | CC BY 4.0 | dk8026854 |
+| wooden_bucket | `public/assets/slim/props_sketchfab_wooden_bucket_sprinkler_4_part_25_mb.glb` | [Sketchfab](https://sketchfab.com/3d-models/wooden-bucket-sprinkler-4-part-25-mb-590abd150ca644809ad53c7af60e7b91) | CC BY 4.0 | Mehdi Shahsavan |
+| wooden_chair | `public/assets/slim/props_sketchfab_wooden_chair.glb` | [Sketchfab](https://sketchfab.com/3d-models/wooden-chair-1b78be3a0a0e46ebbd7c0c12ee676ec0) | CC BY 4.0 | Stainless Reality |
+| wooden_gate | `public/assets/slim/props_sketchfab_wooden_gate.glb` | [Sketchfab](https://sketchfab.com/3d-models/wooden-gate-b8fa672cbd60481fad6be5b686d77d0f) | CC BY 4.0 | adam127 |
+| worn_flip_flop | `public/assets/slim/shop_items_worn_flip_flop.glb` | [Sketchfab](https://sketchfab.com/3d-models/worn-flip-flop-000074a334c541878360457c672b6c2e) | CC BY 4.0 | inciprocal |
+| yamaha_rx100 | `public/assets/slim/vehicles_motorbikes_scooters_yamaha_rx100.glb` | [Sketchfab](https://sketchfab.com/3d-models/yamaha-rx100-7615fba3db6e4e1ebd0d11eac80a0050) | CC BY 4.0 | Kamesh.Hamare |
+| zebu_bull | `public/assets/slim/animals_zebu_bull.glb` | [Sketchfab](https://sketchfab.com/3d-models/zebu-bull-8de29dda35fb4b4296a60908c9ff97c4) | CC BY 4.0 | Mily |
