@@ -25,7 +25,8 @@ const houses = plan.rows.map((r) => ({ x: r[1], z: r[2], ry: r[3], w: r[4], d: r
 const env = S.envFromWorld({ L, M, V, houses, walls: W.MAP_COMPOUND_WALLS, anchors: { pond: A.pt('pond'), johad: A.pt('johad') } });
 const ok = S.makeOk(env);
 const sizeFor = (name) => { for (const [k, v] of SL.SIZES) if (name.includes(k)) return v; return { h: 0.5 }; };
-const VEH = /(bus|truck|tata_ace|eicher|jeep|tuk_tuk|rickshaw|motorbike|scooty|rx100|tractor|trailer|tanker|bicycle|cart|thela|locomotive|train)/;
+const VEH = /(bus|truck|tata_ace|eicher|jeep|tuk_tuk|rickshaw|autorikshaw|motorbike|scooty|rx100|tractor|trailer|tanker|bicycle|cart|thela|locomotive|train)/;
+const LONGX = /eicher|tata_ace|rusty_motorbike|bicycle|thela|trailer/; // models whose long axis is x (measured with gltf-transform getBounds)
 const isVeh = (key, o) => VEH.test(key) && !/bus_stop|bus_sign/.test(key);
 let existing = [];
 try {
@@ -41,7 +42,7 @@ for (const row of SLIM_PLACEMENTS) {
     const tag = `${row.key}#${i}@(${it.x},${it.z})`;
     items.push({ x: it.x, z: it.z, half, veh, tag, key: row.key });
     byKey[row.key] = (byKey[row.key] || 0) + 1; byZone[row.zone] = (byZone[row.zone] || 0) + 1;
-    const yaw = it.yaw || 0, fx = Math.sin(yaw), fz = Math.cos(yaw); // model nose direction (long axis along the heading)
+    const yaw = it.yaw || 0, xLong = LONGX.test(row.key), fx = xLong ? Math.cos(yaw) : Math.sin(yaw), fz = xLong ? -Math.sin(yaw) : Math.cos(yaw); // long axis of the model (most vehicles z; LONGX ones x) rotated by yaw
     const probes = veh ? [[0, 0], [half, 0], [-half, 0]] : [[0, 0]];
     for (const [t] of probes) {
       const x = it.x + fx * t, z = it.z + fz * t;
@@ -53,7 +54,7 @@ for (const row of SLIM_PLACEMENTS) {
   });
 }
 for (let a = 0; a < items.length; a++) for (let b = a + 1; b < items.length; b++) {
-  const p = items[a], q = items[b], need = Math.max(0.8, (p.half + q.half) * 0.8 + (p.veh || q.veh ? 0.8 : 0));
+  const p = items[a], q = items[b], need = Math.max(0.8, p.half + q.half + (p.veh && q.veh ? 0.4 : 0));
   if (Math.hypot(p.x - q.x, p.z - q.z) < need) fails.push(`${p.tag} and ${q.tag} closer than ${need.toFixed(1)} m`);
 }
 console.log('counts per key', byKey); console.log('counts per zone', byZone, 'total', items.length);

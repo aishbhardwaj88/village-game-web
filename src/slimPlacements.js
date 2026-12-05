@@ -5,5 +5,7 @@
  * y is an optional extra lift above the terrain. Rows of the same key may repeat (one per zone). Keep this file data-only.
  * Zone batches append rows below; nothing is placed yet.
  */
+import { SLIM_ZONE_MAIN } from './slimZoneMain.js';
 export const SLIM_PLACEMENTS = [
+  ...SLIM_ZONE_MAIN,
 ];
