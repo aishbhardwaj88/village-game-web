@@ -22,3 +22,16 @@ Cameras to use (player verified standing at the spot via d.player.position; camR
 | pond | 493.8, 29.7 (pond anchor, z+10) | 0 | 493.8, 1.5, 34.6 |
 
 Script: tmp/baseline-cams.mjs (needs a click on the "Boy" card after Play). No screenshots committed (all captured the character card).
+
+## Per camera, measured 5 Dec in the real browser pane (debug panel, live build before any slim placement)
+The pane renders slowly (fps 2-14 while still streaming), so frame time is NOT comparable; draw calls, triangles and shadow casters are the numbers to compare. Measured 45 s after Continue, ?debug=1&at=x,z.
+
+| View | Draw calls (main) | Triangles | Shadow casters | fps shown |
+|---|---|---|---|---|
+| main road 608,-121.5 | 413 | 2344k | 152 | 3 |
+| chowk lane 601.9,26.5 | 364 | 2095k | 192 | 2 |
+| yard (dairy) 441.5,-7.8 | 243 | 1176k | 85 | 14 |
+| fields 603.5,-206 | 250 | 1280k | 61 | 7 |
+| pond 493.8,29.7 | 261 | 1469k | 98 | 8 |
+
+Note: the live game already exceeds the old CLAUDE.md caps (150 draw calls, 400k tris). Limits for this project: at each camera draw calls at most +100 over this table, frame time at most 10 percent worse.
