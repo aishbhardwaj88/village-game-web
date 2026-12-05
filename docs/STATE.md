@@ -1,7 +1,7 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 302: checks only (temple ok, load 3.74 MB, missions 0 fail). Same 3 blockers.
-polyhaven/ambientcg 403, no real browser here). Note: this file hadn't been
-getting rewritten for a long stretch of prior firings - restored this run.
+Last updated: 5 Dec, run 303: no-op, stale Nov-24 LOOKS LIST prompt fired again
+(items 1-8 already settled/reported run ~140, not re-touched). Same 3 blockers:
+gh denied, polyhaven/ambientcg 403, no real browser here.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state

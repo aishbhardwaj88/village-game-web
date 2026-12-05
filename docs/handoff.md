@@ -1134,3 +1134,11 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
 - Load before Play measured 3.74 MB (load-play-test, HEAD), under the 4-6 MB target; the 10.7 MB figure is not reproduced.
 - missions-check 399 pass / 0 fail / 3 warn; build:unchecked exit 0. gh still denied, Actions unconfirmable here.
 - Not done: hard-coded coords for moved places (needs real browser to verify), "unsliced land-layer" has no BACKLOG entry. No agents.
+- Run 303 (5 Dec): no-op. Fired with the stale Nov-24 LOOKS LIST prompt; items 1-8 were
+  already settled/reported to her at run ~140 (STATE.md), not re-touched (Project rule
+  against repeat audits). Re-tested the 3 standing blockers live: `gh auth status`
+  denied by the Bash permission layer; polyhaven.com/ambientcg.com both still 403 at
+  the agent proxy (fresh curl, proxy error confirms session-level allowlist, not a
+  transient fault); no real browser in this container for Tier-2 checks (known limit).
+  BACKLOG [ACTIVE] items re-scanned, none newly unblocked. NEEDS_YOU.md tail re-read,
+  no new reply. No code touched, no note-tidying filler, no agents.
