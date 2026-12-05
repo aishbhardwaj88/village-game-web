@@ -110,9 +110,22 @@ async function fetchResumable(target, init) {
 const modelInFlight = new Map(); // 4 Dec load time: two callers asking for one model at the same moment share one request (each gets its own copy of the bytes)
 export async function fetchModel(url, init) {
   if (init) return fetchModelOnce(url, init);
+  const kept = modelDone.get(url);
+  if (kept) return kept.slice(0); // 5 Dec load pass: 15 models (moped x3, bicycle x2, scooty, pots...) were fetched, unzipped and cached again by a later caller, 3.1 MB of 20 MB in one session
   let p = modelInFlight.get(url);
-  if (!p) { p = fetchModelOnce(url).finally(() => modelInFlight.delete(url)); modelInFlight.set(url, p); }
+  if (!p) {
+    p = fetchModelOnce(url).then((b) => { keepDone(url, b); return b; }).finally(() => modelInFlight.delete(url));
+    modelInFlight.set(url, p);
+  }
   return (await p).slice(0);
+}
+// Finished model bytes stay for later callers: only files up to 1.2 MB, 12 MB in total (oldest dropped first), so memory cannot grow without a bound.
+const modelDone = new Map(); let modelDoneBytes = 0;
+const DONE_MAX_FILE = 1.2 * 1024 * 1024, DONE_MAX_TOTAL = 12 * 1024 * 1024;
+function keepDone(url, buf) {
+  if (!buf || buf.byteLength > DONE_MAX_FILE || modelDone.has(url)) return;
+  modelDone.set(url, buf); modelDoneBytes += buf.byteLength;
+  for (const [k, v] of modelDone) { if (modelDoneBytes <= DONE_MAX_TOTAL) break; modelDone.delete(k); modelDoneBytes -= v.byteLength; }
 }
 async function fetchModelOnce(url, init) {
   await gzReady;

@@ -178,7 +178,7 @@ function buildStatic(e, gltf) {
   const set = {
     name, count: 0, lastX: 1e9, lastZ: 1e9,
     refresh(fx, fz, force) {
-      if (!force && Math.hypot(fx - this.lastX, fz - this.lastZ) < M.moveRefresh) return;
+      if (!force && Math.hypot(fx - this.lastX, fz - this.lastZ) < M.moveRefresh) return false;
       this.lastX = fx; this.lastZ = fz;
       const near = [], sh = [];
       for (let i = 0; i < items.length; i++) {
@@ -188,7 +188,7 @@ function buildStatic(e, gltf) {
         near.push(i); if (tall && d2 <= rs2) sh.push(i);
       }
       const fill = (list, idx) => list.forEach((inst, pi) => { idx.forEach((i, slot) => { inst.setMatrixAt(slot, mats[pi][i]); inst.setColorAt(slot, cols[i]); }); inst.count = idx.length; inst.visible = idx.length > 0; inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true; });
-      fill(insts, near); fill(shadows, sh); this.count = near.length;
+      fill(insts, near); fill(shadows, sh); this.count = near.length; return true;
     },
     dispose() { group.removeFromParent(); },
   };
@@ -283,7 +283,7 @@ function pump() {
 let lastTickAt = 0;
 function tick() {
   const f = getPlantFocus(); if (f[0] > 1e8) return; // main.js has not reported a player position yet
-  for (const s of sets) s.refresh(f[0], f[1], false);
+  { const t0 = performance.now(); for (const s of sets) { if (s.refresh(f[0], f[1], false) && performance.now() - t0 > 2) break; } } // 2 ms frame budget: a skipped set keeps its old lastX/lastZ and refreshes next tick
   if (performance.now() - lastTickAt > 1000) { lastTickAt = performance.now(); pump(); }
 }
 

@@ -42,7 +42,10 @@ let focusX = 1e9, focusZ = 1e9;
 export function getPlantFocus() { return [focusX, focusZ]; }
 export function setPlantFocus(x, z) {
   focusX = x; focusZ = z;
-  for (const set of sets) set.refresh();
+  // 5 Dec load pass: every set crossing the 5 m mark in the same frame was one long hitch (20k items re-sorted + matrix uploads).
+  // A set that is skipped keeps its old lastX/lastZ, so it simply refreshes on a later frame; the frame budget is 2 ms.
+  const t0 = performance.now();
+  for (const set of sets) { if (set.refresh() && performance.now() - t0 > 2) break; }
 }
 
 /**
@@ -85,8 +88,8 @@ export function addPlantInstances(group, file, height, items, { tint = 0.18, see
     let lastX = 1e9, lastZ = 1e9;
     const set = {
       refresh(force = false) {
-        if (!insts[0].parent) { sets.delete(set); return; }
-        if (!force && Math.hypot(focusX - lastX, focusZ - lastZ) < 5) return;
+        if (!insts[0].parent) { sets.delete(set); return false; }
+        if (!force && Math.hypot(focusX - lastX, focusZ - lastZ) < 5) return false;
         lastX = focusX; lastZ = focusZ;
         const near = [];
         for (let i = 0; i < items.length; i++) {
@@ -103,6 +106,7 @@ export function addPlantInstances(group, file, height, items, { tint = 0.18, see
           inst.instanceMatrix.needsUpdate = true;
           if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
         });
+        return true;
       },
     };
     sets.add(set);
