@@ -57,7 +57,13 @@ export function query(x, z, r) {
   return _q;
 }
 const plH = { id: 0, group: -1, x: 0, z: 0, hx: 0, hz: 0, on: true };
-export function setPlayer(x, z) { if (x === undefined) { pl = null; return; } plH.x = x; plH.z = z; pl = plH; }
+/** 7 Dec (Q7c): the hero's heading, low-passed from his own movement per call (setPlayer runs once a frame), so walkers can keep out of the corridor he is about to walk into */
+export const HERO = { hx: 0, hz: 1, moving: false, still: 0, ok: false, px: NaN, pz: NaN, speed: 0 };
+export function setPlayer(x, z) {
+  if (x === undefined) { pl = null; HERO.ok = false; return; }
+  if (HERO.ok) { const dx = x - HERO.px, dz = z - HERO.pz, d = Math.hypot(dx, dz); if (d > 0.004 && d < 3) { const k = 0.2; let nx = HERO.hx + (dx / d - HERO.hx) * k, nz = HERO.hz + (dz / d - HERO.hz) * k; const l = Math.hypot(nx, nz) || 1; HERO.hx = nx / l; HERO.hz = nz / l; HERO.moving = true; HERO.still = 0; HERO.speed = d; } else { HERO.still++; HERO.speed *= 0.9; if (HERO.still > 20) HERO.moving = false; } }
+  HERO.ok = true; HERO.px = x; HERO.pz = z; plH.x = x; plH.z = z; pl = plH;
+}
 
 // ---- static clearness: EXACT, at the exact spot, against the live collider grid (3 Dec fix). The old 0.25 m-cell cache answered for a whole cell from
 // whichever point asked first, so a spot up to 0.25 m (0.35 m diagonal) closer to a wall inherited a 'clear': people stood 0.19 m from a box (insideCollider).
@@ -212,9 +218,11 @@ function step0(p, tx, tz, nx, nz, pathOff, roadHalf, hx, hz, dt, snap) {
   else {
     const rvx = (out.x - p.x) / dt, rvz = (out.z - p.z) / dt, k = Math.min(1, dt * 6);
     p.mvx += (rvx - p.mvx) * k; p.mvz += (rvz - p.mvz) * k; p.spd += (Math.hypot(rvx, rvz) - p.spd) * k;
-    const sp = Math.hypot(p.mvx, p.mvz), tgt = sp > 0.15 ? Math.atan2(p.mvx, p.mvz) : faceYaw;
+    let sp = Math.hypot(p.mvx, p.mvz), tgt = sp > 0.15 ? Math.atan2(p.mvx, p.mvz) : (p.keep ? p.yaw : faceYaw);
+    if (p.side && sp > 0.15) tgt = faceYaw; // a stopped walker that is nudged sideways keeps facing the way it faced
+    else if (!p.keep && sp > 0.15 && sp < 0.75) { let fd = tgt - faceYaw; while (fd > Math.PI) fd -= 2 * Math.PI; while (fd < -Math.PI) fd += 2 * Math.PI; if (Math.abs(fd) > 1.0) tgt = faceYaw; } // 7 Dec: a slow sidestep or shuffle never turns the body sideways (or round): keep facing the way I was going // 7 Dec: mid-U-turn and nearly still: keep facing where I was facing
     let dy = tgt - p.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
-    const mt = 5 * dt; p.yaw += Math.max(-mt, Math.min(mt, dy));
+    const mt = (1.4 + 3.6 * Math.max(0, Math.min(1, (sp - 0.15) / 0.65))) * dt; p.yaw += Math.max(-mt, Math.min(mt, dy)); // 7 Dec: the turning rate rises with speed (1.4 rad/s standing, 5 rad/s at a walk): a turn from rest takes 1.5 s and some steps, never a whirl
   }
   out.yaw = p.yaw;
   p.hx = hx; p.hz = hz;
@@ -320,12 +328,13 @@ function fillet(pts, R) {
   o.push(pts[pts.length - 1]); return o;
 }
 /** flat index of a sample every `step` m along every path, for cheap "which road points lie 46..95 m from the player" queries */
-export function sampleIndex(paths, step = 8) {
+export function sampleIndex(paths, step = 8) { // 7 Dec (Q7b): paths under 30 m are skipped (a walker there would turn back inside 15 m)
   const ix = { path: [], s: [], x: [], z: [], n: 0 };
-  for (const p of paths) for (let s = 3; s <= p.len - 3; s += step) { const c = pointAt(p, s); ix.path.push(p); ix.s.push(s); ix.x.push(c.x); ix.z.push(c.z); ix.n++; }
+  for (const p of paths) if (p.len >= MIN_ROUTE * 2) for (let s = 3; s <= p.len - 3; s += step) { const c = pointAt(p, s); ix.path.push(p); ix.s.push(s); ix.x.push(c.x); ix.z.push(c.z); ix.n++; }
   return ix;
 }
 const rr = (r, a) => a[0] + (a[1] - a[0]) * r();
+export const MIN_ROUTE = 15; // 7 Dec (Q7a/b): least travel between two turns of one walker, metres
 const DEFG = { lagGap: 0, lagAlt: 0, accel: 1.6, speed: [0.95, 1.2], turnAt: 25, keepAway: 16, resume: 18, firstStop: [10, 25], stopEvery: [15, 40], stopDur: [3, 10], endPause: [2, 4], run: null, pauseR: 0, radius: 2.5, label: 'person' };
 /**
  * members: [{ cw (crowd.person), sideOff (m, + = toward the road edge side) }]; cfg: see DEFG (+ run: { every: [a, b], dur: [a, b], v }, anchors: [{x, z}], type: 0 turns away from the player | 1 yields).
@@ -334,12 +343,23 @@ const DEFG = { lagGap: 0, lagAlt: 0, accel: 1.6, speed: [0.95, 1.2], turnAt: 25,
 export function makeGroup(members, cfg) {
   const c = { ...DEFG, ...cfg }, gid = nextId++;
   members.forEach((m, k) => { m.lag = k * c.lagGap + (k % 2) * c.lagAlt; m.sc = 1; m.cw.gid = gid; });
-  return { gid, members, cfg: c, type: c.type || 0, lagMax: Math.max(...members.map((m) => m.lag)), maxSide: Math.max(0, ...members.map((m) => m.sideOff || 0)), on: false, cool: c.cool || 0, path: null, s: 0, dir: 1, vel: 0, speed: 1, side: 1, offset: 1, step: 0, stopT: 0, nextStop: 10, yielded: false, turned: false, hold: false, turnT: 0, run: 0, runCool: 6, leaving: false, fadeIn: false, moving: false, running: false };
+  return { gid, members, cfg: c, type: c.type || 0, lagMax: Math.max(...members.map((m) => m.lag)), maxSide: Math.max(0, ...members.map((m) => m.sideOff || 0)), on: false, cool: c.cool || 0, sideV: 1, u: null, sinceTurn: 0, blockedAcc: 0, heroT: 0, heroHold: false, ok: true, frozenT: 0, turns: 0, path: null, s: 0, dir: 1, vel: 0, speed: 1, side: 1, offset: 1, step: 0, stopT: 0, nextStop: 10, yielded: false, turned: false, hold: false, turnT: 0, run: 0, runCool: 6, leaving: false, fadeIn: false, moving: false, running: false };
 }
 function groupRemove(g) { for (const m of g.members) { remove(m.cw); m.sc = 0; m.fresh = true; } g.on = false; g.vel = 0; g.leaving = false; }
-function reverse(g) { // a reversal moves NOBODY: the fixed normal stays, only walker-left dl flips sign (and the group stops, turns in place, walks on)
-  g.dir = -g.dir; g.hold = true; g.turnT = 0; g.run = 0; for (const m of g.members) m.cw.dl = -m.cw.dl;
+/** 7 Dec (Q7a/b): a reversal is a wide U-TURN ARC, never a spin in place. The velocity ramps from +v through 0 to -v slowly (a_u = 2v / T, T = the time to sweep across the road at 0.9 m/s sideways, at least 1.8 s),
+ *  and the lateral offset sweeps from one side of the road to the other as a smooth function of that same velocity ramp, so the motion direction rotates through 180 degrees while the walker keeps moving
+ *  (speed never under about 0.9 m/s). A reversal moves NOBODY at the instant: the fixed normal stays, only walker-left dl flips sign. */
+function reverse(g, force) {
+  if (g.u) return;
+  if (!force && heroNear(g, 28)) return; // 7 Dec (Q7c): never start a U-turn across the road while the hero is walking up (the walker waits at the verge until he is past)
+  const w = (g.offset + g.step) * 2, T = Math.max(1.8, w / 0.9), v0 = g.vel, s0 = g.sideV;
+  g.dir = -g.dir; g.side = -g.side; g.turnT = 0; g.run = 0; g.turns++; g.sinceTurn = 0; g.blockedAcc = 0;
+  g.u = { v0, s0, T, t: 0 }; for (const m of g.members) m.cw.dl = -m.cw.dl;
 }
+const heroNear = (g, R) => { if (!HERO.ok || !HERO.moving) return false; for (const m of g.members) { const dx = m.x - HERO.px, dz = m.z - HERO.pz; if (dx * dx + dz * dz < R * R) return true; } return false; };
+const smooth01 = (u) => u * u * (3 - 2 * u);
+/** may this reversal happen? mandatory ones (path end, no-go area) always; voluntary / obstruction ones only after 15 m of travel since the last turn */
+const mayTurn = (g) => g.sinceTurn >= MIN_ROUTE;
 const _sp = { x: 0, z: 0, off: 0, fx: 0, fz: 1 }, _ra = { x: 0, z: 0 }, _rb = { x: 0, z: 0 };
 function rawSpot(p, s, off, o) { const c = pointAt(p, s), b = pointAt(p, Math.min(p.len, s + 1.5)), q = pointAt(p, Math.max(0, s - 1.5)); let fx = b.x - q.x, fz = b.z - q.z; const l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l; o.x = c.x + fz * off; o.z = c.z - fx * off; o.fx = fx; o.fz = fz; return o; }
 /** the walker's real spot at path parameter s and nominal lateral offset off (+ = n, the left of increasing s). On the INSIDE of a tight bend the offset curve compresses (a cusp made walkers crawl, jump or go
@@ -363,6 +383,7 @@ function spawnGroup(g, pl, env, ix) {
   for (let i = 0; i < ix.n; i++) {
     const dx = ix.x[i] - pl.x, dz = ix.z[i] - pl.z, d2 = dx * dx + dz * dz; if (d2 < W.SPAWN_MIN * W.SPAWN_MIN || d2 > W.SPAWN_MAX * W.SPAWN_MAX) continue;
     if (ix.s[i] < g.lagMax + 2 || ix.s[i] > ix.path[i].len - 2) continue;
+    if (HERO.moving && d2 < 75 * 75 && (dx * HERO.hx + dz * HERO.hz) / Math.sqrt(d2) > 0.94) continue; // 7 Dec (Q7c): nobody appears in the hero's front arc (+-20 degrees) within 75 m
     if (c.avoid && c.avoid(ix.x[i], ix.z[i])) continue; // 4 Dec: kids never spawn near the railway (cfg.avoid = src/kidSafety.js nearRailway)
     _cand.push(i);
   }
@@ -374,7 +395,7 @@ function spawnGroup(g, pl, env, ix) {
     const i = list[Math.floor(r() * list.length) % list.length], x = ix.x[i], z = ix.z[i], d = Math.hypot(x - pl.x, z - pl.z);
     const unseen = env.canSwap({ x, y: env.groundAt(x, z), z }, c.radius);
     if (!unseen && d < W.VIEW_MIN + 6) continue; // never pop in view closer than 70 m
-    g.path = ix.path[i]; g.s = ix.s[i]; g.dir = r() < 0.5 ? 1 : -1; g.side = r() < 0.5 ? 1 : -1; g.speed = rr(r, c.speed); g.vel = g.dir * g.speed;
+    g.path = ix.path[i]; g.s = ix.s[i]; g.dir = r() < 0.5 ? 1 : -1; if (g.dir > 0 ? g.path.len - g.s < MIN_ROUTE + 2 : g.s < MIN_ROUTE + 2) g.dir = -g.dir; /* 7 Dec: the first leg is at least 15 m */ g.side = r() < 0.5 ? 1 : -1; g.sideV = g.side; g.u = null; g.sinceTurn = 0; g.blockedAcc = 0; g.heroT = 0; g.heroHold = false; g.speed = rr(r, c.speed); g.vel = g.dir * g.speed;
     g.stopT = 0; g.nextStop = rr(r, c.firstStop); g.run = 0; g.runCool = c.run ? rr(r, c.run.every) * 0.5 : 0; g.yielded = false; g.turned = false; g.hold = false; g.step = 0;
     g.offset = g.path.w / 2 + 0.6; g.anchor = useAnch ? anch : (c.anchors && c.anchors[0]) || null;
     g.fadeIn = !unseen; g.leaving = false; g.on = true;
@@ -388,14 +409,45 @@ function spawnGroup(g, pl, env, ix) {
 function place(g, dt, snap) {
   let allOk = true; const p = g.path, dir = g.dir;
   g.members.forEach((m) => {
-    const s = Math.max(0, Math.min(p.len, m.s)), offN = (g.offset + g.step) * g.side + (m.sideOff || 0) * g.side, sp = spotAt(p, s, offN), fx = sp.fx, fz = sp.fz, offW = sp.off, ix = sp.x, iz = sp.z; // FIXED forward (increasing s), never flips with the walking direction
+    const s = Math.max(0, Math.min(p.len, m.s)), offN = (g.offset + g.step) * g.sideV + (m.sideOff || 0) * g.sideV, sp = spotAt(p, s, offN), fx = sp.fx, fz = sp.fz, offW = sp.off, ix = sp.x, iz = sp.z; // FIXED forward (increasing s), never flips with the walking direction
     const hx = fx * dir, hz = fz * dir, nx = fz * dir, nz = -fx * dir; // walker's left normal (India: shift left first), pathOff in the same frame
-    m.cw.face = Math.atan2(hx, hz); m.cw.still = Math.abs(g.vel) < 0.1 && g.hold === false;
+    m.cw.keep = !!g.u; m.cw.side = !g.u && Math.abs(g.vel) < 0.4; m.cw.face = Math.atan2(hx, hz); m.cw.still = Math.abs(g.vel) < 0.1 && g.hold === false;
+    if (g.chat && g.members.length > 1) { const dx = g.cx - m.x, dz = g.cz - m.z; if (dx * dx + dz * dz > 0.09) { const f0 = m.cw.face; let dd = Math.atan2(dx, dz) - f0; while (dd > Math.PI) dd -= 2 * Math.PI; while (dd < -Math.PI) dd += 2 * Math.PI; m.cw.face = f0 + Math.max(-1.0, Math.min(1.0, dd)); } } // never more than 75 degrees off the way they were walking: a turn toward each other, not a spin // 7 Dec: a standing chat group faces each other (toward the group's centre)
     if (!m.cw.on) register(m.cw, ix, iz);
     const r = step(m.cw, ix, iz, nx, nz, offW * dir, p.w / 2, hx, hz, dt, snap); update(m.cw, r.x, r.z); if (!r.ok) allOk = false;
     m.x = r.x; m.z = r.z; m.yaw = r.yaw;
   });
   return allOk;
+}
+// ---- HERO CORRIDOR (7 Dec, art director Q7c: "people repeatedly come in front of the hero and obstruct him") -----------------------------------------------------
+// The corridor is the strip HC.HALF either side of his heading, from 0.2 m to HC.AHEAD m in front (longer when he is fast). A walker who is in it, or will be within 0.7 / 1.4 s at his
+// own velocity, makes its group stop at the verge (target speed 0, the lateral step pushes it outward) and stay stopped for HC.LOCK s or until the hero is past (a < -1.2). Nobody is
+// ever frozen into the hero: the hero is never moved by this, only the walkers wait. A stationary hero has no corridor (walkers go round him as before).
+const HC = { HALF: 1.3, LOCK: 8, NEAR: 20 };
+/** hero corridor test for any other mover (scripted NPCs): true when (x, z) moving at (vx, vz) is, or within 1.4 s will be, in the strip ahead of the moving hero. dt = frame time (hero speed per second). */
+export function heroThreatAt(x, z, vx, vz, dt) {
+  if (!HERO.ok || !HERO.moving) return false;
+  const hv = Math.min(8, HERO.speed / Math.max(dt, 1e-3)), ahead = Math.max(6, Math.min(14, hv * 1.6 + 2.5)), dx = x - HERO.px, dz = z - HERO.pz; if (dx * dx + dz * dz > 400) return false;
+  const a = dx * HERO.hx + dz * HERO.hz, l = -dx * HERO.hz + dz * HERO.hx, wa = vx * HERO.hx + vz * HERO.hz, wl = -vx * HERO.hz + vz * HERO.hx;
+  for (const t of [0, 0.7, 1.4]) { const ra = a + (wa - hv) * t, rl = l + wl * t; if (ra > 0.2 && ra < ahead && Math.abs(rl) < HC.HALF) return true; }
+  return false;
+}
+export const heroCount = { holds: 0 };
+function heroWatch(g, dt) {
+  if (!HERO.ok || !HERO.moving) { if (g.heroHold) { g.heroHold = false; g.heroT = 0; } return false; }
+  const hv = Math.min(8, HERO.speed / Math.max(dt, 1e-3)), ahead = Math.max(6, Math.min(14, hv * 1.6 + 2.5));
+  let threat = false, passed = true, near = false;
+  for (const m of g.members) {
+    const dx = m.x - HERO.px, dz = m.z - HERO.pz, d2 = dx * dx + dz * dz; if (d2 > HC.NEAR * HC.NEAR) continue; near = true;
+    const a = dx * HERO.hx + dz * HERO.hz, l = -dx * HERO.hz + dz * HERO.hx; if (a > -1.2) passed = false;
+    const vx = m.cw.mvx || 0, vz = m.cw.mvz || 0, wa = vx * HERO.hx + vz * HERO.hz, wl = -vx * HERO.hz + vz * HERO.hx;
+    for (const t of [0, 0.7, 1.4]) { const ra = a + (wa - hv) * t, rl = l + wl * t; if (ra > 0.2 && ra < ahead && Math.abs(rl) < HC.HALF) { threat = true; break; } }
+    if (threat) break;
+  }
+  if (!near) { g.heroHold = false; g.heroT = 0; return false; }
+  if (threat) { if (!g.heroHold) heroCount.holds++; g.heroHold = true; g.heroT = HC.LOCK; }
+  else if (g.heroHold) { g.heroT -= dt; if (passed || g.heroT <= 0) { g.heroHold = false; g.heroT = 0; } }
+  return g.heroHold || (!passed);
 }
 /**
  * One frame for one group. env = { canSwap(pos, r), notePop(label, pos, r), groundAt(x, z), rnd? }; ix = sampleIndex(); pl = player {x, z}.
@@ -412,17 +464,22 @@ export function groupUpdate(g, dt, pl, env, ix) {
   if (g.leaving && g.members.every((m) => m.sc <= 0.001)) { groupRemove(g); g.cool = 1 + r() * 3; return false; }
   // who yields / turns away (from the player)
   if (g.type === 0) {
-    if (d < c.turnAt && !g.turned) { g.turned = true; const b = pointAt(g.path, g.s + g.dir), ax = b.x - p0.x, az = b.z - p0.z; if (ax * (pl.x - p0.x) + az * (pl.z - p0.z) > 0 && !g.hold) reverse(g); } else if (d > c.turnAt + 6) g.turned = false;
+    if (d < c.turnAt && !g.turned) { g.turned = true; const b = pointAt(g.path, g.s + g.dir), ax = b.x - p0.x, az = b.z - p0.z; if (ax * (pl.x - p0.x) + az * (pl.z - p0.z) > 0 && mayTurn(g)) reverse(g); } else if (d > c.turnAt + 6) g.turned = false;
   } else if (d < c.keepAway) g.yielded = true; else if (d > c.resume) g.yielded = false;
-  if (c.avoid && !g.hold && !g.leaving) { // 4 Dec: a group about to walk into a no-go area (the railway for kids) turns round 8 m before it, like at a road end
-    const ah = pointAt(g.path, Math.max(0, Math.min(g.path.len, g.s + g.dir * 8))); if (c.avoid(ah.x, ah.z) || c.avoid(p0.x, p0.z)) { reverse(g); g.stopT = 0.5; }
+  if (c.avoid && !g.u && !g.leaving) { // 4 Dec: a group about to walk into a no-go area (the railway for kids) turns round 8 m before it, like at a road end
+    const ah = pointAt(g.path, Math.max(0, Math.min(g.path.len, g.s + g.dir * 8))); if (c.avoid(ah.x, ah.z) || c.avoid(p0.x, p0.z)) { reverse(g, true); g.stopT = 0; }
   }
-  g.step += ((g.yielded ? 0.8 : 0) - g.step) * Math.min(1, dt * 2);
+  // 7 Dec (Q7c): keep out of the hero's corridor (see heroWatch); a group in the front arc steps to the verge a little further
+  const hz = heroWatch(g, dt);
+  { const want = g.yielded ? 0.8 : hz ? 1.0 : 0, dd = want - g.step, mx = 0.5 * dt; g.step += Math.max(-mx, Math.min(mx, dd)); } // 7 Dec: the sidestep to the verge is a 0.5 m/s drift, never a shove
   let cs = 1; for (const m of g.members) cs = Math.min(cs, m.cw.slow);
-  if (g.members.some((m) => m.cw.turn)) { for (const m of g.members) m.cw.turn = false; if (!g.hold) reverse(g); }
+  if (g.members.some((m) => m.cw.turn)) { // blocked for a while: turn back only after 15 m of travel since the last turn, or after being stuck 12 s (a collider streamed in on the route); otherwise keep waiting
+    for (const m of g.members) m.cw.turn = false; g.blockedAcc += 1.5; if (mayTurn(g) || g.blockedAcc > 12) reverse(g);
+  } else if (g.blockedAcc > 0 && cs > 0.5) g.blockedAcc = Math.max(0, g.blockedAcc - dt);
   // target velocity
   let target = 0;
-  if (g.hold) { if (Math.abs(g.vel) < 0.05) { g.turnT += dt; if (g.turnT > 0.7) g.hold = false; } }
+  if (g.u) { target = g.dir * g.speed * Math.min(1, Math.max(0.5, cs)); g.stopT = 0; } // a U-turn arc in progress: the velocity ramp below IS the turn (never stops dead, never a spin)
+  else if (g.heroHold) { g.run = 0; }
   else if (g.yielded) { g.run = 0; }
   else if (g.stopT > 0) g.stopT -= dt;
   else {
@@ -432,10 +489,17 @@ export function groupUpdate(g, dt, pl, env, ix) {
     if (g.nextStop <= 0 && g.run <= 0) { g.stopT = atAnchor ? 8 + r() * 10 : rr(r, c.stopDur); g.nextStop = rr(r, c.stopEvery); }
     else if (atAnchor && g.nextStop < 4 && g.run <= 0) { g.stopT = 8 + r() * 10; g.nextStop = rr(r, c.stopEvery); }
   }
-  const dv = target - g.vel, ma = (Math.abs(target) < Math.abs(g.vel) ? c.accel * 1.8 : c.accel) * dt; g.vel += Math.max(-ma, Math.min(ma, dv));
+  if (g.u && !g.ok && g.frozenT < 6) { g.frozenT += dt; g.ok = place(g, dt, false); g.moving = false; g.running = false; return true; } else g.frozenT = 0; // the hero is about to walk into this arc: stand still where I am until he is past (the arc resumes, nothing jumps)
+  let ma = (Math.abs(target) < Math.abs(g.vel) ? c.accel * 1.8 : c.accel) * dt;
+  if (g.u) { const U = g.u; ma = Math.max(0.2, Math.abs(target - U.v0) / U.T) * dt * (g.heroHold ? 2.5 : 1); } // the hero is about to walk into the arc: finish it quickly
+  const dv = target - g.vel; g.vel += Math.max(-ma, Math.min(ma, dv));
+  if (g.u) { const U = g.u, den = target - U.v0; U.t += dt; const k = Math.abs(den) > 0.2 ? Math.max(0, Math.min(1, (g.vel - U.v0) / den)) : 1; g.sideV = U.s0 + (g.side - U.s0) * smooth01(k); if (k >= 0.995 || U.t > U.T * 2.5) { g.u = null; g.sideV = g.side; } }
+  else g.sideV = g.side;
+  { let dsum = 0; for (const m of g.members) dsum = Math.max(dsum, Math.abs(g.vel) * dt); g.sinceTurn += dsum; }
+  { const ctr = g.members.length > 1 && !g.u && g.stopT > 0 && Math.abs(g.vel) < 0.1; g.chat = ctr; if (ctr) { let cx = 0, cz = 0; for (const m of g.members) { cx += m.x; cz += m.z; } g.cx = cx / g.members.length; g.cz = cz / g.members.length; } }
   let mn = 1e9, mx = -1e9;
   for (const m of g.members) { // each walker keeps the REAL speed on bends: advance the path parameter, measure where the real spot went, rescale (2 passes)
-    const off = (g.offset + g.step) * g.side + (m.sideOff || 0) * g.side, want = Math.abs(g.vel) * dt;
+    const off = (g.offset + g.step) * g.sideV + (m.sideOff || 0) * g.sideV, want = Math.abs(g.vel) * dt;
     if (want > 1e-6) {
       const a = spotAt(g.path, m.s, off), ax = a.x, az = a.z; let ds = want / arcRatio(g.path, m.s, off);
       for (let it = 0; it < 2; it++) { const b = spotAt(g.path, Math.max(0, Math.min(g.path.len, m.s + Math.sign(g.vel) * ds)), off), dd = Math.hypot(b.x - ax, b.z - az); if (dd > 1e-5) ds *= Math.max(0.3, Math.min(3, want / dd)); }
@@ -444,10 +508,10 @@ export function groupUpdate(g, dt, pl, env, ix) {
     if (m.s < mn) mn = m.s; if (m.s > mx) mx = m.s;
   }
   const hi = g.path.len;
-  if (!g.hold && ((g.dir > 0 && mx >= hi - 0.8) || (g.dir < 0 && mn <= 0.8))) { reverse(g); g.stopT = rr(r, c.endPause); }
+  if (!g.u) { const brake = Math.abs(g.vel) * Math.max(1.8, (g.offset + g.step) * 2 / 0.9) / 4 + 0.8; if ((g.dir > 0 && mx >= hi - brake) || (g.dir < 0 && mn <= brake)) reverse(g); } // 7 Dec: the arc starts early enough to finish before the road ends
   for (const m of g.members) { if (m.s < 0) { m.s = 0; g.vel = Math.max(0, g.vel); } else if (m.s > hi) { m.s = hi; g.vel = Math.min(0, g.vel); } }
   g.s = g.members[0].s;
-  place(g, dt, false);
+  g.ok = place(g, dt, false);
   g.moving = Math.abs(g.vel) > 0.2; g.running = g.run > 0 && Math.abs(g.vel) > 1.6;
   return true;
 }

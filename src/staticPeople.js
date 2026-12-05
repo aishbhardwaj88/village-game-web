@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { groundAt as surfaceAt, settlingReleased, lazyDue } from './standOn.js';
 import { capClothAlbedo } from './characterLight.js'; // 3 Dec: shader-level #dcd6c6 cap on every static person (texture x vertex colour x tint can never read white)
+import { workFor, workPatch } from './keeperWork.js'; // 7 Dec (Q8): shopkeeper work loops
 import { amplifyWalk } from './walkClip.js'; // 4 Dec: longer strides (thigh and knee swing x1.3) for the baked walk poses
 import { nearRailway } from './kidSafety.js'; // 4 Dec: no kids near the railway
 import { OUTFITS, OUTFIT_IDS, outfitFor, outfitIdOf } from './keeperOutfits.js';
@@ -83,7 +84,7 @@ export function addPeople(tag, list) {
     let lk = lookFor(seed, BASES[s.base].key, { outfitId: of, school });
     for (let tries = 0; tries < 6 && !of && !school; tries++) { const k = lookKey(lk); let same = false; for (let b = spots.length - 1, c = 0; b >= 0 && c < 4; b--) { if (spots[b].tag !== tag) continue; c++; if (spots[b].base === s.base && spots[b].lookKey === k) same = true; } if (!same) break; lk = lookFor(seed + 101 * (tries + 1), BASES[s.base].key, { outfitId: of, school }); }
     s.look = lk; s.lookKey = lookKey(lk);
-    spots.push(s); out.push(s);
+    s.work = workFor(s, p, seed); spots.push(s); out.push(s); // 7 Dec (Q8): standing keepers / vendors get a work loop (src/keeperWork.js)
   });
   if (!tags.has(tag)) tags.set(tag, 0);
   tags.set(tag, tags.get(tag) + out.length);
@@ -287,7 +288,7 @@ async function loadBase(i) {
   if (geos[0].attributes.texw) texwPatch(baseMat[i]); // body colour from vertices, the atlas only on the head
   instMat[i] = baseMat[i].clone(); instMat[i].onBeforeCompile = baseMat[i].onBeforeCompile; instMat[i].customProgramCacheKey = baseMat[i].customProgramCacheKey;
   if (geos[0].attributes.cmask) outfitPatch(instMat[i], true, SPLIT[BASES[i].key]); // 5 Dec: waist / kurta-hem / blouse line per base
-  idlePatch(instMat[i]);
+  idlePatch(instMat[i]); workPatch(instMat[i]);
   capClothAlbedo(baseMat[i]); capClothAlbedo(instMat[i]);
   loaded.add(i);
   for (let p = 0; p < POSES; p++) makeMesh(i, p);
@@ -412,6 +413,7 @@ const OUTFIT_COL = OUTFIT_IDS.map((id) => ({ top: new THREE.Color(OUTFITS[id].to
 function makeMesh(i, p) {
   const g = bakedGeo[i * POSES + p].clone(); // own copy: it carries this mesh's per-instance outfit colours
   g.setAttribute('pB', bakedGeo[i * POSES + (p === 0 ? 1 : p === 1 ? 0 : p)].attributes.position); // 4 Dec: the other idle pose, for the vertex-shader idle (idlePatch)
+  { const a = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VIS * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aWork', a); } // 7 Dec: per-instance work loop (type, phase, rate, height)
   for (const k of ['oTop', 'oBot', 'oSec']) { const a = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VIS * 4).fill(-1), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } // 5 Dec: vec4 each: oTop / oBot = cloth rgb + print id, oSec = contrast rgb + skin shade
   const m = new THREE.InstancedMesh(g, instMat[i], MAX_VIS);
   m.name = `static_people_${BASES[i].key}_${p}`; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; m.count = 0; m.visible = false;
@@ -433,10 +435,11 @@ function rebuild(cx, cz) {
     const j = n[mi]++;
     _q.setFromAxisAngle(_up, s.ry); _p.set(s.x, s.y, s.z); _s.setScalar(s.s);
     m.setMatrixAt(j, _m.compose(_p, _q, _s));
+    { const AW = m.geometry.attributes.aWork, w = s.work; if (AW) AW.setXYZW(j, w ? w.type : 0, w ? w.phase : 0, w ? w.rate : 0, BASES[s.base].h); }
     const A = m.geometry.attributes.oTop, B = m.geometry.attributes.oBot, C = m.geometry.attributes.oSec, o = s.look ? LOOK_COL(s.look) : null;
     if (o) { A.setXYZW(j, o.top.r * s.oj, o.top.g * s.oj, o.top.b * s.oj, o.patT); B.setXYZW(j, o.bot.r * s.oj, o.bot.g * s.oj, o.bot.b * s.oj, o.patB); C.setXYZW(j, o.sec.r, o.sec.g, o.sec.b, o.skin); } else { A.setXYZW(j, -1, 0, 0, 0); B.setXYZW(j, -1, 0, 0, 0); C.setXYZW(j, 0, 0, 0, 1); }
   }
-  meshes.forEach((m, mi) => { if (!m) return; m.geometry.attributes.oTop.needsUpdate = true; m.geometry.attributes.oBot.needsUpdate = true; m.geometry.attributes.oSec.needsUpdate = true; m.count = n[mi]; m.visible = n[mi] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+  meshes.forEach((m, mi) => { if (!m) return; if (m.geometry.attributes.aWork) m.geometry.attributes.aWork.needsUpdate = true; m.geometry.attributes.oTop.needsUpdate = true; m.geometry.attributes.oBot.needsUpdate = true; m.geometry.attributes.oSec.needsUpdate = true; m.count = n[mi]; m.visible = n[mi] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
 }
 
 function applyFigure(f) {

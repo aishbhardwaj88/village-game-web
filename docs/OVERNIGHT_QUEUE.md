@@ -12,8 +12,8 @@ Rule: fix, then TEST each item in the real game (built-in browser pane on the li
 - [x] Q4 White paper-card "tree" above the bangle shop: find and remove it everywhere. Lane F1. EVIDENCE: trees_acaciatree.glb (opaque leaf material M_Leaf11K), 5 placements removed in src/slimZoneYards.js, slim-placement-check PASS, 5 Dec.
 - [x] Q5 Electric wires hang at body height: raise above rider head height (>= 5 m over roads). Lane F1. EVIDENCE: src/wireGeom.js + tools/wire-height-check.mjs PASS (arm 6.92, low 6.01, drops 4.60 m, 5.80 over roads, lamp runs 5.53), 5 Dec.
 - [ ] Q6 Shadows: vehicles float (shadow detached); every object and building must have a shadow. Lane E.
-- [ ] Q7 Villagers turn 180 in place; others walk only 3 to 4 ft and turn back; people repeatedly step in front of the hero. Lane B.
-- [ ] Q8 Shopkeepers inside shops need small motion (arranging, counting, fanning). Lane B.
+- [~] Q7 Villagers turn 180 in place; others walk only 3 to 4 ft and turn back; people repeatedly step in front of the hero. Lane B. DONE in code 7 Dec (tools/people-motion-audit.mjs: spins 235 to 0, turn-backs 113 to 3, hero corridor entries 2 to 0); in-game check pending, see handoff.
+- [~] Q8 Shopkeepers inside shops need small motion (arranging, counting, fanning). Lane B. DONE in code 7 Dec (src/keeperWork.js, 624 of 624 standing keepers animated); in-game check pending.
 - [x] Q9 People variety: too many cream shirt + blue pants; add prints, colours, patterns. Lane C. DONE 5 Dec (evidence: tools/people-outfit-check.mjs PASS, top combination 1.8%, cream+blue 0.2%, 396 distinct looks, 0 identical neighbours; before: 70% of shop people were generic cream/cream. Contact sheet tmp/people-outfit-contact-sheet.png, look verdict is hers)
 - [ ] Q10 Dog with cyclist: too far behind, too small, sometimes in front; must run beside or behind with correct gait. Lane D.
 - [ ] Q11 Remove cattle, buffalo, cows that are not proper 3D (random shapes, kiddish). Lane G.
