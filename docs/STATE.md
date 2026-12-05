@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 334. No code change (333-334 also no-op, nothing newly
+Last updated: 5 Dec, run 335. No code change (333-335 no-op). missions-check 401 pass 0 fail; Tier 1 green; licence-audit pre-existing fail.
 unblocked). Re-checked OVERNIGHT_QUEUE.md with node
 tools only (no browser possible here): Q6 shadows, Q7/Q8 people, Q10 dog, Q11 cattle,
 Q12 plants all clean (plant-placement-check, animal-model-check, shadow-audit) - all
