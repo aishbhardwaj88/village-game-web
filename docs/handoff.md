@@ -564,3 +564,13 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
 
 ## Run 310 (5 Dec)
 - No-op: missions 402 tests 399/0/3, no code change. Moved-places coords + unsliced land-layer need real browser, still blocked. gh denied, CI unconfirmed.
+
+## Agents run 3-5 Dec 2026 (characters chat)
+- 3 Dec, Sonnet medium: built main man and woman in Tripo (280 credits), then dog, cat, cow (440 credits). Reason: Tripo browser work.
+- 4 Dec, Sonnet medium: shrank 6 Tripo models, Heroes & pets review view, cat heart, dog hops, thief oily skin, seated test (commit 3f0c7e48). Reason: build work.
+- 4 Dec, Sonnet medium: seated-pose fix, cream tint, cat heart blend; cut off by a server restart, finished in main chat (38d538dc).
+- 5 Dec, Fable 5.2 medium: one-time diagnosis of blurry models, white cracks and white outline. Used because the owner explicitly asked for a Fable advisor (her instruction overrides the 3-condition rule). No code written.
+- 5 Dec, Sonnet medium: lockBorder re-shrink, anisotropy, light-strength samples.
+- 5 Dec, Opus medium: texture re-bake test (hard: UV unwrap and bake without Blender).
+- 5 Dec, Sonnet medium x2: start screen character/travel choice + dog follow; woman dupatta stretch diagnosis.
+- 5 Dec, Haiku low: this log.
