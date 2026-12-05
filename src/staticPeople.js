@@ -18,11 +18,15 @@ import { groundAt as surfaceAt, settlingReleased, lazyDue } from './standOn.js';
 import { capClothAlbedo } from './characterLight.js'; // 3 Dec: shader-level #dcd6c6 cap on every static person (texture x vertex colour x tint can never read white)
 import { amplifyWalk } from './walkClip.js'; // 4 Dec: longer strides (thigh and knee swing x1.3) for the baked walk poses
 import { nearRailway } from './kidSafety.js'; // 4 Dec: no kids near the railway
-import { OUTFITS, OUTFIT_IDS, outfitFor, outfitIdOf } from './keeperOutfits.js'; // 3 Dec: keeper outfits from the 2D villager sheets (two cloth colours per trade, shader recolour, no extra draw calls)
+import { OUTFITS, OUTFIT_IDS, outfitFor, outfitIdOf } from './keeperOutfits.js';
+import { lookFor, lookKey, COL } from './peopleOutfits.js'; // 5 Dec: a look (two cloth colours, contrast colour, print per half, skin shade) for EVERY static person
+import { ANCHORS } from './anchors.js'; // 3 Dec: keeper outfits from the 2D villager sheets (two cloth colours per trade, shader recolour, no extra draw calls)
 
 export const BASES = [
   { key: 'm35', h: 1.72 }, { key: 'm55', h: 1.66 }, { key: 'w35', h: 1.56 }, { key: 'w50', h: 1.50 }, { key: 'girl8', h: 1.27 }, { key: 'boy10', h: 1.37 },
 ];
+/** normalised height (0 feet .. 1 crown) where the top cloth meets the bottom cloth: shirt hem, kurta hem, blouse / saree, frock hem */
+export const SPLIT = { m35: 0.47, m55: 0.34, w35: 0.58, w50: 0.58, girl8: 0.30, boy10: 0.39 };
 const BASE_IX = Object.fromEntries(BASES.map((b, i) => [b.key, i]));
 const TOUCH = typeof navigator !== 'undefined' && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
 // 3 Dec: the dense bazaar has up to ~130 people inside 60 m and 62 keepers inside 40 m, so a flat 30 left shops empty. Keepers and vendors within KEEP_RANGE are drawn first
@@ -71,9 +75,14 @@ export function addPeople(tag, list) {
     const seed = p.seed ?? (spots.length + i + 1);
     const sc = p.seated ? 1 : p.sy ? Math.min(1.05, Math.max(0.95, 0.95 + 0.1 * (p.sy - 0.9) / 0.3)) : 0.95 + 0.1 * hash(seed * 7.7);
     const of = (p.role === 'keeper' || p.role === 'vendor') && p.trade ? outfitIdOf(p.trade) : '';
-    const s = { x: p.x, y: (p.y || 0) + (p.seated ? (p.seatY ?? SEAT_Y) : 0), z: p.z, ry: p.ry || 0, s: sc, base: pickBase(p.kind || p.hint || (of ? OUTFITS[of].hint : 'm'), seed), outfit: of ? OUTFIT_IDS.indexOf(of) : -1, oj: 0.92 + 0.16 * hash(seed * 3.9 + 8), pose: p.seated ? 2 : (p.pose ?? (hash(seed * 2.9) < 0.5 ? 0 : 1)),
+    const s = { x: p.x, y: (p.y || 0) + (p.seated ? (p.seatY ?? SEAT_Y) : 0), z: p.z, ry: p.ry || 0, s: sc, base: pickBase(p.kind || p.hint || (of ? OUTFITS[of].hint : 'm'), seed), outfit: of ? OUTFIT_IDS.indexOf(of) : -1, oj: (0.92 + 0.16 * hash(seed * 3.9 + 8)) * (of ? 1 : 0.88), pose: p.seated ? 2 : (p.pose ?? (hash(seed * 2.9) < 0.5 ? 0 : 1)),
       tint: Math.floor(hash(seed * 5.3 + 2) * TINTS.length), settle: !!p.settle && !p.seated, tag, role: p.role || '', seat: p.seat || null };
     if ((s.base === BASE_IX.girl8 || s.base === BASE_IX.boy10) && nearRailway(s.x, s.z)) { s.base = hash(seed * 2.9 + 4) < 0.5 ? BASE_IX.w35 : BASE_IX.m35; s.s = 1; s.kidBlocked = true; } // 4 Dec: no children near the railway (src/kidSafety.js): the spot keeps an adult instead
+    // 5 Dec: every person gets a look (colours + prints). Children within 45 m of the school wear the school uniform. A look equal to one of the last 4 people of the same scene is skipped to the next seed
+    const sch = ANCHORS.school, school = !!sch && (BASES[s.base].key === 'girl8' || BASES[s.base].key === 'boy10') && Math.hypot(s.x - sch.x, s.z - sch.z) < 45;
+    let lk = lookFor(seed, BASES[s.base].key, { outfitId: of, school });
+    for (let tries = 0; tries < 6 && !of && !school; tries++) { const k = lookKey(lk); let same = false; for (let b = spots.length - 1, c = 0; b >= 0 && c < 4; b--) { if (spots[b].tag !== tag) continue; c++; if (spots[b].base === s.base && spots[b].lookKey === k) same = true; } if (!same) break; lk = lookFor(seed + 101 * (tries + 1), BASES[s.base].key, { outfitId: of, school }); }
+    s.look = lk; s.lookKey = lookKey(lk);
     spots.push(s); out.push(s);
   });
   if (!tags.has(tag)) tags.set(tag, 0);
@@ -212,6 +221,9 @@ export function outfitMask(geo, h) {
     if (sat > 0.33 && r >= g && g >= b && g / (r || 1) > 0.25 && g / (r || 1) < 0.85) continue; // skin
     out[i] = f >= 0.52 ? 1 : 2;
   }
+  // 5 Dec: the waist and hip band between torso and legs holds mixed-weight vertices that kept a skin-coloured vertex colour (brown streaks under a shirt hem, above a lungi). Inside the body's width (not the hanging arms) and
+  // between knee and chest height they are cloth, never skin: top above 0.52, bottom below
+  for (let i = 0; i < P.count; i++) { if (out[i] > 0) continue; if (W && W.getX(i) > 0.5) continue; const f = P.getY(i) / h; if (f >= 0.3 && f <= 0.8 && Math.abs(P.getX(i)) < 0.092 * h) out[i] = f >= 0.52 ? 1 : 2; }
   return out;
 }
 
@@ -259,6 +271,8 @@ export function bakePoses(gltf, h) {
     g.computeBoundingSphere(); g.computeBoundingBox(); geos.push(g);
   } else geos.push(geos[0]);
   const mask = outfitMask(geos[0], h); if (mask) for (const g of new Set(geos)) g.setAttribute('cmask', new THREE.BufferAttribute(mask, 1));
+  { const P0 = geos[0].attributes.position, pq = new Float32Array(P0.count * 3); for (let i = 0; i < P0.count; i++) { pq[i * 3] = P0.getX(i); pq[i * 3 + 1] = P0.getY(i) / h; pq[i * 3 + 2] = P0.getZ(i); } // 5 Dec: print coordinates from the STANDING pose (x, height 0..1, z), shared by all poses so a seated person's prints do not slide
+    for (const g of new Set(geos)) g.setAttribute('pq', new THREE.BufferAttribute(pq, 3)); }
   return { geos, material, walk };
 }
 
@@ -272,7 +286,7 @@ async function loadBase(i) {
   baseMat[i] = new THREE.MeshStandardMaterial({ map: mat.map || null, normalMap: mat.normalMap || null, roughness: 0.9, metalness: 0, vertexColors: !!geos[0].attributes.color });
   if (geos[0].attributes.texw) texwPatch(baseMat[i]); // body colour from vertices, the atlas only on the head
   instMat[i] = baseMat[i].clone(); instMat[i].onBeforeCompile = baseMat[i].onBeforeCompile; instMat[i].customProgramCacheKey = baseMat[i].customProgramCacheKey;
-  if (geos[0].attributes.cmask) outfitPatch(instMat[i], true);
+  if (geos[0].attributes.cmask) outfitPatch(instMat[i], true, SPLIT[BASES[i].key]); // 5 Dec: waist / kurta-hem / blouse line per base
   idlePatch(instMat[i]);
   capClothAlbedo(baseMat[i]); capClothAlbedo(instMat[i]);
   loaded.add(i);
@@ -295,19 +309,47 @@ const CAPC = new THREE.Color('#dcd6c6'); // 3 Dec: no cloth lighter than this, a
  * Keeper outfit recolour (vertex shader). Cloth vertices (cmask 1 top, 2 bottom) take the outfit colour times the body's own light/dark variation, capped at #dcd6c6.
  * instanced: per-instance attributes oTop / oBot (x < 0 = no outfit, keep the generic tint); otherwise uniforms uTop / uBot (the review page).
  */
-export function outfitPatch(mat, instanced) {
+export function outfitPatch(mat, instanced, split = 0.52) {
   const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
-  const decl = instanced ? 'attribute vec3 oTop;\nattribute vec3 oBot;' : 'uniform vec3 uTop;\nuniform vec3 uBot;';
-  const tg = instanced ? 'oTop' : 'uTop', tb = instanced ? 'oBot' : 'uBot';
+  const decl = instanced ? 'attribute vec4 oTop;\nattribute vec4 oBot;\nattribute vec4 oSec;\nattribute vec3 pq;\nvarying float vPat;\nvarying vec3 vSec;\nvarying vec3 vPq;\nvarying float vShade;\nvarying float vZone;\nvarying vec3 vTopC;\nvarying vec3 vBotC;\nvarying float vCloth;' : 'uniform vec3 uTop;\nuniform vec3 uBot;';
+  const tg = instanced ? 'oTop.rgb' : 'uTop', tb = instanced ? 'oBot.rgb' : 'uBot';
   mat.onBeforeCompile = (sh, rd) => {
     if (prev) prev(sh, rd);
     if (!instanced) { sh.uniforms.uTop = mat.userData.uTop; sh.uniforms.uBot = mat.userData.uBot; }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nattribute float cmask;\n${decl}`).replace('#include <color_vertex>', `#include <color_vertex>
 #ifdef USE_COLOR
- if (cmask > 0.5) { vec3 ot = cmask > 1.5 ? ${tb} : ${tg}; if (ot.x >= 0.0) { float ol = dot(color.rgb, vec3(0.299, 0.587, 0.114)); vColor.rgb = min(ot * clamp(ol / 0.62, 0.55, 1.2), vec3(${CAPC.r.toFixed(4)}, ${CAPC.g.toFixed(4)}, ${CAPC.b.toFixed(4)})); } }
+ ${instanced ? 'vPat = oTop.w + 16.0 * oBot.w; vSec = oSec.rgb; vShade = 1.0; vZone = cmask; vPq = pq; vCloth = 0.0; vTopC = vec3(0.0); vBotC = vec3(0.0); if (cmask < 0.5) vColor.rgb *= oSec.w;' : ''}
+ if (cmask > 0.5) { vec3 ot = cmask > 1.5 ? ${tb} : ${tg}; if (ot.x >= 0.0) { float ol = dot(color.rgb, vec3(0.299, 0.587, 0.114)); float sh0 = clamp(ol / 0.62, 0.55, 1.2); vColor.rgb = min(ot * sh0, vec3(${CAPC.r.toFixed(4)}, ${CAPC.g.toFixed(4)}, ${CAPC.b.toFixed(4)}));
+   ${instanced ? 'vShade = sh0; vCloth = 1.0; vec3 cap0 = vec3(' + CAPC.r.toFixed(4) + ', ' + CAPC.g.toFixed(4) + ', ' + CAPC.b.toFixed(4) + '); vTopC = min(oTop.rgb * sh0, cap0); vBotC = min(oBot.rgb * sh0, cap0); ' : ''} } }
 #endif`);
+    if (instanced) {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vPat; varying vec3 vSec; varying vec3 vPq; varying float vShade; varying float vZone; varying vec3 vTopC; varying vec3 vBotC; varying float vCloth;
+// stripe of width w (0..1 of a period) with an antialiased edge that fades out when a period is under ~2 px (no shimmer at distance)
+float pBand(float x, float w) { float f = fract(x), fw = fwidth(x), a = smoothstep(0.0, fw * 1.5 + 0.001, f) * (1.0 - smoothstep(w, w + fw * 1.5 + 0.001, f)); return a * (1.0 - smoothstep(0.35, 0.6, fw)); }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+{
+  float wt = smoothstep(${split.toFixed(3)} - 0.012, ${split.toFixed(3)} + 0.012, vPq.y), bottom = 1.0 - wt;   // crisp waist / hem line per fragment (the triangles are big, per-vertex colour smeared top into bottom)
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vBotC, vTopC, wt), vCloth);
+  float pid = floor(mix(mod(vPat, 16.0), floor(vPat / 16.0), bottom) + 0.5);
+  if (pid > 0.5 && vCloth > 0.5) {
+    float u = vPq.x * 5.2 + vPq.z * 3.1, v = vPq.y * 30.0, m = 0.0;
+    vec3 base = diffuseColor.rgb, sec = vSec * vShade;
+    float bl = dot(base, vec3(0.299, 0.587, 0.114));
+    vec3 tone = bl < 0.12 ? min(base * 2.2 + 0.03, vec3(0.5)) : base * 0.55;    // tone on tone for checks and pinstripes: darker, or lighter on a dark cloth
+    vec3 pc = sec;
+    if (pid < 1.5) { m = max(pBand(u * 2.6, 0.2), pBand(v, 0.2)) * 0.85; pc = tone; }                                   // 1 fine check
+    else if (pid < 2.5) { m = pBand(u * 2.2, 0.28) * 0.9; pc = tone; }                                                  // 2 pinstripe
+    else if (pid < 3.5) { vec2 q = vec2(fract(u * 1.5 + 0.5 * mod(floor(v * 0.45), 2.0)), fract(v * 0.45)); vec2 d = abs(q - 0.5); m = (1.0 - smoothstep(0.2, 0.28, d.x + d.y)) * (1.0 - smoothstep(0.35, 0.6, fwidth(u))); } // 3 small block print (diamonds)
+    else if (pid < 4.5) { vec2 g = vec2(u * 0.9, v * 0.26); vec2 c = floor(g); vec2 q = fract(g + vec2(0.5 * mod(c.y, 2.0), 0.0)) - 0.5; float an = atan(q.y, q.x); float rr = 0.2 + 0.1 * cos(5.0 * an); m = (1.0 - smoothstep(rr, rr + 0.1, length(q))) * (1.0 - smoothstep(0.35, 0.6, fwidth(u))); } // 4 floral motif
+    else if (pid < 5.5) { float y = vPq.y; m = bottom * max(1.0 - smoothstep(0.085, 0.095, y), step(0.125, y) * (1.0 - smoothstep(0.14, 0.15, y))) + wt * step(${split.toFixed(3)}, y) * (1.0 - smoothstep(${(split + 0.04).toFixed(3)}, ${(split + 0.055).toFixed(3)}, y)); m = min(m, 1.0); } // 5 hem border (saree, dhoti), wider band above a kurta / shirt hem
+    else if (pid < 6.5) { m = max(pBand(u * 1.1, 0.42), pBand(v * 0.36, 0.42)) * 0.8; pc = bl < 0.12 ? tone : base * 0.5; } // 6 bold lungi check
+    else { float y = vPq.y; m = wt * step(${split.toFixed(3)}, y) * (1.0 - smoothstep(${(split + 0.02).toFixed(3)}, ${(split + 0.035).toFixed(3)}, y)); }  // 7 thin contrast trim band at the hem
+    diffuseColor.rgb = mix(base, min(pc, vec3(${CAPC.r.toFixed(4)}, ${CAPC.g.toFixed(4)}, ${CAPC.b.toFixed(4)})), clamp(m, 0.0, 1.0));
+  }
+}`);
+    }
   };
-  mat.customProgramCacheKey = () => `${key}|outfit${instanced ? 'I' : 'U'}`;
+  mat.customProgramCacheKey = () => `${key}|outfit${instanced ? 'P3s' + split.toFixed(3) : 'U'}`;
   return mat;
 }
 /** geometry for a walking figure: base = idle pose 0, morph targets (relative) = WALK_N walk poses minus the base, then the idle sway (pose 1 minus pose 0) */
@@ -363,16 +405,18 @@ export function idlePatch(mat) {
   return mat;
 }
 
+const _lc = new Map(); // look -> THREE.Colors, cached by object (a look is created once per spot)
+function LOOK_COL(l) { let c = _lc.get(l); if (!c) { c = { top: new THREE.Color(l.top), bot: new THREE.Color(l.bot), sec: new THREE.Color(l.sec), patT: l.patT, patB: l.patB, skin: l.skin }; _lc.set(l, c); } return c; }
 const OUTFIT_COL = OUTFIT_IDS.map((id) => ({ top: new THREE.Color(OUTFITS[id].top), bot: new THREE.Color(OUTFITS[id].bot) }));
 
 function makeMesh(i, p) {
   const g = bakedGeo[i * POSES + p].clone(); // own copy: it carries this mesh's per-instance outfit colours
   g.setAttribute('pB', bakedGeo[i * POSES + (p === 0 ? 1 : p === 1 ? 0 : p)].attributes.position); // 4 Dec: the other idle pose, for the vertex-shader idle (idlePatch)
-  for (const k of ['oTop', 'oBot']) { const a = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VIS * 3).fill(-1), 3); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); }
+  for (const k of ['oTop', 'oBot', 'oSec']) { const a = new THREE.InstancedBufferAttribute(new Float32Array(MAX_VIS * 4).fill(-1), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, a); } // 5 Dec: vec4 each: oTop / oBot = cloth rgb + print id, oSec = contrast rgb + skin shade
   const m = new THREE.InstancedMesh(g, instMat[i], MAX_VIS);
   m.name = `static_people_${BASES[i].key}_${p}`; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; m.count = 0; m.visible = false;
   m.userData.noAutoCollider = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  m.setColorAt(0, palette[0]); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  // 5 Dec: no instanceColor any more (the near-white tint is replaced by the per-person look; one vertex attribute less)
   meshes[i * POSES + p] = m; group.add(m);
 }
 
@@ -388,11 +432,11 @@ function rebuild(cx, cz) {
     const s = cand[k][1], mi = s.base * POSES + s.pose, m = meshes[mi]; if (!m) continue;
     const j = n[mi]++;
     _q.setFromAxisAngle(_up, s.ry); _p.set(s.x, s.y, s.z); _s.setScalar(s.s);
-    m.setMatrixAt(j, _m.compose(_p, _q, _s)); m.setColorAt(j, palette[s.tint]);
-    const A = m.geometry.attributes.oTop, B = m.geometry.attributes.oBot, o = s.outfit >= 0 ? OUTFIT_COL[s.outfit] : null;
-    if (o) { A.setXYZ(j, o.top.r * s.oj, o.top.g * s.oj, o.top.b * s.oj); B.setXYZ(j, o.bot.r * s.oj, o.bot.g * s.oj, o.bot.b * s.oj); } else { A.setXYZ(j, -1, 0, 0); B.setXYZ(j, -1, 0, 0); }
+    m.setMatrixAt(j, _m.compose(_p, _q, _s));
+    const A = m.geometry.attributes.oTop, B = m.geometry.attributes.oBot, C = m.geometry.attributes.oSec, o = s.look ? LOOK_COL(s.look) : null;
+    if (o) { A.setXYZW(j, o.top.r * s.oj, o.top.g * s.oj, o.top.b * s.oj, o.patT); B.setXYZW(j, o.bot.r * s.oj, o.bot.g * s.oj, o.bot.b * s.oj, o.patB); C.setXYZW(j, o.sec.r, o.sec.g, o.sec.b, o.skin); } else { A.setXYZW(j, -1, 0, 0, 0); B.setXYZW(j, -1, 0, 0, 0); C.setXYZW(j, 0, 0, 0, 1); }
   }
-  meshes.forEach((m, mi) => { if (!m) return; m.geometry.attributes.oTop.needsUpdate = true; m.geometry.attributes.oBot.needsUpdate = true; m.count = n[mi]; m.visible = n[mi] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+  meshes.forEach((m, mi) => { if (!m) return; m.geometry.attributes.oTop.needsUpdate = true; m.geometry.attributes.oBot.needsUpdate = true; m.geometry.attributes.oSec.needsUpdate = true; m.count = n[mi]; m.visible = n[mi] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
 }
 
 function applyFigure(f) {

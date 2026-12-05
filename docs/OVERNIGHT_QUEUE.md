@@ -13,7 +13,7 @@ Rule: fix, then TEST each item in the real game (built-in browser pane on the li
 - [ ] Q6 Shadows: vehicles float (shadow detached); every object and building must have a shadow. Lane E.
 - [ ] Q7 Villagers turn 180 in place; others walk only 3 to 4 ft and turn back; people repeatedly step in front of the hero. Lane B.
 - [ ] Q8 Shopkeepers inside shops need small motion (arranging, counting, fanning). Lane B.
-- [ ] Q9 People variety: too many cream shirt + blue pants; add prints, colours, patterns. Lane C.
+- [x] Q9 People variety: too many cream shirt + blue pants; add prints, colours, patterns. Lane C. DONE 5 Dec (evidence: tools/people-outfit-check.mjs PASS, top combination 1.8%, cream+blue 0.2%, 396 distinct looks, 0 identical neighbours; before: 70% of shop people were generic cream/cream. Contact sheet tmp/people-outfit-contact-sheet.png, look verdict is hers)
 - [ ] Q10 Dog with cyclist: too far behind, too small, sometimes in front; must run beside or behind with correct gait. Lane D.
 - [ ] Q11 Remove cattle, buffalo, cows that are not proper 3D (random shapes, kiddish). Lane G.
 - [ ] Q12 Plants must sit within 0.3 m (under 1 ft) of the building wall. Lane G.

@@ -147,3 +147,4 @@ item as a single line (do not wrap it across lines), ending in `- status: open` 
 - Gap audit flipped 5 models to SKIP (heron, two pole-less funny road signs, rail platform, rail track, see docs/asset-gaps.md); their files are still in public/assets/slim (about 0.8 MB). May I delete them? - status: open
 - Two slim KEEP items are not placed: festival kite (needs roof heights) and the passenger train and locomotive (a coach already stands on the track). Say where they should go or skip them - status: open
 - Slim vendor carts are plain-painted in the files and at load, but not seen in the live game yet (headless crashes): please look at one cart in the chowk - status: open
+- People now wear many colours and prints (checks, stripes, block prints, florals, saree borders, school uniforms near the school): please look at tmp/people-outfit-contact-sheet.png and say yes or what to change - status: open
