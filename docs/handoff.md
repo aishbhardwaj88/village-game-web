@@ -621,3 +621,6 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
 
 ## 5 Dec run 319 (hourly loop)
 - No-op, confirmed not stale: LOOKS LIST 1-8 already settled/reported (run ~140); re-checked BACKLOG [ACTIVE] items, all gated-her, need-real-browser, need-CC0-network, or shops-worker cross-scope. Re-tested CC0 network (polyhaven.com: proxy 403, still blocked) and gh (`gh run list` still denied by Bash permission layer) - both already-known blockers, re-confirmed not newly fixed this container. No live reply from her since last check; NEEDS_YOU.md meta-escalation already open, not duplicated.
+
+## 5 Dec run 321 (hourly loop)
+- No-op, not re-tested (A6: 319 re-tested same day): LOOKS LIST 1-8 settled/reported; every BACKLOG [ACTIVE] item still gated-her, needs-real-browser, needs-CC0-network, or shops-worker cross-scope - none newly unblocked. No code touched.
