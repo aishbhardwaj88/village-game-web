@@ -75,12 +75,21 @@ const FRAG_TINT = `
     outc = mix(outc, tk.rgb * even, max(light, reg) * tk.a);
   } else if (uBaseId > 1.5) {                                  // 2 Dec (f) seated rider: by bone region (bind pose = the seated pose) + one colour test (skin is warm: red well above blue; grey shirt ~0, beige trousers ~0.12)
     float skin = smoothstep(0.17, 0.23, s.r - s.b), hands = 1.0 - smoothstep(0.4, 0.6, vReg.z), legR = smoothstep(0.4, 0.6, vTint.z);
+    // 5 Dec (owner: white specks on the player rider's jeans, pale patch at the shirt hem): Tripo's beige trouser / shirt-hem texels reach r-b 0.2+ and the
+    // colour skin test left them untinted. Skin can only show at the ankles/feet (y < 0.13) and the arms/neck (y > 0.56), so the test is off between them,
+    // and off on the back of the torso (no skin there below the collar). tmp/speck_all.mjs: visibly light untinted 191 -> 53 on seatrider_lo
+    skin *= 1.0 - smoothstep(0.13, 0.15, y) * (1.0 - smoothstep(0.56, 0.60, y));
+    skin *= 1.0 - (1.0 - vTint.y) * smoothstep(0.5, 0.6, vReg.w) * (1.0 - smoothstep(0.105, 0.115, abs(vReg.x))) * (1.0 - smoothstep(0.76, 0.78, y));
     float belt = 1.0 - smoothstep(0.465, 0.48, y), torso = smoothstep(0.4, 0.6, vReg.w) * hands * body;
     legR *= 1.0 - (1.0 - vTint.y) * (1.0 - belt); // 2 Dec (h): the pale 'crack' = back shirt-hem texels weighted to the THIGH bones (y up to 0.50, z -0.10..-0.25) got the trouser tint above the belt: behind the body, above the belt is shirt
     float shirt = torso * (1.0 - belt) * (1.0 - skin) * (1.0 - legR);
     float trou = max(legR, torso * belt) * hands * (1.0 - skin) * smoothstep(0.03, 0.05, y);
     float waist = smoothstep(0.37, 0.39, y) * (1.0 - smoothstep(0.55, 0.57, y)) * hands * body; // 2 Dec (g): belt-line texels with mixed hip weights were left untinted (pale patch)
     trou = max(trou, waist * belt); shirt = max(shirt, waist * (1.0 - belt));
+    float mid = smoothstep(0.13, 0.15, y) * (1.0 - smoothstep(0.56, 0.60, y)) * hands * body;   // 5 Dec: between ankle and chest every non-hand texel is cloth (no gaps between the leg/torso weight bands)
+    trou = max(trou, max(legR * mid, mid * belt)); shirt = max(shirt, mid * (1.0 - belt) * (1.0 - legR));
+    float upS = smoothstep(0.56, 0.60, y) * (1.0 - smoothstep(0.78, 0.80, y)) * hands * body * (1.0 - skin) * (1.0 - neck) * (1.0 - smoothstep(0.07, 0.13, s.r - s.b));
+    shirt = max(shirt, upS * (1.0 - legR));   // 5 Dec: grey shirt texels on the upper back / shoulders with low torso weight
     float evenB = clamp(mix(lum, uHem, 0.75) / uHem, 0.86, 1.0);
     outc = mix(outc, uTop.rgb * even, shirt * uTop.a);
     outc = mix(outc, uBot.rgb * evenB, trou * uBot.a);
@@ -325,7 +334,7 @@ function patchMaterial(mat, base, spec) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint; vReg = aReg;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_TINT);
   };
-  mat.customProgramCacheKey = () => prevKey() + 'cvar8';
+  mat.customProgramCacheKey = () => prevKey() + 'cvar9';
   mat.needsUpdate = true;
 }
 
