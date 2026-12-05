@@ -712,3 +712,4 @@ old "map shipped twice" load item isn't a real runtime issue, nothing to fix the
 HEAD == origin/main at b9c0162, clean tree. LOOKS LIST 1-8 and BACKLOG [ACTIVE] still
 match run 332-335's analysis: gated-her, needs-real-browser, needs-CC0-network, or
 shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
+- Run 337 (5 Dec): no-op. missions 401/0/1, build:unchecked ok. Temple/sabzi decided 2 Dec, moved-place coords anchor-driven, load size and land layers her call. gh denied (CI unconfirmable). No agents.

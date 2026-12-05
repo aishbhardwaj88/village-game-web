@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 336. No code change (333-336 four straight no-ops). Tier 1
+Last updated: 5 Dec, run 337. No code change (333-337 five straight no-ops). Tier 1 green; missions 401/0/1.
 green; licence-audit pre-existing fail, not mine. LAST_FULL_PASS=3362c4f (outside
 shallow history; Tier 2 browser checks die after Play on this container's SwiftShader
 software GL).
