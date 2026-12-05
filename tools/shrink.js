@@ -3,6 +3,7 @@
  * Asset shrink pipeline: dedup + weld -> simplify to a triangle budget -> resize
  * textures to 1K + convert to WebP -> Meshopt-compress the geometry.
  *
+ * Set env LOCK_BORDER=1 (or 6th arg 'lockborder') to pass lockBorder to the simplifier: open cloth edges of Tripo meshes stay put (no white slits).
  * Usage: node tools/shrink.js <input.gltf|.glb> <output.glb> [triangleBudget] [error] [textureMaxDim]
  *   triangleBudget defaults to 20000. Optional 4th arg: simplifier error (default 0.01; ~0.3 for foliage).
  *   Optional 5th arg: texture max dimension in px, default 1024 (CLAUDE.md section 9: "1K max, 512 for
@@ -50,7 +51,7 @@ async function main() {
   await document.transform(
     dedup({ keepUniqueNames: true }), // keep hb_props distinct from hb_main (same textures, different shadow behaviour)
     weld(),
-    simplify({ simplifier: MeshoptSimplifier, ratio, error: errorArg ? parseFloat(errorArg) : 0.01 }), // errorArg: raise to ~0.3 for foliage scans, whose leaves are thin and disconnected
+    simplify({ simplifier: MeshoptSimplifier, ratio, ...(process.env.LOCK_BORDER === '1' || process.argv[7] === 'lockborder' ? { lockBorder: true } : {}), error: errorArg ? parseFloat(errorArg) : 0.01 }), // errorArg: raise to ~0.3 for foliage scans, whose leaves are thin and disconnected
     textureCompress({
       encoder: sharp,
       targetFormat: 'webp',

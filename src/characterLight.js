@@ -31,7 +31,7 @@ function capAlbedo(m) { // chained after whatever onBeforeCompile the material a
   m.needsUpdate = true;
 }
 
-const CHAR_ENV_INTENSITY = 1.0; // tuned 25 Nov against the compare scene's Studio light
+const CHAR_ENV_INTENSITY = (() => { const v = typeof location !== 'undefined' ? parseFloat(new URLSearchParams(location.search).get('charenv')) : NaN; return Number.isFinite(v) && v >= 0 ? v : 1.0; })(); // 5 Dec: ?charenv=0.4 override for taste tests, default 1.0 unchanged; tuned 25 Nov against the compare scene's Studio light
 const DAY_SCENE_ENV = 0.45; // scene.environmentIntensity by day (src/scene.js)
 let renderer = null, env = null, scale = 1;
 const mats = new Set();
@@ -45,7 +45,11 @@ function build() {
   pmrem.dispose();
   for (const m of mats) set(m);
 }
-function set(m) { m.envMap = env; m.envMapIntensity = CHAR_ENV_INTENSITY * scale; m.needsUpdate = true; }
+function setAniso(m) { // 5 Dec: sharper cloth/face textures at oblique angles, 0 bytes
+  const a = renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 8;
+  for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k] && m[k].anisotropy !== a) { m[k].anisotropy = a; m[k].needsUpdate = true; }
+}
+function set(m) { setAniso(m); m.envMap = env; m.envMapIntensity = CHAR_ENV_INTENSITY * scale; m.needsUpdate = true; }
 
 /**
  * 2 Dec (Kirana's eyes, found by comparing Tripo viewer / raw GLB / game GLB / live game): the file is NOT broken (raw and game GLB render the same
@@ -92,6 +96,7 @@ export function flatFaceLight(root, file) {
         .replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, diffuseColor.rgb * uFlatGain, vFaceMask);\n#include <opaque_fragment>');
     };
     m.customProgramCacheKey = () => prevKey() + 'flatface3';
+    setAniso(m);
     m.needsUpdate = true;
   }
 }
@@ -101,6 +106,7 @@ export function setCharLightRenderer(r) { renderer = r; if (mats.size) build(); 
 export function applyCharLight(m) {
   if (!m || !m.isMeshStandardMaterial) return;
   capAlbedo(m);
+  setAniso(m);
   mats.add(m);
   if (env) set(m); else build();
 }
