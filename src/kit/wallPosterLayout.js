@@ -111,7 +111,7 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
   };
 
   // ---- walls with free intervals ----
-  const walls = [];
+  const walls = [], looseWalls = [];
   const boxIdx = new Map(boxes.map((b, i) => [b, i]));
   for (const b of boxes) {
     const { x, z, ry, w, d } = b;
@@ -137,27 +137,40 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
         if (ok) for (const k2 of [0.35, 0.8]) if (blockedAt(b, px + nx * k2, pz + nz * k2)) { ok = false; break; }
         free.push(ok);
       }
-      const ivs = [];
-      for (let k = 0; k <= n; k++) {
-        if (!free[k]) continue;
-        let e = k; while (e + 1 <= n && free[e + 1]) e++;
-        const t0 = -half + k * step, t1 = -half + e * step;
-        if (t1 - t0 >= MIN_USABLE) ivs.push({ t0, t1 });
-        k = e;
+      const scan = (freeArr) => {
+        const out2 = [];
+        for (let k = 0; k <= n; k++) {
+          if (!freeArr[k]) continue;
+          let e = k; while (e + 1 <= n && freeArr[e + 1]) e++;
+          const t0 = -half + k * step, t1 = -half + e * step;
+          if (t1 - t0 >= MIN_USABLE) out2.push({ t0, t1 });
+          k = e;
+        }
+        return out2;
+      };
+      const ivs = scan(free);
+      if (ctx.debugWalls) (ctx.debugWalls[boxIdx.get(b)] ||= []).push({ key: wl.key, len: +wl.len.toFixed(2), free: free.filter(Boolean).length + '/' + free.length, ivs: ivs.map((v) => +(v.t1 - v.t0).toFixed(2)) });
+      const mkWall = (ivsX) => {
+        const mx = ox + nx * 2.5, mz = oz + nz * 2.5;
+        const roadFacing = roads && roads.clearance ? roads.clearance(mx, mz) <= ROAD_FACE_DIST : false;
+        const usable = ivsX.reduce((a, v) => a + (v.t1 - v.t0), 0);
+        const maxIv = Math.max(...ivsX.map((v) => v.t1 - v.t0));
+        return {
+          b, bi: boxIdx.get(b), theme: b.theme || themeForName(b.name), occ: [], key: wl.key, ox, oz, tx, tz, nx, nz, ivs: ivsX, roadFacing, usable, maxIv, y: b.y || 0,
+          isShop: b.kind === 'shop', shopName: lc(b.name), ids: new Set(), hasPainted: false,
+          civic: near(grp.civic, ox, oz, 60), school40: roadFacing && near(grp.school, ox, oz, 40),
+          bazaar: near(grp.bazaar, ox, oz, 90), animal: near(grp.animal, ox, oz, 60),
+          sun: Math.max(0, nx * 0.7071 - nz * 0.7071), reserved: [], mainRoad: roadFacing && mainRoadNear(roads, ox, oz, 12),
+          schoolD: minD(grp.sch, ox, oz), panD: minD(grp.pan, ox, oz), nearSchool: roadFacing && minD(grp.sch, ox, oz) <= 120,
+        };
+      };
+      if (!ivs.length) { // 5 Dec: back-to-back rows leave 0.6 to 0.8 m gaps; keep a "loose" wall (only the 0.35 m test) for the narrow-notice fallback
+        const freeL = free.map((_, k) => { const t = -half + k * step, px = ox + tx * t, pz = oz + tz * t; return roadDepth(roads, px + nx * OFFSET, pz + nz * OFFSET) <= 0 && roadDepth(roads, px + nx * 0.35, pz + nz * 0.35) <= 0 && !blockedAt(b, px + nx * 0.3, pz + nz * 0.3); });
+        const ivL = scan(freeL);
+        if (ivL.length) looseWalls.push(mkWall(ivL));
+        continue;
       }
-      if (!ivs.length) continue;
-      const mx = ox + nx * 2.5, mz = oz + nz * 2.5;
-      const roadFacing = roads && roads.clearance ? roads.clearance(mx, mz) <= ROAD_FACE_DIST : false;
-      const usable = ivs.reduce((a, v) => a + (v.t1 - v.t0), 0);
-      const maxIv = Math.max(...ivs.map((v) => v.t1 - v.t0));
-      walls.push({
-        b, bi: boxIdx.get(b), theme: b.theme || themeForName(b.name), occ: [], key: wl.key, ox, oz, tx, tz, nx, nz, ivs, roadFacing, usable, maxIv, y: b.y || 0,
-        isShop: b.kind === 'shop', shopName: lc(b.name), ids: new Set(), hasPainted: false,
-        civic: near(grp.civic, ox, oz, 60), school40: roadFacing && near(grp.school, ox, oz, 40),
-        bazaar: near(grp.bazaar, ox, oz, 90), animal: near(grp.animal, ox, oz, 60),
-        sun: Math.max(0, nx * 0.7071 - nz * 0.7071), reserved: [], mainRoad: roadFacing && mainRoadNear(roads, ox, oz, 12),
-        schoolD: minD(grp.sch, ox, oz), panD: minD(grp.pan, ox, oz), nearSchool: roadFacing && minD(grp.sch, ox, oz) <= 120,
-      });
+      walls.push(mkWall(ivs));
     }
   }
   stats.walls = walls.length; stats.usableM = Math.round(walls.reduce((t, w) => t + w.usable, 0));
@@ -256,14 +269,14 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
       if (used.has(id) || wl.ids.has(id) || count[id] >= (info[id].painted ? 11 : 50)) continue; // keeps the per-design caps of tools/poster-visibility-check.mjs
       const c = info[id].c;
       if (info[id].painted) {
-        if (wl.hasPainted) continue;
+        if (wl.hasPainted && wl.maxIv < 3.4) continue; // 5 Dec: a long themed wall may carry several painted ones (spans are reserved, paintedFits needs real room)
         if (id === 'cvSchoolAhead' && !wl.roadFacing) continue;
         const ft = paintedFits(id, wl); if (!ft) continue;
         const s = ft.s, w = c.w * s, h = c.h * s, bottom = Math.max(0.8, Math.min(R(0.8, 1.2), (wl.b.h ?? WALL_H) - TOP_CLEAR - h));
-        const left = R(ft.iv.t0 + 0.15, Math.max(ft.iv.t0 + 0.15, ft.iv.t1 - 0.15 - w));
+        const left = wl.maxIv >= 2.4 ? (rng() < 0.5 ? ft.iv.t0 + 0.15 : ft.iv.t1 - 0.15 - w) : R(ft.iv.t0 + 0.15, Math.max(ft.iv.t0 + 0.15, ft.iv.t1 - 0.15 - w)); // long walls: pack from an end so the rest stays usable
         pushP(id, wl, left, left + w, bottom, w, h, 0, 0); wl.hasPainted = true; wl.reserved.push([left - 0.3, left + w + 0.3]); refreshIvs(wl);
       } else {
-        const sc = R(0.95, 1.1), w = c.w * sc, h = c.h * sc, seg = freeSegs(wl, 0.2).filter((q) => q.t1 - q.t0 >= w + 0.3);
+        const sc = R(0.95, 1.075), w = c.w * sc, h = c.h * sc, seg = freeSegs(wl, 0.2).filter((q) => q.t1 - q.t0 >= w + 0.3);
         if (!seg.length || 1.0 + h > (wl.b.h ?? WALL_H) - TOP_CLEAR) continue;
         const q = seg[Math.floor(rng() * seg.length)], left = R(q.t0 + 0.15, q.t1 - 0.15 - w);
         pushP(id, wl, left, left + w, R(1.0, Math.min(1.5, (wl.b.h ?? WALL_H) - TOP_CLEAR - h)), w, h, 0, 1);
@@ -434,6 +447,16 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
   for (const [, l] of cellsOf()) { // thin cells: retry the uncovered with narrow notices only
     if (l.length < 3) continue;
     for (const bi of l) if (!coveredBox.has(bi) && l.filter((i) => coveredBox.has(i)).length < 0.4 * l.length) for (const wl of wallsOf.get(bi) || []) if (addCover(wl, 0.6)) { coveredBox.add(bi); break; }
+  }
+  { // 5 Dec fallback: back-to-back rows (0.6 to 0.8 m gaps) fail the 0.8 m clear test on every wall; give those boxes one narrow notice on the loose wall
+    let fb = 0;
+    const byBox = new Map(); for (const wl of looseWalls) (byBox.get(wl.bi) || byBox.set(wl.bi, []).get(wl.bi)).push(wl);
+    for (const [bi, list] of byBox) {
+      if (coveredBox.has(bi)) continue;
+      list.sort((a, b) => (b.roadFacing ? 1 : 0) - (a.roadFacing ? 1 : 0) || b.usable - a.usable);
+      for (const wl of list) if (addCover(wl, 0.7)) { coveredBox.add(bi); fb++; break; }
+    }
+    stats.looseCover = fb;
   }
   { // second / third posters for about 15% of the boxes
     const cand = sh(boxes.map((b, i) => i).filter((i) => wallsOf.has(i))), n2 = Math.round(0.15 * boxes.length); let given = 0, extra = 0;

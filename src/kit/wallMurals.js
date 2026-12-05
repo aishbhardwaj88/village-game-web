@@ -696,7 +696,11 @@ export async function startWallPosters(scene) {
   ]);
   const atlas = atlasMod.default || atlasMod;
   const map = mapMod.default || mapMod;
-  try { const civic = await import('./civicPosterBoxes.js'); registerWallPosterBoxes(civic.civicBoxesFromPlaces(map.places || [])); } catch (e) { /* civic boxes are optional */ }
+  try {
+    const civic = await import('./civicPosterBoxes.js'), cb = civic.civicBoxesFromPlaces(map.places || []);
+    registerWallPosterBoxes(cb);
+    try { (await import('./civicPosterWalls.js')).buildCivicPosterWalls(scene, cb); } catch (e) { console.warn('[poster_walls]', e); }
+  } catch (e) { /* civic boxes are optional */ }
   const ctx = { places: map.places || [], roads: _roads };
   const { placements } = layoutMod.layoutWallPosters(_registry, atlas.cells, ctx);
   try { if (typeof window !== 'undefined') window.__wallPosterDump = { boxes: _registry.map((b) => ({ x: b.x, z: b.z, y: b.y || 0, ry: b.ry, w: b.w, d: b.d, kind: b.kind, name: b.name, h: b.h, theme: b.theme, zFront: b.zFront, segment: !!b.segment })), placements }; } catch (e) { /* debug dump for tools/poster-flag-check.mjs */ }
