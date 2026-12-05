@@ -536,3 +536,4 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
   transient fault); no real browser in this container for Tier-2 checks (known limit).
   BACKLOG [ACTIVE] items re-scanned, none newly unblocked. NEEDS_YOU.md tail re-read,
   no new reply. No code touched, no note-tidying filler, no agents.
+- Run 306 (5 Dec): no-op. Stored list items already settled run 302 (temple/sabzi fronts, load 3.74 MB). Re-ran missions-check 399/0/3, build:unchecked + 4 instant checks done. gh still denied; hard-coded coords for moved places need a real browser.
