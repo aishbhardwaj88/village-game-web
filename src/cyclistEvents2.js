@@ -6,6 +6,12 @@ import { CANOPIES } from './trees.js';
 import { drawBilingual } from './signPaint.js';
 import { settlingReleased, lazyDue } from './standOn.js';
 import { followGround } from './moverGround.js';
+import * as agents from './agents.js'; // 5 Dec: the scripted tractor brakes for people and animals ahead (same rules as traffic)
+import { conflict, stopCap, YC } from './yieldCore.js';
+
+const TR_HL = 3.6, TR_HW = 1.2; // tractor + trailer body: centre 1.6 m behind the rear axle, half length 3.6 m, half width 1.2 m
+const TR_CENTRE = -1.6, TR_ACCEL = 2; // accel back to cruise after the road is clear (m/s2)
+const trAgents = [];
 
 /**
  * The rest of "things that happen to the cyclist" (docs/VILLAGE_VOCABULARY.md section 8), all pure visuals, no colliders:
@@ -193,7 +199,7 @@ export function createCyclistEvents2(scene, { getPlayer, isOnCycle }) {
   let built = false, frames = 0, last = 0, elapsed = 0;
   let hwy = null, roads = [];
   const pl = { x: 0, z: 0, hx: 1, hz: 0, speed: 0, init: false };
-  const tr = { on: false, s: 0, dir: 1, v: 0, honked: 0, t: 0, cool: 20 };
+  const tr = { on: false, s: 0, dir: 1, v: 0, cur: 0, cruise: 0, clearT: 0, honked: 0, t: 0, cool: 20 };
   const kid = { on: false, t: 0, rel: 0, lat: 1.4, cool: 30, side: 1, phase: 0 };
   const kite = { state: 'idle', t: 0, cool: 35, fx: 0, fz: 0, wx: 1, wz: 0, tree: null, bx: 0, by: 0, bz: 0, landed: 0 };
   let scanT = 0;
@@ -213,11 +219,18 @@ export function createCyclistEvents2(scene, { getPlayer, isOnCycle }) {
       const n = nearest(hwy, px, pz);
       if (n.d > hwy.hw + 1) return;
       tr.dir = (pl.hx * n.dx + pl.hz * n.dz) >= 0 ? 1 : -1;
-      tr.s = n.s - tr.dir * 55; tr.v = Math.max(11, pl.speed + 6); tr.honked = 0; tr.t = 0;
+      tr.s = n.s - tr.dir * 55; tr.v = Math.max(11, pl.speed + 6); tr.cruise = tr.v; tr.cur = tr.v; tr.clearT = 0; tr.honked = 0; tr.t = 0;
       if (tr.s < 0 || tr.s > hwy.len) { tr.cool = 8; return; }
       tr.on = true; info.tractor = 'approach';
     }
-    tr.t += dt; tr.s += tr.dir * tr.v * dt;
+    tr.t += dt;
+    { // brake for people and animals ahead before moving (uses the body's position this frame)
+      const f0 = pointAt(hwy, tr.s), d0 = tr.dir, off0 = hwy.hw * 0.42;
+      const yaw0 = Math.atan2(f0.dx * d0, f0.dz * d0), fx0 = Math.sin(yaw0), fz0 = Math.cos(yaw0);
+      const cx = f0.x + f0.dz * d0 * off0 + fx0 * TR_CENTRE, cz = f0.z - f0.dx * d0 * off0 + fz0 * TR_CENTRE;
+      brakeForAgents(dt, cx, cz, yaw0);
+    }
+    tr.s += tr.dir * tr.cur * dt;
     const n = nearest(hwy, px, pz);
     const ahead = (tr.s - n.s) * tr.dir; // + once past the player
     if (tr.honked === 0 && ahead > -35) { honk(); tr.honked = 1; }
@@ -244,6 +257,28 @@ export function createCyclistEvents2(scene, { getPlayer, isOnCycle }) {
     sign.position.set(x + fx * bz, 1.4 + rumble + tr.gy - bz * Math.sin(tp), z + fz * bz);
     sign.rotation.set(0, yaw + Math.PI, 0); sign.visible = true;
     sign.updateMatrixWorld(true); // onBeforeRender runs after the scene's matrix update: without this the board lags a frame
+  }
+
+  function brakeForAgents(dt, cx, cz, yaw) {
+    const v = tr.cur, look = v * 2 + 4; // look distance = speed * 2 + 4 m
+    agents.near(cx, cz, look + TR_HL + 3, trAgents); // +3 m covers the agent's radius and the side corridor
+    const body = { x: cx, z: cz, yaw, speed: v, hl: TR_HL, hw: TR_HW };
+    let free = Infinity;
+    for (const o of trAgents) {
+      if (o.kind !== 'person' && o.kind !== 'animal' && o.kind !== 'pet') continue; // the riding player is passed, not braked for
+      const c = conflict(body, o);
+      if (c && c.free !== undefined && c.free < free) free = c.free;
+    }
+    if (free === Infinity) { // road clear: resume cruise after 1 s
+      tr.clearT += dt;
+      if (tr.clearT >= 1 && tr.cur < tr.cruise) tr.cur = Math.min(tr.cruise, tr.cur + TR_ACCEL * dt);
+      return;
+    }
+    tr.clearT = 0;
+    if (stopCap(free) >= v) return; // already slow enough to stop YC.STOP_GAP short
+    const need = (v * v) / (2 * Math.max(0.05, free - YC.STOP_GAP)); // decel to stop exactly STOP_GAP short
+    const rate = need <= YC.DECEL ? YC.DECEL : Math.min(YC.MAXDEC, need); // emergency 7 m/s2 when 3.5 is not enough
+    tr.cur = Math.max(0, v - rate * dt);
   }
 
   function nearRoad(x, z) {
