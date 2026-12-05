@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 297: no-op. List all settled; missions-check 399/0/3; gh still denied; no new commits on origin.
+Last updated: 5 Dec, run 298: no-op. List all settled; missions-check 399/0/3; gh still denied.
 gh still denied, polyhaven/ambientcg still 403 at proxy (re-tested this run, cheap check only).
 No code touched this run (BACKLOG/NEEDS_YOU re-scanned by grep, nothing new; missions-check 399/0/3 unchanged).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
