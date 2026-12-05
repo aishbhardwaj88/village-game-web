@@ -1,0 +1,1162 @@
+[
+ {
+  "name": "animals_52cffc22bf2441468739ac3ba6d599aa",
+  "tier": "core",
+  "zone": "yards",
+  "mb": 0.302,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": false,
+  "folder": "objects/animals"
+ },
+ {
+  "name": "animals_an_animated_cat",
+  "tier": "core",
+  "zone": "yards",
+  "mb": 0.221,
+  "animated": true,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/animals"
+ },
+ {
+  "name": "animals_animated_flying_fluttering_butterfly_loop",
+  "tier": "core",
+  "zone": "fields, yards",
+  "mb": 0.335,
+  "animated": true,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/animals"
+ },
+ {
+  "name": "animals_bull",
+  "tier": "core",
+  "zone": "yards, fields",
+  "mb": 0.288,
+  "animated": true,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/animals"
+ },
+ {
+  "name": "animals_crow",
+  "tier": "core",
+  "zone": "everywhere sparse",
+  "mb": 0.11,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/animals"
+ },
+ {
+  "name": "animals_dog",
+  "tier": "core",
+  "zone": "lanes, yards",
+  "mb": 0.452,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/animals"
+ },
+ {
+  "name": "animals_farm_cow_animated_dairy_cattle",
+  "tier": "core",
+  "zone": "yards",
+  "mb": 0.218,
+  "animated": true,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/animals"
+ },
+ {
+  "name": "animals_parrot_rebuilt",
+  "tier": "core",
+  "zone": "trees",
+  "mb": 0.121,
+  "animated": true,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/animals"
+ },
+ {
+  "name": "animals_realistic_frog",
+  "tier": "core",
+  "zone": "pond",
+  "mb": 0.445,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/animals"
+ },
+ {
+  "name": "animals_realistic_squirrel_3d_model",
+  "tier": "core",
+  "zone": "trees",
+  "mb": 0.081,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/animals"
+ },
+ {
+  "name": "animals_realsitic_monkey",
+  "tier": "core",
+  "zone": "temple, lanes",
+  "mb": 0.313,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/animals"
+ },
+ {
+  "name": "animals_snow_goose_bird_3d_model_free",
+  "tier": "core",
+  "zone": "pond",
+  "mb": 0.257,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": false,
+  "folder": "objects/animals"
+ },
+ {
+  "name": "animals_sparrow",
+  "tier": "core",
+  "zone": "yards, eaves",
+  "mb": 0.085,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/animals"
+ },
+ {
+  "name": "animals_zebu_bull",
+  "tier": "area",
+  "zone": "yards, fields",
+  "mb": 0.575,
+  "animated": true,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/animals"
+ },
+ {
+  "name": "bags_crochet_shoulder_bag",
+  "tier": "core",
+  "zone": "cloth shop",
+  "mb": 0.031,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/bags"
+ },
+ {
+  "name": "bags_purse",
+  "tier": "core",
+  "zone": "kirana, cloth shop",
+  "mb": 0.065,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/bags"
+ },
+ {
+  "name": "bags_red_backpack",
+  "tier": "core",
+  "zone": "lanes, shops",
+  "mb": 0.012,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/bags"
+ },
+ {
+  "name": "barber_shop_apron",
+  "tier": "core",
+  "zone": "barber spot",
+  "mb": 0.024,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/barber_shop"
+ },
+ {
+  "name": "barber_shop_barber_chair",
+  "tier": "core",
+  "zone": "chowk, barber spot",
+  "mb": 0.09,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/barber_shop"
+ },
+ {
+  "name": "bus_stops_bus_sign",
+  "tier": "core",
+  "zone": "main road",
+  "mb": 0.01,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/bus_stops"
+ },
+ {
+  "name": "bus_stops_bus_stop_shelter",
+  "tier": "core",
+  "zone": "main road",
+  "mb": 0.031,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/bus_stops"
+ },
+ {
+  "name": "crops_eggplant_game_ready_2k_pbr",
+  "tier": "core",
+  "zone": "fields, kitchen gardens",
+  "mb": 0.02,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/crops"
+ },
+ {
+  "name": "crops_mango",
+  "tier": "core",
+  "zone": "vendors",
+  "mb": 0.024,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/crops"
+ },
+ {
+  "name": "crops_mango_tree",
+  "tier": "review",
+  "zone": "yards, field edges",
+  "mb": 1.752,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": false,
+  "folder": "objects/crops"
+ },
+ {
+  "name": "crops_produce_red_onion_game_ready_2k_pbr",
+  "tier": "core",
+  "zone": "vendors, shops",
+  "mb": 0.026,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/crops/produce"
+ },
+ {
+  "name": "farm_props_fence_pack_low_poly_game_ready",
+  "tier": "core",
+  "zone": "fields, yards",
+  "mb": 0.231,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/farm_props"
+ },
+ {
+  "name": "flowers_36_zinnias_white_gem",
+  "tier": "core",
+  "zone": "yards, lanes",
+  "mb": 0.034,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/flowers"
+ },
+ {
+  "name": "flowers_hibiscous_flower",
+  "tier": "core",
+  "zone": "yards, temple",
+  "mb": 0.131,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/flowers"
+ },
+ {
+  "name": "flowers_white_zinnia_angustifolia",
+  "tier": "core",
+  "zone": "yards",
+  "mb": 0.091,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/flowers"
+ },
+ {
+  "name": "haystacks_hay_bales",
+  "tier": "core",
+  "zone": "fields, yards",
+  "mb": 0.058,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/haystacks"
+ },
+ {
+  "name": "haystacks_haystack",
+  "tier": "core",
+  "zone": "yards",
+  "mb": 0.081,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/haystacks"
+ },
+ {
+  "name": "haystacks_haystack_1",
+  "tier": "core",
+  "zone": "yards",
+  "mb": 0.062,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/haystacks"
+ },
+ {
+  "name": "haystacks_haystack_2",
+  "tier": "core",
+  "zone": "yards",
+  "mb": 0.059,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/haystacks"
+ },
+ {
+  "name": "mannequins_store_mannequin",
+  "tier": "core",
+  "zone": "bazaar",
+  "mb": 0.015,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/mannequins"
+ },
+ {
+  "name": "mannequins_vintage_dress_form_tailor_mannequin_pbr",
+  "tier": "core",
+  "zone": "darzi shop",
+  "mb": 0.025,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/mannequins"
+ },
+ {
+  "name": "mats_mat",
+  "tier": "core",
+  "zone": "shops, yards",
+  "mb": 0.021,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/mats"
+ },
+ {
+  "name": "mats_straw_mat",
+  "tier": "core",
+  "zone": "yards, shops",
+  "mb": 0.053,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/mats"
+ },
+ {
+  "name": "people_girl_3d_model_free",
+  "tier": "core",
+  "zone": "lanes, school",
+  "mb": 0.054,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/people"
+ },
+ {
+  "name": "people_indian_man_in_dhoti",
+  "tier": "core",
+  "zone": "lanes, chowk",
+  "mb": 0.269,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/people"
+ },
+ {
+  "name": "people_indian_man_in_pattern_shirt",
+  "tier": "area",
+  "zone": "lanes",
+  "mb": 0.7,
+  "animated": true,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/people"
+ },
+ {
+  "name": "people_indian_man_in_tshirt",
+  "tier": "area",
+  "zone": "lanes",
+  "mb": 0.675,
+  "animated": true,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/people"
+ },
+ {
+  "name": "people_indian_old_man_walking",
+  "tier": "core",
+  "zone": "lanes",
+  "mb": 0.19,
+  "animated": true,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/people"
+ },
+ {
+  "name": "people_raju_talking_standing",
+  "tier": "core",
+  "zone": "chowk",
+  "mb": 0.353,
+  "animated": true,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/people"
+ },
+ {
+  "name": "people_teen_boy",
+  "tier": "area",
+  "zone": "lanes",
+  "mb": 0.532,
+  "animated": true,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/people"
+ },
+ {
+  "name": "people_village_head",
+  "tier": "core",
+  "zone": "chowk",
+  "mb": 0.126,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/people"
+ },
+ {
+  "name": "people_woman",
+  "tier": "core",
+  "zone": "well",
+  "mb": 0.221,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/people"
+ },
+ {
+  "name": "props_sketchfab_grind_stone",
+  "tier": "core",
+  "zone": "yards",
+  "mb": 0.058,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_handpump_indian_style",
+  "tier": "core",
+  "zone": "yards, well",
+  "mb": 0.03,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_indian_bed_charpayi",
+  "tier": "core",
+  "zone": "yards",
+  "mb": 0.07,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_indian_terracotta_matka_red_clay_water_pot",
+  "tier": "core",
+  "zone": "yards, well",
+  "mb": 0.038,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_kerosene_lamp",
+  "tier": "core",
+  "zone": "yards, shops",
+  "mb": 0.055,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_kettle",
+  "tier": "core",
+  "zone": "tea stall",
+  "mb": 0.059,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_kite_festival",
+  "tier": "core",
+  "zone": "roofs",
+  "mb": 0.035,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_milk_can",
+  "tier": "core",
+  "zone": "dairy, milkman",
+  "mb": 0.054,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_milk_churn",
+  "tier": "core",
+  "zone": "dairy",
+  "mb": 0.009,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_old_radio",
+  "tier": "core",
+  "zone": "kirana, tea stall",
+  "mb": 0.083,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_old_village_well",
+  "tier": "core",
+  "zone": "well",
+  "mb": 0.06,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_pitchfork",
+  "tier": "core",
+  "zone": "fields, yards",
+  "mb": 0.021,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_pressure_cooker",
+  "tier": "core",
+  "zone": "kirana",
+  "mb": 0.046,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_sickle",
+  "tier": "core",
+  "zone": "fields",
+  "mb": 0.02,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_trunk",
+  "tier": "core",
+  "zone": "houses",
+  "mb": 0.018,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_vintage_sewing_machine",
+  "tier": "core",
+  "zone": "darzi shop",
+  "mb": 0.177,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_wheelbarrow_13_mb",
+  "tier": "core",
+  "zone": "fields",
+  "mb": 0.046,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_wooden_bucket_sprinkler_4_part_25_mb",
+  "tier": "core",
+  "zone": "well",
+  "mb": 0.166,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_wooden_chair",
+  "tier": "core",
+  "zone": "barber spot, tea stall",
+  "mb": 0.024,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "props_sketchfab_wooden_gate",
+  "tier": "core",
+  "zone": "yards",
+  "mb": 0.025,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/props_sketchfab"
+ },
+ {
+  "name": "railway_indian_railway_station_platform",
+  "tier": "core",
+  "zone": "railway",
+  "mb": 0.117,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/railway"
+ },
+ {
+  "name": "railway_indian_railway_track_terrain_modular",
+  "tier": "core",
+  "zone": "railway",
+  "mb": 0.309,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/railway"
+ },
+ {
+  "name": "shop_items_bangles",
+  "tier": "core",
+  "zone": "bazaar",
+  "mb": 0.045,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "shop_items_burlap_sack",
+  "tier": "core",
+  "zone": "kirana, fields",
+  "mb": 0.04,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "shop_items_cc0_shirt_on_hanger",
+  "tier": "core",
+  "zone": "bazaar",
+  "mb": 0.065,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "shop_items_chappal",
+  "tier": "core",
+  "zone": "bazaar",
+  "mb": 0.091,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "shop_items_clothesline",
+  "tier": "core",
+  "zone": "yards",
+  "mb": 0.024,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "shop_items_cooking_pot",
+  "tier": "core",
+  "zone": "kirana",
+  "mb": 0.026,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "shop_items_foldable_metal_clothes_drying_airer",
+  "tier": "core",
+  "zone": "yards",
+  "mb": 0.057,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "shop_items_hangers_and_long_sleeve_shirt",
+  "tier": "core",
+  "zone": "bazaar",
+  "mb": 0.028,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "shop_items_leather_shoes",
+  "tier": "core",
+  "zone": "bazaar",
+  "mb": 0.06,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "shop_items_old_tire",
+  "tier": "core",
+  "zone": "lanes",
+  "mb": 0.06,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "shop_items_pooja_aarti_thali_indian_worship_plate_3d",
+  "tier": "core",
+  "zone": "bazaar",
+  "mb": 0.058,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "shop_items_slipper",
+  "tier": "core",
+  "zone": "bazaar",
+  "mb": 0.027,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "shop_items_teracota_handi",
+  "tier": "core",
+  "zone": "yards",
+  "mb": 0.028,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "shop_items_tractor_tire",
+  "tier": "core",
+  "zone": "fields",
+  "mb": 0.096,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "shop_items_worn_flip_flop",
+  "tier": "core",
+  "zone": "bazaar",
+  "mb": 0.095,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/shop_items"
+ },
+ {
+  "name": "signage_funny_indian_road_sign_2",
+  "tier": "core",
+  "zone": "main road",
+  "mb": 0.03,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "objects/signage"
+ },
+ {
+  "name": "signage_funny_indian_road_sign_3",
+  "tier": "core",
+  "zone": "main road",
+  "mb": 0.033,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "objects/signage"
+ },
+ {
+  "name": "signage_road_barrier_collection",
+  "tier": "core",
+  "zone": "main road",
+  "mb": 0.081,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/signage"
+ },
+ {
+  "name": "signage_road_sign",
+  "tier": "core",
+  "zone": "main road",
+  "mb": 0.028,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "objects/signage"
+ },
+ {
+  "name": "signage_signpost",
+  "tier": "core",
+  "zone": "main road, chowk",
+  "mb": 0.062,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/signage"
+ },
+ {
+  "name": "signage_warning_signs_set",
+  "tier": "core",
+  "zone": "main road",
+  "mb": 0.049,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "objects/signage"
+ },
+ {
+  "name": "trees_acaciatree",
+  "tier": "core",
+  "zone": "roadsides, fields",
+  "mb": 0.271,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "objects/trees"
+ },
+ {
+  "name": "vehicles_bicycles_bicycle_flying_pigeon_game_ready",
+  "tier": "core",
+  "zone": "lanes",
+  "mb": 0.14,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "vehicles/bicycles"
+ },
+ {
+  "name": "vehicles_bicycles_old_bicycle",
+  "tier": "core",
+  "zone": "lanes, dairy",
+  "mb": 0.397,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "vehicles/bicycles"
+ },
+ {
+  "name": "vehicles_bicycles_old_red_bicycle",
+  "tier": "core",
+  "zone": "lanes, shops",
+  "mb": 0.145,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "vehicles/bicycles"
+ },
+ {
+  "name": "vehicles_buses_indian_bus",
+  "tier": "area",
+  "zone": "main road",
+  "mb": 0.888,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "vehicles/buses"
+ },
+ {
+  "name": "vehicles_carts_free_indian_bull_cart",
+  "tier": "core",
+  "zone": "fields, lanes",
+  "mb": 0.034,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "vehicles/carts"
+ },
+ {
+  "name": "vehicles_handcarts_indian_thela_3d_model",
+  "tier": "core",
+  "zone": "lanes, bazaar",
+  "mb": 0.286,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "vehicles/handcarts"
+ },
+ {
+  "name": "vehicles_handcarts_thela_gadi",
+  "tier": "core",
+  "zone": "lanes, bazaar",
+  "mb": 0.112,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "vehicles/handcarts"
+ },
+ {
+  "name": "vehicles_jeeps_willy_jeep",
+  "tier": "area",
+  "zone": "main road",
+  "mb": 0.925,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "vehicles/jeeps"
+ },
+ {
+  "name": "vehicles_motorbikes_scooters_rusty_motorbike",
+  "tier": "area",
+  "zone": "main road, lanes",
+  "mb": 0.695,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "vehicles/motorbikes_scooters"
+ },
+ {
+  "name": "vehicles_motorbikes_scooters_vespa_scooty",
+  "tier": "core",
+  "zone": "lanes",
+  "mb": 0.148,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "vehicles/motorbikes_scooters"
+ },
+ {
+  "name": "vehicles_motorbikes_scooters_yamaha_rx100",
+  "tier": "core",
+  "zone": "main road",
+  "mb": 0.415,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "vehicles/motorbikes_scooters"
+ },
+ {
+  "name": "vehicles_three_wheelers_autorikshaw_indian_tuk_tuk",
+  "tier": "core",
+  "zone": "main road, chowk",
+  "mb": 0.168,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "vehicles/three_wheelers"
+ },
+ {
+  "name": "vehicles_tractors_david_brown_25d_tractor",
+  "tier": "area",
+  "zone": "fields",
+  "mb": 0.788,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "vehicles/tractors"
+ },
+ {
+  "name": "vehicles_tractors_tractor",
+  "tier": "core",
+  "zone": "fields, yards",
+  "mb": 0.324,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "vehicles/tractors"
+ },
+ {
+  "name": "vehicles_trailers_tankers_autosan_d46_farming_trailer_pack",
+  "tier": "core",
+  "zone": "fields",
+  "mb": 0.383,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "vehicles/trailers_tankers"
+ },
+ {
+  "name": "vehicles_trailers_tankers_water_tower_water_tanker_14_mb",
+  "tier": "core",
+  "zone": "fields, main road",
+  "mb": 0.256,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "vehicles/trailers_tankers"
+ },
+ {
+  "name": "vehicles_trains_indian_train",
+  "tier": "core",
+  "zone": "railway",
+  "mb": 0.219,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "vehicles/trains"
+ },
+ {
+  "name": "vehicles_trains_wam_4_indian_electric_engine_locomotive",
+  "tier": "area",
+  "zone": "railway",
+  "mb": 0.886,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "vehicles/trains"
+ },
+ {
+  "name": "vehicles_trucks_asian_mini_truck",
+  "tier": "core",
+  "zone": "main road",
+  "mb": 0.346,
+  "animated": false,
+  "verdict": "KEEP",
+  "stripTextures": false,
+  "folder": "vehicles/trucks"
+ },
+ {
+  "name": "vehicles_trucks_eicher_truck",
+  "tier": "core",
+  "zone": "main road",
+  "mb": 0.095,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "vehicles/trucks"
+ },
+ {
+  "name": "vehicles_trucks_tata_ace",
+  "tier": "core",
+  "zone": "main road",
+  "mb": 0.046,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "vehicles/trucks"
+ },
+ {
+  "name": "vendors_bhelpuri_shop_by_ajay_indian_local_shop",
+  "tier": "core",
+  "zone": "bazaar",
+  "mb": 0.26,
+  "animated": true,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "objects/vendors"
+ },
+ {
+  "name": "vendors_ice_cream_thela",
+  "tier": "core",
+  "zone": "lanes, chowk",
+  "mb": 0.123,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "objects/vendors"
+ },
+ {
+  "name": "vendors_old_fruit_cart",
+  "tier": "area",
+  "zone": "lanes, bazaar",
+  "mb": 0.784,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "objects/vendors"
+ },
+ {
+  "name": "vendors_pani_puri_thela_golgappa_thela_chant_redi",
+  "tier": "area",
+  "zone": "chowk",
+  "mb": 0.493,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "objects/vendors"
+ },
+ {
+  "name": "vendors_thela_street_food_stall",
+  "tier": "area",
+  "zone": "chowk",
+  "mb": 1.077,
+  "animated": false,
+  "verdict": "FIX",
+  "stripTextures": true,
+  "folder": "objects/vendors"
+ }
+]

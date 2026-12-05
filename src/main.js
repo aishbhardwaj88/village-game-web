@@ -475,6 +475,7 @@ async function main() {
   initMapObjects(scene, { camera }).then((mo) => { if (mo) { window.__s7mapobjHeight = mo.group.userData.heightAt; requestColliderRebuild(); compileLate(mo.group); } });
   farGo.then(() => import("./kit/mapSigns.js")).then((m) => m.initMapSigns(scene)).then((r) => { if (r) { requestColliderRebuild(); compileLate(r.group); } }).catch((e) => console.warn("map signs did not build", e)); // map new_sign boards, after Play
   farGo.then(() => import("./natureModels.js")).then((m) => m.initNature(scene)).catch((e) => console.warn("nature models did not build", e)); // stage 2: real tree, animal, pot and flower models after Play (src/natureModels.js)
+  farGo.then(() => new Promise((r) => setTimeout(r, 4000))).then(() => import("./slimAssets.js")).then((m) => m.initSlim(scene)).catch((e) => console.warn("slim assets did not start", e)); // 5 Dec: free slim models placed from src/slimPlacements.js, after Play, idle only (src/slimAssets.js)
   farGo.then(() => new Promise((r) => setTimeout(r, 3500))).then(() => import("./utilityPoles.js")).then((m) => m.initUtilityPoles(scene)).then((r) => { if (r) { requestColliderRebuild(); compileLate(r.group); } }).catch((e) => console.warn("utility poles did not build", e)); // concrete poles + sagging wires along the main roads and lanes, after Play (src/utilityPoles.js)
 
   // Day-end sequence (item 13, stretch) — warms/lowers the sun as the errand

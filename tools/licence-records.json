@@ -6417,6 +6417,1526 @@
    "licence": "CC BY 4.0",
    "creditsKey": "Old motorbike",
    "evidence": "GLB asset.extras states license CC-BY-4.0 and author; slimmed (meshopt, WebP, 1K). 4 Dec: brand removed (her order, repaint). Tank and fork YAMAHA lettering, number plate text and small labels painted out of the 4K albedo; maroon recoloured to dark blue. Real-model shapes cannot be changed without editing geometry."
+  },
+  {
+   "match": [
+    "public/assets/slim/animals_52cffc22bf2441468739ac3ba6d599aa.glb"
+   ],
+   "category": "credited",
+   "title": "Great blue heron Чапля північна (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/great-blue-heron-52cffc22bf2441468739ac3ba6d599aa",
+   "author": "faerbogdan99",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Great blue heron Чапля північна (slim animals_52cffc22bf2441468739ac3ba6d599aa)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/animals_an_animated_cat.glb"
+   ],
+   "category": "credited",
+   "title": "An Animated Cat (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/an-animated-cat-aec25699660043a29595f9572149d1e8",
+   "author": "Evil_Katz",
+   "licence": "CC BY 4.0",
+   "creditsKey": "An Animated Cat (slim animals_an_animated_cat)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/animals_animated_flying_fluttering_butterfly_loop.glb"
+   ],
+   "category": "credited",
+   "title": "Animated Flying Fluttering Butterfly Loop (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/animated-flying-fluttering-butterfly-loop-80f8d9a6dadc411e89ca366cb0cfb0d9",
+   "author": "LasquetiSpice",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Animated Flying Fluttering Butterfly Loop (slim animals_animated_flying_fluttering_butterfly_loop)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/animals_bull.glb"
+   ],
+   "category": "credited",
+   "title": "Bull (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/bull-d0f2ff31252a4c9cb084b1ac3a2e4d8b",
+   "author": "stealth86",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Bull (slim animals_bull)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/animals_crow.glb"
+   ],
+   "category": "credited",
+   "title": "Crow (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/crow-45a169ef98804f06a9b7a4af1a04d6f9",
+   "author": "zixisun02",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Crow (slim animals_crow)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/animals_dog.glb"
+   ],
+   "category": "credited",
+   "title": "dog (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/dog-e395f26615ca445ab32f01ded17ff3bf",
+   "author": "neighbor",
+   "licence": "CC BY 4.0",
+   "creditsKey": "dog (slim animals_dog)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/animals_farm_cow_animated_dairy_cattle.glb"
+   ],
+   "category": "credited",
+   "title": "Farm Cow Animated Dairy cattle (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/farm-cow-animated-dairy-cattle-0e780cb5ab6d457198ded7d4e191a03e",
+   "author": "Rukh3D",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Farm Cow Animated Dairy cattle (slim animals_farm_cow_animated_dairy_cattle)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/animals_parrot_rebuilt.glb"
+   ],
+   "category": "credited",
+   "title": "parrot rebuilt (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/parrot-rebuilt-adf292ed43964e229bf75d58ae750388",
+   "author": "kenchoo",
+   "licence": "CC BY 4.0",
+   "creditsKey": "parrot rebuilt (slim animals_parrot_rebuilt)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/animals_realistic_frog.glb"
+   ],
+   "category": "credited",
+   "title": "Realistic Frog (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/realistic-frog-81a49956c5944279abfb2ccaa791f7d8",
+   "author": "maksroberthut",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Realistic Frog (slim animals_realistic_frog)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/animals_realistic_squirrel_3d_model.glb"
+   ],
+   "category": "credited",
+   "title": "Realistic_squirrel_3d_model (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/realistic-squirrel-3d-model-b492079385ff407ab68aa7f72c88f828",
+   "author": "mgddeldeen9020",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Realistic_squirrel_3d_model (slim animals_realistic_squirrel_3d_model)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/animals_realsitic_monkey.glb"
+   ],
+   "category": "credited",
+   "title": "Realsitic Monkey (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/realsitic-monkey-50e4b1da03494429b1265fc095f2c530",
+   "author": "TdoubleU8",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Realsitic Monkey (slim animals_realsitic_monkey)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/animals_snow_goose_bird_3d_model_free.glb"
+   ],
+   "category": "credited",
+   "title": "Snow goose Bird 3d model free (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/snow-goose-bird-3d-model-free-d2719a2573c348379310eb27d55e9745",
+   "author": "iRahulRajput",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Snow goose Bird 3d model free (slim animals_snow_goose_bird_3d_model_free)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/animals_sparrow.glb"
+   ],
+   "category": "credited",
+   "title": "Sparrow (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/sparrow-fc347fa4d3b84a3c99df887a36c4e2fe",
+   "author": "hendrikReyneke",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Sparrow (slim animals_sparrow)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/animals_zebu_bull.glb"
+   ],
+   "category": "credited",
+   "title": "Zebu Bull (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/zebu-bull-8de29dda35fb4b4296a60908c9ff97c4",
+   "author": "Mily",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Zebu Bull (slim animals_zebu_bull)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/bags_crochet_shoulder_bag.glb"
+   ],
+   "category": "credited",
+   "title": "CROCHET SHOULDER BAG (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/crochet-shoulder-bag-ae720683ec9240e580885bd6a4aacf9b",
+   "author": "eeelabvisual",
+   "licence": "CC BY 4.0",
+   "creditsKey": "CROCHET SHOULDER BAG (slim bags_crochet_shoulder_bag)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/bags_purse.glb"
+   ],
+   "category": "credited",
+   "title": "Purse (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/purse-1e2b45735eb340588a4adecbb4bf5ef0",
+   "author": "Jogetsu",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Purse (slim bags_purse)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/bags_red_backpack.glb"
+   ],
+   "category": "credited",
+   "title": "Red Backpack (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/red-backpack-95e44b7b6a694ce48e4e1e2eb561d942",
+   "author": "AwesomeAmbz",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Red Backpack (slim bags_red_backpack)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/barber_shop_apron.glb"
+   ],
+   "category": "credited",
+   "title": "Apron (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/apron-5b59f689e825446d8a8f4b77d47a6b18",
+   "author": "Alexander Kurmanin",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Apron (slim barber_shop_apron)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/barber_shop_barber_chair.glb"
+   ],
+   "category": "credited",
+   "title": "Barber Chair (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/barber-chair-6458816e73534df0a26ddc6567395d2c",
+   "author": "Tyron",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Barber Chair (slim barber_shop_barber_chair)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/bus_stops_bus_sign.glb"
+   ],
+   "category": "credited",
+   "title": "Bus Sign (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/bus-sign-76333622b3464662adb87ccb8d3c3e28",
+   "author": "HyperProduct",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Bus Sign (slim bus_stops_bus_sign)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/bus_stops_bus_stop_shelter.glb"
+   ],
+   "category": "credited",
+   "title": "Bus Stop Shelter (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/bus-stop-shelter-bca23ba2d6794c4aab20c9a3d6e01b6a",
+   "author": "R3indeer",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Bus Stop Shelter (slim bus_stops_bus_stop_shelter)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/crops_eggplant_game_ready_2k_pbr.glb"
+   ],
+   "category": "credited",
+   "title": "Eggplant (Game Ready / 2K PBR) (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/eggplant-game-ready-2k-pbr-334a3ab0383f49d1bd34575a36ddf4d6",
+   "author": "Meerschaum Digital",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Eggplant (Game Ready / 2K PBR) (slim crops_eggplant_game_ready_2k_pbr)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/crops_mango.glb"
+   ],
+   "category": "credited",
+   "title": "Mango (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/mango-e5fd174d7a2e4ac894e3e69a4550d1e2",
+   "author": "Meerschaum Digital",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Mango (slim crops_mango)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/crops_mango_tree.glb"
+   ],
+   "category": "credited",
+   "title": "Mango Tree (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/mango-tree-4b186052228d43d8b3fbb63213677de8",
+   "author": "stealth86",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Mango Tree (slim crops_mango_tree)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/crops_produce_red_onion_game_ready_2k_pbr.glb"
+   ],
+   "category": "credited",
+   "title": "Red Onion (Game Ready / 2K PBR) (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/red-onion-game-ready-2k-pbr-963d2cf536db4128b23e6597bc78dd23",
+   "author": "Meerschaum Digital",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Red Onion (Game Ready / 2K PBR) (slim crops_produce_red_onion_game_ready_2k_pbr)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/farm_props_fence_pack_low_poly_game_ready.glb"
+   ],
+   "category": "credited",
+   "title": "Fence pack - (low poly, game ready) (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/fence-pack-low-poly-game-ready-f2ed9f555ff64eae95b408409cbff602",
+   "author": "TampaJoey",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Fence pack - (low poly, game ready) (slim farm_props_fence_pack_low_poly_game_ready)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/flowers_36_zinnias_white_gem.glb"
+   ],
+   "category": "credited",
+   "title": "36 Zinnias White Gem (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/36-zinnias-white-gem-e38f6e6e0df24f5ebdfb24e986153c89",
+   "author": "cailenlp",
+   "licence": "CC BY 4.0",
+   "creditsKey": "36 Zinnias White Gem (slim flowers_36_zinnias_white_gem)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/flowers_hibiscous_flower.glb"
+   ],
+   "category": "credited",
+   "title": "Hibiscous Flower (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/hibiscous-flower-b3cd2a88889c4ca3ab2a3de29e60de94",
+   "author": "_j.did",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Hibiscous Flower (slim flowers_hibiscous_flower)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/flowers_white_zinnia_angustifolia.glb"
+   ],
+   "category": "credited",
+   "title": "White_Zinnia_Angustifolia (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/white-zinnia-angustifolia-07a518bbd3c844d483a5494dacc123f6",
+   "author": "Adithya Jayan",
+   "licence": "CC BY 4.0",
+   "creditsKey": "White_Zinnia_Angustifolia (slim flowers_white_zinnia_angustifolia)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/haystacks_hay_bales.glb"
+   ],
+   "category": "credited",
+   "title": "Hay Bales (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/hay-bales-6b775049e57e4d9da87977905493ebfb",
+   "author": "FrodoUndead",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Hay Bales (slim haystacks_hay_bales)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/haystacks_haystack.glb"
+   ],
+   "category": "credited",
+   "title": "Haystack (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/haystack-f9e0ae0859fa4e71a2d7dbe55810c1a8",
+   "author": "ljungman",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Haystack (slim haystacks_haystack)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/haystacks_haystack_1.glb"
+   ],
+   "category": "credited",
+   "title": "Haystack 1 (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/haystack-1-a1bbf38e91b74b08aba7851a00917843",
+   "author": "Frice",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Haystack 1 (slim haystacks_haystack_1)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/haystacks_haystack_2.glb"
+   ],
+   "category": "credited",
+   "title": "Haystack 2 (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/haystack-2-b0f9bf31bec0474fb20f3d911f427a8c",
+   "author": "Frice",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Haystack 2 (slim haystacks_haystack_2)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/mannequins_store_mannequin.glb"
+   ],
+   "category": "credited",
+   "title": "Store mannequin (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/store-mannequin-a404eb4a7297442d8168004cae1568ee",
+   "author": "A-in Architecture",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Store mannequin (slim mannequins_store_mannequin)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/mannequins_vintage_dress_form_tailor_mannequin_pbr.glb"
+   ],
+   "category": "credited",
+   "title": "Vintage Dress Form - Tailor Mannequin (PBR) (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/vintage-dress-form-tailor-mannequin-pbr-a84e3425e3d74d56b10aa71750ca7d77",
+   "author": "Renend Studio",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Vintage Dress Form - Tailor Mannequin (PBR) (slim mannequins_vintage_dress_form_tailor_mannequin_pbr)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/mats_mat.glb"
+   ],
+   "category": "credited",
+   "title": "Mat (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/mat-c3d62eaeac8f46da9f4441145194e981",
+   "author": "National Heritage Administration",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Mat (slim mats_mat)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/mats_straw_mat.glb"
+   ],
+   "category": "credited",
+   "title": "Straw_Mat (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/straw-mat-a345f9daa7664fbabc6331ed8ec3c2e0",
+   "author": "National Heritage Administration",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Straw_Mat (slim mats_straw_mat)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/people_girl_3d_model_free.glb"
+   ],
+   "category": "credited",
+   "title": "Girl 3D Model Free (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/girl-3d-model-free-0eebeec9debe4cdaacfc928173a669ad",
+   "author": "Priyanshu",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Girl 3D Model Free (slim people_girl_3d_model_free)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/people_indian_man_in_dhoti.glb"
+   ],
+   "category": "credited",
+   "title": "Indian Man In Dhoti (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/indian-man-in-dhoti-54b9e050d0d6424b848a04bec02a85d0",
+   "author": "anandmohan662",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Indian Man In Dhoti (slim people_indian_man_in_dhoti)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/people_indian_man_in_pattern_shirt.glb"
+   ],
+   "category": "credited",
+   "title": "indian man in pattern shirt (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/indian-man-in-pattern-shirt-13b46cdd311043d7a460245276c9771b",
+   "author": "Pixel_Monster",
+   "licence": "CC BY 4.0",
+   "creditsKey": "indian man in pattern shirt (slim people_indian_man_in_pattern_shirt)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/people_indian_man_in_tshirt.glb"
+   ],
+   "category": "credited",
+   "title": "Indian Man In Tshirt (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/indian-man-in-tshirt-091381a4eeb14e3b9814e3aaf075ac59",
+   "author": "Pixel_Monster",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Indian Man In Tshirt (slim people_indian_man_in_tshirt)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/people_indian_old_man_walking.glb"
+   ],
+   "category": "credited",
+   "title": "Indian Old man walking (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/indian-old-man-walking-e70a140ad4334c2e8648ac78d61545b3",
+   "author": "anandmohan662",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Indian Old man walking (slim people_indian_old_man_walking)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/people_raju_talking_standing.glb"
+   ],
+   "category": "credited",
+   "title": "Raju Talking Standing (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/raju-talking-standing-7bd00a65e8854c20a9aca19d037a6e62",
+   "author": "faizalramlan",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Raju Talking Standing (slim people_raju_talking_standing)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/people_teen_boy.glb"
+   ],
+   "category": "credited",
+   "title": "teen-boy (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/teen-boy-fff65cd5b0934eff8e3a281766a52bf5",
+   "author": "theskipper",
+   "licence": "CC BY 4.0",
+   "creditsKey": "teen-boy (slim people_teen_boy)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/people_village_head.glb"
+   ],
+   "category": "credited",
+   "title": "Village head (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/village-head-600e821c90e74cc8ae1bb078609327f0",
+   "author": "Hipuff",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Village head (slim people_village_head)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/people_woman.glb"
+   ],
+   "category": "credited",
+   "title": "Woman (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/woman-5ac7e1f0153646539e49c2cb49e08fa1",
+   "author": "dk8026854",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Woman (slim people_woman)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_grind_stone.glb"
+   ],
+   "category": "credited",
+   "title": "Grind Stone (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/grind-stone-824ff2b6929b457fbb27c8deb44a27b3",
+   "author": "GetDeadEntertainment",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Grind Stone (slim props_sketchfab_grind_stone)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_handpump_indian_style.glb"
+   ],
+   "category": "credited",
+   "title": "Handpump Indian style (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/handpump-indian-style-3c06591ec53543ba86dd260a53a69719",
+   "author": "nayan pachori",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Handpump Indian style (slim props_sketchfab_handpump_indian_style)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_indian_bed_charpayi.glb"
+   ],
+   "category": "credited",
+   "title": "Indian Bed (Charpayi) (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/indian-bed-charpayi-5dba679f351f47de9304ad5fdcd46116",
+   "author": "Prem Rastogi",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Indian Bed (Charpayi) (slim props_sketchfab_indian_bed_charpayi)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_indian_terracotta_matka_red_clay_water_pot.glb"
+   ],
+   "category": "credited",
+   "title": "Indian Terracotta Matka (Red Clay Water Pot) (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/indian-terracotta-matka-red-clay-water-pot-fd710056e1ae4da1b7b7cd8f02f233ec",
+   "author": "Rahul Barate",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Indian Terracotta Matka (Red Clay Water Pot) (slim props_sketchfab_indian_terracotta_matka_red_clay_water_pot)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_kerosene_lamp.glb"
+   ],
+   "category": "credited",
+   "title": "Kerosene lamp (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/kerosene-lamp-cb2e60edf56d45e8bb99a3b4af05d514",
+   "author": "Kesenkai",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Kerosene lamp (slim props_sketchfab_kerosene_lamp)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_kettle.glb"
+   ],
+   "category": "credited",
+   "title": "Kettle (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/kettle-0a1e47c63bf643fd9abdec7517dbd7e1",
+   "author": "bloooob",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Kettle (slim props_sketchfab_kettle)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_kite_festival.glb"
+   ],
+   "category": "credited",
+   "title": "Kite Festival (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/kite-festival-0b0890aa727e4808b359c2a2c30b44ad",
+   "author": "Tom Bombadil",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Kite Festival (slim props_sketchfab_kite_festival)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_milk_can.glb"
+   ],
+   "category": "credited",
+   "title": "Milk Can (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/milk-can-12395e6ea77c4f519e0bd37bb086f86f",
+   "author": "hellboy_hunts",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Milk Can (slim props_sketchfab_milk_can)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_milk_churn.glb"
+   ],
+   "category": "credited",
+   "title": "Milk Churn (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/milk-churn-4f7c368efcef452ea4cb85beb42d8878",
+   "author": "pandi9496",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Milk Churn (slim props_sketchfab_milk_churn)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_old_radio.glb"
+   ],
+   "category": "credited",
+   "title": "Old Radio (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/old-radio-60279aff8aae432a9933b9fb6374c2f1",
+   "author": "gorzi",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Old Radio (slim props_sketchfab_old_radio)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_old_village_well.glb"
+   ],
+   "category": "credited",
+   "title": "Old village well (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/old-village-well-f17be5e2abf447f59d800b253322e013",
+   "author": "Amagitsune",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Old village well (slim props_sketchfab_old_village_well)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_pitchfork.glb"
+   ],
+   "category": "credited",
+   "title": "Pitchfork (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/pitchfork-24e08392fa484f9b8de902982eded814",
+   "author": "DJMaesen",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Pitchfork (slim props_sketchfab_pitchfork)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_pressure_cooker.glb"
+   ],
+   "category": "credited",
+   "title": "Pressure Cooker (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/pressure-cooker-b19091a1e1f040e08c8ae3641385bc40",
+   "author": "GiyoP",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Pressure Cooker (slim props_sketchfab_pressure_cooker)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_sickle.glb"
+   ],
+   "category": "credited",
+   "title": "Sickle (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/sickle-0c3d6826668b4c7ea9477484d4ebeed4",
+   "author": "ViktorKom",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Sickle (slim props_sketchfab_sickle)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_trunk.glb"
+   ],
+   "category": "credited",
+   "title": "Trunk (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/trunk-d0577f0b70ef4e02b9bf06aa57b4f566",
+   "author": "Samad.Ahmed",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Trunk (slim props_sketchfab_trunk)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_vintage_sewing_machine.glb"
+   ],
+   "category": "credited",
+   "title": "Vintage sewing machine (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/vintage-sewing-machine-4f6c74f9f904439b8554078d1be14821",
+   "author": "Halil Kantarci",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Vintage sewing machine (slim props_sketchfab_vintage_sewing_machine)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_wheelbarrow_13_mb.glb"
+   ],
+   "category": "credited",
+   "title": "Wheelbarrow_13_MB (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/wheelbarrow-13-mb-4bc60cee597d4330998d411d71ac58e3",
+   "author": "Mehdi Shahsavan",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Wheelbarrow_13_MB (slim props_sketchfab_wheelbarrow_13_mb)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_wooden_bucket_sprinkler_4_part_25_mb.glb"
+   ],
+   "category": "credited",
+   "title": "Wooden Bucket Sprinkler_4_Part_25_MB (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/wooden-bucket-sprinkler-4-part-25-mb-590abd150ca644809ad53c7af60e7b91",
+   "author": "Mehdi Shahsavan",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Wooden Bucket Sprinkler_4_Part_25_MB (slim props_sketchfab_wooden_bucket_sprinkler_4_part_25_mb)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_wooden_chair.glb"
+   ],
+   "category": "credited",
+   "title": "Wooden Chair (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/wooden-chair-1b78be3a0a0e46ebbd7c0c12ee676ec0",
+   "author": "Stainless Reality",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Wooden Chair (slim props_sketchfab_wooden_chair)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/props_sketchfab_wooden_gate.glb"
+   ],
+   "category": "credited",
+   "title": "Wooden gate (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/wooden-gate-b8fa672cbd60481fad6be5b686d77d0f",
+   "author": "adam127",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Wooden gate (slim props_sketchfab_wooden_gate)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/railway_indian_railway_station_platform.glb"
+   ],
+   "category": "credited",
+   "title": "Indian railway station platform (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/indian-railway-station-platform-08e24117bfb24212b10721284f4d0ba2",
+   "author": "vigneshmsj",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Indian railway station platform (slim railway_indian_railway_station_platform)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/railway_indian_railway_track_terrain_modular.glb"
+   ],
+   "category": "credited",
+   "title": "Indian Railway Track Terrain (Modular) (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/indian-railway-track-terrain-modular-d28410e9954a4221b630b0f9ab3f2fb8",
+   "author": "nayan pachori",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Indian Railway Track Terrain (Modular) (slim railway_indian_railway_track_terrain_modular)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_bangles.glb"
+   ],
+   "category": "credited",
+   "title": "BANGLES (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/bangles-9b33ec424f474514abfc48a284dd0c7c",
+   "author": "Magesh",
+   "licence": "CC BY 4.0",
+   "creditsKey": "BANGLES (slim shop_items_bangles)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_burlap_sack.glb"
+   ],
+   "category": "credited",
+   "title": "Burlap Sack (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/burlap-sack-e3b01fcc08e745758e65b1a997d52bf2",
+   "author": "Clockwork Creations",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Burlap Sack (slim shop_items_burlap_sack)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_cc0_shirt_on_hanger.glb"
+   ],
+   "category": "credited",
+   "title": "CC0 - Shirt On Hanger (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/cc0-shirt-on-hanger-846d8f285fcb426498033ae67aee2d10",
+   "author": "plaggy",
+   "licence": "CC BY 4.0",
+   "creditsKey": "CC0 - Shirt On Hanger (slim shop_items_cc0_shirt_on_hanger)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_chappal.glb"
+   ],
+   "category": "credited",
+   "title": "Chappal (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/chappal-39e80a5521a5441aafe5a35978c57ca9",
+   "author": "Amad Junaid",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Chappal (slim shop_items_chappal)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_clothesline.glb"
+   ],
+   "category": "credited",
+   "title": "Clothesline (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/clothesline-d3bd63036ab4405695f29625f8d9fcd6",
+   "author": "amurray56",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Clothesline (slim shop_items_clothesline)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_cooking_pot.glb"
+   ],
+   "category": "credited",
+   "title": "cooking pot (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/cooking-pot-d7029881366d4749bfd34e8eec2996d0",
+   "author": "ChoboiAssets",
+   "licence": "CC BY 4.0",
+   "creditsKey": "cooking pot (slim shop_items_cooking_pot)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_foldable_metal_clothes_drying_airer.glb"
+   ],
+   "category": "credited",
+   "title": "Foldable Metal Clothes Drying Airer (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/foldable-metal-clothes-drying-airer-a2725a8a625e4ea9830ac0fc6873095a",
+   "author": "KABURA KURIA",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Foldable Metal Clothes Drying Airer (slim shop_items_foldable_metal_clothes_drying_airer)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_hangers_and_long_sleeve_shirt.glb"
+   ],
+   "category": "credited",
+   "title": "Hangers and Long Sleeve Shirt (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/hangers-and-long-sleeve-shirt-14cc81980a06473a820f811596418fae",
+   "author": "dudecon",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Hangers and Long Sleeve Shirt (slim shop_items_hangers_and_long_sleeve_shirt)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_leather_shoes.glb"
+   ],
+   "category": "credited",
+   "title": "leather shoes (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/leather-shoes-6bb1f2610a484afbb7d531ba51669429",
+   "author": "3dAssetsForGames",
+   "licence": "CC BY 4.0",
+   "creditsKey": "leather shoes (slim shop_items_leather_shoes)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_old_tire.glb"
+   ],
+   "category": "credited",
+   "title": "Old Tire (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/old-tire-ab243c5c71864670a329721d4e64a130",
+   "author": "Joel Wood",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Old Tire (slim shop_items_old_tire)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_pooja_aarti_thali_indian_worship_plate_3d.glb"
+   ],
+   "category": "credited",
+   "title": "Pooja / Aarti Thali | Indian Worship Plate 3D (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/pooja-aarti-thali-indian-worship-plate-3d-80d655bc4751404bac1f9300f735c5fe",
+   "author": "Kreeda Dev",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Pooja / Aarti Thali | Indian Worship Plate 3D (slim shop_items_pooja_aarti_thali_indian_worship_plate_3d)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_slipper.glb"
+   ],
+   "category": "credited",
+   "title": "SLIPPER (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/slipper-67722becfa704005aaea966803d8e46c",
+   "author": "Vipin Bhonde",
+   "licence": "CC BY 4.0",
+   "creditsKey": "SLIPPER (slim shop_items_slipper)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_teracota_handi.glb"
+   ],
+   "category": "credited",
+   "title": "Teracota Handi (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/teracota-handi-f153e6be228c436b9fd7309ed1d9d9fc",
+   "author": "sourav panja",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Teracota Handi (slim shop_items_teracota_handi)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_tractor_tire.glb"
+   ],
+   "category": "credited",
+   "title": "Tractor Tire (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/tractor-tire-2155e7ba7d4d4e50a981bd5cb4340364",
+   "author": "Kyle Burton",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Tractor Tire (slim shop_items_tractor_tire)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/shop_items_worn_flip_flop.glb"
+   ],
+   "category": "credited",
+   "title": "Worn Flip Flop (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/worn-flip-flop-000074a334c541878360457c672b6c2e",
+   "author": "inciprocal",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Worn Flip Flop (slim shop_items_worn_flip_flop)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/signage_funny_indian_road_sign_2.glb"
+   ],
+   "category": "credited",
+   "title": "Funny Indian Road Sign 2 (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/funny-indian-road-sign-2-e28116fbad7d495eba8c8d9fb8674abe",
+   "author": "HotFrost (Atharva Taras)",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Funny Indian Road Sign 2 (slim signage_funny_indian_road_sign_2)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/signage_funny_indian_road_sign_3.glb"
+   ],
+   "category": "credited",
+   "title": "Funny Indian Road Sign 3 (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/funny-indian-road-sign-3-b337ba2e813d4d1eb5c2e7f2b70d7418",
+   "author": "HotFrost (Atharva Taras)",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Funny Indian Road Sign 3 (slim signage_funny_indian_road_sign_3)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/signage_road_barrier_collection.glb"
+   ],
+   "category": "credited",
+   "title": "Road Barrier Collection (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/road-barrier-collection-bbc824137db540cabcccb0091fcd3222",
+   "author": "Miguel Teixeira",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Road Barrier Collection (slim signage_road_barrier_collection)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/signage_road_sign.glb"
+   ],
+   "category": "credited",
+   "title": "Road sign (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/road-sign-45d81eb635764006afa0d46123e168c7",
+   "author": "shevchukmaks",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Road sign (slim signage_road_sign)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/signage_signpost.glb"
+   ],
+   "category": "credited",
+   "title": "Signpost (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/signpost-493bcedc8b344a38a9a67587b14bfcff",
+   "author": "Tetiana_Denysenko",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Signpost (slim signage_signpost)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/signage_warning_signs_set.glb"
+   ],
+   "category": "credited",
+   "title": "Warning Signs Set (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/warning-signs-set-2e8ef8f837c445578e3d08bdcd37ee3b",
+   "author": "Caboose3d",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Warning Signs Set (slim signage_warning_signs_set)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/trees_acaciatree.glb"
+   ],
+   "category": "credited",
+   "title": "AcaciaTree (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/acaciatree-a5f1cf12dd08415e9fa20060ce4ad3aa",
+   "author": "Alexis Ramos",
+   "licence": "CC BY 4.0",
+   "creditsKey": "AcaciaTree (slim trees_acaciatree)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vendors_bhelpuri_shop_by_ajay_indian_local_shop.glb"
+   ],
+   "category": "credited",
+   "title": "Bhelpuri Shop By Ajay |indian local shop (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/bhelpuri-shop-by-ajay-indian-local-shop-b8449c559da9434fbcdfcfcc92a5a082",
+   "author": "AJ_AY",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Bhelpuri Shop By Ajay |indian local shop (slim vendors_bhelpuri_shop_by_ajay_indian_local_shop)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vendors_ice_cream_thela.glb"
+   ],
+   "category": "credited",
+   "title": "Ice Cream Thela (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/ice-cream-thela-5cfff6fc5ef6408f8e165ee66906d853",
+   "author": "Adarsh Sahu",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Ice Cream Thela (slim vendors_ice_cream_thela)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vendors_old_fruit_cart.glb"
+   ],
+   "category": "credited",
+   "title": "Old Fruit Cart (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/old-fruit-cart-d77e57b59be34c3ea0ee30b0b8fec82f",
+   "author": "Boris Korotkov",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Old Fruit Cart (slim vendors_old_fruit_cart)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vendors_pani_puri_thela_golgappa_thela_chant_redi.glb"
+   ],
+   "category": "credited",
+   "title": "Pani Puri Thela | Golgappa Thela | Chant Redi (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/pani-puri-thela-golgappa-thela-chant-redi-311e5c7658f140dcb6b5480f67317e32",
+   "author": "web4click",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Pani Puri Thela | Golgappa Thela | Chant Redi (slim vendors_pani_puri_thela_golgappa_thela_chant_redi)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vendors_thela_street_food_stall.glb"
+   ],
+   "category": "credited",
+   "title": "Thela street food stall (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/thela-street-food-stall-9407e18db7404bd5855707dd12ecd149",
+   "author": "anandmohan662",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Thela street food stall (slim vendors_thela_street_food_stall)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_bicycles_bicycle_flying_pigeon_game_ready.glb"
+   ],
+   "category": "credited",
+   "title": "Bicycle - Flying Pigeon (Game Ready) (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/bicycle-flying-pigeon-game-ready-77ee88b9a92c48469cf0fca3ee485c78",
+   "author": "karthikrav1997",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Bicycle - Flying Pigeon (Game Ready) (slim vehicles_bicycles_bicycle_flying_pigeon_game_ready)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_bicycles_old_bicycle.glb"
+   ],
+   "category": "credited",
+   "title": "Old Bicycle (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/old-bicycle-17ab00cb733443a2b552a2b620a68087",
+   "author": "Tidominer",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Old Bicycle (slim vehicles_bicycles_old_bicycle)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_bicycles_old_red_bicycle.glb"
+   ],
+   "category": "credited",
+   "title": "Old red bicycle (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/old-red-bicycle-577376dfd2f142359dbac143a49a2489",
+   "author": "patrakeevasveta",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Old red bicycle (slim vehicles_bicycles_old_red_bicycle)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_buses_indian_bus.glb"
+   ],
+   "category": "credited",
+   "title": "Indian  Bus (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/indian-bus-67b7998f0f3341a8a96655f96adc1a77",
+   "author": "Parth",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Indian  Bus (slim vehicles_buses_indian_bus)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_carts_free_indian_bull_cart.glb"
+   ],
+   "category": "credited",
+   "title": "Free Indian Bull Cart (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/free-indian-bull-cart-2b8eb6bae8114183b5d981cd3d8ebccb",
+   "author": "rakshigames",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Free Indian Bull Cart (slim vehicles_carts_free_indian_bull_cart)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_handcarts_indian_thela_3d_model.glb"
+   ],
+   "category": "credited",
+   "title": "Indian Thela 3d model (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/indian-thela-3d-model-f462804d62e74fe2bee1ec7da9ed6a91",
+   "author": "IndieDever YT",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Indian Thela 3d model (slim vehicles_handcarts_indian_thela_3d_model)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_handcarts_thela_gadi.glb"
+   ],
+   "category": "credited",
+   "title": "Thela Gadi (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/thela-gadi-6a935b13bb5f4c6f844bdea8c2713c5e",
+   "author": "bikramthapa",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Thela Gadi (slim vehicles_handcarts_thela_gadi)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_jeeps_willy_jeep.glb"
+   ],
+   "category": "credited",
+   "title": "Willy Jeep (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/willy-jeep-b635f6d5a7a045cf9bae3cc71952cd23",
+   "author": "Ranger_08",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Willy Jeep (slim vehicles_jeeps_willy_jeep)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_motorbikes_scooters_rusty_motorbike.glb"
+   ],
+   "category": "credited",
+   "title": "Rusty Motorbike (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/rusty-motorbike-2633c99a142a4f7eafbdfaa2328d9041",
+   "author": "cansuaydin",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Rusty Motorbike (slim vehicles_motorbikes_scooters_rusty_motorbike)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_motorbikes_scooters_vespa_scooty.glb"
+   ],
+   "category": "credited",
+   "title": "Vespa scooty (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/vespa-scooty-3faa866d4e764e93af4e03d402cf6c61",
+   "author": "yogendraprajapati298",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Vespa scooty (slim vehicles_motorbikes_scooters_vespa_scooty)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_motorbikes_scooters_yamaha_rx100.glb"
+   ],
+   "category": "credited",
+   "title": "Yamaha RX100 (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/yamaha-rx100-7615fba3db6e4e1ebd0d11eac80a0050",
+   "author": "Kamesh.Hamare",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Yamaha RX100 (slim vehicles_motorbikes_scooters_yamaha_rx100)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_three_wheelers_autorikshaw_indian_tuk_tuk.glb"
+   ],
+   "category": "credited",
+   "title": "Autorikshaw - Indian Tuk Tuk (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/autorikshaw-indian-tuk-tuk-5775d012693741008acff9dad410e92d",
+   "author": "bhagathartworks",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Autorikshaw - Indian Tuk Tuk (slim vehicles_three_wheelers_autorikshaw_indian_tuk_tuk)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_tractors_david_brown_25d_tractor.glb"
+   ],
+   "category": "credited",
+   "title": "David Brown 25D tractor (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/david-brown-25d-tractor-85720bad20b341ec8508ddbc84f11795",
+   "author": "Lassi Kaukonen",
+   "licence": "CC BY 4.0",
+   "creditsKey": "David Brown 25D tractor (slim vehicles_tractors_david_brown_25d_tractor)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_tractors_tractor.glb"
+   ],
+   "category": "credited",
+   "title": "Tractor (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/tractor-278fc1e0516c401eba358d3aa2e55635",
+   "author": "le0tard",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Tractor (slim vehicles_tractors_tractor)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_trailers_tankers_autosan_d46_farming_trailer_pack.glb"
+   ],
+   "category": "credited",
+   "title": "Autosan D46 farming trailer Pack (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/autosan-d46-farming-trailer-pack-0b033f7a2e904aca940dfba0230e29d9",
+   "author": "Armored Wave",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Autosan D46 farming trailer Pack (slim vehicles_trailers_tankers_autosan_d46_farming_trailer_pack)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_trailers_tankers_water_tower_water_tanker_14_mb.glb"
+   ],
+   "category": "credited",
+   "title": "Water Tower Water Tanker_14_MB (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/water-tower-water-tanker-14-mb-69811beb5b2d4c31901b3c99e1fcf219",
+   "author": "Mehdi Shahsavan",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Water Tower Water Tanker_14_MB (slim vehicles_trailers_tankers_water_tower_water_tanker_14_mb)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_trains_indian_train.glb"
+   ],
+   "category": "credited",
+   "title": "indian train (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/indian-train-b24ba2e1d2a34d54b1c133c22c9cad8a",
+   "author": "M.M ANIMATION STUDIO",
+   "licence": "CC BY 4.0",
+   "creditsKey": "indian train (slim vehicles_trains_indian_train)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_trains_wam_4_indian_electric_engine_locomotive.glb"
+   ],
+   "category": "credited",
+   "title": "WAM-4 | Indian Electric Engine Locomotive (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/wam-4-indian-electric-engine-locomotive-37aa5b915f9a4e44825da1c8a498a850",
+   "author": "Prabhu Ram",
+   "licence": "CC BY 4.0",
+   "creditsKey": "WAM-4 | Indian Electric Engine Locomotive (slim vehicles_trains_wam_4_indian_electric_engine_locomotive)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_trucks_asian_mini_truck.glb"
+   ],
+   "category": "credited",
+   "title": "Asian Mini Truck (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/asian-mini-truck-b5a40b838b414d248db2d2fab6a2bb56",
+   "author": "Evan Hiltz",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Asian Mini Truck (slim vehicles_trucks_asian_mini_truck)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_trucks_eicher_truck.glb"
+   ],
+   "category": "credited",
+   "title": "EICHER TRUCK (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/eicher-truck-516d4dcfc0d2447ab558f6ed1363efed",
+   "author": "rmihir560",
+   "licence": "CC BY 4.0",
+   "creditsKey": "EICHER TRUCK (slim vehicles_trucks_eicher_truck)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/vehicles_trucks_tata_ace.glb"
+   ],
+   "category": "credited",
+   "title": "TATA ACE (model, slim batch 5 Dec)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/tata-ace-a7d929f5c0c74838984fcfb6641c4612",
+   "author": "rmihir560",
+   "licence": "CC BY 4.0",
+   "creditsKey": "TATA ACE (slim vehicles_trucks_tata_ace)",
+   "evidence": "Licence read from the GLB metadata (CC-BY-4.0); slimmed (meshopt, WebP); placed by src/slimAssets.js with matte materials; FIX files have textures stripped to a plain painted colour at load"
+  },
+  {
+   "match": [
+    "public/assets/slim/slim-manifest.json"
+   ],
+   "category": "self-made",
+   "title": "Slim model list (data file)",
+   "builder": [
+    "tools/slim-assets-copy.mjs"
+   ],
+   "licence": "own work (a list of file names)",
+   "evidence": "written by tools/slim-assets-copy.mjs from docs/asset-evaluation.md; contains no third-party content"
   }
  ],
  "worthKnowing": [
