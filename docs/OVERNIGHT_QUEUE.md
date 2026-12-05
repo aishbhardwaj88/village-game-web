@@ -16,5 +16,5 @@ Rule: fix, then TEST each item in the real game (built-in browser pane on the li
 - [~] Q8 Shopkeepers inside shops need small motion (arranging, counting, fanning). Lane B. DONE in code 7 Dec (src/keeperWork.js, 624 of 624 standing keepers animated); in-game check pending.
 - [x] Q9 People variety: too many cream shirt + blue pants; add prints, colours, patterns. Lane C. DONE 5 Dec (evidence: tools/people-outfit-check.mjs PASS, top combination 1.8%, cream+blue 0.2%, 396 distinct looks, 0 identical neighbours; before: 70% of shop people were generic cream/cream. Contact sheet tmp/people-outfit-contact-sheet.png, look verdict is hers)
 - [ ] Q10 Dog with cyclist: too far behind, too small, sometimes in front; must run beside or behind with correct gait. Lane D.
-- [ ] Q11 Remove cattle, buffalo, cows that are not proper 3D (random shapes, kiddish). Lane G.
-- [ ] Q12 Plants must sit within 0.3 m (under 1 ft) of the building wall. Lane G.
+- [ ] Q11 Remove cattle, buffalo, cows that are not proper 3D (random shapes, kiddish). Lane G. (code done and pushed, NOT ticked: real swap not yet seen in the game; src/dogRig.js (dog lane) still builds a primitive dog and fails tools/animal-model-check.mjs)
+- [x] Q12 Plants must sit within 0.3 m (under 1 ft) of the building wall. Lane G. (node-tested: tools/plant-placement-check.mjs, 1668 clusters, nearest plant median 0.198 m, max 0.299 m, 0 over 0.3 m; not seen in the real game; 111 loose non-cluster plants beside buildings still farther than 0.3 m)
