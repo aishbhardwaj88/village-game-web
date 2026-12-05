@@ -7,6 +7,7 @@ import { getTiledMaterial } from './materials.js';
 import { getGLTFLoader } from './loaders.js';
 import { registerLampSites } from './lampPools.js';
 import { batchPlaceModelWhenRooted } from './placeBatch.js';
+import { dipHeightRaw } from './dips.js';
 import { drawnRoadClearance } from './mapRoads.js';
 import { isNewLayout } from './layout/layout.js';
 
@@ -34,17 +35,18 @@ export function createBellProp(position) {
 
   // Iron-pipe stand, arm and cast bell all share the real scanned metal PBR set and fold into ONE draw call (was two flat-colour meshes).
   const ironMat = getTiledMaterial('metal', { repeatX: 1, repeatY: 2, tint: '#6a5a4a', roughness: 0.9 });
+  const A = VERANDAH_APRON_Y; // group sits on the terrain (y 0); the post foot runs down through the apron, arm and bell keep their world height
   const geos = [
-    new THREE.CylinderGeometry(0.06, 0.08, 2.0, 8).translate(0, 1.0, 0),
-    new THREE.BoxGeometry(0.5, 0.06, 0.06).translate(0.22, 1.95, 0),
-    new THREE.CylinderGeometry(0.09, 0.15, 0.22, 10, 1, true).translate(0.42, 1.75, 0),
+    new THREE.CylinderGeometry(0.06, 0.08, 2.0 + A, 8).translate(0, (2.0 + A) / 2, 0),
+    new THREE.BoxGeometry(0.5, 0.06, 0.06).translate(0.22, 1.95 + A, 0),
+    new THREE.CylinderGeometry(0.09, 0.15, 0.22, 10, 1, true).translate(0.42, 1.75 + A, 0),
   ].map((g) => (g.index ? g.toNonIndexed() : g));
   const bell = new THREE.Mesh(mergeGeometries(geos), ironMat);
   bell.name = 'school_bell_iron';
   bell.castShadow = false; // thin/small prop: its shadow pass cost a call at the hero-zone ceiling
   group.add(bell);
 
-  group.position.set(position.x, VERANDAH_APRON_Y, position.z);
+  group.position.set(position.x, dipHeightRaw(position.x, position.z), position.z); // terrain height (0 here); arm and bell are lifted by the apron below
   return group;
 }
 

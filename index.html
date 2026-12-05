@@ -186,8 +186,10 @@
         box-shadow: 0 10px 26px rgba(42, 24, 16, 0.3);
       }
       /* 4 Dec: character choice after Play / New game (her order). Two big cards, English larger on top, Hindi smaller beneath. CSS + inline SVG only, no images. */
-      #choose-overlay { position: fixed; inset: 0; z-index: 101; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 16px; box-sizing: border-box; text-align: center; color: #2a1810; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(to bottom, #7590b4 0%, #cbb98a 54%, #f6dcae 78%, #c98e72 100%); }
+      #choose-overlay { position: fixed; inset: 0; z-index: 101; display: none; flex-direction: column; align-items: center; justify-content: flex-start; gap: 18px; padding: 16px; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; text-align: center; color: #2a1810; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(to bottom, #7590b4 0%, #cbb98a 54%, #f6dcae 78%, #c98e72 100%); }
       #choose-overlay.open { display: flex; }
+      #choose-overlay > :first-child { margin-top: auto; } /* auto margins centre it on tall screens and let it scroll from the top (no clipped Start button) on short ones */
+      #choose-overlay > :last-child { margin-bottom: auto; }
       #choose-overlay .choose-en { margin: 0; font-size: 1.7rem; font-weight: 700; }
       #choose-overlay .choose-hi { margin: -10px 0 0; font-size: 1.05rem; opacity: 0.8; font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
       #choose-cards { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
@@ -204,6 +206,19 @@
       .choose-card svg { width: 70%; height: auto; fill: #f2d9b0; }
       .choose-card .card-en { font-size: 1.25rem; font-weight: 700; }
       .choose-card .card-hi { font-size: 0.85rem; opacity: 0.85; font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      @media (max-height: 520px) { /* short landscape phones: tighter stack, English still larger than Hindi, the card scrolls if it still does not fit */
+        #choose-overlay { gap: 8px; padding: 10px; }
+        #choose-overlay .choose-en { font-size: 1.25rem; }
+        #choose-overlay .choose-hi { margin-top: -6px; font-size: 0.9rem; }
+        #choose-overlay .choose-sub { font-size: 1.05rem; margin-top: 0; }
+        #choose-cards { gap: 10px; flex-wrap: nowrap; }
+        #choose-overlay .choose-card { width: min(28vw, 150px); padding: 6px 8px 8px; }
+        #choose-overlay .choose-card svg { width: auto; height: 42px; }
+        #choose-overlay .choose-card .card-en { font-size: 1.05rem; }
+        #choose-overlay .choose-card .card-hi { font-size: 0.78rem; }
+        #choose-overlay .travel-card { padding: 6px 12px; }
+        #choose-overlay #choose-go { padding: 6px 24px; }
+      }
       #play-btn:active,
       #continue-btn:active {
         transform: scale(0.96);

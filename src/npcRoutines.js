@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { resolveMove } from './movement.js';
 import { NPC_RADIUS, NPC_HEIGHT } from './npc.js';
+import { dipHeightRaw } from './dips.js';
 import { followGround, sceneOfObj } from './moverGround.js';
 
 /**
@@ -11,6 +12,7 @@ import { followGround, sceneOfObj } from './moverGround.js';
  */
 
 const _toTarget = new THREE.Vector3();
+const TERRAIN_ONLY = /^npc_(maa|postman)$/;
 
 /**
  * Feet on the surface while walking (docs/PARALLEL.md G3): the group's own y follows the surface under its centre every
@@ -21,6 +23,11 @@ const _toTarget = new THREE.Vector3();
 function walkGround(npcGroup, set = true) {
   const scene = sceneOfObj(npcGroup);
   if (!scene) return npcGroup.position.y;
+  if (TERRAIN_ONLY.test(npcGroup.name)) { // maa and the postman walk open courtyard/lane ground: terrain height only (the surface probe was lifting them 0.9 m onto neighbouring props)
+    const y0 = dipHeightRaw(npcGroup.position.x, npcGroup.position.z);
+    if (set) npcGroup.position.y = y0;
+    return y0;
+  }
   const st = npcGroup.userData.ground || (npcGroup.userData.ground = {});
   const y = followGround(st, scene, npcGroup.position.x, npcGroup.position.z, npcGroup.position.y);
   if (!st.owned) {
