@@ -40,6 +40,21 @@ export const KINDS = {
   tuk_tuk:       { len: 2.7, wid: 1.4, axis: 0, speed: [3, 5], seat: [-0.1, 0.55, 0.88], cat: 'auto' },
   old_tractor:   { len: RIG.LEN, wid: 1.8, axis: 0, speed: [2.5, 3.5], seat: [0, 0, 1], cat: 'farm', rig: true }, // 4 Dec: tractor 3.2 m + trolley 3.4 m as one rigid rig (src/cartCargo.js RIG); wide rig, only on roads >= 4.4 m wide
 };
+// 5 Dec (art director: the NOSE moves first, then the vehicle follows its heading). ONE table of steering constants per kind, tune here by feel.
+//   wb: wheelbase as a fraction of length (0.6)    steer: max steer angle (rad)    yawMax: yaw-rate cap (rad/s)    yawAcc: yaw-rate change cap (rad/s^2)
+//   psiMax: biggest heading offset from the lane (rad)    ld: pure-pursuit look-ahead floor (m)    look: look-ahead (s of travel)    creepV: speed the nose may turn at from a standstill (m/s)
+//   passV: speed cap while passing a body (m/s)    acc: forward acceleration (m/s^2)    extra: extra side clearance when passing (m)
+// yaw rate = min(yawMax, v * tan(steer) / (wb * len)). Heading turns first, then lat rate = speed * sin(heading offset), then the heading eases back to 0 as lat reaches its target.
+export const STEER = {
+  bicycle:       { wb: 0.6, steer: 0.5,  yawMax: 1.0,  yawAcc: 3.0, psiMax: 0.45, ld: 1.2, look: 0.5, creepV: 0.8, passV: 1.8, acc: 1.5, extra: 0 },
+  motorbike:     { wb: 0.6, steer: 0.45, yawMax: 0.9,  yawAcc: 2.5, psiMax: 0.40, ld: 1.3, look: 0.5, creepV: 0.8, passV: 2.0, acc: 2.2, extra: 0 },
+  moped:         { wb: 0.6, steer: 0.5,  yawMax: 1.0,  yawAcc: 2.8, psiMax: 0.42, ld: 1.2, look: 0.5, creepV: 0.8, passV: 2.0, acc: 2.0, extra: 0 },
+  auto_rickshaw: { wb: 0.6, steer: 0.55, yawMax: 0.6,  yawAcc: 1.2, psiMax: 0.32, ld: 1.8, look: 0.7, creepV: 1.0, passV: 1.8, acc: 1.5, extra: 0.15 },
+  tuk_tuk:       { wb: 0.6, steer: 0.55, yawMax: 0.6,  yawAcc: 1.2, psiMax: 0.32, ld: 1.8, look: 0.7, creepV: 1.0, passV: 1.8, acc: 1.5, extra: 0.15 },
+  old_tractor:   { wb: 0.6, steer: 0.55, yawMax: 0.3,  yawAcc: 0.5, psiMax: 0.20, ld: 5.0, look: 1.2, creepV: 1.0, passV: 1.5, acc: 0.9, extra: 0.3 },
+};
+/** Steering row for a spec: by name, else guessed from the size (callers that pass only len / wid). */
+export const steerOf = (spec) => STEER[spec.kind] || (spec.len > 5 ? STEER.old_tractor : spec.len > 2.4 ? STEER.auto_rickshaw : spec.wid <= 0.65 ? STEER.bicycle : STEER.motorbike);
 // 3 Dec (owner: some moving vehicles carry passengers): [chance of 0, 1, 2 passengers] per kind; seats baked in src/vehicleDrivers.js (PAX). Bicycle / motorbike: driver only.
 export const PAX_ODDS = { auto_rickshaw: [0.3, 0.45, 0.25], tuk_tuk: [0.3, 0.45, 0.25], moped: [0.65, 0.35, 0] };
 const CATS = { cycle: ['bicycle'], bike: ['motorbike', 'moped'], auto: ['auto_rickshaw', 'tuk_tuk'], farm: ['old_tractor'] };
@@ -82,7 +97,7 @@ export function laneAt(path, s, dir, offset = LANE_OFFSET) {
 // Vehicles drive the lane graph (src/laneGraph.js): lane + s, a short route plan (lane chain with random connectors), car-following on the
 // plan, one claim token per junction node (first come first served, small priority to the wider road, exit lane must have room for the
 // whole vehicle), overtaking of a long-stopped vehicle only when the opposite lane is clear, and a watchdog against deadlock.
-const TC = { GAP: 2, HEAD: 1, DECEL: 3.5, MAXDEC: 7, ACC: 2, LOOK: 50, REQ: 14, GRANT: 10, WD: 10, EDGE: 0.4, LAT_SPEED: 1.6, LAT_K: 0.35, LAT_K_RIG: 0.18, LAT_CREEP: 0.3, LAT_ACC: 0.6, ROLL_LOOK: 10, ANG_MAX: 0.4, OT_CLEAR: 20, MAIN_BONUS: 2, OBS_SIDE: 0.35, OBS_LOOK: 8, OBS_GAP: 0.6, OBS_WAIT: 3 };
+const TC = { GAP: 2, HEAD: 1, DECEL: 3.5, MAXDEC: 7, ACC: 2, LOOK: 50, REQ: 14, GRANT: 10, WD: 10, EDGE: 0.4, ROLL_LOOK: 16, PSI_GAIN: 4, OT_CLEAR: 20, MAIN_BONUS: 2, OBS_SIDE: 0.35, OBS_LOOK: 8, OBS_GAP: 0.6, OBS_WAIT: 3 };
 export function createTrafficCore(graph, rnd, markYield = null) {
   const vehicles = [], ns = new Map(); let clock = 0, uid = 0;
   const stats = { watchdog: 0, grants: 0, overtakes: 0 };
@@ -110,7 +125,7 @@ export function createTrafficCore(graph, rnd, markYield = null) {
     const q = sampleLane(lane, s);
     for (const o of vehicles) { if (Math.hypot(o.x - q.x, o.z - q.z) < 9) return null; }
     for (const o of obs) { if (Math.hypot(o.x - q.x, o.z - q.z) < spec.len + 2) return null; }
-    const v = { id: uid++, spec, lane, s, plan: [lane], speed: Math.min(2, spec.cruise), cruise: spec.cruise, hl: spec.len / 2, hw: spec.wid / 2, lat: 0, latTarget: 0, overtake: null,
+    const v = { id: uid++, spec, lane, s, plan: [lane], speed: Math.min(2, spec.cruise), cruise: spec.cruise, hl: spec.len / 2, hw: spec.wid / 2, S: steerOf(spec), psi: 0, psiW: 0, lat: 0, latTarget: 0, overtake: null,
       holds: null, qnode: null, stopT: 0, obsT: 0, pass: null, x: 0, z: 0, yaw: 0, tyaw: 0, dyaw: 0 };
     extend(v); place(v, true); vehicles.push(v); return v;
   }
@@ -150,38 +165,44 @@ export function createTrafficCore(graph, rnd, markYield = null) {
     }
     return true;
   }
+  /** Room (m) the nose needs to swing clear of a stopped vehicle o ahead: lateral clearance / tan(heading cap), per kind (a rig needs far more than a bicycle). */
+  const arcRoom = (v, o) => (o.hw + v.hw + 0.25) / (0.7 * Math.tan(v.S.psiMax)) + 0.8;
   function tryOvertake(v, lead) {
     const L = v.lane; if (v.overtake || v.lat > 0.05 || !L.twin || L.kind !== 'road' || v.holds || !lead || !lead.o || lead.o.lane !== L) return;
-    const o = lead.o; if (lead.free > 5 || o.speed > 0.3 || o.stopT < 3 || o.holds || o.lane.len - o.s - o.hl < 30 || o.qnode) return;
-    const lo = v.s - 8, hi = o.s + o.hl + TC.OT_CLEAR + 5;
+    const o = lead.o; if (lead.free > arcRoom(v, o) + 2 || o.speed > 0.3 || o.stopT < 3 || o.holds || o.lane.len - o.s - o.hl < 30 || o.qnode) return;
+    const lo = v.s - 8, hi = o.s + o.hl + TC.OT_CLEAR + 5 + 5 * ((o.s - v.s + 2 * o.hl + 2 * v.hl + 3) / v.S.passV);
     for (const w of vehicles) {
       if (w === v || w === o) continue;
       if (w.lane === L.twin) { const e = L.len - w.s; if (e > lo && e < hi) return; }
       if (w.lane === L && w.s > o.s && w.s < hi + 10) return;
     }
-    v.overtake = o; v.latTarget = L.width / 2; stats.overtakes++;
+    const S = v.S, sw = v.hl * Math.sin(S.psiMax), need = (o.lat || 0) + o.hw + o.hl * 0.12 + v.hw + 0.35 + sw + S.extra, hiOpp = (3 * L.width) / 4 - v.hw - 0.1 - sw;
+    if (need > hiOpp) return; // 5 Dec: the passing line must clear the stopped one AND keep every corner on the road (rig swing included); else wait
+    v.overtake = o; v.latTarget = need; stats.overtakes++;
   }
   let obs = [];
   /** Pass round a stopped obstacle o: shift sideways (lat > 0 = right, towards the road centre / oncoming half) to the nearest lateral position that clears
    * o by hw + r + OBS_SIDE, keeping the vehicle centre on the road. Into the oncoming half only when it is clear for OT_CLEAR m. Never passes if neither fits. */
-  function planPass(v, o) {
+  function planPass(v, o, rolling = false, free = 0) {
     const L = v.lane, fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), dx = o.x - v.x, dz = o.z - v.z, oR = v.lat + (dx * -fz + dz * fx); // obstacle's lateral in the lane frame
     const body = o.static || (o.kind && o.kind !== 'vehicle' && o.id !== 'player'); // 5 Dec: a person / animal gets 1.2 m; if that does not fit, a crawl at OBS_SIDE
-    const w = L.width, lo = -(w / 4) + 0.15, own = w / 4 - v.hw - 0.05, hiOpp = (3 * w) / 4 - 0.15;
+    const S = v.S, sw = v.hl * Math.sin(S.psiMax), w = L.width; // sw: corner swing while the nose is turned (all four corners stay on the road)
+    const lo = -(w / 4) + v.hw + 0.1 + sw, own = w / 4 - v.hw - 0.05, hiOpp = (3 * w) / 4 - v.hw - 0.1 - sw;
     for (const side of body ? [YC.STATIC_SIDE, TC.OBS_SIDE] : [TC.OBS_SIDE]) {
-      const need = v.hw + o.r + side + 0.1 + v.hl * 0.12; // 5 Dec: + room for the corner swing while the nose is turned
+      const need = v.hw + o.r + side + 0.1 + sw + S.extra; // 5 Dec: + corner swing while the nose is turned + the kind's extra clearance
       const cands = [oR - need, oR + need].filter((l) => l >= lo && l <= hiOpp).sort((p, q) => Math.abs(p - v.lat) - Math.abs(q - v.lat));
       for (const l of cands) {
         if (l > own && !oppClear(v, o)) continue;
+        if (rolling && free < Math.abs(l - v.lat) / (0.6 * Math.sin(S.psiMax)) + 1) continue; // the arc must fit in the room left (heavy rigs: wait, then creep)
         v.pass = { id: o.id, x: o.x, z: o.z, crawl: body }; v.latTarget = l; stats.passes = (stats.passes || 0) + 1; return;
       }
     }
   }
   function oppClear(v, o) { // nothing oncoming (or in our way) within OT_CLEAR m past the obstacle
-    const ax = Math.sin(v.yaw), az = Math.cos(v.yaw);
+    const ax = Math.sin(v.yaw), az = Math.cos(v.yaw), dist = Math.hypot(o.x - v.x, o.z - v.z), reach = dist + TC.OT_CLEAR + 3.5 * ((dist + 2 * v.hl + 3) / v.S.passV); // 5 Dec: clear for the whole slow pass (oncoming closes ~3.5 m/s), not just 20 m: two vehicles never meet head-on mid-pass
     for (const w of vehicles) {
       if (w === v) continue; const dx = w.x - v.x, dz = w.z - v.z, a = dx * ax + dz * az; if (a < 0 && Math.cos(w.yaw - v.yaw) > 0.3) continue; // 5 Dec: a vehicle queued behind us, same way, is never in the way
-      if (a > -8 && a < Math.hypot(o.x - v.x, o.z - v.z) + TC.OT_CLEAR && Math.abs(dx * az - dz * ax) < 4) return false;
+      if (a > -8 && a < reach && Math.abs(dx * az - dz * ax) < 4) return false;
     }
     return true;
   }
@@ -213,7 +234,7 @@ export function createTrafficCore(graph, rnd, markYield = null) {
         const ex = free - gap; return Math.sqrt(Math.max(0, ls * ls + 2 * TC.DECEL * Math.max(0, ex)));
       };
       if (lead) {
-        const des = TC.GAP + TC.HEAD * v.speed, ex = lead.free - des;
+        const des = Math.max(TC.GAP + TC.HEAD * v.speed, lead.speed < 0.3 && lead.o ? arcRoom(v, lead.o) : 0), ex = lead.free - des; // behind a standing vehicle: stay back far enough to swing out round it
         const follow = ex >= 0 ? lead.speed + 0.7 * ex : Math.max(0, lead.speed + 1.2 * ex);
         target = Math.min(target, follow, cap(lead.free, lead.speed, 0.8));
       }
@@ -227,7 +248,8 @@ export function createTrafficCore(graph, rnd, markYield = null) {
         // ahead; stopped behind a standing / seated one for OBS_WAIT s -> pass round it; crawl past a seated one just off the lane; 1 s clear before moving off
         const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw); let blocked = null, crawl = false;
         for (const o of obs) {
-          const c = conflict(v, o); if (!c) continue;
+          let c = conflict(v, o); if (!c) continue;
+          if (v.pass && v.pass.id === o.id && !c.crawl && Math.abs((o.x - v.x) * fz - (o.z - v.z) * fx) >= v.hw + o.r + 0.02) c = { crawl: true }; // passing it: the nose is turned and the body line clears it, so creep on (no deadlock)
           if (c.crawl) { crawl = true; continue; }
           target = Math.min(target, stopCap(c.free, o.id === 'player' || o.kind === 'vehicle' ? TC.OBS_GAP : YC.STOP_GAP));
           if (markYield && o.kind && o.kind !== 'vehicle') markYield(o.id);
@@ -237,37 +259,43 @@ export function createTrafficCore(graph, rnd, markYield = null) {
         if (blocked) { v.clrT = 0; if (v.speed < 0.1) v.agentHold = true; }
         else if (v.agentHold) { v.clrT = (v.clrT || 0) + dt; if (v.clrT < YC.CLEAR_T) target = 0; else if (v.clrT < YC.CLEAR_T + YC.CREEP_T) target = Math.min(target, YC.CREEP); else v.agentHold = false; }
         const still = blocked && !(blocked.o.vx || blocked.o.vz) ;
-        // 5 Dec: start the pass WHILE ROLLING, when a still obstacle is ROLL_LOOK m ahead, so the sideways shift is an arc at speed (heading follows it, below), not a crab at a stop. The tractor rig never swerves at speed: it waits, then creeps.
-        if (still && !v.pass && v.speed >= 0.1 && blocked.free <= TC.ROLL_LOOK && v.hl < 2.5 && v.lat < 0.05) planPass(v, blocked.o); // only pass round a standing / seated body; a moving one walks out of the way
+        // 5 Dec: start the pass WHILE ROLLING, when a still obstacle is ROLL_LOOK m ahead, so the sideways shift is an arc at speed (heading follows it, below), not a crab at a stop. The rig only starts one when its slow arc fits the room left, else it waits, then creeps.
+        if (still && !v.pass && v.speed >= 0.1 && blocked.free <= TC.ROLL_LOOK && v.lat < 0.05) planPass(v, blocked.o, true, blocked.free); // only pass round a standing / seated body; a moving one walks out of the way
         if (still && v.speed < 0.1) { v.obsT += dt; if (v.obsT > TC.OBS_WAIT) { planPass(v, blocked.o); v.obsT = TC.OBS_WAIT - 0.7; } } // re-plans while still blocked (a turn swings the nose back towards it)
         else if (!blocked) v.obsT = 0;
         if (v.pass) { // done once the obstacle is behind the tail (or gone), then pull back into the lane
           const o = obs.find((q) => q.id === v.pass.id), a = o ? (o.x - v.x) * fx + (o.z - v.z) * fz : -99;
+          target = Math.min(target, v.S.passV); // each kind passes at its own speed
           if (o && v.pass.crawl && a > -v.hl - o.r - 1) target = Math.min(target, YC.CREEP); // crawl past a person / animal
           if (!o || a < -v.hl - o.r - 1 || Math.hypot(o.x - v.pass.x, o.z - v.pass.z) > 0.8) { v.pass = null; if (!v.overtake) v.latTarget = 0; v.obsT = 0; }
         }
       }
       if (v.overtake) { // keep going past the stopped one, then pull back in
-        const o = v.overtake;
+        const o = v.overtake; target = Math.min(target, v.S.passV);
         if (!vehicles.includes(o) || o.lane !== v.lane || v.s - v.hl > o.s + o.hl + 2.5) { v.overtake = null; v.latTarget = 0; }
       } else tryOvertake(v, lead);
-      const a = Math.max(-TC.MAXDEC, Math.min(TC.ACC, (target - v.speed) / (target < v.speed ? 0.25 : 0.6)));
+      const a = Math.max(-TC.MAXDEC, Math.min(v.S.acc, (target - v.speed) / (target < v.speed ? 0.25 : 0.6)));
       v.speed = Math.max(0, v.speed + a * dt); if (target <= 0 && v.speed < 0.05) v.speed = 0;
       v.stopT = v.speed < 0.1 ? v.stopT + dt : 0;
-      { // 5 Dec: sideways rate scales with forward speed (a vehicle steers, it does not slide); a slow creep keeps a stopped one from deadlocking
-        const k = v.hl > 2.5 ? TC.LAT_K_RIG : TC.LAT_K, rate = Math.min(TC.LAT_SPEED, Math.max(v.speed * k, v.stopT > 0.5 ? TC.LAT_CREEP : 0));
-        const want = Math.max(-rate, Math.min(rate, (v.latTarget - v.lat) * 1.5)), dv = TC.LAT_ACC * dt; // eased: the sideways speed ramps up and down, so the heading eases too (no snap)
-        v.latV = (v.latV || 0) + Math.max(-dv, Math.min(dv, want - (v.latV || 0))); v.lat += v.latV * dt; v.latRate = v.latV;
+      { // 5 Dec kinematic steering (art director: the nose moves first). 1) a target heading offset psi from the lat error (pure pursuit, capped so the heading can always unwind
+        // in time: no overshoot); 2) psi eases to it under the kind's yaw-rate and yaw-acceleration limits (STEER table); 3) lat then integrates from the heading: lat rate = speed * sin(psi).
+        const S = v.S, e = v.latTarget - v.lat, ae = Math.abs(e), sp = v.speed, ve = Math.max(sp, sp < 0.3 ? S.creepV : 0); // a stopped vehicle may still turn its nose (creepV)
+        const rMax = Math.min(S.yawMax, ve * Math.tan(S.steer) / (S.wb * 2 * v.hl));
+        let pd = 0; if (ae > 0.01) { const c = Math.min(S.psiMax, ae / Math.max(S.ld, ve * S.look), Math.sqrt(1.2 * rMax * ae / Math.max(ve, 0.5))); pd = e < 0 ? -c : c; }
+        const wd = Math.max(-rMax, Math.min(rMax, (pd - v.psi) * TC.PSI_GAIN)), dw = S.yawAcc * dt;
+        v.psiW += Math.max(-dw, Math.min(dw, wd - v.psiW)); v.psi += v.psiW * dt;
+        if (ae < 0.01 && Math.abs(v.psi) < 0.015 && Math.abs(v.psiW) < 0.05) { v.lat = v.latTarget; v.psi = v.psiW = 0; } // settled (under 1 cm, under 1 degree)
+        v.latRate = sp * Math.sin(v.psi); v.lat += v.latRate * dt;
       }
-      const s0 = v.s; v.s += v.speed * dt;
+      const s0 = v.s; v.s += v.speed * Math.cos(v.psi) * dt;
       if (L.kind === 'road' && v.plan[1] && v.holds !== L.to) { const lim = Math.max(s0, L.len - v.hl - 0.05); if (v.s > lim) { v.s = lim; v.speed = 0; } } // hard gate: never into a junction without its token
       while (v.s >= v.lane.len && v.plan.length > 1) {
         v.s -= v.lane.len; v.plan.shift(); v.lane = v.plan[0];
-        if (v.lane.kind === 'connector' && !v.pass) { v.latTarget = 0; v.overtake = null; if (Math.abs(v.lat) < 0.3) v.lat = 0; }
+        if (v.lane.kind === 'connector' && !v.pass) { v.latTarget = 0; v.overtake = null; } // no snap: lat glides to 0 under the same steering
       }
       if (v.s > v.lane.len) v.s = v.lane.len;
       place(v, false);
-      { const want = v.speed > 0.3 && v.latRate ? -Math.max(-TC.ANG_MAX, Math.min(TC.ANG_MAX, Math.atan2(v.latRate, v.speed))) : 0; v.angOff = (v.angOff || 0) + (want - (v.angOff || 0)) * Math.min(1, dt * 3); v.tyaw += v.angOff; } // eased, so braking to a stop never snaps the nose back // heading follows the path: lat > 0 is to the right, which is a smaller yaw
+      v.tyaw -= v.psi; // heading = lane yaw minus the steering offset (psi > 0 is towards the right, a smaller yaw)
       v.dyaw = wrapA(v.tyaw - v.yaw); v.yaw += v.dyaw * Math.min(1, dt * 8);
     }
     // 4. release tokens once the tail has cleared the junction; watchdog
@@ -382,7 +410,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     const spot = randomSpot(pp); if (!spot) return;
     const K = KINDS[file], cruise = K.speed[0] + rnd() * (K.speed[1] - K.speed[0]);
     if (K.rig && spot.lane.width < 4.4) return; // the rig is wide: never on the narrow lanes
-    const cv = core.tryAdd({ len: K.len, wid: K.wid, cruise }, spot.lane, spot.s); if (!cv) return;
+    const cv = core.tryAdd({ kind: file, len: K.len, wid: K.wid, cruise }, spot.lane, spot.s); if (!cv) return;
     if (!dress(file, K, cv, false)) core.remove(cv);
   }
   /** Visuals for a vehicle that already has a simulation body cv (roaming core or petrol loop): fitted driver, paint, passengers, shadow slot. false = no driver yet. */
