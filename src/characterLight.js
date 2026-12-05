@@ -18,15 +18,21 @@ export function clampCloth(c) {
   return c;
 }
 const biased = new WeakSet();
+// 5 Dec FIX: keep the '#include <map_fragment>' token so later patches (clothes tints in men/women/kidsBystanders, hero cream, cat heart)
+// still find it; the bias is a macro wrapped around the include instead of an inlined chunk. (Inlining it removed the token and silently
+// switched OFF every clothes tint: everyone turned plain white.)
+const MIP_ON = '#ifdef texture2D\n#undef texture2D\n#endif\n#define texture2D(s, u) texture(s, u, -1.0)\n';
+const MIP_OFF = '\n#undef texture2D\n#define texture2D texture\n';
+export function wrapMapBias(fs) { return fs.includes('MIPBIAS_ON') ? fs : fs.replace('#include <map_fragment>', '// MIPBIAS_ON\n' + MIP_ON + '#include <map_fragment>' + MIP_OFF); }
 const MIP_BIAS_RE = [[/texture2D\(\s*map,\s*vMapUv\s*\)/g, 'texture2D( map, vMapUv, -1.0 )'], [/texture\(\s*map,\s*vMapUv\s*\)/g, 'texture( map, vMapUv, -1.0 )']];
 export function mipBiasMaterial(m) { // 5 Dec: ONLY the map_fragment mip bias -1 (no albedo cap, no lighting change); chained after any existing onBeforeCompile, own cache key; idempotent
   if (!m || biased.has(m)) return m; biased.add(m);
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => '';
   m.onBeforeCompile = (sh, rd) => {
     if (prev) prev(sh, rd);
-    if (sh.fragmentShader.includes('#include <map_fragment>') && !sh.fragmentShader.includes('vMapUv, -1.0')) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', MIP_BIAS_RE.reduce((c, [re, to]) => c.replace(re, to), THREE.ShaderChunk.map_fragment));
+    sh.fragmentShader = wrapMapBias(sh.fragmentShader);
   };
-  m.customProgramCacheKey = () => prevKey() + 'mipb1';
+  m.customProgramCacheKey = () => prevKey() + 'mipb2';
   m.needsUpdate = true;
   return m;
 }
@@ -38,11 +44,11 @@ function capAlbedo(m) { // chained after whatever onBeforeCompile the material a
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => '';
   m.onBeforeCompile = (sh, rd) => {
     if (prev) prev(sh, rd);
-    if (sh.fragmentShader.includes('#include <map_fragment>')) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', THREE.ShaderChunk.map_fragment.replace(/texture2D\(\s*map,\s*vMapUv\s*\)/g, 'texture2D( map, vMapUv, -1.0 )').replace(/texture\(\s*map,\s*vMapUv\s*\)/g, 'texture( map, vMapUv, -1.0 )')); // 5 Dec: mip bias -1 on the base colour map, characters only: atlas islands have ~4 px gaps and mips 2-3 bleed neighbours (faint seams); 0 bytes
+    sh.fragmentShader = wrapMapBias(sh.fragmentShader); // 5 Dec: mip bias -1 on the base colour map, characters only: atlas islands have ~4 px gaps and mips 2-3 bleed neighbours (faint seams); 0 bytes
     if (sh.fragmentShader.includes('float capHead')) return; // a cloned material copies a handler that already carries the cap (and its head mask): never add a second, unmasked one
     sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', `#include <alphatest_fragment>\n{ float cLum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)); float capHead = /*capHead*/0.0; diffuseColor.rgb *= mix(min(1.0, ${CLOTH_MAX_LUM.toFixed(3)} / max(cLum, 0.0001)), 1.0, capHead); }`); // 3 Dec: CLOTH only. flatFaceLight (chained after this) swaps /*capHead*/0.0 for its head mask, so eye whites and teeth (head zone) pass uncapped
   };
-  m.customProgramCacheKey = () => prevKey() + 'wcap2mb';
+  m.customProgramCacheKey = () => prevKey() + 'wcap2mc';
   m.needsUpdate = true;
 }
 
