@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { VEHICLES, seatActor, fitRider } from './compareVehicles.js';
 import { applyVariant, SEAT_VARIANTS } from './charVariants.js';
+import { computeOcclusion, patchAOMaterial } from './bakeAO.js';
 
 const vdef = (id) => VEHICLES.find((d) => d.id === id);
 const over = (id, o) => ({ ...vdef(id), ...o });
@@ -142,7 +143,15 @@ export function createVehicleDrivers(assetSlots, opts = {}) { // opts (tools/rid
     g.traverse((m) => { if (m.isMesh && shown(m, g)) take(m, !!m.isSkinnedMesh); });
     if (it.pedals && !def.bakeNoPedalMesh) for (const p of it.pedals) { take(p.pedal, false); take(p.arm, false); }
     if (parent) parent.add(g); else scene.remove(g);
-    const merged = mergeParts(out); stats.baked++; stats.tris += merged.geometry.index.count / 3; return [merged];
+    const merged = mergeParts(out); addAO(`${file}|${key}`, merged); stats.baked++; stats.tris += merged.geometry.index.count / 3; return [merged];
+  }
+
+  // 5 Dec (player rider: white glow on the lap fold): per-vertex AO baked once per rider + vehicle (the crank phases share topology, so phase 0's AO is reused)
+  const aoCache = new Map(); stats.aoMs = 0;
+  function addAO(k, merged) {
+    const geo = merged.geometry, n = geo.attributes.position.count; let occ = aoCache.get(k);
+    if (!occ || occ.length !== n) { const t0 = performance.now(); occ = computeOcclusion(geo.attributes.position.array, geo.attributes.normal.array, geo.index.array); stats.aoMs += performance.now() - t0; aoCache.set(k, occ); }
+    geo.setAttribute('aOcc', new THREE.BufferAttribute(occ, 1)); patchAOMaterial(merged.material);
   }
 
   // bake one rider kind at a time for every vehicle type that uses it (the fit mutates the shared posable group)

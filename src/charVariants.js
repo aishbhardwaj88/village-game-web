@@ -95,6 +95,10 @@ const FRAG_TINT = `
     float upS = smoothstep(0.56, 0.60, y) * (1.0 - smoothstep(0.78, 0.80, y)) * hands * body * (1.0 - skin) * (1.0 - neck) * (1.0 - smoothstep(0.07, 0.13, s.r - s.b));
     shirt = max(shirt, upS * (1.0 - legR));   // 5 Dec: grey shirt texels on the upper back / shoulders with low torso weight
     float evenB = clamp(mix(lum, uHem, 0.75) / uHem, 0.86, 1.0);
+    // 5 Dec (player rider lap glow): in the lap band (front, belt to mid-thigh) the flattening kept the cloth at full brightness where Tripo painted the fold dark;
+    // there 40% of the texel's own luminance variation survives (darker only, never brighter than the flat cloth)
+    float lapB = vTint.y * smoothstep(0.30, 0.34, y) * (1.0 - smoothstep(0.52, 0.56, y));
+    even = mix(even, clamp(mix(lum, uRef, 0.6) / uRef, 0.62, 1.0), lapB); evenB = mix(evenB, clamp(mix(lum, uHem, 0.6) / uHem, 0.62, 1.0), lapB);
     // 5 Dec (d): collar fabric (pale, not skin-warm) above the chest line is shirt too (it stayed white); the open-neck skin keeps the skin test
     float collar = smoothstep(0.70, 0.72, y) * body * hands * (1.0 - skin) * (1.0 - smoothstep(0.07, 0.13, s.r - s.b)) * smoothstep(0.50, 0.62, lum);
     shirt = max(shirt, collar * (1.0 - legR));
@@ -343,7 +347,7 @@ function patchMaterial(mat, base, spec) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint; vReg = aReg;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_TINT);
   };
-  mat.customProgramCacheKey = () => prevKey() + 'cvar14';
+  mat.customProgramCacheKey = () => prevKey() + 'cvar15';
   mat.needsUpdate = true;
 }
 
