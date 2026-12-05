@@ -66,10 +66,25 @@ if (tight) fails.push(`${tight} cluster plant pairs closer than 0.3 m`);
 
 // ---- 4. every cluster plant 0.3-1.5 m off a building wall (house rect or map building ring) or a yard wall line
 let far = 0, tooClose = 0, byWall = 0;
-for (const p of cluster) { const d = Math.min(houseDist(p.x, p.z), buildDist(p.x, p.z)), wd = wallDist(p.x, p.z); if (d <= 1.5 + 1e-6 && d >= 0.3 - 1e-6) continue; if (wd <= 1.5) { byWall++; continue; } if (d < 0.3) tooClose++; else far++; }
+for (const p of cluster) { const d = Math.min(houseDist(p.x, p.z), buildDist(p.x, p.z)), wd = wallDist(p.x, p.z); if (d <= 1.5 + 1e-6 && d >= 0.1 - 1e-6) continue; if (wd <= 1.5) { byWall++; continue; } if (d < 0.3) tooClose++; else far++; }
 if (far) fails.push(`${far} cluster plants more than 1.5 m from every building and yard wall`);
-if (tooClose) fails.push(`${tooClose} cluster plants closer than 0.3 m to a wall`);
+if (tooClose) fails.push(`${tooClose} cluster plants closer than 0.1 m to a wall`);
 
+// ---- 4b. Q12 (5 Dec): the nearest plant of EVERY cluster stands within 0.3 m (1 foot) of its wall (yard-tree clusters are single trees and are listed separately)
+{
+  const near = new Map();
+  for (const p of cluster) { const d = Math.min(houseDist(p.x, p.z), buildDist(p.x, p.z), wallDist(p.x, p.z)); near.set(p.cl, Math.min(near.get(p.cl) ?? 1e9, d)); }
+  const flat = stats.clusters.filter((c) => !/^tree-/.test(c.kind));
+  const ds = flat.map((c) => near.get(c.id)).filter((d) => d !== undefined).sort((a, b) => a - b);
+  const bad = flat.filter((c) => (near.get(c.id) ?? 1e9) > 0.3 + 1e-6);
+  const med = ds.length ? ds[Math.floor(ds.length / 2)] : NaN;
+  console.log(`Q12 nearest plant to wall: ${ds.length} clusters, median ${med.toFixed(3)} m, max ${ds[ds.length - 1]?.toFixed(3)} m, over 0.3 m: ${bad.length}`);
+  if (bad.length) fails.push(`nearest plant to wall <= 0.3 m fails for ${bad.length} of ${flat.length} clusters (${(100 - 100 * bad.length / flat.length).toFixed(1)}% pass), e.g. ${JSON.stringify(bad[0])}`);
+}
+{ // non-cluster scatter beside a building (pond banks, field and verge weeds excluded by the 1.5 m window): reported, not asserted
+  const loose = all.filter((p) => !p.cl), nearB = loose.filter((p) => Math.min(houseDist(p.x, p.z), buildDist(p.x, p.z)) <= 1.5);
+  console.log(`Q12 non-cluster scatter beside a building (<= 1.5 m): ${nearB.length} of ${loose.length} (farther than 0.3 m: ${nearB.filter((p) => Math.min(houseDist(p.x, p.z), buildDist(p.x, p.z)) > 0.3).length})`);
+}
 // ---- 5. house door strip: middle third of the front face, 2.2 m deep, never planted
 let door = 0;
 for (const p of cluster) for (const h of houses) { const dx = p.x - h.x, dz = p.z - h.z; if (dx * dx + dz * dz > 100) continue; const c = Math.cos(h.ry), s = Math.sin(h.ry), lx = dx * c - dz * s, lz = dx * s + dz * c; if (lz > h.d / 2 - 0.05 && lz < h.d / 2 + 2.2 && Math.abs(lx) < Math.max(h.w / 6, 1.1)) door++; }

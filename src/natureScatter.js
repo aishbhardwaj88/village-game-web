@@ -120,7 +120,7 @@ export function makeOk(env) {
     for (const h of env.houses) {
       const dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz > 100) continue;
       const c = Math.cos(h.ry), s = Math.sin(h.ry), lx = dx * c - dz * s, lz = dx * s + dz * c;
-      if (Math.abs(lx) < h.w / 2 + 0.25 && Math.abs(lz) < h.d / 2 + 0.25) return false;
+      if (Math.abs(lx) < h.w / 2 + 0.1 && Math.abs(lz) < h.d / 2 + 0.1) return false; // 5 Dec Q12: plants may stand 10 cm off a house wall
     }
     return true;
   };
