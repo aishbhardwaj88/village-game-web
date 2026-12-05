@@ -3890,7 +3890,8 @@
   },
   {
    "match": [
-    "public/assets/props_ph/nature/celandine_01.glb"
+    "public/assets/props_ph/nature/celandine_01.glb",
+    "public/assets/models_nature/celandine.glb"
    ],
    "category": "credited",
    "title": "celandine_01 (Poly Haven model)",
@@ -4384,7 +4385,8 @@
   },
   {
    "match": [
-    "public/assets/props_ph/nature/shrub_04.glb"
+    "public/assets/props_ph/nature/shrub_04.glb",
+    "public/assets/models_nature/shrub_b.glb"
    ],
    "category": "credited",
    "title": "shrub_04 (Poly Haven model)",

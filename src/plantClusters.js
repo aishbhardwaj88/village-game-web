@@ -11,13 +11,40 @@
  * Cluster kinds (weights below): flower bed, planter (pot + flowers, optional tulsi pot), shrub row, banana clump, creeper bed.
  */
 export const ROAD_MIN = 2.5; // m beyond the drawn road / lane edge: nothing the village plants stands closer
+const FAITH = /temple|mandir|masjid|mosque|gurudwara|gurdwara|church|mazar|dargah|shrine/i;
 export const WALL_MIN = 0.45, WALL_MAX = 1.3; // m off a wall face (the order allows 0.3-1.5; 0.45 keeps clear of the ok() building margin)
 
-// kind -> [[key, scale lo, scale hi, count lo, count hi, spread], ...]
-const FLOWERS = [['zinnia_a', 0.55, 0.95], ['zinnia_b', 0.55, 0.95], ['zinnia_d', 0.5, 0.9], ['gazania', 0.8, 1.3]];
-const POTS = ['pot_urn', 'pot_pothos', 'pot_one', 'pot_plain', 'pot_med'];
+// Species table: key = NATURE model key (src/natureModels.js), s = scale range, cols = [name, [r, g, b] multiplier] per-instance colour choices
+// (multiplied onto the model's own texture, see realPlants.js). Names are what the placement check counts as colour variety.
+export const SPEC = {
+  marigold: { k: 'zinnia_a', s: [0.55, 0.95], cols: [['orange', [1, 0.62, 0.2]], ['yellow', [1, 0.9, 0.25]], ['gold', [1, 0.5, 0.12]]] },
+  rose: { k: 'zinnia_b', s: [0.55, 0.95], cols: [['red', [1, 0.28, 0.3]], ['pink', [1, 0.55, 0.68]], ['magenta', [0.95, 0.3, 0.6]]] },
+  cosmos: { k: 'zinnia_d', s: [0.5, 0.9], cols: [['pink', [1, 0.62, 0.8]], ['white', [1, 1, 1]], ['blush', [1, 0.45, 0.62]]] },
+  balsam: { k: 'zinnia_d', s: [0.45, 0.8], cols: [['magenta', [1, 0.4, 0.75]], ['violet', [0.8, 0.45, 1]], ['red', [1, 0.4, 0.4]]] },
+  canna: { k: 'gazania', s: [0.9, 1.5], cols: [['red', [1, 0.35, 0.25]], ['orange', [1, 0.7, 0.3]], ['yellow', [1, 0.92, 0.45]]] },
+  gazania: { k: 'gazania', s: [0.8, 1.3], cols: [['orange', [1, 1, 1]], ['gold', [1, 0.9, 0.55]]] },
+  zinniaw: { k: 'zinniaw', s: [0.6, 1.0], cols: [['white', [1, 1, 1]], ['cream', [1, 0.93, 0.7]], ['peach', [1, 0.75, 0.6]]] },
+  hibiscus: { k: 'hibiscus', s: [0.7, 1.15], cols: [['red', [1, 0.5, 0.5]], ['pink', [1, 0.72, 0.82]], ['orange', [1, 0.8, 0.5]]] },
+  oleander: { k: 'shrub_b', s: [0.9, 1.5], cols: [['pink', [1, 0.78, 0.88]], ['white', [1, 1, 1]], ['rose', [1, 0.65, 0.78]]] },
+  celandine: { k: 'celandine', s: [0.8, 1.3], cols: [['yellow', [1, 1, 0.9]], ['gold', [1, 0.9, 0.6]]] },
+  bougain: { k: 'snail_vine', s: [1.5, 2.6], cols: [['magenta', [1, 0.55, 0.95]], ['violet', [0.9, 0.6, 1]], ['red', [1, 0.5, 0.65]]] },
+  jasmine: { k: 'jasmine', s: [0.8, 1.2], cols: [['white', [1, 1, 1]], ['cream', [1, 0.96, 0.8]]] },
+  shrub: { k: 'shrub', s: [0.9, 1.5], cols: [['green', [1, 1, 1]], ['deep', [0.82, 0.95, 0.8]], ['lime', [0.95, 1.05, 0.75]]] },
+  tomato: { k: 'tomato', s: [0.6, 1.1], cols: [['green', [1, 1, 1]], ['deep', [0.85, 1, 0.85]]] },
+  chilli: { k: 'jalapeno', s: [0.6, 1.0], cols: [['green', [1, 1, 1]], ['deep', [0.85, 1, 0.85]]] },
+  cabbage: { k: 'cabbage', s: [1.4, 2.4], cols: [['green', [1, 1, 1]], ['blue', [0.85, 0.95, 1]]] },
+  banana: { k: 'banana', s: [0.45, 0.8], cols: [['green', [1, 1, 1]], ['young', [0.92, 1.05, 0.8]]] },
+  papaya: { k: 'banana', s: [0.4, 0.6], cols: [['papaya', [0.95, 1.06, 0.78]]] }, // stand-in: young banana model, taller-stemmed look not available
+  neem: { k: 'mango', s: [0.6, 0.95], cols: [['neem', [0.78, 0.92, 0.72]], ['neem', [0.7, 0.88, 0.66]]] }, // stand-in: mango tree model darkened
+  mango: { k: 'mango', s: [0.55, 0.9], cols: [['mango', [1, 1, 1]], ['mango', [0.95, 1.04, 0.92]]] },
+  guava: { k: 'shrub_b', s: [2.2, 3.0], cols: [['guava', [0.85, 1.05, 0.7]]] }, // stand-in: tall shrub scan
+  lemon: { k: 'shrub', s: [2.0, 2.8], cols: [['lemon', [0.92, 1.08, 0.7]]] }, // stand-in: shrub scan
+};
+const POTS = ['pot_urn', 'pot_pothos', 'pot_one', 'pot_plain', 'pot_med', 'pot_a'];
+const BEDS = ['marigold', 'rose', 'cosmos', 'balsam', 'canna', 'zinniaw', 'celandine', 'gazania'];
 const KINDS = [
-  { id: 'bed', w: 3.2 }, { id: 'planter', w: 2.6 }, { id: 'shrub', w: 2.2 }, { id: 'banana', w: 0.9 }, { id: 'creeper', w: 1.4 },
+  { id: 'bed', w: 2.4 }, { id: 'marirow', w: 1.9 }, { id: 'rosebed', w: 1.0 }, { id: 'hibiscus', w: 1.6 }, { id: 'planter', w: 2.0 }, { id: 'potrow', w: 1.4 },
+  { id: 'kitchen', w: 1.8 }, { id: 'shrub', w: 1.0 }, { id: 'banana', w: 0.6 }, { id: 'creeper', w: 1.5 },
 ];
 
 const hash01 = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -63,15 +90,15 @@ function perimeter(b, inRing, step = 1.0) {
       let door = false;
       if (b.kind === 'house') { const h = b.h, c = Math.cos(h.ry), s = Math.sin(h.ry), fx = s, fz = c; if (nx * fx + nz * fz > 0.7 && Math.abs(t - len / 2) < Math.max(2.2, len / 3)) door = true; }
       else if (len > 6 && Math.abs(t - len / 2) < 1.8) door = true;
-      out.push({ x: ax + ux * t, z: az + uz * t, nx, nz, ux, uz, len, door, corner: t < 1.2 || len - t < 1.2 });
+      out.push({ x: ax + ux * t, z: az + uz * t, nx, nz, ux, uz, len, t, door, corner: t < 1.2 || len - t < 1.2 });
     }
   }
   return out;
 }
 
 /**
- * Plans every building cluster. `ctx` = { env, ok, byKey, stats, inRing, rngFor }. Appends to byKey (key -> [{x,z,yaw,scale,dy?,sp?,cl}]) and
- * stats.clusters ([{ x, z, kind, b, n }]), stats.buildings (count), stats.tulsiSites.
+ * Plans every building cluster. `ctx` = { env, ok, byKey, stats, inRing, rngFor }. Appends to byKey (key -> [{x,z,yaw,scale,col?,cn?,sv?,dy?,sp?,cl}]) and
+ * stats.clusters ([{ x, z, kind, b, n }]), stats.buildings (count), stats.tulsiSites, stats.trees, stats.colours.
  */
 export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
   const blds = buildingFootprints(env, inRing);
@@ -81,95 +108,158 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
   const nearAvoid = (x, z) => { for (const p of avoid) if ((p.x - x) ** 2 + (p.z - z) ** 2 < 0.64) return true; return false; };
   const remember = (x, z) => { const k = gk(x, z); (grid.get(k) || grid.set(k, []).get(k)).push([x, z]); };
   const cl = []; stats.clusters = cl; stats.buildings = blds.length; stats.bigCivicCount = blds.filter((q) => q.civic).length; stats.clusterBuildings = new Set();
-  stats.species = stats.species || {}; stats.tulsiSites = stats.tulsiSites || [];
+  stats.species = stats.species || {}; stats.tulsiSites = stats.tulsiSites || []; stats.trees = []; stats.colours = {};
   let clusterId = 0;
   const bRings = env.builds.filter((q) => q.o.h >= 2.2 && !/Signboard|flag|Flag|cart|Cart|stone|pedestal|shelter|Bus stop/i.test(q.o.label));
   const wallSegs = []; for (const wl of (env.walls || [])) for (const line of wl.lines) for (let i = 0; i + 1 < line.length; i++) wallSegs.push([line[i][0] + 600, line[i][1], line[i + 1][0] + 600, line[i + 1][1]]);
   const clearOfAll = (x, z) => { // >= 0.3 m from EVERY building (house rectangle or map ring) and every yard-wall line, whichever building the cluster belongs to
-    for (const h of env.houses) { const dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz > 400) continue; const c = Math.cos(h.ry), s = Math.sin(h.ry), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.hypot(Math.max(0, Math.abs(lx) - h.w / 2), Math.max(0, Math.abs(lz) - h.d / 2)) < 0.3) return false; }
+    for (const h of env.houses) { const dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz > 400) continue; const c = Math.cos(h.ry), s = Math.sin(h.ry), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.hypot(Math.max(0, Math.abs(lx) - h.w / 2), Math.max(0, Math.abs(lz) - h.d / 2)) < 0.3) return false; if (lz > h.d / 2 - 0.05 && lz < h.d / 2 + 2.3 && Math.abs(lx) < Math.max(h.w / 6, 1.1) + 0.1) return false; /* any house's front door strip, whichever cluster it belongs to */ }
     for (const g of bRings) { const bb = g.bb; if (x < bb[0] - 0.4 || x > bb[2] + 0.4 || z < bb[1] - 0.4 || z > bb[3] + 0.4) continue; if (inRing(g.rg, x, z) || ringDist(g.rg, x, z) < 0.3) return false; }
     for (const [ax, az, bx, bz] of wallSegs) { if (x < Math.min(ax, bx) - 0.4 || x > Math.max(ax, bx) + 0.4 || z < Math.min(az, bz) - 0.4 || z > Math.max(az, bz) + 0.4) continue; const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); if (Math.hypot(x - ax - dx * t, z - az - dz * t) < 0.3) return false; }
     return true;
   };
+  const gates = []; for (const wl of (env.walls || [])) if (FAITH.test(wl.name || '') || /mosque|sikh|jain|masjid/i.test(wl.name || '')) for (const line of wl.lines) for (const e of [line[0], line[line.length - 1]]) gates.push([e[0] + 600, e[1]]); // faith compound gate gaps: nothing within 3.2 m of them
+  const nearGate = (x, z) => gates.some((g) => (g[0] - x) ** 2 + (g[1] - z) ** 2 < 10.24);
   const same = new Map(); // grid of placed [x, z, key, scale, yaw] to refuse identical neighbours
   let curRing = null; // the building ring of the cluster being planned: every plant stays 0.3-1.5 m off its wall
-  const put = (key, x, z, r, lo, hi, extra = {}) => {
+  let lastCol = null; // the colour just used, so two neighbours in a row never share one when the species has a choice
+  const put = (key, x, z, r, lo, hi, extra = {}, roadMin = ROAD_MIN, gap = 0.3) => {
     if (curRing) { const d = ringDist(curRing, x, z); if (d < 0.3 || d > 1.5) return false; }
-    if (!ok(x, z, ROAD_MIN) || near(x, z, 0.3) || nearAvoid(x, z) || !clearOfAll(x, z)) return false;
+    if (nearGate(x, z) || !ok(x, z, roadMin) || near(x, z, gap) || nearAvoid(x, z) || !clearOfAll(x, z)) return false;
     remember(x, z);
     let yaw = r() * 6.2832, scale = lo + r() * (hi - lo);
     const gx = Math.floor(x), gz = Math.floor(z);
     for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of same.get((gx + a) + ',' + (gz + b)) || []) if (q[2] === key && (q[0] - x) ** 2 + (q[1] - z) ** 2 < 0.36 && Math.abs(q[3] - scale) < 0.04 && Math.abs(q[4] - yaw) < 0.2) { scale += 0.06; yaw += 0.5; }
     (same.get(gx + ',' + gz) || same.set(gx + ',' + gz, []).get(gx + ',' + gz)).push([x, z, key, scale, yaw]);
     (byKey[key] || (byKey[key] = [])).push({ x, z, yaw, scale, cl: clusterId, ...extra });
-    stats.species[key] = (stats.species[key] || 0) + 1;
     return true;
   };
-  const pickKind = (r, civic) => { const ks = KINDS.map((k) => ({ ...k, w: k.w * (civic && k.id === 'banana' ? 2 : 1) })); let t = 0; for (const k of ks) t += k.w; let u = r() * t; for (const k of ks) { u -= k.w; if (u <= 0) return k.id; } return 'bed'; };
+  /** One plant of species `sp` (SPEC name): picks a colour that differs from the last one when it can, jitters it per instance, keeps the species' own key. */
+  const drop = (sp, x, z, r, extra = {}, mul = 1, roadMin = ROAD_MIN, gap = 0.3) => {
+    const S = SPEC[sp]; let ci = Math.floor(r() * S.cols.length); if (S.cols.length > 1 && S.cols[ci][0] === lastCol) ci = (ci + 1) % S.cols.length;
+    const [cn, c] = S.cols[ci], j = () => 0.9 + r() * 0.2;
+    const ok2 = put(S.k, x, z, r, S.s[0] * mul, S.s[1] * mul, { col: [c[0] * j(), c[1] * j(), c[2] * j()], cn, sv: sp, ...extra }, roadMin, gap);
+    if (ok2) { lastCol = cn; const kk = sp + ':' + cn; stats.colours[kk] = (stats.colours[kk] || 0) + 1; }
+    return ok2;
+  };
+  const pickKind = (r, civic, faith) => {
+    const ks = KINDS.filter((k) => !(faith && (k.id === 'kitchen' || k.id === 'banana'))).map((k) => ({ ...k, w: k.w * (civic && k.id === 'kitchen' ? 0.3 : 1) * (civic && (k.id === 'bed' || k.id === 'rosebed' || k.id === 'marirow') ? 1.4 : 1) }));
+    let t = 0; for (const k of ks) t += k.w; let u = r() * t; for (const k of ks) { u -= k.w; if (u <= 0) return k.id; } return 'bed';
+  };
 
+  /** Plants one cluster of `kind` at wall sample `s`, `off` m out; returns the number placed. */
+  const plant = (kind, s, off, r) => {
+    const at = (along, o) => [s.x + s.ux * along + s.nx * o, s.z + s.uz * along + s.nz * o];
+    const pickB = () => BEDS[Math.floor(r() * BEDS.length)];
+    let n = 0;
+    if (kind === 'bed') { // a flower bed: 6-12 flowers of two species, two rows deep
+      const A = pickB(), B = pickB(), cnt = 6 + Math.floor(r() * 7);
+      for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 0.4 + (r() - 0.5) * 0.15, off + (k % 2) * 0.3 + r() * 0.1); if (drop(r() < 0.6 ? A : B, x, z, r, { sp: 'bed' })) n++; }
+    } else if (kind === 'marirow') { // a marigold row, orange and yellow alternating, with a short second row
+      const cnt = 7 + Math.floor(r() * 6);
+      for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 0.36 + (r() - 0.5) * 0.1, off + r() * 0.12); if (drop('marigold', x, z, r, { sp: 'bed' })) n++; }
+      for (let k = 0; k < 3; k++) { const [x, z] = at((r() - 0.5) * cnt * 0.3, off + 0.45 + r() * 0.15); if (drop(r() < 0.5 ? 'cosmos' : 'celandine', x, z, r, { sp: 'bed' })) n++; }
+    } else if (kind === 'rosebed') { // roses red and pink with a hibiscus behind
+      const cnt = 4 + Math.floor(r() * 4);
+      for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 0.5 + (r() - 0.5) * 0.15, off + 0.1 + (k % 2) * 0.28); if (drop('rose', x, z, r, { sp: 'bed' })) n++; }
+      { const [x, z] = at((r() - 0.5) * 1.2, off - 0.05); if (drop('hibiscus', x, z, r, { sp: 'shrub' })) n++; }
+    } else if (kind === 'hibiscus') { // a hibiscus hedge, 2-4 plants, cosmos or balsam in front
+      const cnt = 2 + Math.floor(r() * 3);
+      for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 0.95 + (r() - 0.5) * 0.2, off + r() * 0.15); if (drop(r() < 0.8 ? 'hibiscus' : 'oleander', x, z, r, { sp: 'shrub' })) n++; }
+      for (let k = 0; k < 4; k++) { const [x, z] = at((k - 2) * 0.55 + (r() - 0.5) * 0.2, off + 0.7 + r() * 0.15); if (drop(r() < 0.5 ? 'cosmos' : 'balsam', x, z, r, { sp: 'bed' })) n++; }
+    } else if (kind === 'planter') { // a pot by the wall, flowers round it, sometimes a tulsi pot on a low brick base
+      const tul = r() < 0.12, key = tul ? 'pot_pothos' : POTS[Math.floor(r() * POTS.length)];
+      const [px, pz] = at(0, off + 0.1);
+      if (put(key, px, pz, r, 0.8, 1.15, tul ? { dy: 0.34, sp: 'tulsi' } : { sp: 'pot' })) { n++; if (tul) stats.tulsiSites.push({ x: px, z: pz, yaw: r() * 6.2832, scale: 0.9 }); }
+      const cnt = 3 + Math.floor(r() * 4), A = pickB(), B = pickB();
+      for (let k = 0; k < cnt; k++) { const [x, z] = at((r() < 0.5 ? -1 : 1) * (0.55 + r() * 0.7), off + r() * 0.4); if (drop(k % 2 ? A : B, x, z, r, { sp: 'bed' })) n++; }
+      if (r() < 0.6) { const [x, z] = at((r() < 0.5 ? -1 : 1) * 1.5, off + 0.2); if (put('pot_one', x, z, r, 0.75, 1.0, { sp: 'pot' })) n++; }
+    } else if (kind === 'potrow') { // 3-5 pots in a line along the wall, one with a creeper
+      const cnt = 3 + Math.floor(r() * 3);
+      for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 0.95 + (r() - 0.5) * 0.15, off + 0.1 + r() * 0.1); if (put(POTS[Math.floor(r() * POTS.length)], x, z, r, 0.75, 1.15, { sp: 'pot' })) n++; }
+    } else if (kind === 'kitchen') { // a small kitchen garden at the side / back: tomato, chilli, cabbage rows with a marigold edge
+      const cnt = 3 + Math.floor(r() * 3);
+      for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 0.75 + (r() - 0.5) * 0.15, off + 0.05); if (drop('tomato', x, z, r, { sp: 'garden' })) n++; }
+      for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 0.6 + (r() - 0.5) * 0.15, off + 0.65 + r() * 0.1); if (drop(k % 2 ? 'chilli' : 'cabbage', x, z, r, { sp: 'garden' })) n++; }
+      for (let k = 0; k < 4; k++) { const [x, z] = at((k - 2) * 0.55, off + 1.15); if (drop('marigold', x, z, r, { sp: 'bed' })) n++; }
+    } else if (kind === 'shrub') { // a shrub / oleander row along the wall, canna and gazania in front of it
+      const cnt = 3 + Math.floor(r() * 3);
+      for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 1.0 + (r() - 0.5) * 0.25, off + 0.15 + r() * 0.2); if (drop(r() < 0.5 ? 'shrub' : 'oleander', x, z, r, { sp: 'shrub' })) n++; }
+      for (let k = 0; k < 4; k++) { const [x, z] = at((r() - 0.5) * cnt, off + 0.75 + r() * 0.2); if (drop(r() < 0.5 ? 'canna' : 'gazania', x, z, r, { sp: 'bed' })) n++; }
+    } else if (kind === 'banana') { // a banana clump (sometimes with a young papaya) at the yard corner, 1.0-1.3 m off the wall
+      const cnt = 2 + Math.floor(r() * 2), o = 1.0 + r() * 0.3;
+      for (let k = 0; k < cnt; k++) { const [x, z] = at(k * 1.25 - 0.6 + (r() - 0.5) * 0.3, o + (k % 2) * 0.35); if (drop(k === 1 && r() < 0.5 ? 'papaya' : 'banana', x, z, r, { sp: 'banana' })) n++; }
+      { const [x, z] = at(0.2, o - 0.25); if (drop('cosmos', x, z, r, { sp: 'bed' })) n++; }
+    } else { // a creeper against the wall (bougainvillea magenta or jasmine white) with flowers at its foot
+      const cnt = 2 + Math.floor(r() * 3);
+      for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 0.8, 0.35 + r() * 0.12); if (drop(r() < 0.65 ? 'bougain' : 'jasmine', x, z, r, { sp: 'creeper' })) n++; }
+      for (let k = 0; k < 4; k++) { const [x, z] = at((r() - 0.5) * 1.8, off + 0.45 + r() * 0.2); if (drop(pickB(), x, z, r, { sp: 'bed' })) n++; }
+    }
+    return n;
+  };
+  const hasPlace = (kind, n) => n >= 2 || (n >= 1 && (kind === 'planter' || kind === 'potrow'));
+
+  const nHouses = env.houses.length;
   blds.forEach((b, bi) => {
     const r = rngFor(12, bi, b.kind === 'house' ? b.i : b.area);
     curRing = b.ring;
-    const per = perimeter(b, inRing).filter((s) => !s.door);
+    const faith = b.kind !== 'house' && FAITH.test(b.label || '');
+    let per = perimeter(b, inRing).filter((s) => !s.door);
+    if (faith) per = per.filter((s) => !(s.len >= 5 && Math.abs(s.t - s.len / 2) <= 3.5)); // never at the doors of a faith building: nothing within 3.5 m of the middle of any face
     if (!per.length) return;
-    // houses: 0.9 attempts on average (the lane-side faces fail the 2.5 m road rule, the sides and back keep the cluster); big civic buildings: 1 per ~14 m of wall, 2..6
-    let want = b.kind === 'house' ? (hash01(bi, 5) < 0.9 ? 1 + (hash01(bi, 6) < 0.3 ? 1 : 0) : 0) : (b.civic ? Math.min(6, 2 + Math.floor(b.area / 120)) : (hash01(bi, 7) < 0.75 ? 1 : 0));
-    const anchors = [];
+    // houses: lane-side faces fail the 2.5 m road rule, so ~3-4 attempts per house land on the sides and back; civic: 3-5 (big), 2-3 (small)
+    const want = b.kind === 'house' ? 3 + (hash01(bi, 6) < 0.5 ? 1 : 0) : (b.civic ? Math.min(5, 3 + Math.floor(b.area / 260)) : 3);
     const order = per.map((s, k) => [r(), k]).sort((p, q) => p[0] - q[0]).map((p) => per[p[1]]);
-    for (const s of order) {
-      if (anchors.length >= want * 4) break;
-      anchors.push(s);
-    }
-    let done = 0;
-    const used = [];
-    for (const s of anchors) {
-      if (done >= want) break;
-      if (used.some((u) => (u.x - s.x) ** 2 + (u.z - s.z) ** 2 < 9)) continue;
-      const kind = pickKind(r, b.civic);
-      const off = WALL_MIN + r() * (WALL_MAX - WALL_MIN - 0.25);
-      const at = (along, o) => [s.x + s.ux * along + s.nx * o, s.z + s.uz * along + s.nz * o];
-      clusterId++;
-      let n = 0;
-      if (kind === 'bed') { // a flower bed: 4-8 flowers of two species along the wall, two rows deep
-        const A = FLOWERS[Math.floor(r() * FLOWERS.length)], B = FLOWERS[Math.floor(r() * FLOWERS.length)], cnt = 4 + Math.floor(r() * 5);
-        for (let k = 0; k < cnt; k++) { const F = r() < 0.65 ? A : B, [x, z] = at((k - cnt / 2) * 0.42 + (r() - 0.5) * 0.15, off + (k % 2) * 0.28 + r() * 0.1); if (put(F[0], x, z, r, F[1], F[2], { sp: 'bed' })) n++; }
-      } else if (kind === 'planter') { // a pot by the wall, flowers round it, sometimes a tulsi pot on a low brick base
-        const tul = r() < 0.22, key = tul ? 'pot_pothos' : POTS[Math.floor(r() * POTS.length)];
-        const [px, pz] = at(0, off + 0.1);
-        if (put(key, px, pz, r, 0.8, 1.15, tul ? { dy: 0.34, sp: 'tulsi' } : { sp: 'pot' })) { n++; if (tul) stats.tulsiSites.push({ x: px, z: pz, yaw: r() * 6.2832, scale: 0.9 }); }
-        const F = FLOWERS[Math.floor(r() * FLOWERS.length)], F2 = FLOWERS[Math.floor(r() * FLOWERS.length)], cnt = 2 + Math.floor(r() * 3);
-        for (let k = 0; k < cnt; k++) { const G = k % 2 ? F2 : F, [x, z] = at((r() < 0.5 ? -1 : 1) * (0.55 + r() * 0.5), off + r() * 0.35); if (put(G[0], x, z, r, G[1], G[2], { sp: 'bed' })) n++; }
-        if (r() < 0.5) { const [x, z] = at((r() < 0.5 ? -1 : 1) * 1.4, off + 0.2); if (put('pot_one', x, z, r, 0.75, 1.0, { sp: 'pot' })) n++; }
-      } else if (kind === 'shrub') { // a shrub row along the wall, gazania in front of it
-        const cnt = 3 + Math.floor(r() * 3);
-        for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 1.0 + (r() - 0.5) * 0.25, off + 0.15 + r() * 0.2); if (put('shrub', x, z, r, 0.9, 1.5, { sp: 'shrub' })) n++; }
-        for (let k = 0; k < 3; k++) { const [x, z] = at((r() - 0.5) * cnt, off + 0.75 + r() * 0.2); if (put('gazania', x, z, r, 0.9, 1.35, { sp: 'bed' })) n++; }
-      } else if (kind === 'banana') { // a banana clump at the yard corner, 1.0-1.3 m off the wall
-        const cnt = 2 + Math.floor(r() * 2), o = 1.0 + r() * 0.3;
-        for (let k = 0; k < cnt; k++) { const [x, z] = at(k * 1.25 - 0.6 + (r() - 0.5) * 0.3, o + (k % 2) * 0.35); if (put('banana', x, z, r, 0.45, 0.8, { sp: 'banana' })) n++; }
-        { const [x, z] = at(0.2, o - 0.25); if (put('zinnia_d', x, z, r, 0.5, 0.8, { sp: 'bed' })) n++; }
-      } else { // a creeper and tomato bed against the wall (snail vine climbs, tomato low) with a few flowers
-        const cnt = 2 + Math.floor(r() * 3);
-        for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 0.7, off - 0.05 + r() * 0.15); if (put(r() < 0.6 ? 'snail_vine' : 'tomato', x, z, r, 0.6, 1.1, { sp: 'creeper' })) n++; }
-        for (let k = 0; k < 2; k++) { const F = FLOWERS[Math.floor(r() * 3)], [x, z] = at((r() - 0.5) * 1.6, off + 0.55); if (put(F[0], x, z, r, F[1], F[2], { sp: 'bed' })) n++; }
+    // a yard tree at a house corner for about 1 in 4 houses (neem, mango, guava, lemon, papaya, banana), where space exists; never at a faith building
+    if (b.kind === 'house' && hash01(bi, 9) < 0.4) {
+      const corners = order.filter((s) => s.corner);
+      const kinds = ['neem', 'mango', 'neem', 'guava', 'lemon', 'papaya', 'banana', 'mango'];
+      const tk = kinds[Math.floor(hash01(bi, 10) * kinds.length)];
+      for (const s of [...corners, ...order].slice(0, 40)) {
+        const o = 1.0 + r() * 0.45, x = s.x + s.nx * o, z = s.z + s.nz * o;
+        const big = tk === 'neem' || tk === 'mango';
+        if (big && stats.trees.some((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < 9)) continue; // big trees keep 3 m apart
+        clusterId++;
+        if (drop(tk, x, z, r, { sp: big ? 'tree' : 'shrub' }, 1, ROAD_MIN + (big ? 1.6 : 0.4), big ? 1.2 : 0.8)) { stats.trees.push({ x, z, kind: tk }); cl.push({ x, z, kind: 'tree-' + tk, b: bi, n: 1, id: clusterId, tree: true }); break; }
       }
-      if (n >= 2 || (n >= 1 && kind !== 'bed')) { done++; used.push(s); cl.push({ x: s.x + s.nx * off, z: s.z + s.nz * off, kind, b: bi, n, id: clusterId, big: !!b.civic }); stats.clusterBuildings.add(bi); }
+    }
+    let done = 0; const used = [];
+    for (const s of order.slice(0, want * 14)) {
+      if (done >= want) break;
+      if (used.some((u) => (u.x - s.x) ** 2 + (u.z - s.z) ** 2 < 5)) continue;
+      const off = WALL_MIN + r() * (WALL_MAX - WALL_MIN - 0.25);
+      let kind = pickKind(r, b.civic || b.kind !== 'house', faith);
+      clusterId++;
+      let n = plant(kind, s, off, r);
+      if (!hasPlace(kind, n) && kind !== 'potrow') { kind = 'potrow'; n = plant(kind, s, off, r); }
+      if (hasPlace(kind, n)) { done++; used.push(s); cl.push({ x: s.x + s.nx * off, z: s.z + s.nz * off, kind, b: bi, n, id: clusterId, big: !!b.civic }); stats.clusterBuildings.add(bi); }
     }
   });
 
   curRing = null;
-  // compound / yard walls: a flower or shrub run along the wall base on either face, about one run per 8 m, never in a gate gap
+  // compound / yard walls: runs along the wall base on either face about every 4-6 m, never in a gate gap; some are bougainvillea / jasmine creepers on the wall
   (env.walls || []).forEach((wl, wi) => {
-    const r = rngFor(13, wi);
+    const r = rngFor(13, wi), civicWall = /council|health|post office|creche|anganwadi|mosque|sikh|jain|haveli|temple|school/i.test(wl.name || ''), faithWall = FAITH.test(wl.name || '') || /mosque|sikh|jain/i.test(wl.name || '');
+    const gateClear = faithWall ? 3.2 : 0.9; // a line's two ends are the gate gap: nothing planted within 3.2 m of a faith compound's gate (0.9 m elsewhere)
     for (const line of wl.lines) for (let i = 0; i + 1 < line.length; i++) {
+      const e0 = [line[0][0] + 600, line[0][1]], e1 = [line[line.length - 1][0] + 600, line[line.length - 1][1]];
+      const gateOk = (x, z) => Math.hypot(x - e0[0], z - e0[1]) > gateClear && Math.hypot(x - e1[0], z - e1[1]) > gateClear;
       const ax = line[i][0] + 600, az = line[i][1], bx = line[i + 1][0] + 600, bz = line[i + 1][1], len = Math.hypot(bx - ax, bz - az); if (len < 2) continue;
       const ux = (bx - ax) / len, uz = (bz - az) / len;
-      for (let t = 1 + r() * 2; t < len - 0.8; t += 6 + r() * 4) {
-        const side = r() < 0.5 ? -1 : 1, off = 0.5 + r() * 0.5, kind = r() < 0.5 ? 'bed' : 'shrub';
+      for (let t = 1 + r() * 1.5; t < len - 0.8; t += civicWall ? 2.6 + r() * 1.6 : 4 + r() * 2.5) {
+        const side = r() < 0.5 ? -1 : 1, off = 0.5 + r() * 0.5, u = r(), kind = u < 0.32 ? 'bed' : u < 0.52 ? 'shrub' : u < 0.74 ? 'creeper' : u < 0.9 ? 'marirow' : 'rosebed';
         clusterId++; let n = 0;
-        const cnt = kind === 'bed' ? 4 + Math.floor(r() * 3) : 3;
-        const F = FLOWERS[Math.floor(r() * FLOWERS.length)];
-        for (let k = 0; k < cnt; k++) { const al = t + (k - cnt / 2) * (kind === 'bed' ? 0.4 : 0.95); const x = ax + ux * al - uz * off * side, z = az + uz * al + ux * off * side; if (kind === 'bed' ? put(F[0], x, z, r, F[1], F[2], { sp: 'bed' }) : put('shrub', x, z, r, 0.9, 1.4, { sp: 'shrub' })) n++; }
+        const px = (al, o) => [ax + ux * al - uz * o * side, az + uz * al + ux * o * side], dropW = (sp, x, z, rr, ex) => gateOk(x, z) && drop(sp, x, z, rr, ex);
+        if (kind === 'bed' || kind === 'marirow' || kind === 'rosebed') {
+          const sps = kind === 'marirow' ? ['marigold'] : kind === 'rosebed' ? ['rose', 'hibiscus'] : [BEDS[Math.floor(r() * BEDS.length)], BEDS[Math.floor(r() * BEDS.length)]], cnt = 6 + Math.floor(r() * 4);
+          for (let k = 0; k < cnt; k++) { const [x, z] = px(t + (k - cnt / 2) * 0.4, off + (k % 2) * 0.25); if (dropW(sps[k % sps.length], x, z, r, { sp: 'bed' })) n++; }
+        } else if (kind === 'shrub') {
+          for (let k = 0; k < 3; k++) { const [x, z] = px(t + (k - 1) * 0.95, off); if (dropW(r() < 0.5 ? 'shrub' : 'oleander', x, z, r, { sp: 'shrub' })) n++; }
+          for (let k = 0; k < 3; k++) { const [x, z] = px(t + (k - 1) * 0.7, off + 0.4); if (dropW('canna', x, z, r, { sp: 'bed' })) n++; }
+        } else {
+          for (let k = 0; k < 3; k++) { const [x, z] = px(t + (k - 1) * 0.8, 0.38 + r() * 0.1); if (dropW(r() < 0.65 ? 'bougain' : 'jasmine', x, z, r, { sp: 'creeper' })) n++; }
+          for (let k = 0; k < 3; k++) { const [x, z] = px(t + (k - 1) * 0.6, 0.9 + r() * 0.2); if (dropW(BEDS[Math.floor(r() * BEDS.length)], x, z, r, { sp: 'bed' })) n++; }
+        }
         if (n >= 2) cl.push({ x: ax + ux * t - uz * off * side, z: az + uz * t + ux * off * side, kind: 'wall-' + kind, b: -1, wall: wi, n, id: clusterId });
       }
     }

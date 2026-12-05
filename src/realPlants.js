@@ -80,7 +80,7 @@ export function addPlantInstances(group, file, height, items, { tint = 0.18, see
       sc.set(k, k * (0.92 + r1 * 0.2), k);
       return m4.compose(v.set(it.x, it.y ?? 0, it.z), q, sc).multiply(part.matrix).clone();
     }));
-    const cols = items.map((it, i) => { const [, r1, r2, r3] = rolls[i]; const t = 1 - tint * r2; return new THREE.Color(t, t * (0.97 + r3 * 0.05), t * 0.95); });
+    const cols = items.map((it, i) => { const [, r1, r2, r3] = rolls[i]; const t = 1 - tint * r2; if (it.col) return new THREE.Color(t * it.col[0], t * it.col[1], t * it.col[2]); return new THREE.Color(t, t * (0.97 + r3 * 0.05), t * 0.95); }); // it.col = per-instance flower colour multiplier [r, g, b]
     const r2lim = radius * radius, r2mid = r2lim * 0.3, r2far = r2lim * 0.64;
     let lastX = 1e9, lastZ = 1e9;
     const set = {

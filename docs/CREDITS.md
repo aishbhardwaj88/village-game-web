@@ -655,3 +655,5 @@ Keys are the placed `key` values in `src/slimZoneMain.js`, `src/slimZoneLanes.js
 | worn_flip_flop | `public/assets/slim/shop_items_worn_flip_flop.glb` | [Sketchfab](https://sketchfab.com/3d-models/worn-flip-flop-000074a334c541878360457c672b6c2e) | CC BY 4.0 | inciprocal |
 | yamaha_rx100 | `public/assets/slim/vehicles_motorbikes_scooters_yamaha_rx100.glb` | [Sketchfab](https://sketchfab.com/3d-models/yamaha-rx100-7615fba3db6e4e1ebd0d11eac80a0050) | CC BY 4.0 | Kamesh.Hamare |
 | zebu_bull | `public/assets/slim/animals_zebu_bull.glb` | [Sketchfab](https://sketchfab.com/3d-models/zebu-bull-8de29dda35fb4b4296a60908c9ff97c4) | CC BY 4.0 | Mily |
+
+| 5 Dec plant colour order: `models_nature/celandine.glb` and `models_nature/shrub_b.glb` are tools/shrink.js reductions (1500-3100 triangles) of the Poly Haven CC0 scans `ph:celandine_01` and `ph:shrub_04` already credited above; no new source. Also reused unchanged, now as per-instance tinted plant species: `slim/flowers_hibiscous_flower`, `slim/flowers_36_zinnias_white_gem`, `props_new/jasmine_climber`, `props_new/mango_tree`, `props_new/pot_plant_a`. |

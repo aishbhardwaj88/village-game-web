@@ -27,6 +27,9 @@ export const NATURE = {
   zinnia_a: { f: 'zinnia_a', h: 0.8, r: 32 }, zinnia_b: { f: 'zinnia_b', h: 0.5, r: 32 }, zinnia_d: { f: 'zinnia_d', h: 0.6, r: 32 },
   pot_urn: { f: 'pot_flower', h: 0.7, r: 32 }, pot_pothos: { f: 'pot_pothos', h: 0.65, r: 32 }, pot_one: { f: 'pot_one', h: 0.55, r: 32 },
   pot_plain: { f: 'pot_plain', h: 0.65, r: 32 }, pot_med: { f: 'pot_med', h: 0.9, r: 32 }, snail_vine: { f: 'snail_vine', h: 0.45, r: 28 },
+  // 5 Dec colour and quantity order: more species beside the buildings (all already shipped; per-instance colour via it.col, see plantClusters.js SPEC)
+  hibiscus: { f: 'flowers_hibiscous_flower', dir: 'slim', h: 1.1, r: 16 }, zinniaw: { f: 'flowers_36_zinnias_white_gem', dir: 'slim', h: 0.55, r: 28 }, jasmine: { f: 'jasmine_climber', dir: 'props_new', h: 1.7, r: 28 },
+  mango: { f: 'mango_tree', dir: 'props_new', h: 4.6, r: 70 }, shrub_b: { f: 'shrub_b', h: 0.8, r: 34 }, celandine: { f: 'celandine', h: 0.4, r: 26 }, pot_a: { f: 'pot_plant_a', dir: 'props_new', h: 0.5, r: 28 },
   // pond
   gazania: { f: 'flower_gazania', dir: 'plants3d', h: 0.4, r: 32 }, shrub: { f: 'shrub_01', dir: 'plants3d', h: 0.55, r: 36 }, // 5 Dec: the two Poly Haven (CC0) scans the game already ships
   cattail: { f: 'cattail_b', h: 1.3, r: 42 }, lotus: { f: 'lotus', h: 0.28, r: 42 }, lotus_leaf: { f: 'lotus_leaf', h: 0.02, r: 42 }, lily: { f: 'water_lily', h: 0.8, r: 42 },

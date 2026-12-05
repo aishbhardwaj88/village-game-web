@@ -208,7 +208,7 @@ export function planScatter(env) {
     for (const it of (byKey.pot_pothos || [])) if (it.sp === 'tulsi') { if (keepT.length < tulsiCap && keepT.every((q) => Math.hypot(q.x - it.x, q.z - it.z) > 4)) keepT.push(it); else { it.sp = 'pot'; it.dy = 0; } }
     stats.tulsiSites = keepT.map((t) => ({ x: t.x, z: t.z, yaw: t.yaw, scale: t.scale }));
     const cnt = (k, f) => (byKey[k] || []).filter(f).length;
-    sp2.tulsi = keepT.length; sp2.marigold += cnt('zinnia_a', (q) => q.cl); sp2.rose += cnt('zinnia_b', (q) => q.cl);
+    sp2.tulsi = keepT.length; sp2.marigold += cnt('zinnia_a', (q) => q.sv === 'marigold'); sp2.rose += cnt('zinnia_b', (q) => q.sv === 'rose');
     stats.species = { ...sp2, ...Object.fromEntries(['zinnia_d', 'gazania', 'shrub', 'banana', 'snail_vine', 'tomato', 'pot_urn', 'pot_one', 'pot_plain', 'pot_med'].map((k) => [k + '_cl', cnt(k, (q) => q.cl)])) };
     stats.houseCornerHouses = [...stats.clusterBuildings].filter((bi) => bi < env.houses.length).length;
   }
