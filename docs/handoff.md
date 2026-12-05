@@ -561,3 +561,6 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
 - Opus, medium: tried start-area-only Play gate; reverted, not safe (shop build order, collisions, +15 draw calls).
 - Decision (hers, delegated): option (a), keep Play fastest, accept pop-ins.
 - Also today: black screen fix (pigeon morph targets, a226859); plants x3 (0982a8d).
+
+## Run 310 (5 Dec)
+- No-op: missions 402 tests 399/0/3, no code change. Moved-places coords + unsliced land-layer need real browser, still blocked. gh denied, CI unconfirmed.
