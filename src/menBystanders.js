@@ -62,8 +62,8 @@ const FRAG = `
   float mx = max(s.r, max(s.g, s.b)), mn = min(s.r, min(s.g, s.b));
   float sat = (mx - mn) / max(mx, 0.001), lum = dot(s, vec3(0.299, 0.587, 0.114));
   float y = vWom.x, fz = vWom.z, xx = vWom.w, pat = uMan.x, hem = uMan.y;
-  float light = (1.0 - smoothstep(0.10, 0.15, sat)) * smoothstep(0.40, 0.55, lum);
-  float cl = light * (1.0 - smoothstep(0.865, 0.875, y)) * (1.0 - smoothstep(0.15, 0.5, vHd)) * smoothstep(0.035, 0.055, y);
+  float light = (1.0 - smoothstep(0.22, 0.34, sat)) * smoothstep(0.30, 0.42, lum); // 5 Dec: wider (bilinear cloth/skin mixes and grey cuffs were left untinted = white specks)
+  float cl = light * (1.0 - smoothstep(0.89, 0.90, y)) * (1.0 - smoothstep(0.15, 0.5, vHd)) * smoothstep(0.012, 0.022, y); // 5 Dec: collar fully tinted (head weight protects the face), floor lowered so trouser bottoms tint
   float even = clamp(mix(lum, 0.86, 0.7) / 0.86, 0.78, 1.0);
   vec3 col = uTop;
   if (pat > 0.5) { float g = max(step(0.8, fract(y * 55.0)), step(0.8, fract((xx + fz) * 55.0))); col = mix(col, col * 0.6, g); } // checked shirt
@@ -87,7 +87,7 @@ function patch(mat, spec) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvWom = aWom; vHd = aHd;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG);
   };
-  mat.customProgramCacheKey = () => prevKey() + 'man1';
+  mat.customProgramCacheKey = () => prevKey() + 'man2';
   mat.userData.manU = U; mat.needsUpdate = true;
 }
 

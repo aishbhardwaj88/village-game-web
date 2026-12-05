@@ -104,7 +104,7 @@ export function measure(root) { // 3 Dec: shared with src/kidsBystanders.js
   for (let i = 0; i < n; i++) { V.fromBufferAttribute(P, i).applyMatrix4(M0); pts[i * 3] = V.x; pts[i * 3 + 1] = V.y; pts[i * 3 + 2] = V.z; if (V.y < mn) mn = V.y; if (V.y > mxv) mxv = V.y; }
   const H = mxv - mn; for (let i = 0; i < n; i++) { pts[i * 3] /= H; pts[i * 3 + 1] = (pts[i * 3 + 1] - mn) / H; pts[i * 3 + 2] /= H; }
   if (!mesh.geometry.attributes.aWom) {
-    const sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isA = sk.map((b) => /(Left|Right)Arm$/.test(b.name)), isH = sk.map((b) => /Head/.test(b.name) && !/Neck/.test(b.name)), a = new Float32Array(n * 4), hd = new Float32Array(n);
+    const sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isA = sk.map((b) => /(Left|Right)Arm$/.test(b.name)), isH = sk.map((b) => (/Head/.test(b.name) && !/Neck/.test(b.name)) || /Hand(Thumb|Index|Middle|Ring|Pinky)|Toe/.test(b.name)), a = new Float32Array(n * 4), hd = new Float32Array(n);
     for (let i = 0; i < n; i++) { let t = 0; if (si && sw) for (let k = 0; k < 4; k++) if (isA[si.getComponent(i, k)]) t += sw.getComponent(i, k); a[i * 4] = pts[i * 3 + 1]; a[i * 4 + 1] = t; a[i * 4 + 2] = pts[i * 3 + 2]; a[i * 4 + 3] = pts[i * 3]; let h = 0; if (si && sw) for (let k = 0; k < 4; k++) if (isH[si.getComponent(i, k)]) h += sw.getComponent(i, k); hd[i] = h; }
     mesh.geometry.setAttribute('aWom', new THREE.BufferAttribute(a, 4)); mesh.geometry.setAttribute('aHd', new THREE.BufferAttribute(hd, 1));
   }
