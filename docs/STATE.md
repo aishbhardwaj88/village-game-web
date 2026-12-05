@@ -1,5 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 324: no-op, missions 0 fail (401 pass), blockers unchanged (gh denied by layer, not re-tested A6).
+Last updated: 5 Dec, run 325: no-op, missions 401 pass/0 fail/1 warn (temple_bell,
+already logged), blockers unchanged (gh denied by layer, not re-tested A6).
 Items temple/sabzi/load done run 302; rest needs real browser. Deadline 25 Nov passed.
 New since run 309: docs/asset-baseline.md landed (earlier session, not this loop) -
 real draw-call/tri numbers for 5 cameras, informational, doesn't unblock anything

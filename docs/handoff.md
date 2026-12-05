@@ -1,4 +1,11 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 325 (5 Dec): no-op. LOOKS LIST 1-8 settled/reported (run ~140, STATE.md), not
+  redone. BACKLOG [ACTIVE] items re-scanned: all still gated-her, need-real-browser,
+  need-CC0-network, or shops-worker cross-scope (landLayout.js consumer swap) - none
+  newly unblocked. M7 checked against asset-baseline.md: no draw-call headroom (live
+  draw calls 243-413 vs 150 cap), stays parked. missions-check 401/0/1 warn (temple_bell,
+  already logged, her call). gh/CC0-network not re-tested (A6, same-day re-test at run
+  319). NEEDS_YOU.md tail re-read: no new reply from her. No code touched, no agents.
 - Run 317 (5 Dec): no-op. Stored-prompt LOOKS LIST 1-8 already settled/reported
   (run ~140, see STATE.md), not redone. Checked BACKLOG [ACTIVE] items: all still
   gated-her, need-real-browser, need-CC0-network, or shops-worker cross-scope -
