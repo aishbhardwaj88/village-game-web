@@ -110,6 +110,8 @@ export const NO_RIG_LANES = [ // { road, at: [x, z], why }: same matching as NO_
   { road: 'ring_road', at: [528.0, 2.1], why: 'connector at Kirana #1, +0.01 m' },
   { road: 'ring_road', at: [672.7, -22.6], why: 'haveli wall, +0.05 m' },
   { road: 'chauraha_ring', at: [597.2, 10.2], why: 'connector at Tea stall wall, +0.07 m' },
+  { road: 'ring_road', at: [676.9, -54.4], why: '5 Dec (Opus): 6.5 m radius bend (0.93 rad in 6 m); a rigid 6.6 m rig placed exactly on the lane sticks 0.19 m past the kerb (tools/vehicle-pass-check corner 0.54 m in motion)' },
+  { road: 'ring_road', at: [536.8, 77.4], why: '5 Dec (Opus): same 6.5 m radius bend, rig corner 0.23 m past the kerb placed exactly on the lane' },
 ];
 export const rigLaneOk = (lane) => !!lane && !lane.noRig;
 export const rigNext = (lane) => (lane && lane.next ? lane.next.filter((c) => !c.noRig) : []);

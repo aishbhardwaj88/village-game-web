@@ -58,7 +58,8 @@ if (!STRAIGHT.length || !CURVED.length || !JUNCT.length) { console.log('FAIL: no
 const ROADS = ['straight', 'curved', 'junction'];
 // 5 Dec scope change (coordinator, after lane.noRig landed in src/laneGraph.js): the 6.6 m rig can never spawn on or be routed onto a noRig lane,
 // so the rig is tested on rig-legal lanes only, and a stopped rig is never placed on a noRig lane (that scenario is reported as n/a, not passed).
-const RIG_SETS = { STRAIGHT: STRAIGHT.filter((l) => !l.noRig), CURVED: CURVED.filter((l) => !l.noRig), JUNCT: JUNCT.filter(({ A, c }) => !A.noRig && !c.noRig && !c.dst.noRig) };
+const RIG_CURVED = wide.filter((l) => !l.noRig && l.len > 100 && Math.abs(yawSpan(l).m) > 0.15); // the two 0.3 rad bends are noRig now (6.5 m radius): the rig's curve runs use the sharpest rig-legal bends instead
+const RIG_SETS = { STRAIGHT: STRAIGHT.filter((l) => !l.noRig), CURVED: RIG_CURVED, JUNCT: JUNCT.filter(({ A, c }) => !A.noRig && !c.noRig && !c.dst.noRig) };
 function layoutOf(road, seed, rig = false) {
   const i = seed - 1;
   if (rig) { const { STRAIGHT, CURVED, JUNCT } = RIG_SETS; return layoutIn(road, i, STRAIGHT, CURVED, JUNCT); }
@@ -121,7 +122,7 @@ function run(kind, road, scen, mode, seed, wantTrace) {
     const v = sub, q = sampleLane(v.lane, Math.min(v.s, v.lane.len)), fx = Math.sin(v.yaw), fz = Math.cos(v.yaw);
     trav += v.speed * Math.cos(v.psi) * DT;
     // steering limits
-    const yr = Math.abs(wrapA(v.yaw - pYaw)) / DT, lr = Math.abs(wrapA(q.yaw - pQ)) / DT; const off = wrapA(v.yaw - q.yaw), orr = Math.abs(wrapA(off - pOff)) / DT; pOff = off; if (lr >= 0.5) quiet = t + 0.6; if (k > 0 && t > quiet && orr > r.yawMax) r.yawMax = orr; if (k > 0 && yr > r.yawAny) r.yawAny = yr; pYaw = v.yaw; pQ = q.yaw; // total body yaw rate, judged where the lane geometry itself is smooth (a polyline corner of the lane graph is not the steering)
+    const yr = Math.abs(wrapA(v.yaw - pYaw)) / DT, lr = Math.abs(wrapA(q.yaw - pQ)) / DT; const qa = sampleLane(v.lane, v.s - 1), qb = sampleLane(v.lane, v.s + 1), cy = Math.atan2(qb.x - qa.x, qb.z - qa.z), off = wrapA(v.yaw - cy) /* 5 Dec: offset against the same 2 m chord heading the core drives by (src/roamingTraffic.js place), not the raw polyline segment */, orr = Math.abs(wrapA(off - pOff)) / DT; pOff = off; if (lr >= 0.5) quiet = t + 0.6; if (k > 0 && t > quiet && orr > r.yawMax) r.yawMax = orr; if (k > 0 && yr > r.yawAny) r.yawAny = yr; pYaw = v.yaw; pQ = q.yaw; // total body yaw rate, judged where the lane geometry itself is smooth (a polyline corner of the lane graph is not the steering)
     if (Math.abs(v.psiW) > r.psiW) r.psiW = Math.abs(v.psiW); const pa = Math.abs(v.psiW - pW) / DT; if (pa > r.psiAcc) r.psiAcc = pa; pW = v.psiW;
     // nose first, never slide
     if (tPsi === null && Math.abs(v.psi) > 0.005) tPsi = t; if (tLat === null && Math.abs(v.lat - lat0) > 0.02) tLat = t;

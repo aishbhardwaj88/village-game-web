@@ -8,7 +8,7 @@
  * put the body in the agent's path; carrying on clears it.
  * Static agents (seated / standing still) just off the lane get a crawl (1 m/s) instead of a stop, while within STATIC_SIDE of the body.
  */
-export const YC = { SIDE: 0.35, STATIC_SIDE: 1.2, STOP_GAP: 2.6, DECEL: 3.5, MAXDEC: 7, TMAX: 2.5, CREEP: 1, CLEAR_T: 1, CREEP_T: 1.5 };
+export const YC = { CROWD_R: 12, CROWD_V: 4.5, CROWD_LOOK: 30, SIDE: 0.35, STATIC_SIDE: 1.2, STOP_GAP: 2.6, DECEL: 3.5, MAXDEC: 7, TMAX: 2.5, CREEP: 1, CLEAR_T: 1, CREEP_T: 1.5 };
 
 /**
  * v: { x, z, yaw (forward = (sin, cos)), speed, hl, hw }   o: { x, z, r, vx?, vz?, static? }
@@ -36,3 +36,26 @@ export function conflict(v, o) {
 }
 /** Highest speed that still stops `gap` m short of a conflict `free` m ahead (decel DECEL). */
 export function stopCap(free, gap = YC.STOP_GAP) { return free <= gap ? 0 : Math.sqrt(2 * YC.DECEL * (free - gap)); }
+
+/** 5 Dec (decided by Claude, art director may veto): a person or animal within CROWD_R m of the path ahead caps the vehicle at CROWD_V m/s,
+ * where the emergency stop (v^2 / 2 MAXDEC = 1.45 m) is shorter than a 2 m step-out. true = cap applies. */
+export function nearCrowd(v, o) {
+  const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), dx = o.x - v.x, dz = o.z - v.z, a = dx * fx + dz * fz, sd = Math.abs(dx * fz - dz * fx);
+  if (a < -v.hl - YC.CROWD_R || a > v.hl + YC.CROWD_LOOK + YC.CROWD_R) return false;
+  const along = Math.max(0, a - v.hl - YC.CROWD_LOOK); return Math.hypot(along, sd) < YC.CROWD_R || (a < v.hl && Math.hypot(dx, dz) < YC.CROWD_R + v.hl);
+}
+/** 5 Dec: another vehicle's TRUE oriented box o { x, z, yaw, hl, hw } against v's corridor ahead (side margin m, look m past the nose).
+ * Returns { free } (nose to the nearest part of the box, m) or null. The box is projected into v's frame through its four corners. */
+export function boxAhead(v, o, side = YC.SIDE, look = 12) {
+  const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), ox = Math.sin(o.yaw || 0), oz = Math.cos(o.yaw || 0);
+  let aMin = 1e9, aMax = -1e9, sMin = 1e9, sMax = -1e9;
+  if (o.yaw === undefined) { // no heading given: the circumscribed circle (never smaller than the box, whatever its heading)
+    const R = Math.hypot(o.hl, o.hw), dx = o.x - v.x, dz = o.z - v.z, a = dx * fx + dz * fz, sd = dx * fz - dz * fx;
+    aMin = a - R; aMax = a + R; sMin = sd - R; sMax = sd + R;
+  } else for (const [p, q] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const cx = o.x + ox * o.hl * p - oz * o.hw * q - v.x, cz = o.z + oz * o.hl * p + ox * o.hw * q - v.z, a = cx * fx + cz * fz, sd = cx * fz - cz * fx;
+    aMin = Math.min(aMin, a); aMax = Math.max(aMax, a); sMin = Math.min(sMin, sd); sMax = Math.max(sMax, sd);
+  }
+  if (sMax < -v.hw - side || sMin > v.hw + side || aMax < -v.hl || aMin > v.hl + look) return null;
+  return { free: aMin - v.hl };
+}

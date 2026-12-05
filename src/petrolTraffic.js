@@ -12,7 +12,7 @@
  * them as obstacles (src/roamingTraffic.js), so nobody drives through anybody.
  */
 import { sampleLane, nearestLane } from './laneGraph.js';
-import { conflict, stopCap, YC } from './yieldCore.js'; // 5 Dec: yield to people and animals
+import { conflict, stopCap, YC, nearCrowd, boxAhead } from './yieldCore.js'; // 5 Dec: yield to people and animals
 
 export const PETROL = { x: 487.0, z: -107.3, ry: 3.1276 }; // the place's map position and turn
 const SIN = Math.sin(PETROL.ry), COS = Math.cos(PETROL.ry);
@@ -96,15 +96,14 @@ export function createPetrolCore(path, rnd) {
       for (const o of others) { // anyone else in the swept corridor ahead
         const dx = o.x - v.x, dz = o.z - v.z; if (dx * dx + dz * dz > 400) continue;
         if (!o.hl) { // 5 Dec: a person, animal or the player: predictive yield (src/yieldCore.js), never a touch
+          if (o.id !== 'player' && nearCrowd(v, o)) target = Math.min(target, YC.CROWD_V); // 5 Dec: near-crowd speed cap (shared rule)
           const c = conflict(v, { x: o.x, z: o.z, r: o.r || 0.4, vx: o.vx, vz: o.vz, static: o.static });
           if (c && c.crawl) target = Math.min(target, YC.CREEP);
           else if (c) { target = Math.min(target, stopCap(c.free, o.id === 'player' ? 0.7 : YC.STOP_GAP)); held = true; if (markYield && o.id !== undefined) markYield(o.id); }
           continue;
         }
-        const ohl = o.hl || o.r || 0.4, ohw = o.hw || o.r || 0.4;
-        const a = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx);
-        if (a < -v.hl - ohl || a > 9 + v.hl || side >= v.hw + ohw + 0.35) continue;
-        const free = a - v.hl - ohl; target = Math.min(target, free < 0.7 ? 0 : cap(free, 0.7));
+        const b = boxAhead(v, o, 0.35, 9); if (!b) continue; // 5 Dec (Opus): the other vehicle's true oriented box, not its centre line
+        const free = b.free; target = Math.min(target, free < 0.7 ? 0 : cap(free, 0.7));
       }
       if (held) { v.clrT = 0; if (v.speed < 0.1) v.agentHold = true; }
       else if (v.agentHold) { v.clrT = (v.clrT || 0) + dt; if (v.clrT < YC.CLEAR_T) target = 0; else if (v.clrT < YC.CLEAR_T + YC.CREEP_T) target = Math.min(target, YC.CREEP); else v.agentHold = false; }

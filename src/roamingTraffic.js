@@ -14,7 +14,7 @@
  * The pure path maths (buildRoamPaths, laneAt) is exported so tools/roaming-check.mjs tests exactly what runs in the game.
  */
 import { canSwap, notePop } from './canSwap.js';
-import { conflict, stopCap, YC } from './yieldCore.js'; // 5 Dec: vehicles yield to people and animals (predictive)
+import { conflict, stopCap, YC, nearCrowd, boxAhead } from './yieldCore.js'; // 5 Dec: vehicles yield to people and animals (predictive)
 import * as agents from './agents.js';
 import { buildLaneGraph, sampleLane, rigLaneOk, rigNext } from './laneGraph.js';
 import * as THREE from 'three';
@@ -204,7 +204,7 @@ export function createTrafficCore(graph, rnd, markYield = null) {
         if (dry) { const r = passRoom(v, l - v.lat); if (best === null || r < best) best = r; continue; }
         if (l > own && !oppClear(v, o)) continue;
         if (rolling && free < passRoom(v, l - v.lat)) continue; // the arc must fit in the room left (heavy rigs: wait, then creep)
-        v.pass = { id: o.id, x: o.x, z: o.z, crawl: body }; v.latTarget = l; stats.passes = (stats.passes || 0) + 1; return;
+        v.pass = { id: o.id, x: o.x, z: o.z, crawl: body, oR, r: o.r, side: l > oR ? 1 : -1 }; v.latTarget = l; stats.passes = (stats.passes || 0) + 1; return;
       }
     }
     return best;
@@ -260,6 +260,8 @@ export function createTrafficCore(graph, rnd, markYield = null) {
         // ahead; stopped behind a standing / seated one for OBS_WAIT s -> pass round it; crawl past a seated one just off the lane; 1 s clear before moving off
         const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw); let blocked = null, crawl = false;
         for (const o of obs) {
+          if (o.hl) { const b = boxAhead(v, o, TC.OBS_SIDE, 2 + v.speed * 2); if (b) target = Math.min(target, b.free <= TC.OBS_GAP ? 0 : stopCap(b.free, TC.OBS_GAP)); continue; } // 5 Dec (Opus): pump-loop vehicles as true oriented boxes
+          if (o.kind !== 'vehicle' && nearCrowd(v, o)) target = Math.min(target, YC.CROWD_V);
           let c = conflict(v, o); if (!c) continue;
           if (v.pass && v.pass.id === o.id && !c.crawl && Math.abs((o.x - v.x) * fz - (o.z - v.z) * fx) >= v.hw + o.r + 0.02) c = { crawl: true }; // passing it: the nose is turned and the body line clears it, so creep on (no deadlock)
           if (c.crawl) { crawl = true; continue; }
@@ -300,6 +302,13 @@ export function createTrafficCore(graph, rnd, markYield = null) {
           if (o && v.pass.crawl && a > -v.hl - o.r - 1) target = Math.min(target, YC.CREEP); // crawl past a person / animal
           if (!o || a < -v.hl - o.r - 1 || Math.hypot(o.x - v.pass.x, o.z - v.pass.z) > 0.8) { v.pass = null; if (!v.overtake) v.latTarget = 0; v.obsT = 0; }
         }
+      }
+      { // 5 Dec (Opus): an oncoming vehicle committed to a pass (out over the centre line) and close ahead: hug our own kerb so the two can
+        // creep by each other, instead of each waiting for the other (seated person + oncoming: 130 s mutual holds). Bounded: ends when it is gone.
+        let hugFor = null;
+        if (L.kind === 'road' && L.twin && !v.pass && !v.overtake) for (const w of vehicles) { if (w.lane !== L.twin || !(w.pass || w.overtake) || !intrudes(w)) continue; const e = L.len - w.s - v.s; if (e > -w.hl - v.hl && e < 40) { hugFor = w; break; } }
+        const hug = L.kind === 'road' ? -(L.width / 4 - v.hw - 0.25) : 0;
+        if (hugFor && hug < 0) { v.hug = true; v.latTarget = hug; } else if (v.hug) { v.hug = false; if (!v.pass && !v.overtake) v.latTarget = 0; }
       }
       if (v.overtake) { // keep going past the stopped one, then pull back in
         const o = v.overtake; target = Math.min(target, v.S.passV);
@@ -495,11 +504,9 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     const people = []; for (const e of reg) { people.push(e); if (e.kind === 'person') hasPerson = true; else if (e.kind === 'player') hasPlayer = true; }
     if (!hasPerson) { let crowd = null; try { crowd = getPeople ? getPeople() : null; } catch (e) { crowd = null; } if (crowd) for (const c of crowd) people.push({ id: c.id, kind: 'person', x: c.x, z: c.z, r: c.r || 0.3, vx: c.vx || 0, vz: c.vz || 0, static: !!c.static }); }
     // 4 Dec: pump-loop vehicles are obstacles for the roaming core, and the pump core brakes for the core's vehicles, the player and people
-    // 5 Dec (Opus): each pump vehicle as a chain of circles covering its real oriented box (r = hw * 1.42 reaches the corners), not one 1.0 m circle
-    // (the audit measured motorbike / auto overlaps up to 0.74 m against the petrol loop with the single circle).
-    const pumpObs = []; for (const o of pump.vehicles) { const fx = Math.sin(o.yaw), fz = Math.cos(o.yaw), r = o.hw * 1.42, n = Math.max(1, Math.ceil((2 * o.hl - 2 * o.hw) / o.hw) + 1); for (let k = 0; k < n; k++) { const a = n === 1 ? 0 : -o.hl + o.hw + ((2 * o.hl - 2 * o.hw) * k) / (n - 1); pumpObs.push({ id: `pump${o.id}_${k}`, kind: 'vehicle', x: o.x + fx * a, z: o.z + fz * a, r }); } }
+    const pumpObs = pump.vehicles.map((o) => ({ id: `pump${o.id}`, kind: 'vehicle', x: o.x, z: o.z, yaw: o.yaw, hl: o.hl, hw: o.hw })); // 5 Dec (Opus): true oriented boxes (box vs corridor, src/yieldCore.js boxAhead)
     core.step(dt, hasPlayer ? null : pp, people.concat(pumpObs));
-    if (pump.vehicles.length) pump.step(dt, [...(hasPlayer ? [] : [{ id: 'player', x: pp.x, z: pp.z, r: 0.45 }]), ...people, ...core.vehicles.map((o) => ({ x: o.x, z: o.z, hl: o.hl, hw: o.hw }))], agents.markYield);
+    if (pump.vehicles.length) pump.step(dt, [...(hasPlayer ? [] : [{ id: 'player', x: pp.x, z: pp.z, r: 0.45 }]), ...people, ...core.vehicles.map((o) => ({ x: o.x, z: o.z, yaw: o.yaw, hl: o.hl, hw: o.hw }))], agents.markYield);
     for (let i = active.length - 1; i >= 0; i--) {
       const v = active[i], c = v.cv, dp = Math.hypot(c.x - pp.x, c.z - pp.z);
       if (v.pump && (c.done || dp > 230) && canSwap({ x: c.x, y: v.holder.position.y, z: c.z }, 5)) { remove(i); continue; } // drove away down the highway / player left
