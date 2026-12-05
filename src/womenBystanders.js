@@ -49,8 +49,8 @@ export function womanSpec(i, base) {
 }
 
 // ---- shader patch -------------------------------------------------------------------------------------------------------------------------
-const VERT_DECL = 'attribute vec4 aWom;\nvarying vec4 vWom;';
-const FRAG_DECL = 'varying vec4 vWom;\nuniform vec3 uSaree; uniform vec3 uBlouse; uniform vec3 uBorder; uniform vec3 uPat; uniform vec2 uHairW;';
+const VERT_DECL = 'attribute vec4 aWom;\nvarying vec4 vWom;\nattribute float aHd;\nvarying float vHd;'; // 5 Dec: aHd = Head-bone weight (clothes tint stops on the head by weight, not by a low height cut)
+const FRAG_DECL = 'varying vec4 vWom;\nvarying float vHd;\nuniform vec3 uSaree; uniform vec3 uBlouse; uniform vec3 uBorder; uniform vec3 uPat; uniform vec2 uHairW;';
 const FRAG = `
 {
   vec3 c0 = max(diffuseColor.rgb, vec3(0.0));
@@ -58,7 +58,7 @@ const FRAG = `
   float mx = max(s.r, max(s.g, s.b)), mn = min(s.r, min(s.g, s.b));
   float sat = (mx - mn) / max(mx, 0.001), lum = dot(s, vec3(0.299, 0.587, 0.114));
   float y = vWom.x, arm = vWom.y, fz = vWom.z, xx = vWom.w;
-  float body = 1.0 - smoothstep(0.835, 0.85, y);
+  float body = (1.0 - smoothstep(0.855, 0.865, y)) * (1.0 - smoothstep(0.15, 0.5, vHd));
   float cl = (1.0 - smoothstep(0.16, 0.26, sat)) * smoothstep(0.50, 0.62, lum) * body * smoothstep(0.025, 0.045, y);
   float even = clamp(mix(lum, 0.86, 0.7) / 0.86, 0.78, 1.0); // 3 Dec: never brighter than the palette colour (no white clothes)
   vec3 col = uSaree;
@@ -83,7 +83,7 @@ function patch(mat, spec) {
   mat.onBeforeCompile = (sh, rd) => {
     if (prev) prev(sh, rd);
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvWom = aWom;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvWom = aWom; vHd = aHd;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG);
   };
   mat.customProgramCacheKey = () => prevKey() + 'wom1';
@@ -104,9 +104,9 @@ export function measure(root) { // 3 Dec: shared with src/kidsBystanders.js
   for (let i = 0; i < n; i++) { V.fromBufferAttribute(P, i).applyMatrix4(M0); pts[i * 3] = V.x; pts[i * 3 + 1] = V.y; pts[i * 3 + 2] = V.z; if (V.y < mn) mn = V.y; if (V.y > mxv) mxv = V.y; }
   const H = mxv - mn; for (let i = 0; i < n; i++) { pts[i * 3] /= H; pts[i * 3 + 1] = (pts[i * 3 + 1] - mn) / H; pts[i * 3 + 2] /= H; }
   if (!mesh.geometry.attributes.aWom) {
-    const sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isA = sk.map((b) => /(Left|Right)Arm$/.test(b.name)), a = new Float32Array(n * 4);
-    for (let i = 0; i < n; i++) { let t = 0; if (si && sw) for (let k = 0; k < 4; k++) if (isA[si.getComponent(i, k)]) t += sw.getComponent(i, k); a[i * 4] = pts[i * 3 + 1]; a[i * 4 + 1] = t; a[i * 4 + 2] = pts[i * 3 + 2]; a[i * 4 + 3] = pts[i * 3]; }
-    mesh.geometry.setAttribute('aWom', new THREE.BufferAttribute(a, 4));
+    const sk = mesh.skeleton.bones, si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight, isA = sk.map((b) => /(Left|Right)Arm$/.test(b.name)), isH = sk.map((b) => /Head/.test(b.name) && !/Neck/.test(b.name)), a = new Float32Array(n * 4), hd = new Float32Array(n);
+    for (let i = 0; i < n; i++) { let t = 0; if (si && sw) for (let k = 0; k < 4; k++) if (isA[si.getComponent(i, k)]) t += sw.getComponent(i, k); a[i * 4] = pts[i * 3 + 1]; a[i * 4 + 1] = t; a[i * 4 + 2] = pts[i * 3 + 2]; a[i * 4 + 3] = pts[i * 3]; let h = 0; if (si && sw) for (let k = 0; k < 4; k++) if (isH[si.getComponent(i, k)]) h += sw.getComponent(i, k); hd[i] = h; }
+    mesh.geometry.setAttribute('aWom', new THREE.BufferAttribute(a, 4)); mesh.geometry.setAttribute('aHd', new THREE.BufferAttribute(hd, 1));
   }
   const boneRest = {}; // each bone's BIND transform in normalised model space (height 1, feet y 0): from the skeleton's inverse bind matrices, so a posed rig measures the same
   const N = new THREE.Matrix4().makeScale(1 / H, 1 / H, 1 / H).multiply(new THREE.Matrix4().makeTranslation(0, -mn, 0)), sk = mesh.skeleton;

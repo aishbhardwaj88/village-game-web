@@ -53,8 +53,8 @@ export function kidSpec(i, kind) {
 }
 
 // ---- shader patch (aWom = normalised rest y, upper-arm weight, z, x: added by measure()) ----------------------------------------------------
-const VERT_DECL = 'attribute vec4 aWom;\nvarying vec4 vWom;';
-const FRAG_DECL = 'varying vec4 vWom;\nuniform vec3 uTop; uniform vec3 uBot; uniform vec3 uBand; uniform vec3 uRib; uniform vec3 uKid;';
+const VERT_DECL = 'attribute vec4 aWom;\nvarying vec4 vWom;\nattribute float aHd;\nvarying float vHd;'; // 5 Dec: aHd = Head-bone weight (clothes tint stops on the head by weight, not by a low height cut)
+const FRAG_DECL = 'varying vec4 vWom;\nvarying float vHd;\nuniform vec3 uTop; uniform vec3 uBot; uniform vec3 uBand; uniform vec3 uRib; uniform vec3 uKid;';
 const FRAG = `
 {
   vec3 c0 = max(diffuseColor.rgb, vec3(0.0));
@@ -63,7 +63,7 @@ const FRAG = `
   float sat = (mx - mn) / max(mx, 0.001), lum = dot(s, vec3(0.299, 0.587, 0.114));
   float y = vWom.x, fz = vWom.z, xx = vWom.w, girl = 1.0 - uKid.y, pat = uKid.x;
   float light = (1.0 - smoothstep(0.16, 0.26, sat)) * smoothstep(0.40, 0.55, lum);
-  float cl = light * (1.0 - smoothstep(0.79, 0.80, y)) * smoothstep(0.035, 0.055, y);
+  float cl = light * (1.0 - smoothstep(0.855, 0.865, y)) * (1.0 - smoothstep(0.15, 0.5, vHd)) * smoothstep(0.035, 0.055, y);
   float even = clamp(mix(lum, 0.86, 0.7) / 0.86, 0.78, 1.0);
   vec3 col = uTop;
   if (girl > 0.5) {
@@ -92,7 +92,7 @@ function patch(mat, spec) {
   mat.onBeforeCompile = (sh, rd) => {
     if (prev) prev(sh, rd);
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvWom = aWom;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvWom = aWom; vHd = aHd;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG);
   };
   mat.customProgramCacheKey = () => prevKey() + 'kid1';
