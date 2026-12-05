@@ -702,3 +702,13 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
 - Run 334 (5 Dec): no-op. HEAD unchanged since run 333 (origin/main == HEAD, clean tree, A6 - checks not re-run). LOOKS LIST (1-8) and BACKLOG [ACTIVE] items still match run 332/333's analysis: all need real-browser (container limit), CC0 network (polyhaven/ambientcg 403), her taste call, or shops-worker cross-scope. landLayout.js reconcile item specifically can't ship further without switching shopsPlace.js's consumer, which is out of this loop's scope. NEEDS_YOU.md tail re-read, no new reply from her - the "load lane"/"missions lane" no-access escalation is still open, no duplicate filed. gh denied, CI unconfirmable. No agents.
 
 ## Run 335 (5 Dec): no-op. Temple/sabzi decided 2 Dec (faces -z as drawn); no hard-coded moved-place coords; load size and land layers her call. missions-check 401/0/1, build:unchecked, dup-models, material-clone, place-visibility pass; licence-audit pre-existing fail. gh denied, Actions unconfirmable. No agents.
+
+## Run 336 (5 Dec): no-op. Re-checked the 2 live blockers once (A6, not repeating next
+run without reason): `gh` still denied outright by the Bash permission layer (never
+reaches gh); polyhaven.com/ambientcg.com still 403 at the agent proxy. Also confirmed
+docs/layout/approved-map-2026-11-21.json is a docs-only reference file, not part of
+the Vite build or GitHub Pages deploy (only src/layout/mapData.json is bundled) - the
+old "map shipped twice" load item isn't a real runtime issue, nothing to fix there.
+HEAD == origin/main at b9c0162, clean tree. LOOKS LIST 1-8 and BACKLOG [ACTIVE] still
+match run 332-335's analysis: gated-her, needs-real-browser, needs-CC0-network, or
+shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
