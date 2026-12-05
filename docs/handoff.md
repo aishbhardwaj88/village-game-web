@@ -602,3 +602,6 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
 - Fable 5.2, medium, x1: diagnosed the slow load earlier today. Why: used only on her explicit order, by name.
 - Opus, medium, x1: reason not recorded in the brief for this agent.
 - Sonnet, medium, x6: baseline, loader, FIX clean, byte trim, load-time, gate. Why: build and measurement work, cheapest model that could do each step.
+
+## 5 Dec run (hourly loop)
+- No-op, confirmed not stale: LOOKS LIST 1-8 already settled/reported (run ~140); re-checked BACKLOG [ACTIVE] items, all gated-her, need-real-browser, need-CC0-network, or shops-worker cross-scope. Re-tested CC0 network (polyhaven.com: proxy 403, confirms still blocked) and gh (still denied by Bash permission layer) - both already-known blockers, re-confirmed not newly fixed. No live reply from her since last check.
