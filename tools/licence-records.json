@@ -7937,6 +7937,201 @@
    ],
    "licence": "own work (a list of file names)",
    "evidence": "written by tools/slim-assets-copy.mjs from docs/asset-evaluation.md; contains no third-party content"
+  },
+  {
+   "match": [
+    "public/assets/vehicles_baked/auto_rickshaw.glb"
+   ],
+   "category": "credited",
+   "title": "Autorikshaw - Indian Tuk Tuk (baked)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/autorikshaw-indian-tuk-tuk-5775d012693741008acff9dad410e92d",
+   "author": "bhagathartworks",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Autorikshaw - Indian Tuk Tuk",
+   "evidence": "Derived by tools/vehicle-bake.mjs from public/assets/vehicles_free/auto_rickshaw.glb (script header names the input). GLB asset.extras of the baked copy: author and CC-BY-4.0 match the free source."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_baked/bicycle.glb"
+   ],
+   "category": "credited",
+   "title": "Vintage Bicycle (baked)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/vintage-bicycle-1795f6e907634afda88fdaf45f67b279",
+   "author": "VladNeko",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Vintage Bicycle",
+   "evidence": "Derived by tools/vehicle-bake.mjs from public/assets/vehicles_free/bicycle.glb (script header names the input). GLB asset.extras of the baked copy: author and CC-BY-4.0 match the free source."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_baked/moped.glb"
+   ],
+   "category": "credited",
+   "title": "Vintage scooter (baked)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/moped-vespa-piaggio-bravo-bb7549d851784b238b917ade58dad1c5",
+   "author": "Fredrik Johansen (kird3rf)",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Vintage scooter",
+   "evidence": "Derived by tools/vehicle-bake.mjs from public/assets/vehicles_free/moped.glb (script header names the input). GLB asset.extras of the baked copy: author and CC-BY-4.0 match the free source."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_baked/motorbike.glb"
+   ],
+   "category": "credited",
+   "title": "Rusty Motorbike (baked)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/rusty-motorbike-2633c99a142a4f7eafbdfaa2328d9041",
+   "author": "cansuaydin",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Rusty Motorbike",
+   "evidence": "Derived by tools/vehicle-bake.mjs from public/assets/vehicles_free/motorbike.glb (script header names the input). GLB asset.extras of the baked copy: author and CC-BY-4.0 match the free source."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_baked/mini_truck.glb"
+   ],
+   "category": "credited",
+   "title": "Japanese Mini Truck (baked)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/japanese-mini-truck-d5d938791b30473498507ade5ad92066",
+   "author": "chirag.swamy.1993",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Japanese Mini Truck",
+   "evidence": "Derived by tools/vehicle-bake.mjs from public/assets/vehicles_free/mini_truck.glb (script header names the input). GLB asset.extras of the baked copy: author and CC-BY-4.0 match the free source."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_baked/thela_gadi.glb"
+   ],
+   "category": "credited",
+   "title": "Thela Gadi (baked)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/thela-gadi-6a935b13bb5f4c6f844bdea8c2713c5e",
+   "author": "bikramthapa",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Thela Gadi",
+   "evidence": "Derived by tools/vehicle-bake.mjs from public/assets/vehicles_free/thela_gadi.glb (script header names the input). GLB asset.extras of the baked copy: author and CC-BY-4.0 match the free source."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_baked/thela_b.glb"
+   ],
+   "category": "credited",
+   "title": "Indian Thela (baked)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/indian-thela-3d-model-f462804d62e74fe2bee1ec7da9ed6a91",
+   "author": "IndieDever YT (nitin0illigel)",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Indian Thela 3d model",
+   "evidence": "Derived by tools/vehicle-bake.mjs from public/assets/vehicles_free/thela_b.glb (script header names the input). GLB asset.extras of the baked copy: author and CC-BY-4.0 match the free source."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_baked/trailer_pack.glb"
+   ],
+   "category": "credited",
+   "title": "Farm trailer (baked)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/autosan-d46-farming-trailer-pack-0b033f7a2e904aca940dfba0230e29d9",
+   "author": "Armored Wave",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Farm trailer",
+   "evidence": "Derived by tools/vehicle-bake.mjs from public/assets/vehicles_free/trailer_pack.glb (script header names the input). GLB asset.extras of the baked copy: author and CC-BY-4.0 match the free source."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_baked/tuk_tuk.glb"
+   ],
+   "category": "credited",
+   "title": "Tuk Tuk Rikshaw (baked)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/tuk-tuk-rikshaw-0bdfdf97a0f248008806840f7188367c",
+   "author": "alnmathew",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Tuk Tuk Rikshaw",
+   "evidence": "Derived by tools/vehicle-bake.mjs from public/assets/vehicles_free/tuk_tuk.glb (script header names the input). GLB asset.extras of the baked copy: author and CC-BY-4.0 match the free source."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_baked/water_tanker.glb"
+   ],
+   "category": "credited",
+   "title": "Water Tower Water Tanker (baked)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/water-tower-water-tanker-14-mb-69811beb5b2d4c31901b3c99e1fcf219",
+   "author": "Mehdi Shahsavan (ahmagh2e)",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Water Tower Water Tanker",
+   "evidence": "Derived by tools/vehicle-bake.mjs from public/assets/vehicles_free/water_tanker.glb (script header names the input). GLB asset.extras of the baked copy: author and CC-BY-4.0 match the free source."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_baked/willys_jeep.glb"
+   ],
+   "category": "credited",
+   "title": "Willy Jeep (baked)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/willy-jeep-b635f6d5a7a045cf9bae3cc71952cd23",
+   "author": "Ranger_08 (AnilkumarG)",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Willy Jeep",
+   "evidence": "Derived by tools/vehicle-bake.mjs from public/assets/vehicles_free/willys_jeep.glb (script header names the input). GLB asset.extras of the baked copy: author and CC-BY-4.0 match the free source."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_baked/family_a.webp"
+   ],
+   "category": "credited",
+   "title": "Vehicle texture page family A (bicycle, motorbike, moped)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/vintage-bicycle-1795f6e907634afda88fdaf45f67b279",
+   "author": "VladNeko; cansuaydin; Fredrik Johansen (kird3rf)",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Vintage Bicycle",
+   "evidence": "Packed by tools/vehicle-bake.mjs from the family A inputs only (bicycle, motorbike, moped in vehicles_free). Each input's CC-BY-4.0 metadata names the author listed."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_baked/family_b.webp"
+   ],
+   "category": "credited",
+   "title": "Vehicle texture page family B (rickshaws, carts, trucks)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/autorikshaw-indian-tuk-tuk-5775d012693741008acff9dad410e92d",
+   "author": "bhagathartworks; alnmathew; bikramthapa; IndieDever YT (nitin0illigel); chirag.swamy.1993",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Autorikshaw - Indian Tuk Tuk",
+   "evidence": "Packed by tools/vehicle-bake.mjs from the family B inputs only (auto_rickshaw, tuk_tuk, thela_gadi, thela_b, mini_truck). Each input's CC-BY-4.0 metadata names the author listed."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_free/bullock_cart.glb"
+   ],
+   "category": "credited",
+   "title": "Indian Bullock Cart",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/indian-bullock-cart-d1ef39214ef64a11b7d22f6cb7c8ba86",
+   "author": "bhargavslimjes24",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Indian Bullock Cart",
+   "evidence": "GLB asset.extras: author, CC-BY-4.0 and source URL match docs/CREDITS.md section for this file (2 Dec 2026)."
+  },
+  {
+   "match": [
+    "public/assets/vehicles_free/zebu_bull.glb"
+   ],
+   "category": "credited",
+   "title": "Zebu Bull",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/zebu-bull-8de29dda35fb4b4296a60908c9ff97c4",
+   "author": "Mily",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Zebu bull",
+   "evidence": "GLB asset.extras: author, CC-BY-4.0 and source URL match docs/CREDITS.md section for this file (2 Dec 2026)."
   }
  ],
  "worthKnowing": [
