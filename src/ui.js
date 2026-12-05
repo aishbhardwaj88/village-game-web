@@ -211,7 +211,7 @@ export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart
     // 2 Dec 2: the same wait covers the stream hold ("Loading the next part of the village", sky only): the title stays until the hold clears.
     overlay.classList.add('starting'); showLoading();
     const t0 = performance.now(), poll = () => {
-      const t = performance.now() - t0, ready = window.__firstFrameDrawn === true && t > 1200 && !window.__streamHolding;
+      const t = performance.now() - t0, ready = window.__firstFrameDrawn === true && t > 300 && !window.__streamHolding;
       if (ready || t > 90000) overlay.classList.add('hidden'); else setTimeout(poll, 100);
     };
     poll();

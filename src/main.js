@@ -3280,7 +3280,7 @@ if (!DBG_OFF.has('props3d')) {
       if (zoneManager.holes(player.position.x, player.position.z) === 0 || _pt0 - zoneHoldAt > 6000) { zoneHold = false; zoneHoldCool = _pt0 + 2000; }
     }
     const _held = started && (streamHold() || zoneHold); // the player outran the prop stream or the zone stream: freeze like pause, with a notice, instead of showing holes
-    setStreamHoldNotice(_held); window.__streamHolding = _held; // the title screen (ui.js launch) waits on this so the player never sees bare sky
+    window.__holdWhy = _held ? { prop: streamHold(), zone: zoneHold } : null; setStreamHoldNotice(_held); window.__streamHolding = _held; // the title screen (ui.js launch) waits on this so the player never sees bare sky
     if (started && (paused || _held)) {
       // Drain any input that landed while paused so it doesn't fire the instant the
       // game resumes (e.g. an E press meant for the pause panel).
