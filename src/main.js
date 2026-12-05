@@ -6,6 +6,9 @@ import { registerPilotVehicles } from './pilotVehicles.js';
 import { createRoamingTraffic } from './roamingTraffic.js';
 import { createWomenBystanders } from './womenBystanders.js';
 import * as crowdMod from './crowd.js'; // 3 Dec: crowd registry + avoidance
+import * as agents from './agents.js'; // 5 Dec (L5): the player reports to the shared registry so traffic yields to its true size
+import { zoneBoxes, riseBlocked, softCap, SOFT } from './playerVehicleGuard.js'; // 5 Dec (L5): player vehicles vs raised ground + soft people
+import { STEP_LIMIT } from './noVehicle.js';
 import { createKidsBystanders } from './kidsBystanders.js';
 import { createMenBystanders } from './menBystanders.js'; // 3 Dec: men bystanders walking far from the player // 3 Dec: child bystanders in small groups near the school, pond and houses // 2 Dec: women bystanders roaming far from the player // 26 Nov: autos, bikes, bicycles roam the roads
 import { registerVillageVehicles } from './villageVehicles.js';
@@ -287,7 +290,7 @@ const CYCLE_CAM_LAG = 0.25; // s: camera yaw follows the heading with this time 
  * 4.5 m sprinting (~9 m across). The handlebar limit is atan(wheelbase / radius). */
 const cycleTurnRadius = (v) => { v = Math.abs(v); return v <= 1.5 ? 2.2 : v <= 7.5 ? 2.2 + (v - 1.5) * (0.8 / 6) : 3 + (v - 7.5) * 0.75; };
 let onCycle = !new URLSearchParams(window.location.search).get('play') && new URLSearchParams(window.location.search).get('compare') !== 'tvuncle'; // the player starts on a cycle (3 Nov): C gets off / on. ?play=<character> reviews start on foot (18 Nov: the cycle's placeholder rider arms showed on the real models)
-let cycleSpeed = 0, cycleHeading = 0, cyclePedalling = false, bellHintShown = false; // C4 riding feel: pedalling drives the cranks/bob, B rings the bell
+let cycleSpeed = 0, cycleHeading = 0, cyclePedalling = false, bellHintShown = false, cycleSoftBellAt = 0; // C4 riding feel: pedalling drives the cranks/bob, B rings the bell
 let cycleBar = 0, cycleYawRate = 0, cycleLookAt = -1e9, cycleLookedAtRest = true, cycleThudAt = -1e9, cycleWallHits = 0; // handlebar (rad, + = right), last yaw rate, last mouse/drag look (ms)
 const PLAYER_COLLISION_RADIUS = PLAYER_RADIUS + 0.1;
 const SIT_CAMERA_DISTANCE = 3.2; // "camera settles" (item 5) — tighter than the normal walking distance
@@ -2824,18 +2827,26 @@ if (!DBG_OFF.has('props3d')) {
     return boxes;
   }
 
+  // 5 Dec (L5): a PLAYER-driven vehicle also treats raised no-vehicle zones it cannot climb (chowk island, otlas, steps) as solid
+  // (src/noVehicle.js via src/playerVehicleGuard.js). NPC traffic has its own lanes and is untouched.
+  const VEH_CLASS = { bike: 'motor', tractor: 'tractor', cart: 'cart' };
+  function drivenBoxes(vehicle) {
+    const p = vehicle.preset, r = Math.hypot(p.body.w, p.body.d) / 2 + (p.assembly ? p.assembly.hd : 0) + (vehicle.trolley && vehicle.trolley.attached ? 5 : 0);
+    return otherVehicleBoxes(vehicle).concat(zoneBoxes(vehicle.group.position.x, vehicle.group.position.z, r, STEP_LIMIT[VEH_CLASS[p.kind]] ?? STEP_LIMIT.cart));
+  }
+
   // Bike: a circle. Bullock cart: its whole assembly (platform + bullocks) as an oriented rect about the assembly
   // centre, so the bullocks stop at walls too, and re-resolved after the move because turning swings the nose.
-  function moveSmallVehicle(vehicle, dx, dz) {
+  function moveSmallVehicle(vehicle, dx, dz, extraBoxes = null) {
     const p = vehicle.preset;
     if (!p.assembly) {
-      resolveMove(vehicle.group.position, dx, dz, Math.hypot(p.body.w, p.body.d) / 2, otherVehicleBoxes(vehicle));
+      resolveMove(vehicle.group.position, dx, dz, Math.hypot(p.body.w, p.body.d) / 2, extraBoxes || otherVehicleBoxes(vehicle));
       return;
     }
     const yaw = vehicle.group.rotation.y;
     const ox = p.assembly.cz * Math.sin(yaw), oz = p.assembly.cz * Math.cos(yaw);
     const centre = { x: vehicle.group.position.x + ox, z: vehicle.group.position.z + oz };
-    const boxes = otherVehicleBoxes(vehicle);
+    const boxes = extraBoxes || otherVehicleBoxes(vehicle);
     resolveOrientedMove(centre, yaw, dx, dz, p.assembly.hw, p.assembly.hd, boxes);
     resolveOrientedCollisions(centre, yaw, p.assembly.hw, p.assembly.hd, boxes);
     vehicle.group.position.x = centre.x - ox;
@@ -2867,6 +2878,16 @@ if (!DBG_OFF.has('props3d')) {
     } else if (cycleSpeed > 0) cycleSpeed = Math.max(0, cycleSpeed - CYCLE_COAST * dt);
     else cycleSpeed = Math.min(0, cycleSpeed + 3 * dt);
     if (Math.abs(cycleSpeed) > 0.3) cycleLookedAtRest = false;
+    // 5 Dec (L5): people and animals are SOFT for the cycle: one ahead within 1.2 m of the front wheel eases it to 1.5 m/s and rings
+    // the bell (never a wall, never a dead stop). Cattle / buffalo keep their own hard boxes.
+    if (cycleSpeed > SOFT.SPEED) {
+      const sc = softCap(player.position.x, player.position.z, Math.sin(cycleHeading), Math.cos(cycleHeading), CYCLE_HALF_L, CYCLE_HALF_W, cycleSpeed);
+      if (sc.ring) {
+        cycleSpeed = Math.max(sc.cap, cycleSpeed - 12 * dt);
+        const t = performance.now();
+        if (t - cycleSoftBellAt > 3000) { cycleSoftBellAt = t; try { playerCycle.ringBell(audio); } catch (e) { /* sound never breaks riding */ } }
+      }
+    }
 
     // Handlebar: eases to the key's angle (0.12 s) or back to centre (0.2 s); its limit shrinks with speed.
     const barMax = Math.atan(CYCLE_WHEELBASE / cycleTurnRadius(cycleSpeed));
@@ -2885,7 +2906,7 @@ if (!DBG_OFF.has('props3d')) {
     }
     const dYaw = -cycleYawRate * dt;
     cycleHeading += dYaw;
-    const boxes = otherVehicleBoxes(null);
+    const boxes = otherVehicleBoxes(null).concat(zoneBoxes(player.position.x, player.position.z, CYCLE_HALF_L, STEP_LIMIT.cycle)); // 5 Dec (L5): + raised zones
     if (Math.abs(dYaw) > 1e-6) resolveOrientedCollisions(player.position, cycleHeading, CYCLE_HALF_W, CYCLE_HALF_L, boxes); // turning on the spot near a wall pushes it clear, never into it
 
     const sx = Math.sin(cycleHeading), cz = Math.cos(cycleHeading);
@@ -2909,6 +2930,17 @@ if (!DBG_OFF.has('props3d')) {
       }
       player.position.x = THREE.MathUtils.clamp(player.position.x, -GROUND_HALF_EXTENT, GROUND_HALF_X);
       player.position.z = THREE.MathUtils.clamp(player.position.z, -GROUND_HALF_Z, GROUND_HALF_Z);
+      // 5 Dec (L5) rise guard: never pop up a kerb / plinth the zones missed. Keep whichever world-axis part of the step stays low
+      // (the slide), else stay put (reads as head-on below: a small bounce). Rolling off raised ground is always allowed.
+      const y0 = groundHeightAt(bx, bz, player.position.y);
+      const stepUp = (x, z) => riseBlocked(y0, groundHeightAt(x, z, player.position.y), Math.hypot(x - bx, z - bz), STEP_LIMIT.cycle, x, z);
+      if (stepUp(player.position.x, player.position.z)) {
+        const tx = player.position.x, tz = player.position.z;
+        if (!stepUp(tx, bz) && Math.abs(tx - bx) > 1e-5) { player.position.x = tx; player.position.z = bz; }
+        else if (!stepUp(bx, tz) && Math.abs(tz - bz) > 1e-5) { player.position.x = bx; player.position.z = tz; }
+        else { player.position.x = bx; player.position.z = bz; }
+        resolveOrientedCollisions(player.position, cycleHeading, CYCLE_HALF_W, CYCLE_HALF_L, boxes);
+      }
       const mx = player.position.x - bx, mz = player.position.z - bz;
       const along = (mx * sx + mz * cz) / want; // fraction of the intended step made along the heading (either direction)
       if (along < 0.995) {
@@ -3273,6 +3305,7 @@ if (!DBG_OFF.has('props3d')) {
     }
   });
 
+  let lastAgentPX = NaN, lastAgentPZ = NaN; // 5 Dec (L5): player velocity for agents.put
   let zoneHold = false, zoneHoldAt = 0, zoneHoldCool = 0; // zone stream hold (26 Nov): shares the prop hold's notice
   function tick(now) {
     requestAnimationFrame(tick);
@@ -3325,6 +3358,15 @@ if (!DBG_OFF.has('props3d')) {
       pAdd('npcLifeHead', performance.now() - _pt0);
       const _qm = performance.now();
       { const _q = performance.now(); bazaarLife.update(dt); pAdd('bazaarLife', performance.now() - _q); }
+      { // 5 Dec (L5): one registry frame per game frame, and the player in it at its TRUE size (on foot 0.35, cycle 0.6, tractor
+        // 1.6, other rideables their half-diagonal) with velocity from this frame's move, so traffic yields to it predictively.
+        agents.tick();
+        const pp = mountedVehicle ? mountedVehicle.group.position : player.position, px = pp.x, pz = pp.z;
+        const pr = mountedVehicle ? (mountedVehicle.preset.kind === 'tractor' ? 1.6 : Math.max(0.6, Math.hypot(mountedVehicle.preset.body.w, mountedVehicle.preset.body.d) / 2)) : onCycle ? 0.6 : 0.35;
+        const ok = Number.isFinite(lastAgentPX) && dt > 0;
+        agents.put('player', 'player', px, pz, pr, ok ? (px - lastAgentPX) / dt : 0, ok ? (pz - lastAgentPZ) / dt : 0, false);
+        lastAgentPX = px; lastAgentPZ = pz;
+      }
       if (roaming) { try { roaming.update(dt); } catch (e) { roaming = null; console.warn('[roaming_traffic]', e); } }
       try { crowdMod.setPlayer(player.position.x, player.position.z); } catch (e) { /* crowd is optional */ }
       try { for (const [cw, g] of [[cwMaa, maaNpc], [cwChild, childNpc], [cwPostman, postmanNpc], [cwSister, sisterNpc]]) { const on = g.visible !== false && g.position.y < 1.5; if (on && !cw.on) crowdMod.register(cw, g.position.x, g.position.z); else if (on) crowdMod.update(cw, g.position.x, g.position.z); else crowdMod.remove(cw); } } catch (e) { /* crowd is optional */ }
@@ -3410,13 +3452,23 @@ if (!DBG_OFF.has('props3d')) {
         // tools/trolley-corner-test.js), but with the circumscribing half-diagonal
         // radius (Math.hypot, not the old Math.max) so their own corners are never
         // outside their own collision circle either.
+        // 5 Dec (L5): soft for people / animals (ease to 1.5 m/s when one is within 1.2 m of the nose), solid for raised zones,
+        // and a rise guard so no player vehicle climbs a kerb or plinth (src/playerVehicleGuard.js).
+        const pendLen = Math.hypot(vehicle.pendingDx, vehicle.pendingDz);
+        if (pendLen > SOFT.SPEED * dt) {
+          const sc = softCap(vehicle.group.position.x, vehicle.group.position.z, vehicle.pendingDx / pendLen, vehicle.pendingDz / pendLen, p.body.d / 2 + (p.assembly ? Math.max(0, p.assembly.cz + p.assembly.hd - p.body.d / 2) : 0), p.body.w / 2, pendLen / dt);
+          if (sc.ring) { const k = Math.max(sc.cap * dt, pendLen - 12 * dt * dt) / pendLen; vehicle.pendingDx *= k; vehicle.pendingDz *= k; vehicle.speed *= k; }
+        }
+        const drivenBx = drivenBoxes(vehicle), vy0 = groundHeightAt(preCollisionX, preCollisionZ, 0);
         if (p.kind === 'tractor') {
-          resolveOrientedMove(vehicle.group.position, vehicle.group.rotation.y, vehicle.pendingDx, vehicle.pendingDz, p.body.w / 2, p.body.d / 2, otherVehicleBoxes(vehicle));
+          resolveOrientedMove(vehicle.group.position, vehicle.group.rotation.y, vehicle.pendingDx, vehicle.pendingDz, p.body.w / 2, p.body.d / 2, drivenBx);
         } else {
-          moveSmallVehicle(vehicle, vehicle.pendingDx, vehicle.pendingDz);
+          moveSmallVehicle(vehicle, vehicle.pendingDx, vehicle.pendingDz, drivenBx);
         }
         vehicle.group.position.x = THREE.MathUtils.clamp(vehicle.group.position.x, -GROUND_HALF_EXTENT, GROUND_HALF_X);
         vehicle.group.position.z = THREE.MathUtils.clamp(vehicle.group.position.z, -GROUND_HALF_Z, GROUND_HALF_Z);
+        { const nx = vehicle.group.position.x, nz = vehicle.group.position.z;
+          if (riseBlocked(vy0, groundHeightAt(nx, nz, 0), Math.hypot(nx - preCollisionX, nz - preCollisionZ), STEP_LIMIT[VEH_CLASS[p.kind]] ?? STEP_LIMIT.cart, nx, nz)) { vehicle.group.position.x = preCollisionX; vehicle.group.position.z = preCollisionZ; } }
         const collisionCorrection = Math.hypot(vehicle.group.position.x - preCollisionX, vehicle.group.position.z - preCollisionZ);
         const properlyBlocked = Math.hypot(vehicle.pendingDx, vehicle.pendingDz) - collisionCorrection > 0.01;
         if (properlyBlocked) {
@@ -3451,7 +3503,7 @@ if (!DBG_OFF.has('props3d')) {
           const target = trolley.hitchTargetPosition(vehicle);
           // Bugfix (defect 2): resolved as the trolley's real oriented bed
           // footprint (half-extents, at its current yaw), not a circle.
-          const { shortfallX, shortfallZ } = resolveTowedMove(trolley.group.position, trolley.group.rotation.y, target, TROLLEY_HALF_WIDTH, TROLLEY_HALF_LENGTH, otherVehicleBoxes(vehicle));
+          const { shortfallX, shortfallZ } = resolveTowedMove(trolley.group.position, trolley.group.rotation.y, target, TROLLEY_HALF_WIDTH, TROLLEY_HALF_LENGTH, drivenBx);
           if (Math.abs(shortfallX) > 1e-4 || Math.abs(shortfallZ) > 1e-4) {
             vehicle.group.position.x -= shortfallX;
             vehicle.group.position.z -= shortfallZ;
