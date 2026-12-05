@@ -138,6 +138,16 @@ function busShelter(P, colliders, cx, cz, w, d) {
   for (const side of [-1, 1]) colliders.push(...orientedBoxes(cx + side * (w / 2 - 0.1), cz, 0, 0.3, d - 0.16));
 }
 
+/** 5 Dec (L4): axis-aligned strips that cover a full disc of radius r (each strip is as wide as the chord at its edge nearest the centre, so the disc is never left uncovered; overshoot < 0.5 m at the rim). */
+function roundBoxes(cx, cz, r, step = 0.5) {
+  const out = [], n = Math.ceil((2 * r) / step);
+  for (let i = 0; i < n; i++) {
+    const z0 = -r + i * step, z1 = Math.min(r, z0 + step), zn = z0 <= 0 && z1 >= 0 ? 0 : Math.min(Math.abs(z0), Math.abs(z1)), hw = Math.sqrt(Math.max(0, r * r - zn * zn));
+    out.push({ minX: cx - hw, maxX: cx + hw, minZ: cz + z0, maxZ: cz + z1 });
+  }
+  return out;
+}
+
 export async function build(map) {
   const P = new Parts({ brick: 1.2, plaster: 1.5, concrete: 1.0, wood: 1.0, rust: 1.0 });
   const group = new THREE.Group();
@@ -176,7 +186,7 @@ export async function build(map) {
           P.quad('concrete', p(a0, r + 0.05, 0.55), p(a1, r + 0.05, 0.55), p(a1, r + 0.05, 0.6), p(a0, r + 0.05, 0.6), [[0, 0], [0.3, 0], [0.3, 0.05], [0, 0.05]], CEMENT);
         }
         disc(P, 'concrete', c.x, 0.57, c.z, r - 0.28, 40, 0x6a7a3a); // grassed bed inside the coping
-        colliders.push(...orientedBoxes(c.x, c.z, 0, r * 1.7, r * 1.7));
+        colliders.push(...roundBoxes(c.x, c.z, r)); // 5 Dec (L4): round, covers the full 4.9 m pad, was a square of half-side 4.17 that left a 0.74 m strip a cycle could pop up
         heightPads.push({ x: c.x, z: c.z, r, y: 0.6 });
         report.flagIsland = true;
       } else if (name === 'Flag pedestal') {
@@ -210,7 +220,7 @@ export async function build(map) {
       P.cyl('brick', c.x, 0, c.z, r + 0.35, r + 0.35, 0.22, { seg: 28, color: 0xe6d8c8 }); // exposed brick step
       P.cyl('plaster', c.x, 0.22, c.z, r, r, 0.38, { seg: 28, color: 0xece4d4 });
       P.cyl('concrete', c.x, 0.6, c.z, r + 0.04, r + 0.04, 0.04, { seg: 28, color: CEMENT });
-      colliders.push(...orientedBoxes(c.x, c.z, 0, r * 1.5, r * 1.5));
+      colliders.push(...roundBoxes(c.x, c.z, r + 0.35)); // 5 Dec (L4): round, full pad radius
       heightPads.push({ x: c.x, z: c.z, r: r + 0.35, y: 0.62 });
       report.peepalPlatform = true;
     } else if ((key === 'new_Well' || key === 'new_well' || key === 'new_Old well') && /well/i.test(name)) {
