@@ -6,9 +6,13 @@
  */
 import { isNewLayout, getRoads } from './layout.js';
 import { nearestRoad } from './layoutCore.js';
+import { CHAURAHA } from '../mapPlan.js';
 
 export function onNewRoad(x, z, r = 1) {
   if (!isNewLayout()) return false;
+  // 5 Dec: the chauraha ring carriageway (src/mapRoads.js ringArms, src/laneGraph.js withChauraha) is not in getRoads(); the Tea stall wall sat inside it
+  const rd = Math.hypot(x - CHAURAHA.x, z - CHAURAHA.z);
+  if (Math.abs(rd - CHAURAHA.ringR) < CHAURAHA.ringW / 2 + r) return true;
   const n = nearestRoad(getRoads(), x, z);
   return !!n && n.edge < r;
 }

@@ -55,6 +55,44 @@ export function withChauraha(roads) {
 }
 
 
+/**
+ * 5 Dec (art director: vehicles must not cross walls or pass through houses where there is no path). MOTOR GATE: lanes whose centre line passes
+ * closer to a house wall than a vehicle can (half-width 0.7 m, 0.9 m on tractor-rig roads, + 0.2 m margin; tools/lane-wall-check.mjs measured
+ * 0.22 to 0.8 m) carry no roaming motor traffic. The map is fixed, so the lane is gated, never moved. Each entry names a road and ONE point on
+ * the offending lane (a road lane of that road, or a connector whose source lane is on that road, passing within 0.3 m of `at`). Only that
+ * directed lane goes (its twin is the other side of the road and clears the wall); lanes left with no way on are pruned too (see applyMotorGate).
+ * graph.noMotor lists the removed lanes; they stay in graph.lanes (flag lane.noMotor = true) but leave graph.roadLanes / connectors / lane.next.
+ */
+export const NO_MOTOR_LANES = [
+  { road: '12_Outer lane, north', at: [673.4, -79.4], why: 'houses #37 / #38, 0.40 m' },
+  { road: '13_Outer lane, east (tractor route)', at: [703.7, -68.8], why: 'house #89, 0.80 m, tractor-rig road needs 1.1 m' },
+  { road: '15_edge_lane_sw', at: [474.8, 101.0], why: 'houses #312 #322 #333 #342 #350, 0.22 to 0.9 m along 40 m' },
+  { road: 'inner_loop', at: [589.4, -34.2], why: 'house #432, 0.79 m' },
+  { road: 'inner_loop', at: [623.9, -28.8], why: 'houses #18 / #19, 0.43 m' },
+  { road: '13_Outer lane, east (tractor route)', at: [689.7, 68.4], why: 'connector at a join beside house #77, 0.29 m' },
+];
+const distToPts = (pts, x, z) => { let d = 1e9; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)); d = Math.min(d, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); } return d; };
+function applyMotorGate(g) {
+  const gone = new Set();
+  for (const e of NO_MOTOR_LANES) for (const l of g.lanes) {
+    const road = l.kind === 'road' ? l.roadId : l.src?.roadId;
+    if (road === e.road && distToPts(l.pts, e.at[0], e.at[1]) < 0.3) gone.add(l);
+  }
+  // prune: a lane with no way on, a connector whose source or target is gone, repeat until stable
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const l of g.lanes) {
+      if (gone.has(l)) continue;
+      if (l.kind === 'connector' && (gone.has(l.src) || gone.has(l.dst))) { gone.add(l); changed = true; continue; }
+      if (l.kind === 'road' && l.next.length && l.next.every((c) => gone.has(c))) { gone.add(l); changed = true; }
+    }
+  }
+  for (const l of g.lanes) { l.noMotor = gone.has(l); if (l.kind === 'road') l.next = l.next.filter((c) => !gone.has(c)); }
+  g.roadLanes = g.roadLanes.filter((l) => !gone.has(l)); g.connectors = g.connectors.filter((l) => !gone.has(l));
+  g.noMotor = [...gone];
+  return g;
+}
+
 const MERGE = 7;          // m: crossing / end events closer than this are one node
 const T_TOL = 3;          // m: a road end this far beyond another road's edge still counts as meeting it
 const STEP = 1;           // m: lane sample spacing
@@ -221,7 +259,7 @@ export function buildLaneGraph(roads) {
     c.len = c.cum.at(-1); c.next = [b]; a.next.push(c); connectors.push(c);
   }
   for (const n of nodes) { n.incoming = n.incoming.slice(); n.outgoing = n.outgoing.slice(); }
-  return { nodes, lanes, roadLanes, connectors, paths };
+  return applyMotorGate({ nodes, lanes, roadLanes, connectors, paths });
 }
 
 /** All lanes within r metres of (x, z): [{ lane, s, dist }], nearest first. Linear scan over lane samples (a few thousand points). */
