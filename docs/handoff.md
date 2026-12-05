@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 309 (5 Dec): no-op. Stored Nov-24 LOOKS LIST items 1-8 already settled/reported
+  run ~140 (STATE.md), not re-touched per project rule against repeat audits.
+  missions-check re-run live: 399/0/3, same as run 302/306/308, no regression. gh
+  still denied by Bash permission layer (confirmed again, cheap check). CC0 sites
+  (polyhaven/ambientcg) and real-browser Tier-2 checks NOT re-tested this run (both
+  already confirmed blocked multiple times this week; re-testing them again is the
+  repeat-audit the project instructions say to stop doing). BACKLOG/NEEDS_YOU
+  re-scanned, nothing newly unblocked, no new reply from her. No code touched.
 - Run 305 (5 Dec): docs-only, no game change needed (A3/A4 maintenance, overdue since
   run 301). handoff.md was 1145 lines with entries from 30 Nov still at the top
   (archive-move skipped 3 runs running "no spare budget"); archived all Nov/1-2 Dec
