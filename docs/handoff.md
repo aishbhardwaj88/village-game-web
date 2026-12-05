@@ -537,3 +537,11 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
   BACKLOG [ACTIVE] items re-scanned, none newly unblocked. NEEDS_YOU.md tail re-read,
   no new reply. No code touched, no note-tidying filler, no agents.
 - Run 306 (5 Dec): no-op. Stored list items already settled run 302 (temple/sabzi fronts, load 3.74 MB). Re-ran missions-check 399/0/3, build:unchecked + 4 instant checks done. gh still denied; hard-coded coords for moved places need a real browser.
+- Run 307 (5 Dec): no-op. Fired with the stored Nov-24 LOOKS LIST prompt; items 1-8
+  already settled/reported to her at run ~140 (STATE.md), not re-touched (Project rule
+  against repeat audits). Re-tested the 3 standing blockers live: `gh auth status`
+  denied by the Bash permission layer; polyhaven.com/ambientcg.com both still 403 at
+  the agent proxy (fresh curl, proxy error confirms session-level allowlist, not
+  transient); no real browser in this container for Tier-2 checks (known limit).
+  BACKLOG [ACTIVE] re-scanned, none newly unblocked. NEEDS_YOU.md tail re-read, no new
+  reply from her. No code touched, no note-tidying filler, no agents.

@@ -1,7 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 305: docs-only (A3/A4 handoff.md archive-move, overdue since
-run 301 - done this run, see handoff.md). Same 3 blockers re-tested live and unchanged:
-gh denied, polyhaven/ambientcg 403, no real browser here. missions 399/0/3 (run 304).
+Last updated: 5 Dec, run 307: no-op. Same 3 blockers re-tested live and unchanged:
+gh denied, polyhaven/ambientcg 403, no real browser here. missions 399/0/3 (run 306).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
@@ -17,12 +16,11 @@ after Play on this container's SwiftShader software GL).
   game is done - everything open is optional polish.
 - Lots of real work landed between run 246 and 300 outside this doc's view
   (bus/train, electric poles, plants, hero shops, loaded carts, signage,
-  shadow culling, posters v2 built-not-pushed - see handoff.md); none of it
-  changes the 3 blockers above. Perf-ride JSON stale 21 Nov (software GL
-  can't re-measure); tmp/check404b.mjs covers error/404 instead. public/
-  assets 187MB+ vs 56MB cap - characters (134MB) parked. handoff.md trimmed
-  run 305 to 3/4/5 Dec only (529 lines); rest moved to docs/archive/
-  handoff-history.md, nothing lost.
+  shadow culling, posters v2 now LIVE per her order 4 Dec). Perf-ride JSON
+  stale 21 Nov (software GL can't re-measure); tmp/check404b.mjs covers
+  error/404 instead. public/assets 187MB+ vs 56MB cap - characters (134MB)
+  parked. handoff.md trimmed run 305 to 3/4/5 Dec only; rest in
+  docs/archive/handoff-history.md, nothing lost.
 ## Next items
 1. Watch for her reply (phone notification already sent run 140 + 220, not
    repeated since - nothing has changed). gh/CC0 cheap to re-test each run;
