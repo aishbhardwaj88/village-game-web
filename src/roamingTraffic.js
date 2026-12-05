@@ -14,6 +14,8 @@
  * The pure path maths (buildRoamPaths, laneAt) is exported so tools/roaming-check.mjs tests exactly what runs in the game.
  */
 import { canSwap, notePop } from './canSwap.js';
+import { conflict, stopCap, YC } from './yieldCore.js'; // 5 Dec: vehicles yield to people and animals (predictive)
+import * as agents from './agents.js';
 import { buildLaneGraph, sampleLane } from './laneGraph.js';
 import * as THREE from 'three';
 import { getRoads } from './layout/layout.js';
@@ -81,7 +83,7 @@ export function laneAt(path, s, dir, offset = LANE_OFFSET) {
 // plan, one claim token per junction node (first come first served, small priority to the wider road, exit lane must have room for the
 // whole vehicle), overtaking of a long-stopped vehicle only when the opposite lane is clear, and a watchdog against deadlock.
 const TC = { GAP: 2, HEAD: 1, DECEL: 3.5, MAXDEC: 7, ACC: 2, LOOK: 50, REQ: 14, GRANT: 10, WD: 10, EDGE: 0.4, LAT_SPEED: 1.6, OT_CLEAR: 20, MAIN_BONUS: 2, OBS_SIDE: 0.35, OBS_LOOK: 8, OBS_GAP: 0.6, OBS_WAIT: 3 };
-export function createTrafficCore(graph, rnd) {
+export function createTrafficCore(graph, rnd, markYield = null) {
   const vehicles = [], ns = new Map(); let clock = 0, uid = 0;
   const stats = { watchdog: 0, grants: 0, overtakes: 0 };
   const st = (n) => { let s = ns.get(n.id); if (!s) { s = { holder: null, queue: [], node: n }; ns.set(n.id, s); } return s; };
@@ -118,6 +120,7 @@ export function createTrafficCore(graph, rnd) {
     for (const o of vehicles) if (o.overtake === v) o.overtake = null;
     const i = vehicles.indexOf(v); if (i >= 0) vehicles.splice(i, 1);
   }
+  const intrudes = (q) => q.lat > 0.15 && q.lat + q.hw > q.lane.width / 4 + 0.05; // 5 Dec: body actually over the centre line (a small sideways shift round a person stays in its own half)
   /** nearest obstacle ahead along the plan: { free (bumper gap, m), speed } or null */
   function leader(v) {
     let best = null, off = -v.s;
@@ -127,7 +130,7 @@ export function createTrafficCore(graph, rnd) {
         if (o === v || o === v.overtake) continue;
         let d = null, os = o.speed;
         if (o.lane === L) { d = off + o.s; if (i === 0 && (o.s < v.s || (o.s === v.s && o.id < v.id))) d = null; }
-        else if (L.twin && o.lane === L.twin && ((i === 0 && v.lat > 0.15) || o.lat > 0.15)) { d = off + (L.len - o.s); os = 0; } // one of us is out in the opposite lane
+        else if (L.twin && o.lane === L.twin && ((i === 0 && intrudes(v)) || intrudes(o))) { d = off + (L.len - o.s); os = 0; } // one of us is out in the opposite lane
         if (d === null || d <= 0 || d > TC.LOOK) continue;
         const free = d - o.hl - v.hl;
         if (!best || free < best.free) best = { free, speed: os, o };
@@ -163,17 +166,21 @@ export function createTrafficCore(graph, rnd) {
    * o by hw + r + OBS_SIDE, keeping the vehicle centre on the road. Into the oncoming half only when it is clear for OT_CLEAR m. Never passes if neither fits. */
   function planPass(v, o) {
     const L = v.lane, fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), dx = o.x - v.x, dz = o.z - v.z, oR = v.lat + (dx * -fz + dz * fx); // obstacle's lateral in the lane frame
-    const need = v.hw + o.r + TC.OBS_SIDE + 0.1, w = L.width, lo = -(w / 4) + 0.15, own = w / 4 - v.hw - 0.05, hiOpp = (3 * w) / 4 - 0.15;
-    const cands = [oR - need, oR + need].filter((l) => l >= lo && l <= hiOpp).sort((p, q) => Math.abs(p - v.lat) - Math.abs(q - v.lat));
-    for (const l of cands) {
-      if (l > own && !oppClear(v, o)) continue;
-      v.pass = { id: o.id, x: o.x, z: o.z }; v.latTarget = l; stats.passes = (stats.passes || 0) + 1; return;
+    const body = o.static || (o.kind && o.kind !== 'vehicle' && o.id !== 'player'); // 5 Dec: a person / animal gets 1.2 m; if that does not fit, a crawl at OBS_SIDE
+    const w = L.width, lo = -(w / 4) + 0.15, own = w / 4 - v.hw - 0.05, hiOpp = (3 * w) / 4 - 0.15;
+    for (const side of body ? [YC.STATIC_SIDE, TC.OBS_SIDE] : [TC.OBS_SIDE]) {
+      const need = v.hw + o.r + side + 0.1;
+      const cands = [oR - need, oR + need].filter((l) => l >= lo && l <= hiOpp).sort((p, q) => Math.abs(p - v.lat) - Math.abs(q - v.lat));
+      for (const l of cands) {
+        if (l > own && !oppClear(v, o)) continue;
+        v.pass = { id: o.id, x: o.x, z: o.z, crawl: body }; v.latTarget = l; stats.passes = (stats.passes || 0) + 1; return;
+      }
     }
   }
   function oppClear(v, o) { // nothing oncoming (or in our way) within OT_CLEAR m past the obstacle
     const ax = Math.sin(v.yaw), az = Math.cos(v.yaw);
     for (const w of vehicles) {
-      if (w === v) continue; const dx = w.x - v.x, dz = w.z - v.z, a = dx * ax + dz * az;
+      if (w === v) continue; const dx = w.x - v.x, dz = w.z - v.z, a = dx * ax + dz * az; if (a < 0 && Math.cos(w.yaw - v.yaw) > 0.3) continue; // 5 Dec: a vehicle queued behind us, same way, is never in the way
       if (a > -8 && a < Math.hypot(o.x - v.x, o.z - v.z) + TC.OT_CLEAR && Math.abs(dx * az - dz * ax) < 4) return false;
     }
     return true;
@@ -216,18 +223,25 @@ export function createTrafficCore(graph, rnd) {
         if (v.holds !== L.to) target = Math.min(target, dEdge - TC.EDGE < 0.15 ? 0 : cap(dEdge, 0, TC.EDGE));
         else if (vt < 99) target = Math.min(target, Math.sqrt(vt * vt + 2 * TC.DECEL * Math.max(0, dEdge)));
       } else if (L.kind === 'connector') target = Math.min(target, L.turn === 'straight' ? target : L.turn === 'uturn' ? 1.8 : 2.6);
-      { // never touch the player or a person: brake for anything in the swept corridor ahead; stopped behind it for OBS_WAIT s -> pass round it
-        const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw); let blocked = null;
+      { // never touch the player, a person or an animal (5 Dec: predictive, src/yieldCore.js): brake for anything in or stepping into the swept corridor
+        // ahead; stopped behind a standing / seated one for OBS_WAIT s -> pass round it; crawl past a seated one just off the lane; 1 s clear before moving off
+        const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw); let blocked = null, crawl = false;
         for (const o of obs) {
-          const dx = o.x - v.x, dz = o.z - v.z; if (dx * dx + dz * dz > 400) continue;
-          const a = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx), clr = v.hw + o.r + TC.OBS_SIDE;
-          if (a < -v.hl - o.r || a > TC.OBS_LOOK + v.hl || side >= clr) continue;
-          const free = a - v.hl - o.r; target = Math.min(target, free < TC.OBS_GAP ? 0 : cap(free, 0, TC.OBS_GAP));
-          if (!blocked || a < blocked.a) blocked = { o, a };
+          const c = conflict(v, o); if (!c) continue;
+          if (c.crawl) { crawl = true; continue; }
+          target = Math.min(target, stopCap(c.free, o.id === 'player' || o.kind === 'vehicle' ? TC.OBS_GAP : YC.STOP_GAP));
+          if (markYield && o.kind && o.kind !== 'vehicle') markYield(o.id);
+          const a = (o.x - v.x) * fx + (o.z - v.z) * fz; if (!blocked || a < blocked.a) blocked = { o, a };
         }
-        if (blocked && v.speed < 0.1) { v.obsT += dt; if (v.obsT > TC.OBS_WAIT) { planPass(v, blocked.o); v.obsT = TC.OBS_WAIT - 0.7; } } // re-plans while still blocked (a turn swings the nose back towards it) else if (!blocked) v.obsT = 0;
+        if (crawl) target = Math.min(target, YC.CREEP);
+        if (blocked) { v.clrT = 0; if (v.speed < 0.1) v.agentHold = true; }
+        else if (v.agentHold) { v.clrT = (v.clrT || 0) + dt; if (v.clrT < YC.CLEAR_T) target = 0; else if (v.clrT < YC.CLEAR_T + YC.CREEP_T) target = Math.min(target, YC.CREEP); else v.agentHold = false; }
+        const still = blocked && !(blocked.o.vx || blocked.o.vz) ; // only pass round a standing / seated body; a moving one walks out of the way
+        if (still && v.speed < 0.1) { v.obsT += dt; if (v.obsT > TC.OBS_WAIT) { planPass(v, blocked.o); v.obsT = TC.OBS_WAIT - 0.7; } } // re-plans while still blocked (a turn swings the nose back towards it)
+        else if (!blocked) v.obsT = 0;
         if (v.pass) { // done once the obstacle is behind the tail (or gone), then pull back into the lane
           const o = obs.find((q) => q.id === v.pass.id), a = o ? (o.x - v.x) * fx + (o.z - v.z) * fz : -99;
+          if (o && v.pass.crawl && a > -v.hl - o.r - 1) target = Math.min(target, YC.CREEP); // crawl past a person / animal
           if (!o || a < -v.hl - o.r - 1 || Math.hypot(o.x - v.pass.x, o.z - v.pass.z) > 0.8) { v.pass = null; if (!v.overtake) v.latTarget = 0; v.obsT = 0; }
         }
       }
@@ -276,7 +290,8 @@ const RIDERS = [ // buildVillager options (existing figure builder), cycled
 ];
 
 export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, assetSlots }) {
-  const graph = buildLaneGraph(), core = createTrafficCore(graph, (() => { let sd = 90210; return () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }; })());
+  const regBuf = [];
+  const graph = buildLaneGraph(), core = createTrafficCore(graph, (() => { let sd = 90210; return () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }; })(), agents.markYield);
   const tr = { vehicles: [], core }; if (typeof window !== 'undefined') window.__traffic = tr;
   const root = new THREE.Group(); root.name = 'roaming_traffic'; scene.add(root);
   const models = new Map(); // file -> { state: 'loading' | 'ready' | 'failed', tpl }
@@ -408,11 +423,15 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     if (!pp) return;
     spawnT -= dt; pumpT -= dt; if (pumpT <= 0) { pumpT = 1.5; spawnPump(pp); }
     if (spawnT <= 0) { spawnT = active.length < MAX_ACTIVE ? 0.35 : 0.7; if (active.length < MAX_ACTIVE) spawn(pp); }
-    let people = null; try { people = getPeople ? getPeople() : null; } catch (e) { people = null; }
+    // 5 Dec: people, animals, pets and the player come from the shared agents registry (src/agents.js), with velocity for predictive yielding.
+    // Fallback while nothing writes people to it yet: the crowd's own list (getPeople), and the player as a 0.45 m circle.
+    const reg = agents.near(pp.x, pp.z, 140, regBuf); let hasPerson = false, hasPlayer = false;
+    const people = []; for (const e of reg) { people.push(e); if (e.kind === 'person') hasPerson = true; else if (e.kind === 'player') hasPlayer = true; }
+    if (!hasPerson) { let crowd = null; try { crowd = getPeople ? getPeople() : null; } catch (e) { crowd = null; } if (crowd) for (const c of crowd) people.push({ id: c.id, kind: 'person', x: c.x, z: c.z, r: c.r || 0.3, vx: c.vx || 0, vz: c.vz || 0, static: !!c.static }); }
     // 4 Dec: pump-loop vehicles are obstacles for the roaming core, and the pump core brakes for the core's vehicles, the player and people
-    const pumpObs = pump.vehicles.map((o) => ({ id: `pump${o.id}`, x: o.x, z: o.z, r: 1.0 }));
-    core.step(dt, pp, people ? people.concat(pumpObs) : pumpObs);
-    if (pump.vehicles.length) pump.step(dt, [{ x: pp.x, z: pp.z, r: 0.45 }, ...(people || []), ...core.vehicles.map((o) => ({ x: o.x, z: o.z, hl: o.hl, hw: o.hw }))]);
+    const pumpObs = pump.vehicles.map((o) => ({ id: `pump${o.id}`, kind: 'vehicle', x: o.x, z: o.z, r: 1.0 }));
+    core.step(dt, hasPlayer ? null : pp, people.concat(pumpObs));
+    if (pump.vehicles.length) pump.step(dt, [...(hasPlayer ? [] : [{ id: 'player', x: pp.x, z: pp.z, r: 0.45 }]), ...people, ...core.vehicles.map((o) => ({ x: o.x, z: o.z, hl: o.hl, hw: o.hw }))], agents.markYield);
     for (let i = active.length - 1; i >= 0; i--) {
       const v = active[i], c = v.cv, dp = Math.hypot(c.x - pp.x, c.z - pp.z);
       if (v.pump && (c.done || dp > 230) && canSwap({ x: c.x, y: v.holder.position.y, z: c.z }, 5)) { remove(i); continue; } // drove away down the highway / player left

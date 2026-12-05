@@ -12,6 +12,7 @@
  * them as obstacles (src/roamingTraffic.js), so nobody drives through anybody.
  */
 import { sampleLane, nearestLane } from './laneGraph.js';
+import { conflict, stopCap, YC } from './yieldCore.js'; // 5 Dec: yield to people and animals
 
 export const PETROL = { x: 487.0, z: -107.3, ry: 3.1276 }; // the place's map position and turn
 const SIN = Math.sin(PETROL.ry), COS = Math.cos(PETROL.ry);
@@ -70,7 +71,7 @@ export function buildPetrolPath(graph) {
 /** Core: a handful of vehicles on the route. step(dt, others): others = [{ x, z, r }] circles (player, people) and [{ x, z, hl, hw, yaw }] boxes (every other vehicle). */
 export function createPetrolCore(path, rnd) {
   const vehicles = []; let uid = 0;
-  const DECEL = 3.2, ACC = 1.8;
+  const DECEL = 3.2, ACC = 1.8; // braking for people/animals: src/yieldCore.js (3.5, emergency up to the -6 clamp below)
   function tryAdd(spec, s) {
     if (!path || s < 1 || s > path.len - 6) return null;
     const q = path.at(s);
@@ -79,7 +80,7 @@ export function createPetrolCore(path, rnd) {
     vehicles.push(v); return v;
   }
   const remove = (v) => { const i = vehicles.indexOf(v); if (i >= 0) vehicles.splice(i, 1); };
-  function step(dt, others = []) {
+  function step(dt, others = [], markYield = null) {
     for (const v of vehicles) {
       const inZone = v.s > path.zone[0] && v.s < path.zone[1];
       let target = inZone ? Math.min(v.cruise, PUMP_SPEC.zoneSpeed) : v.cruise;
@@ -91,13 +92,22 @@ export function createPetrolCore(path, rnd) {
         const free = o.s - v.s - o.hl - v.hl; if (free > 30) continue;
         target = Math.min(target, free < 1.6 ? 0 : Math.min(o.speed + 0.8 * (free - 2.2), cap(free, 1.2)));
       }
+      let held = false;
       for (const o of others) { // anyone else in the swept corridor ahead
         const dx = o.x - v.x, dz = o.z - v.z; if (dx * dx + dz * dz > 400) continue;
+        if (!o.hl) { // 5 Dec: a person, animal or the player: predictive yield (src/yieldCore.js), never a touch
+          const c = conflict(v, { x: o.x, z: o.z, r: o.r || 0.4, vx: o.vx, vz: o.vz, static: o.static });
+          if (c && c.crawl) target = Math.min(target, YC.CREEP);
+          else if (c) { target = Math.min(target, stopCap(c.free, o.id === 'player' ? 0.7 : YC.STOP_GAP)); held = true; if (markYield && o.id !== undefined) markYield(o.id); }
+          continue;
+        }
         const ohl = o.hl || o.r || 0.4, ohw = o.hw || o.r || 0.4;
         const a = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx);
         if (a < -v.hl - ohl || a > 9 + v.hl || side >= v.hw + ohw + 0.35) continue;
         const free = a - v.hl - ohl; target = Math.min(target, free < 0.7 ? 0 : cap(free, 0.7));
       }
+      if (held) { v.clrT = 0; if (v.speed < 0.1) v.agentHold = true; }
+      else if (v.agentHold) { v.clrT = (v.clrT || 0) + dt; if (v.clrT < YC.CLEAR_T) target = 0; else if (v.clrT < YC.CLEAR_T + YC.CREEP_T) target = Math.min(target, YC.CREEP); else v.agentHold = false; }
       if (v.wait) { target = 0; v.waitT -= dt; if (v.waitT <= 0) { v.wait = false; v.served = true; } }
       else if (!v.served && Math.abs(path.stopS - v.s) < 0.4 && v.speed < 0.25) { v.wait = true; v.waitT = PUMP_SPEC.wait[0] + rnd() * (PUMP_SPEC.wait[1] - PUMP_SPEC.wait[0]); }
       const a = Math.max(-6, Math.min(ACC, (target - v.speed) / (target < v.speed ? 0.3 : 0.7)));

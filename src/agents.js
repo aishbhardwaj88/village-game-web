@@ -47,6 +47,10 @@ export function remove(id) { const e = byId.get(id); if (!e) return; dropCell(e.
 export function near(x, z, R, out = []) {
   out.length = 0;
   const c0 = cellOf(x - R), c1 = cellOf(x + R), d0 = cellOf(z - R), d1 = cellOf(z + R), R2 = R * R;
+  if ((c1 - c0 + 1) * (d1 - d0 + 1) > byId.size) { // wide query, few agents: scan the agents, not the cells
+    for (const e of byId.values()) { if (!live(e)) continue; const dx = e.x - x, dz = e.z - z; if (dx * dx + dz * dz <= R2) out.push(e); }
+    return out;
+  }
   for (let cx = c0; cx <= c1; cx++) for (let cz = d0; cz <= d1; cz++) {
     const s = cells.get(key(cx, cz)); if (!s) continue;
     for (const e of s) { if (!live(e)) continue; const dx = e.x - x, dz = e.z - z; if (dx * dx + dz * dz <= R2) out.push(e); }
