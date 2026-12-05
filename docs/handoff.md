@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 311 (5 Dec): no-op. Re-tested both cheap blockers live: `gh auth status` denied
+  by the Bash permission layer; polyhaven.com/ambientcg.com both still 403 at the
+  agent proxy (fresh curl, not transient). missions-check 399/0/3, no regression
+  (noted docs/asset-baseline.md from an earlier session: real draw-call/tri numbers
+  for 5 cameras now exist, informational only). BACKLOG [ACTIVE] (7 items) re-scanned:
+  all still gated on real-browser work, CC0 network, her taste verdict, or
+  shops/vehicles cross-scope OK - none newly unblocked. No code change, no re-notify
+  (silence = standing answer). No agents.
 - Run 309 (5 Dec): no-op. Stored Nov-24 LOOKS LIST items 1-8 already settled/reported
   run ~140 (STATE.md), not re-touched per project rule against repeat audits.
   missions-check re-run live: 399/0/3, same as run 302/306/308, no regression. gh

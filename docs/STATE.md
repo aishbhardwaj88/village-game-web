@@ -1,11 +1,11 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 309: no-op. gh still denied, missions 399/0/3 re-run live (0
-fail), list items temple/sabzi/load done run 302; rest needs real browser. Deadline 25
-Nov passed. Stopped re-testing gh/CC0-sites/real-browser every single run (confirmed
-blocked repeatedly this week already) per project rule against repeat audits - now
-only missions-check (cheap, catches regressions) + doc re-scans run when nothing else
-is unblocked; gh/CC0/browser get re-tested only every few runs or when something
-plausibly changed.
+Last updated: 5 Dec, run 311: no-op. gh still denied, CC0 sites still 403, missions
+399/0/3 re-run live (0 fail) - all 3 cheap blockers re-tested this run (last tested
+run 307/301, cadence "every few runs" per project rule against repeat audits). List
+items temple/sabzi/load done run 302; rest needs real browser. Deadline 25 Nov passed.
+New since run 309: docs/asset-baseline.md landed (earlier session, not this loop) -
+real draw-call/tri numbers for 5 cameras, informational, doesn't unblock anything
+here (still needs real GPU/browser to re-measure after any change).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
