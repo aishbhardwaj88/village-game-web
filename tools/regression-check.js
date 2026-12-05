@@ -72,6 +72,11 @@ if (LAYOUT !== 'old' && LAYOUT !== 'new') {
   process.exit(1);
 }
 const BASE_URL = `http://localhost:${PORT}/village-game-web/`;
+// 5 Dec: which built folder to serve. Default dist/; parallel agents build into their own folder (OUT_DIR=tmp/x, or
+// --outDir=tmp/x) so they never overwrite each other's dist/. That folder needs the same post-build steps as dist/
+// (tools/char-diet.mjs --out <dir>/assets/models, tools/gz-models.mjs <dir>), or every model request 404s to index.html.
+const outArg = process.argv.find((a) => a.startsWith('--outDir='));
+const OUT_DIR = (outArg ? outArg.split('=')[1] : process.env.OUT_DIR || 'dist').trim();
 const BASELINE_PATH = resolve(ROOT, 'docs', LAYOUT === 'new' ? 'regression-baseline-new.json' : 'regression-baseline.json');
 const SAVE_BASELINE = process.argv.includes('--save-baseline');
 
@@ -102,8 +107,8 @@ function record(name, pass, detail = '') {
 
 async function main() {
   console.log(`Running regression check for ?layout=${LAYOUT} (baseline: ${BASELINE_PATH})`);
-  console.log('Starting `vite preview` against dist/ (production build, not dev server)...');
-  const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'pipe' });
+  console.log(`Starting \`vite preview\` against ${OUT_DIR}/ (production build, not dev server)...`);
+  const server = spawn('npx', ['vite', 'preview', '--outDir', OUT_DIR, '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'pipe', detached: true }); // detached + group kill below: killing npx alone left vite running on the port
   server.stdout.on('data', () => {});
   server.stderr.on('data', (d) => process.stderr.write(`[vite preview] ${d}`));
 
@@ -118,8 +123,23 @@ async function main() {
       if (m.type() === 'error') consoleErrors.push(`console.error: ${m.text()}`);
     });
 
+    page.on('crash', () => consoleErrors.push('page crashed (Target crashed)'));
     await page.goto(`${BASE_URL}?dev=1&layout=${LAYOUT}`, { waitUntil: 'load' });
-    await page.waitForSelector('#start-overlay.ready', { timeout: 180000 }) // 26 Nov: Play now unlocks only when the start area is truly ready (honest gate), no 9 s timer.catch(() => {});
+    // 5 Dec: the old line here waited 180 s for #start-overlay.ready and its `.catch(() => {})` had slid inside the
+    // trailing comment, so a title screen that never unlocks threw a bare timeout with no reason. Now: wait on the
+    // real gate (src/ui.js markReady -> finish adds .ready), but stop at once if the page throws while booting
+    // (a boot error leaves the title locked forever, e.g. 5 Dec ?layout=old: "mesh is not defined" in
+    // src/chaurahaEdges.js), and say why.
+    const bootErrors = () => consoleErrors.filter((e) => e.startsWith('pageerror') || e.startsWith('page crashed'));
+    {
+      const t0 = Date.now();
+      for (;;) {
+        if (await page.$('#start-overlay.ready')) break;
+        if (bootErrors().length) throw new Error(`title screen never unlocked: the page threw while booting: ${bootErrors().slice(0, 3).join(' | ')}`);
+        if (Date.now() - t0 > 180000) throw new Error('title screen never unlocked in 180 s (#start-overlay.ready missing, no page error). Loading gate stuck: see window.__gateOpen() / __loadMarks');
+        await page.waitForTimeout(500);
+      }
+    }
     // noWaitAfter: this click only flips DOM state (src/ui.js's launch()), no real
     // navigation — but on this box's Playwright/Chromium build, page.click()'s default
     // post-click "wait for scheduled navigations" never resolves after this exact
@@ -128,6 +148,18 @@ async function main() {
     // quirk, not a game bug — same reasoning as the `.catch(() => {})` already on
     // every `#end-continue-btn` click below.
     await page.click('#play-btn', { noWaitAfter: true });
+    // 4 Dec: Play (new game) first opens the "Choose your character" card (src/ui.js startNew); launch() runs only on
+    // its #choose-go button. DOM click, not page.click: on short viewports the button sits below the fold.
+    await page.waitForTimeout(300);
+    if (await page.$('#choose-overlay.open')) await page.evaluate(() => document.getElementById('choose-go').click());
+    // 2 Dec: after launch() the title stays up ("Loading...") until the first frame is drawn and the stream hold has
+    // cleared; ui.js then adds .hidden (or after its own 90 s fallback). Wait on the same signals.
+    await page
+      .waitForFunction(() => window.__firstFrameDrawn === true && !window.__streamHolding && document.getElementById('start-overlay').classList.contains('hidden'), null, { timeout: 120000, polling: 250 })
+      .catch(async () => {
+        const s = await page.evaluate(() => ({ ffd: window.__firstFrameDrawn, hold: window.__streamHolding, why: window.__holdWhy, cls: document.getElementById('start-overlay').className })).catch(() => null);
+        throw new Error(`game never started after Play within 120 s: ${JSON.stringify(s)} ${bootErrors().slice(0, 2).join(' | ')}`);
+      });
     await page.waitForTimeout(1500);
     await page.evaluate(() => window.__dopahar.dialogue._advanceFromInput());
     await page.waitForTimeout(1200); // let deferred content (field, bazaar, background) load
@@ -849,7 +881,7 @@ async function main() {
 
     await browser.close();
   } finally {
-    server.kill();
+    try { process.kill(-server.pid); } catch { server.kill(); }
   }
 
   // -------------------------------------------------------------------------
