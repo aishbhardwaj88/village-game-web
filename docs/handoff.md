@@ -611,3 +611,10 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
 
 ## 5 Dec run (hourly loop)
 - No-op, confirmed not stale: LOOKS LIST 1-8 already settled/reported (run ~140); re-checked BACKLOG [ACTIVE] items, all gated-her, need-real-browser, need-CC0-network, or shops-worker cross-scope. Re-tested CC0 network (polyhaven.com: proxy 403, confirms still blocked) and gh (still denied by Bash permission layer) - both already-known blockers, re-confirmed not newly fixed. No live reply from her since last check.
+
+## 5 Dec later: backlog wave and physics wave agents
+- Fable 5.2 medium x2 more (3 total today), each on her explicit order: 3-hour backlog plan; vehicle physics diagnosis. Read-only planners.
+- Sonnet medium: A ground mud, B water edges, C slim batch D, F Continue spawn, H missions warnings, poster spread + follow-up, grounding/card fix, L2 writers, L3 lane-wall, L4 raised zones.
+- Opus medium: D test harness (regression cause), L1 agents registry + yield, L5 main.js wiring (hard reasoning, shared hot file).
+- Haiku low: E licences, docs, L6 scripted tractor, animalsExtra writers.
+- Known gaps: headless browser crashes on software GL (3 of 5 cameras unmeasured); physics only tested by node sims, not in the real game; 17 files without licence source; cats/goats/hens not found as animals in the code.
