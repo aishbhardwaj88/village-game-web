@@ -31,6 +31,12 @@ const key = (cx, cz) => cx * 73856093 ^ cz * 19349663;
 const cellOf = (v) => Math.floor(v / CELL);
 const live = (e) => frameNo - e.f <= 1;
 
+const ownerFollowers = new Set();
+/** 6 Dec (Q10): ids of dogs that follow the HERO'S OWN vehicle. The hero's hard guard (src/playerVehicleGuard.js collectObstacles) skips them, so the
+ *  hero's cycle never brakes or stops for its own dog; every other vehicle still sees the entry like any animal and yields. */
+export function setOwnerFollower(id, on) { if (on) ownerFollowers.add(id); else ownerFollowers.delete(id); }
+export const isOwnerFollower = (id) => ownerFollowers.has(id);
+
 export function tick() {
   frameNo++;
   if ((frameNo & 63) === 0) for (const e of byId.values()) if (!live(e)) remove(e.id); // occasional sweep of stale entries

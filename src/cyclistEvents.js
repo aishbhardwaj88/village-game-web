@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { batchLiveMesh } from './placeBatch.js';
-import * as agents from './agents.js'; // 5 Dec: the chasing dog reports to the shared registry
 import { DOG_FOOTPRINT_RADIUS } from './animals.js';
 import { realAnimalMesh } from './realAnimals.js';
+import { createDogFollow, dogPose, putDog, DOG } from './dogFollow.js'; // 5 Dec (Q10): follow logic + gaits, run by tools/dog-follow-sim.mjs
 import { getTiledMaterial } from './materials.js';
 import { mapRoadLines } from './mapRoads.js';
 import { batchLateGroup } from './placeBatch.js';
@@ -89,10 +89,11 @@ export function createCyclistEvents(scene, { getPlayer, isOnCycle }) {
 
   let built = false, frames = 0, last = 0, elapsed = 0;
   const sites = [];
-  let dogMesh = null, holder = null;
+  let dogMesh = null, holder = null, follower = null, ox = NaN, oz = NaN, ohx = 0, ohz = 1, ospd = 0;
+  const owner = { x: 0, z: 0, hx: 0, hz: 1, speed: 0 }, pose = {};
+  const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _c = new THREE.Color();
   const dog = { x: 0, z: 0, hx: 0, hz: 0, yaw: 0, state: 'sleep', near: false, passes: 0, followT: 0 };
   let jolt = { t: 99, amp: 0 };
-  const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _c = new THREE.Color();
 
   function build() {
     const geos = [];
@@ -122,11 +123,12 @@ export function createCyclistEvents(scene, { getPlayer, isOnCycle }) {
     if (hf) {
       dog.hx = dog.x = hf.x + hf.nx * DOG_HOME.lat; dog.hz = dog.z = hf.z + hf.nz * DOG_HOME.lat;
       dog.yaw = Math.atan2(hf.dx, hf.dz);
-      dogMesh = realAnimalMesh('dog', 1, { name: 'cyclist_events_dog', tintBlend: 0.5 });
+      dogMesh = realAnimalMesh('dog', 1, { name: 'cyclist_events_dog', tintBlend: 0.5 }); // 5 Dec: the real dog scan
       dogMesh.name = 'cyclist_events_dog';
       dogMesh.setColorAt(0, _c.setHex(0xb08a5c));
       dogMesh.frustumCulled = false;
       group.add(dogMesh); batchLiveMesh(dogMesh);
+      follower = createDogFollow({ pos: dog, yaw: dog.yaw, rear: DOG.REAR, move: (p, dx, dz) => resolveMove(p, dx, dz, DOG_FOOTPRINT_RADIUS) });
     }
   }
 
@@ -157,36 +159,36 @@ export function createCyclistEvents(scene, { getPlayer, isOnCycle }) {
     }
 
     if (!dogMesh) return;
+    // the owner as the follower sees it: heading from where the cycle really goes, planar speed (smoothed)
+    if (dt > 0) {
+      const vx = Number.isFinite(ox) ? (px - ox) / dt : 0, vz = Number.isFinite(oz) ? (pz - oz) / dt : 0, sp = Math.hypot(vx, vz);
+      if (sp > 1.0) { const k = 1 - Math.exp(-10 * dt); ohx += (vx / sp - ohx) * k; ohz += (vz / sp - ohz) * k; const n = Math.hypot(ohx, ohz) || 1; ohx /= n; ohz /= n; }
+      ospd += (Math.min(sp, 14) - ospd) * (1 - Math.exp(-12 * dt)); ox = px; oz = pz;
+    }
+    owner.x = px; owner.z = pz; owner.hx = ohx; owner.hz = ohz; owner.speed = ospd < 0.05 ? 0 : ospd;
     const dHome = Math.hypot(px - dog.hx, pz - dog.hz), dPlayer = Math.hypot(px - dog.x, pz - dog.z);
-    let moving = false;
     if (dog.state === 'sleep') {
       if (riding) {
         if (dHome < 6 && !dog.near) { dog.near = true; }
-        else if (dHome > 14 && dog.near) { dog.near = false; dog.passes++; info.passes = dog.passes; if (dog.passes >= 2) { dog.state = 'follow'; dog.followT = 0; } }
+        else if (dHome > 14 && dog.near) { dog.near = false; dog.passes++; info.passes = dog.passes; if (dog.passes >= 2) { dog.state = 'follow'; dog.followT = 0; follower.speed = 0; follower.sit = 0; follower.pant = 0; } }
       }
     } else if (dog.state === 'follow') {
       dog.followT += dt;
       if (dPlayer > 70 || dog.followT > 45) { dog.state = 'home'; }
-      else if (dPlayer > 3.2) {
-        const sp = Math.min(dPlayer > 12 ? 7.5 : 5.0, dPlayer * 2), nx = (px - dog.x) / dPlayer, nz = (pz - dog.z) / dPlayer;
-        resolveMove(dog, nx * sp * dt, nz * sp * dt, DOG_FOOTPRINT_RADIUS);
-        dog.yaw = Math.atan2(nx, nz); moving = true;
-      }
+      else { follower.step(dt, owner); dog.yaw = follower.yaw; }
     } else if (dog.state === 'home') {
-      const d = Math.hypot(dog.hx - dog.x, dog.hz - dog.z);
-      if (d < 0.4) { dog.state = 'sleep'; dog.passes = 0; dog.near = false; }
-      else {
-        const nx = (dog.hx - dog.x) / d, nz = (dog.hz - dog.z) / d;
-        resolveMove(dog, nx * 3.5 * dt, nz * 3.5 * dt, DOG_FOOTPRINT_RADIUS);
-        dog.yaw = Math.atan2(nx, nz); moving = true;
-      }
+      if (follower.goTo(dt, dog.hx, dog.hz, 3.5)) { dog.state = 'sleep'; dog.passes = 0; dog.near = false; follower.speed = 0; follower.sit = 0; follower.pant = 0; }
+      dog.yaw = follower.yaw;
     }
-    { const vx = dt > 0 ? (dog.x - (dog.px ?? dog.x)) / dt : 0, vz = dt > 0 ? (dog.z - (dog.pz ?? dog.z)) / dt : 0; dog.px = dog.x; dog.pz = dog.z; const still = vx * vx + vz * vz < 0.0025; agents.put('dog:chase', 'animal', dog.x, dog.z, 0.35, still ? 0 : vx, still ? 0 : vz, still || dog.state === 'sleep'); }
-    info.dogState = dog.state; info.dog = dog;
-    const trot = moving ? Math.abs(Math.sin(elapsed * 13)) * 0.05 : 0;
-    const lie = dog.state === 'sleep' ? 0.55 : 1; // curled and low when asleep
-    _e.set(0, dog.yaw, moving ? Math.sin(elapsed * 13) * 0.05 : 0); _q.setFromEuler(_e);
-    _p.set(dog.x, trot, dog.z); _s.set(1, lie + (1 - lie) * 0, 1);
+    putDog('dog:chase', 'animal', follower, 0.4, dog.state === 'follow'); // r 0.4: the real body is ~0.5 m wide x 1.1 m long; the hero's guard skips it while it follows, every other vehicle yields
+    info.dogState = dog.state; info.dog = dog; info.follower = follower;
+    if (dog.state === 'sleep') Object.assign(pose, { bob: 0, pitch: 0, roll: 0, sit: 0, pantAmp: 0 });
+    else dogPose(follower, elapsed, pose);
+    // the scan is one rigid mesh: the gait shows as body bob, pitch rock and lean (leg articulation needs a skinned dog; not done)
+    const S = DOG.SCALE, lie = dog.state === 'sleep' ? 0.62 : 1, sit = pose.sit || 0;
+    _e.set(pose.pitch * 1.0 - 0.5 * sit, dog.yaw, pose.roll || 0); _q.setFromEuler(_e);
+    _p.set(dog.x, (pose.bob || 0) * 2.2 * S - 0.1 * sit * S, dog.z);
+    _s.set(S, S * (lie + 0.025 * (pose.pantAmp || 0)), S);
     dogMesh.setMatrixAt(0, _m.compose(_p, _q, _s));
     dogMesh.instanceMatrix.needsUpdate = true;
   }

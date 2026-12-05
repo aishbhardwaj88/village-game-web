@@ -90,7 +90,7 @@ export function collectObstacles(x, z, R, roamList, out = []) {
     // Q1 (7 Dec): never the player itself, never the player's own pet (it keeps out of the ride itself, src/playerPet.js; braking for it
     // stopped the cycle 'with nothing around'). The scripted tractor's circles (kind 'vehicle', r 1.5 along a 2.4 m wide body) were padded
     // to 1.75 m = a 3.5 m wide wall: use them unpadded and no wider than the body's true half width (1.2 m).
-    if (e.kind === 'player' || e.kind === 'pet') continue;
+    if (e.kind === 'player' || e.kind === 'pet' || agents.isOwnerFollower(e.id)) continue; // Q10 (5 Dec): the dog that runs with the hero's cycle (src/dogFollow.js putDog) is skipped too; every other reader still sees it
     const r = e.kind === 'vehicle' ? Math.min(e.r, 1.2) : e.r + (e.r >= 0.7 ? HARD.PAD_BIG : e.r < 0.2 ? HARD.PAD_TINY : HARD.PAD);
     out.push({ id: e.id, box: false, x: e.x, z: e.z, r, kind: e.kind });
   }
