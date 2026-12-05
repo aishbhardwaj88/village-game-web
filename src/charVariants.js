@@ -95,8 +95,13 @@ const FRAG_TINT = `
     float upS = smoothstep(0.56, 0.60, y) * (1.0 - smoothstep(0.78, 0.80, y)) * hands * body * (1.0 - skin) * (1.0 - neck) * (1.0 - smoothstep(0.07, 0.13, s.r - s.b));
     shirt = max(shirt, upS * (1.0 - legR));   // 5 Dec: grey shirt texels on the upper back / shoulders with low torso weight
     float evenB = clamp(mix(lum, uHem, 0.75) / uHem, 0.86, 1.0);
-    outc = mix(outc, uTop.rgb * even, shirt * uTop.a);
-    outc = mix(outc, uBot.rgb * evenB, trou * uBot.a);
+    // 5 Dec (d): collar fabric (pale, not skin-warm) above the chest line is shirt too (it stayed white); the open-neck skin keeps the skin test
+    float collar = smoothstep(0.70, 0.72, y) * body * hands * (1.0 - skin) * (1.0 - smoothstep(0.07, 0.13, s.r - s.b)) * smoothstep(0.50, 0.62, lum);
+    shirt = max(shirt, collar * (1.0 - legR));
+    // 5 Dec (d): where shirt and trousers overlap (belt line) the two mixes left part of the white base showing (white waist patch): blend the two
+    // cloth colours by their share and apply them once with the larger coverage, so no base colour leaks between them
+    float cov = max(shirt * uTop.a, trou * uBot.a), tShare = trou * uBot.a / max(shirt * uTop.a + trou * uBot.a, 1e-4);
+    outc = mix(outc, mix(uTop.rgb * even, uBot.rgb * evenB, tShare), cov);
   } else {                                                     // rider: light cloth = shirt, blue cloth = trousers
     // 2 Dec (d): by region, not colour. arm = forearm/hand weight (measured on riderbase: < 0.2 is 98% shirt texels, > 0.8 is 100% skin, pale cuff texels reach 0.67), so the
     // sleeve hem is the elbow weight ring: one clean line. Torso side under the armpit (|x| < 0.125, y 0.50 up) is shirt whatever its paint.
@@ -338,7 +343,7 @@ function patchMaterial(mat, base, spec) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint; vReg = aReg;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_TINT);
   };
-  mat.customProgramCacheKey = () => prevKey() + 'cvar11';
+  mat.customProgramCacheKey = () => prevKey() + 'cvar12';
   mat.needsUpdate = true;
 }
 
