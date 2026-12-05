@@ -17,7 +17,7 @@ const sr = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
 let fail = 0, bad = 0, total = 0;
 console.log('ATLAS (cloth texels off the flat cloth colour)');
 for (const k of Object.keys(BAND)) for (const sfx of ['']) { // the _lo twins' textures are never sampled by the game (src/crowd.js loadLoGeometry disposes them): only the full atlas counts
-  const d = await io.read(`${DIR}/bys_${k}${sfx}.glb`), { cloth, px, S } = await clothMask(d, k, false); let n = 0, off = 0;
+  const d = await io.read(`${DIR}/bys_${k}${sfx}.glb`), { cloth, px, S } = await clothMask(d, k); let n = 0, off = 0;
   for (let i = 0; i < S * S; i++) if (cloth[i]) { n++; if (Math.abs(px[i * 3] - CLOTH[0]) + Math.abs(px[i * 3 + 1] - CLOTH[1]) + Math.abs(px[i * 3 + 2] - CLOTH[2]) > 6) off++; }
   const f = off / n > LIMIT; if (f) fail++; console.log(`  bys_${k}${sfx}`.padEnd(18), `cloth ${n}`.padEnd(14), `off ${off}`.padEnd(12), `${(100 * off / n).toFixed(1)}%`.padEnd(8), f ? 'FAIL' : 'ok');
 }
