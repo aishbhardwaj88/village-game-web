@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 332 (5 Dec, hourly loop): no code change. OVERNIGHT_QUEUE re-checked with
+  node tools only (no browser in this container): plant-placement-check,
+  animal-model-check (0 primitive builders, dogRig.js never committed) and
+  shadow-audit all clean - Q6/Q7/Q8/Q10/Q11/Q12 are code-complete, blocked only
+  on a real-game look she can't get from here. Found via project docs: her
+  "load lane"/"missions lane" scheduled tasks have zero repo access, fired
+  hourly for 3+ days (15+/9+ times today) doing nothing - flagged urgent in
+  NEEDS_YOU.md. gh/CC0-network not re-tested (A6, same-day at run 330).
 - Run 331 (5 Dec, hourly loop): OVERNIGHT_QUEUE.md Q1 P0 (hero/cycle stuck) -
   partial fix, src/playerVehicleGuard.js keepOut(): push-then-wall ran once/frame
   and reverted to the start position whenever the wall re-created the same
