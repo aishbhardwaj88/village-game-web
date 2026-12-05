@@ -3,7 +3,7 @@ import { vehicleSpawns } from './missionsLayout.js'; // S7 (missions)
 import { registerVehicleModels, TRAILER_DRAWBAR_M } from './vehicleModels.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mergeGroupByMaterial } from './mergeUtils.js';
-import { buildBovineGeometry, createHideMaterial } from './animals.js';
+import { realAnimalMesh, emptyMeshGeometry } from './realAnimals.js';
 import { STATIC_COLLIDERS, orientedBoxOverlapsAnyBox } from './collision.js';
 import { followGround, sceneOfObj } from './moverGround.js';
 import { pAdd } from './perfProbe.js';
@@ -687,43 +687,7 @@ const C = {
 // this task's brief), plus a shoulder hump — a real silhouette feature the "pale
 // boxes" placeholder was missing entirely, not an added decoration.
 
-/**
- * Task 2 (draw-call budget) — a bullock's body/hump/neck/head/horns never move
- * independently (only its legs animate, see _updateBullockLegs), so they're built
- * straight into `offsetX`/`offsetZ`-shifted world-relative positions (not a
- * separately-positioned wrapper Group) and returned as a `staticGroup`, so
- * buildCartGroup can merge BOTH bullocks' static parts together into one mesh.
- * Legs are returned separately (unmerged — each needs its own swing rotation) for
- * the caller to add directly under the cart's own group.
- */
-function buildBullock(offsetX, offsetZ) {
-  // Body, hump, neck, head, horns, tail: the same textured hide-and-vertex-colour bovine the herds use, minus
-  // its legs and udder (legs below swing; a bullock has no udder). Returned as a geometry already moved into
-  // cart-local position so buildCartGroup merges both bullocks into one mesh (one draw call).
-  const body = buildBovineGeometry({ legs: false, udder: false }).clone();
-  body.rotateY(Math.PI); // the herd bovine faces +z; the cart's yoke is at -z, so the bullocks must face -z
-  body.translate(offsetX, 0, offsetZ);
-
-  // Legs: one tapering cylinder, top at the belly and hoof at the ground (pivot at its centre, as before);
-  // drawn as ONE InstancedMesh for all 8 (8 draw calls -> 1) with the same hide material.
-  const legH = 1.0;
-  const legGeo = new THREE.CylinderGeometry(0.13, 0.055, legH, 8);
-  const legMaterial = createHideMaterial(V.bullockHide);
-  legMaterial.vertexColors = false;
-  legMaterial.color.multiplyScalar(0.85); // body's vertex colour is near-white (0xd8d4c8), match it
-  const legs = [];
-  for (const [lx, lz] of [
-    [-0.19, 0.5],
-    [0.19, 0.5],
-    [-0.19, -0.5],
-    [0.19, -0.5],
-  ]) {
-    const leg = new THREE.Object3D();
-    leg.position.set(offsetX + lx, legH / 2 + 0.05, offsetZ + lz);
-    legs.push(leg);
-  }
-  return { bodyGeometry: body, legs, legGeometry: legGeo, legMaterial };
-}
+// 5 Dec: the bullocks are the real water buffalo scan (src/realAnimals.js), two instances, standing yoked; the primitive body + swinging cylinder legs were removed.
 
 export function buildCartGroup() {
   const group = new THREE.Group();
@@ -776,42 +740,26 @@ export function buildCartGroup() {
     wheels.push(w);
   }
 
-  // Task 2 (draw-call budget) — both bullocks' bodies never move independently of
-  // the cart (only their legs do), so their static parts merge into one mesh
-  // across BOTH animals, while each leg stays its own mesh under `group` for
-  // _updateBullockLegs()'s per-leg swing rotation.
   const bullocksStatic = new THREE.Group();
   group.add(bullocksStatic);
-  const bullocks = [];
-  const bodyGeos = [];
-  const allLegs = [];
-  let legGeometry, legMaterial;
-  for (const side of [-1, 1]) {
-    const offsetX = side * 0.42;
+  const bullocks = [{ userData: { legs: [] } }, { userData: { legs: [] } }];
+  const bullockBody = realAnimalMesh('buffalo', 2, { name: 'bullock_bodies', tintBlend: 0.85 });
+  const _bm = new THREE.Matrix4(), _bq = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI), _bc = new THREE.Color();
+  [-1, 1].forEach((side, i) => {
     const offsetZ = -C.platformLen / 2 - C.yokeForward + 0.4; // shoulders at the yoke tip, head forward of it
-    const built = buildBullock(offsetX, offsetZ);
-    bodyGeos.push(built.bodyGeometry);
-    allLegs.push(...built.legs);
-    legGeometry = built.legGeometry;
-    legMaterial = built.legMaterial;
-    bullocks.push({ userData: { legs: built.legs } });
-  }
-  const bullockBody = new THREE.Mesh(mergeGeometries(bodyGeos), createHideMaterial(V.bullockHide));
-  bullockBody.name = 'bullock_bodies';
+    bullockBody.setMatrixAt(i, _bm.compose(new THREE.Vector3(side * 0.42, 0, offsetZ), _bq, new THREE.Vector3(1, 1, 1))); // faces -z, toward the yoke
+    bullockBody.setColorAt(i, _bc.setHex(i ? 0x34322e : 0x2c2a28));
+  });
+  bullockBody.instanceMatrix.needsUpdate = true; if (bullockBody.instanceColor) bullockBody.instanceColor.needsUpdate = true;
   bullockBody.castShadow = true;
   bullockBody.receiveShadow = true;
   bullocksStatic.add(bullockBody);
-  // One draw call for every leg (thin, so no shadow); _updateBullockLegs rewrites the instance matrices.
-  const legMesh = new THREE.InstancedMesh(legGeometry, legMaterial, allLegs.length);
-  legMesh.frustumCulled = false;
-  legMesh.receiveShadow = true;
+  // the legs of the old primitive pair swung; the real scans stand still, so the cart keeps an empty (zero-count) legs mesh for its callers
+  const legMesh = new THREE.InstancedMesh(emptyMeshGeometry(), new THREE.MeshBasicMaterial(), 1);
+  legMesh.count = 0; legMesh.visible = false;
   legMesh.name = 'bullock_legs';
   group.add(legMesh);
-  const syncLegs = () => {
-    allLegs.forEach((leg, i) => { leg.updateMatrix(); legMesh.setMatrixAt(i, leg.matrix); });
-    legMesh.instanceMatrix.needsUpdate = true;
-  };
-  syncLegs();
+  const syncLegs = () => {};
 
   return { group, bodyPivot, wheels, bullocks, legMesh, syncLegs };
 }

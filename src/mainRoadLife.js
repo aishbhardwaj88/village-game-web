@@ -1,7 +1,7 @@
 import { addCapsuleList } from './staticPeople.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { buildBovineGeometry, createHideMaterial } from './animals.js';
+import { realAnimalMesh } from './realAnimals.js';
 import { getTiledMaterial } from './materials.js';
 import { mapRoadLines, allRoadLines } from './mapRoads.js';
 import { CHAURAHA } from './mapPlan.js';
@@ -188,7 +188,7 @@ export function createMainRoadLife(scene) {
         cyl('wood', 0.05, 0.065, 0.7, 0.6, 0.33, 0.9, 0x6e5238, 0, 7);
         for (let i = 0; i < 5; i++) { const g = prep(new THREE.IcosahedronGeometry(0.11, 1)); g.scale(1, 0.25, 1); place(g, (rand() - 0.5) * 1.6, 0.02, -1.0 - rand() * 0.8, rand() * 6, 'concrete', i % 3 === 2 ? 0x7a6a52 : 0x3e3224); }
         const b = wl(0.1, 0, 0.1);
-        animals.push({ x: b.x, z: b.z, yaw: frame.yaw + 0.05, s: [1.14, 1.1, 1.24], tint: 0x34322e, sit: false });
+        animals.push({ x: b.x, z: b.z, yaw: frame.yaw + 0.05, s: [1.0, 1.0, 1.05], tint: 0x34322e, sit: false });
         col(1.2, 2.6, 0.1, 0.0, true); col(1.6, 0.8, 0, 1.4);
       },
       kids() {
@@ -216,7 +216,7 @@ export function createMainRoadLife(scene) {
       },
       cow() {
         const b = wl(0, 0, 0);
-        animals.push({ x: b.x, z: b.z, yaw: frame.yaw + 1.35, s: [1, 1, 1], tint: 0xd6ccb4, sit: true });
+        animals.push({ x: b.x, z: b.z, yaw: frame.yaw + 1.35, s: [1, 1, 1], tint: 0xd6ccb4, k: 'cow', sit: false }); // 5 Dec: the real cow standing (no real lying-down model; the primitive lying cow was removed)
         for (let i = 0; i < 3; i++) { const g = prep(new THREE.IcosahedronGeometry(0.12, 1)); g.scale(1, 0.25, 1); place(g, -0.2 - i * 0.2 + (rand() - 0.5) * 0.4, 0.02, -1.2 - rand() * 0.8, rand() * 6, 'concrete', 0x4e4030); }
         box('wood', 0.9, 0.12, 0.4, 1.4, 0.07, 0.9, 0xc8ac6a, 0.2); // a heap of straw
         col(2.1, 1.0, 0, 0, true);
@@ -296,12 +296,10 @@ export function createMainRoadLife(scene) {
 
     const c = new THREE.Color();
     if (animals.length) {
-      const hide = createHideMaterial(0xffffff);
-      for (const sit of [false, true]) {
-        const list = animals.filter((a) => a.sit === sit);
+      for (const kind of ['buffalo', 'cow']) {
+        const list = animals.filter((a) => (a.k || 'buffalo') === kind);
         if (!list.length) continue;
-        const mesh = new THREE.InstancedMesh(buildBovineGeometry(sit ? { lying: true } : {}), hide, list.length);
-        mesh.name = sit ? 'main_road_life_cows_lying' : 'main_road_life_buffalo';
+        const mesh = realAnimalMesh(kind, list.length, { name: kind === 'cow' ? 'main_road_life_cows' : 'main_road_life_buffalo', tintBlend: kind === 'buffalo' ? 0.85 : 0.45 });
         list.forEach((a, i) => { a.mesh = mesh; a.idx = i; a.y = 0; mesh.setMatrixAt(i, _m4.compose(_v.set(a.x, 0, a.z), _q.setFromEuler(_e.set(0, a.yaw, 0)), new THREE.Vector3(...a.s))); mesh.setColorAt(i, c.setHex(a.tint)); });
         mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
         mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.noAutoCollider = true;

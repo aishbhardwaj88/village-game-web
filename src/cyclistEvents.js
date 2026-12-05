@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { batchLiveMesh } from './placeBatch.js';
 import * as agents from './agents.js'; // 5 Dec: the chasing dog reports to the shared registry
-import { buildDogGeometry, createHideMaterial, DOG_FOOTPRINT_RADIUS } from './animals.js';
+import { DOG_FOOTPRINT_RADIUS } from './animals.js';
+import { realAnimalMesh } from './realAnimals.js';
 import { getTiledMaterial } from './materials.js';
 import { mapRoadLines } from './mapRoads.js';
 import { batchLateGroup } from './placeBatch.js';
@@ -121,7 +122,7 @@ export function createCyclistEvents(scene, { getPlayer, isOnCycle }) {
     if (hf) {
       dog.hx = dog.x = hf.x + hf.nx * DOG_HOME.lat; dog.hz = dog.z = hf.z + hf.nz * DOG_HOME.lat;
       dog.yaw = Math.atan2(hf.dx, hf.dz);
-      dogMesh = new THREE.InstancedMesh(buildDogGeometry(), createHideMaterial(0xffffff), 1);
+      dogMesh = realAnimalMesh('dog', 1, { name: 'cyclist_events_dog', tintBlend: 0.5 });
       dogMesh.name = 'cyclist_events_dog';
       dogMesh.setColorAt(0, _c.setHex(0xb08a5c));
       dogMesh.frustumCulled = false;

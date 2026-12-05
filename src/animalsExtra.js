@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { buildBovineGeometry, buildMonkeyMesh, createHideMaterial, initAgentIds, reportAnimal } from './animals.js';
+import { initAgentIds, reportAnimal } from './animals.js';
+import { realAnimalMesh } from './realAnimals.js';
 import { getTiledMaterial } from './materials.js';
 import { figureMesh } from './staticPeople.js';
 import { ANCHORS } from './anchors.js';
@@ -74,14 +75,13 @@ export function createAnimalsExtra(scene) {
 
   // ---------------------------------------------------------------- pond
   const pondGroup = new THREE.Group(); pondGroup.name = 'animals_extra_pond'; pondGroup.visible = false; group.add(pondGroup);
-  const hideMat = createHideMaterial(0xffffff);
   const WATER = POND.water; // -0.5
   const wallow = [
     { a: 0.5, u: 0.5, ry: 2.0, tint: 0x3a3a38, s: [1.12, 1.1, 1.22] },
     { a: 1.3, u: 0.62, ry: 0.4, tint: 0x2a2a28, s: [1.06, 1.12, 1.16] },
     { a: -0.4, u: 0.38, ry: 4.4, tint: 0x4a4440, s: [1.0, 1.04, 1.1] },
   ].map((w, i) => ({ ...pondPoint(w.a, w.u), ...w, ph: i * 2.1 }));
-  const buff = new THREE.InstancedMesh(buildBovineGeometry({ legs: false, udder: false }), hideMat, wallow.length);
+  const buff = realAnimalMesh('buffalo', wallow.length, { tintBlend: 0.85 }); // the real water buffalo scan, standing chest-deep in the pond
   buff.name = 'animals_extra_wallow_buffalo';
   wallow.forEach((w, i) => buff.setColorAt(i, _c.setHex(w.tint)));
   initAgentIds(wallow, 'buffalo');
@@ -119,13 +119,12 @@ export function createAnimalsExtra(scene) {
 
   // ---------------------------------------------------------------- monkeys on the water tank
   const tankGroup = new THREE.Group(); tankGroup.name = 'animals_extra_tank'; tankGroup.visible = false; group.add(tankGroup);
-  const mk = buildMonkeyMesh();
   const sits = [
     { r: 1.9, th: 0.6, y: TANK_TOP, s: 1.2 }, { r: 2.2, th: 2.4, y: TANK_TOP, s: 1.05 }, { r: 1.7, th: 4.0, y: TANK_TOP, s: 1.15 },
     { r: 2.9, th: Math.PI * 1.25, y: TANK_LEDGE, s: 1.1 }, // the slab corner that sticks out past the tank wall
   ].map((p, i) => ({ x: TANK.x + Math.cos(p.th) * p.r, z: TANK.z + Math.sin(p.th) * p.r, y: p.y, s: p.s, ry: p.th + Math.PI / 2 + (rnd(i + 9) - 0.5) * 1.2, ph: i * 1.7 }));
   initAgentIds(sits, 'monkey');
-  const monkeys = new THREE.InstancedMesh(mk.geometry, mk.material, sits.length);
+  const monkeys = realAnimalMesh('monkey', sits.length, { tintBlend: 0 });
   monkeys.name = 'animals_extra_monkeys'; monkeys.castShadow = false; monkeys.frustumCulled = false; monkeys.userData.noAutoCollider = true;
   tankGroup.add(monkeys);
   info.tank = { monkeys: sits.length };
@@ -148,7 +147,7 @@ export function createAnimalsExtra(scene) {
     if (pondGroup.visible) {
       wallow.forEach((w, i) => {
         const breath = Math.sin(t * 0.7 + w.ph) * 0.012;
-        place(buff, i, w.x, WATER - 0.82 + breath, w.z, 0, w.ry + Math.sin(t * 0.15 + w.ph) * 0.05, 0, w.s[0], w.s[1] * (1 + breath * 0.5), w.s[2]);
+        place(buff, i, w.x, WATER - 0.78 + breath, w.z, 0, w.ry + Math.sin(t * 0.15 + w.ph) * 0.05, 0, w.s[0], w.s[1] * (1 + breath * 0.5), w.s[2]);
         reportAnimal(w, 'animal', 0.9, dt); // lying in the pond: resting, so static
       });
       buff.instanceMatrix.needsUpdate = true;

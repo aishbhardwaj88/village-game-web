@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildMonkeyMesh } from './animals.js';
+import { realAnimalMesh } from './realAnimals.js';
 import { ROOF_TANK_TOPS as OLD_TANK_TOPS } from './villageHouses.js';
 import { NEW_HOUSE_TANK_TOPS } from './kit/houses.js'; // S7 WIRING (houses): new-map tanks under ?layout=new
 
@@ -10,9 +10,7 @@ import { NEW_HOUSE_TANK_TOPS } from './kit/houses.js'; // S7 WIRING (houses): ne
  * known analytically rather than raycast). Shown within 70 m of the player.
  */
 export function createRoofMonkeys(scene) {
-  const mk = buildMonkeyMesh();
-  const mesh = new THREE.InstancedMesh(mk.geometry, mk.material, 3);
-  mesh.name = 'roof_monkeys'; mesh.castShadow = false; mesh.frustumCulled = false; mesh.userData.noAutoCollider = true;
+  const mesh = realAnimalMesh('monkey', 3, { name: 'roof_monkeys', tintBlend: 0 }); mesh.castShadow = false; mesh.frustumCulled = false; mesh.userData.noAutoCollider = true;
   mesh.visible = false; mesh.count = 0;
   scene.add(mesh);
   const sits = [];

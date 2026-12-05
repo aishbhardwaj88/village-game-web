@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { ANCHORS } from './anchors.js';
 import { getTiledMaterial } from './materials.js';
 import { colliderBoxFromTransform } from './collision.js';
-import { buildMonkeyMesh, createHideMaterial } from './animals.js';
+import { realAnimalMesh } from './realAnimals.js';
 
 /**
  * NOSTALGIC OBJECTS (docs/VILLAGE_VOCABULARY.md section 13) plus the roof animals of section 3, scattered as discoveries:
@@ -471,80 +471,18 @@ function buildTanker(o) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// ANIMALS: animals.js's macaque re-used (its geometry, re-posed by placement) + a peacock in the same capsule style.
-function peacockGeometry() {
-  const geos = [];
-  const part = (g, m, c) => { const x = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(x.attributes)) if (!['position', 'normal'].includes(k)) x.deleteAttribute(k); x.applyMatrix4(m); const n = x.attributes.position.count, col = new Float32Array(n * 3), cc = new THREE.Color(c); for (let i = 0; i < n; i++) { col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b; } x.setAttribute('color', new THREE.BufferAttribute(col, 3)); geos.push(x); };
-  const S = (sx, sy, sz, x, y, z, rx = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, 0)), new THREE.Vector3(sx, sy, sz));
-  const NECK = 0x1e4a86, BODY = 0x23527e, WING = 0x8a7458, BRONZE = 0x5a6a34, GREEN = 0x3e6a3a, EYEO = 0x8a7a30, EYEI = 0x1a3a5a, LEG = 0x8a7a68;
-  // body + wings, upright neck curving forward, small head, beak, crest fan, white eye-patch
-  part(new THREE.SphereGeometry(0.1, 12, 9), S(1.05, 1.0, 1.75, 0, 0.36, -0.02), BODY);
-  for (const sx of [-1, 1]) part(new THREE.SphereGeometry(0.09, 10, 7), S(0.45, 0.85, 1.7, sx * 0.075, 0.37, -0.06, -0.1), WING);
-  const neck = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.4, 0.12), new THREE.Vector3(0, 0.54, 0.17), new THREE.Vector3(0, 0.66, 0.16), new THREE.Vector3(0, 0.72, 0.19)]);
-  part(new THREE.TubeGeometry(neck, 8, 0.042, 8), new THREE.Matrix4(), NECK);
-  part(new THREE.SphereGeometry(0.038, 10, 8), S(0.9, 0.95, 1.2, 0, 0.74, 0.2), NECK);
-  part(new THREE.ConeGeometry(0.012, 0.05, 6), S(1, 1, 1, 0, 0.735, 0.255, Math.PI / 2), 0x9a8a70);
-  for (const sx of [-1, 1]) part(new THREE.SphereGeometry(0.012, 6, 5), S(0.5, 1.4, 1.5, sx * 0.031, 0.745, 0.215), 0xd8d4c8);
-  for (let k = 0; k < 5; k++) { const a = (k - 2) * 0.22; const top = new THREE.Vector3(Math.sin(a) * 0.05, 0.86, 0.17 + Math.cos(a) * 0.0); part(new THREE.CylinderGeometry(0.003, 0.003, 0.09, 3), S(1, 1, 1, top.x * 0.5, 0.81, 0.18), NECK); part(new THREE.SphereGeometry(0.01, 5, 4), S(1, 1, 1, top.x, top.y, top.z), NECK); }
-  // legs: thin, standing on the parapet top (y 0)
-  for (const sx of [-1, 1]) { part(new THREE.CylinderGeometry(0.011, 0.009, 0.28, 5), S(1, 1, 1, sx * 0.04, 0.14, 0.0), LEG); part(new THREE.BoxGeometry(0.03, 0.01, 0.08), S(1, 1, 1, sx * 0.04, 0.005, 0.03), LEG); }
-  // the train: a strip leaving the rump backwards, over the edge, then hanging straight down ~1.1 m, wider toward the tip
-  const N = 14, train = [];
-  const path = (t) => { // t 0 at rump, 1 at the tip
-    const run = 0.32; // horizontal run before the drop
-    const s = t * 1.45;
-    if (s < run) return [0.36 - s * 0.35, -0.18 - s]; // y, z
-    const u = s - run; return [0.36 - run * 0.35 - u, -0.18 - run - 0.06 * Math.min(1, u * 3)];
-  };
-  for (let i = 0; i < N; i++) {
-    const t0 = i / N, t1 = (i + 1) / N, [y0, z0] = path(t0), [y1, z1] = path(t1);
-    const w0 = 0.07 + t0 * 0.2, w1 = 0.07 + t1 * 0.2;
-    const q = [[-w0, y0, z0], [w0, y0, z0], [w1, y1, z1], [-w1, y1, z1]];
-    // a little fan curvature across the width (edges curl back)
-    const bow = (x, w) => -0.04 * (x / Math.max(w, 0.001)) ** 2;
-    const P = q.map(([x, y, z], k) => [x, y, z + bow(x, k < 2 ? w0 : w1)]);
-    for (const th of [0.015, -0.015]) {
-      const off = (p) => [p[0], p[1], p[2] + th];
-      const [a, b, c, d] = P.map(off);
-      train.push(...(th > 0 ? [...a, ...c, ...b, ...a, ...d, ...c] : [...a, ...b, ...c, ...a, ...c, ...d]));
-    }
-    // eye spots: two or three per row, bronze ring + dark blue centre, slightly proud of the outer face
-    const cnt = 2 + (i % 2);
-    for (let e = 0; e < cnt; e++) {
-      const fx = (e + 0.5) / cnt * 2 - 1, wm = (w0 + w1) / 2, ym = (y0 + y1) / 2, zm = (z0 + z1) / 2 + 0.017 + bow(fx * wm * 0.8, wm);
-      const vert = Math.abs(y1 - y0) > Math.abs(z1 - z0);
-      const rot = vert ? new THREE.Euler(0, 0, 0) : new THREE.Euler(-Math.PI / 2, 0, 0);
-      const m = (sc) => new THREE.Matrix4().compose(new THREE.Vector3(fx * wm * 0.8, ym + (vert ? 0 : 0.01), vert ? zm : zm - 0.017), new THREE.Quaternion().setFromEuler(rot), new THREE.Vector3(sc, sc * 1.3, sc));
-      if (i > 2) { part(new THREE.CircleGeometry(0.028, 8), m(1), EYEO); part(new THREE.CircleGeometry(0.016, 8), m(1).multiply(new THREE.Matrix4().makeTranslation(0, 0, 0.002)), EYEI); }
-    }
-  }
-  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(train, 3)); tg.computeVertexNormals();
-  { const n = tg.attributes.position.count, col = new Float32Array(n * 3), a = new THREE.Color(BRONZE), b = new THREE.Color(GREEN), c = new THREE.Color(); for (let i = 0; i < n; i++) { c.copy(a).lerp(b, 0.5 + 0.5 * Math.sin(tg.attributes.position.getX(i) * 40 + tg.attributes.position.getY(i) * 25)); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; } tg.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
-  geos.push(tg);
-  const merged = mergeGeometries(geos);
-  const p = merged.attributes.position, uv = new Float32Array(p.count * 2);
-  for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getZ(i) * 7 + p.getX(i) * 9; uv[i * 2 + 1] = p.getY(i) * 7 + p.getX(i) * 2; }
-  merged.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  return merged;
-}
-
+// ANIMALS: the real monkey scan (src/realAnimals.js), one InstancedMesh, placed by the spots above. The peacock that stood on the panchayat parapet was
+// built from capsules and spheres with no real model to replace it, so it was removed (5 Dec, art director: no primitive-shaped animals).
 function buildAnimals(group) {
-  const geos = [];
-  const monkey = buildMonkeyMesh(); // one shape, re-used per placement; its fur map is the shared hide texture
-  const mg = monkey.geometry;
-  const strip = (g) => { const x = g.index ? g.toNonIndexed() : g.clone(); for (const k of Object.keys(x.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) x.deleteAttribute(k); return x; };
-  const tint = (g, k) => { const c = g.attributes.color; for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * k[0], c.getY(i) * k[1], c.getZ(i) * k[2]); return g; };
-  NOSTALGIA_SPOTS.monkeys.forEach((sp, i) => {
-    const m = spotMatrix(sp); if (!m) return;
-    const g = strip(mg); g.applyMatrix4(new THREE.Matrix4().makeScale(sp.s, sp.s, sp.s)); g.applyMatrix4(m);
-    geos.push(tint(g, [[1, 1, 1], [1.08, 1.04, 0.98], [0.9, 0.9, 0.92]][i % 3]));
-  });
-  const pk = spotMatrix(NOSTALGIA_SPOTS.peacock);
-  if (pk) { const g = strip(peacockGeometry()); g.applyMatrix4(pk); geos.push(g); }
-  if (!geos.length) return null;
-  const mesh = new THREE.Mesh(mergeGeometries(geos), createHideMaterial(0xffffff));
-  monkey.geometry.dispose();
-  mesh.name = 'nostalgia_animals'; mesh.castShadow = true; mesh.receiveShadow = true;
+  const spots = NOSTALGIA_SPOTS.monkeys.map((sp) => ({ sp, m: spotMatrix(sp) })).filter((e) => e.m);
+  if (!spots.length) return null;
+  const mesh = realAnimalMesh('monkey', spots.length, { name: 'nostalgia_animals', tintBlend: 0 });
+  const S = new THREE.Matrix4();
+  const tints = [[1, 1, 1], [1.08, 1.04, 0.98], [0.9, 0.9, 0.92]];
+  const c = new THREE.Color();
+  spots.forEach(({ sp, m }, i) => { mesh.setMatrixAt(i, new THREE.Matrix4().multiplyMatrices(m, S.makeScale(sp.s, sp.s, sp.s))); const k = tints[i % 3]; mesh.setColorAt(i, c.setRGB(Math.min(1, k[0]), Math.min(1, k[1]), Math.min(1, k[2]))); });
+  mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.castShadow = true; mesh.receiveShadow = true;
   group.add(mesh);
   return mesh;
 }
@@ -602,7 +540,7 @@ export function createNostalgia(scene) {
   const first = meshes.metal || Object.values(meshes)[0];
   if (first) first.userData.colliderBoxes = colliders;
   const animals = buildAnimals(group);
-  if (animals) report.push({ kind: 'animals', tris: Math.round(animals.geometry.attributes.position.count / 3) });
+  if (animals) report.push({ kind: 'animals', tris: Math.round(animals.geometry.attributes.position.count / 3 * animals.count) });
   scene.add(group);
   if (typeof window !== 'undefined') window.__nostalgia = { items: report, drawCalls: group.children.length, colliders };
   return { group, colliders };

@@ -1,8 +1,5 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { getGLTFLoader } from './loaders.js';
-import { mipBiasMaterial, mipBiasObject } from './characterLight.js';
-import { urlExists } from './assetSlots.js';
+import { loadRealAnimal, realAnimalMesh, emptyMeshGeometry } from './realAnimals.js';
 import { keepOnGround, markFigure, settleDy } from './standOn.js';
 import * as agents from './agents.js'; // 5 Dec: animals report to the shared registry; vehicles never hit them
 import { drawnRoadClearance, roadEmptyPush, ROAD_EMPTY_MARGIN } from './mapRoads.js';
@@ -41,135 +38,15 @@ function roadEmptyPlacements(list, halfLen, halfWid, kind) {
 // Local +Z is the front, matching src/npcRoutines.js's atan2(dx, dz) rotation
 // convention (NOT src/vehicles.js's -Z-front convention).
 
-const HIDE = 0x6b5338; // warm greyish-brown fur
-const FACE = 0xcbb089; // lighter muzzle/face patch
+const HIDE = 0x6b5338;
 
-function bakeColor(geometry, color) {
-  const c = new THREE.Color(color);
-  const count = geometry.attributes.position.count;
-  const colors = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    colors[i * 3] = c.r;
-    colors[i * 3 + 1] = c.g;
-    colors[i * 3 + 2] = c.b;
-  }
-  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  return geometry;
-}
-
-function part(geometry, matrix, color) {
-  geometry.applyMatrix4(matrix);
-  return bakeColor(geometry, color);
-}
-
-const _zAxis = new THREE.Vector3(0, 0, 1);
-const _dir = new THREE.Vector3();
-const _mid = new THREE.Vector3();
-const _quat = new THREE.Quaternion();
-
-/** A thin box spanning exactly between two 3D points (both ends meet their
- * neighbour exactly — same reasoning as src/vehicles.js's tubeBetween, generalised
- * to any direction, not just the Y-Z plane, since legs/tail vary in X too). */
-function boxBetween(p0, p1, thickness, color) {
-  _dir.subVectors(p1, p0);
-  const length = _dir.length();
-  _mid.addVectors(p0, p1).multiplyScalar(0.5);
-  _quat.setFromUnitVectors(_zAxis, _dir.clone().normalize());
-  const geo = new THREE.BoxGeometry(thickness, thickness, length);
-  const m = new THREE.Matrix4().makeRotationFromQuaternion(_quat);
-  m.setPosition(_mid.x, _mid.y, _mid.z);
-  return part(geo, m, color);
-}
-
-const _yAxis = new THREE.Vector3(0, 1, 0);
-
-/** Same idea as boxBetween() but a round capsule instead of a box — used for the
- * cattle/dog rework (Wave 4 item 4: "smoother body shapes" instead of blocky boxes
- * for legs/neck/tail). CapsuleGeometry's own long axis is Y, so this rotates Y to
- * the p0->p1 direction rather than boxBetween's Z. */
-function capsuleBetween(p0, p1, radius, color, capSegments = 4, radialSegments = 8) {
-  _dir.subVectors(p1, p0);
-  const length = Math.max(_dir.length() - radius * 2, 0.001);
-  _mid.addVectors(p0, p1).multiplyScalar(0.5);
-  _quat.setFromUnitVectors(_yAxis, _dir.clone().normalize());
-  const geo = new THREE.CapsuleGeometry(radius, length, capSegments, radialSegments);
-  const m = new THREE.Matrix4().makeRotationFromQuaternion(_quat);
-  m.setPosition(_mid.x, _mid.y, _mid.z);
-  return part(geo, m, color);
-}
-
-const P = (x, y, z) => new THREE.Vector3(x, y, z);
-
-/** Returns a single merged Mesh — a rhesus macaque on all fours: deep chest tapering to a
- * slim waist, haunch, shoulder hump, round skull with a pale bare face and brow, small ears,
- * tapered limbs with hands/feet, and a long tail arcing up behind. Fur texture is shared
- * with the cattle/dogs (hideTextures), so no new asset bytes. */
+/** Returns a Mesh of the real monkey scan (public/assets/animals/monkey.glb, sitting macaque, nose on +Z). The mesh draws nothing until the
+ * file arrives, then takes the real geometry and textured material (one shared copy; the roof / tank / nostalgia monkeys instance it). */
 export function buildMonkeyMesh() {
-  const geos = [];
-  const sc = (g, sx, sy, sz, x, y, z, color) => part(g, new THREE.Matrix4().makeScale(sx, sy, sz).setPosition(x, y, z), color);
-  const taper = (top, bot, rt, rb, color) => {
-    const dir = new THREE.Vector3().subVectors(top, bot);
-    const q = new THREE.Quaternion().setFromUnitVectors(_yAxis, dir.clone().normalize());
-    const m = new THREE.Matrix4().makeRotationFromQuaternion(q).setPosition((top.x + bot.x) / 2, (top.y + bot.y) / 2, (top.z + bot.z) / 2);
-    return part(new THREE.CylinderGeometry(rt, rb, dir.length(), 8), m, color);
-  };
-  const BELLY = 0xa89878, DARK = 0x2a211a, RUMP = 0x9a6a50;
-
-  // Torso: chest, waist, haunch, shoulder hump, pale belly.
-  geos.push(sc(new THREE.SphereGeometry(0.1, 12, 10), 1.0, 1.0, 1.5, 0, 0.33, 0.1, HIDE));
-  geos.push(sc(new THREE.SphereGeometry(0.085, 10, 8), 0.95, 0.95, 1.5, 0, 0.32, -0.08, HIDE));
-  geos.push(sc(new THREE.SphereGeometry(0.095, 10, 8), 1.05, 1.0, 1.1, 0, 0.32, -0.19, HIDE));
-  geos.push(sc(new THREE.SphereGeometry(0.075, 8, 6), 1.0, 0.9, 1.1, 0, 0.37, 0.14, HIDE)); // shoulders
-  geos.push(sc(new THREE.SphereGeometry(0.07, 8, 6), 0.9, 0.55, 1.7, 0, 0.26, 0.02, BELLY));
-  geos.push(sc(new THREE.SphereGeometry(0.035, 6, 5), 1.2, 0.8, 0.8, 0, 0.31, -0.28, RUMP)); // bare rump patch
-
-  // Neck and head: round skull, heavy brow, pale bare face, muzzle, nose, eyes, ears.
-  geos.push(capsuleBetween(P(0, 0.36, 0.17), P(0, 0.42, 0.25), 0.055, HIDE, 4, 8));
-  geos.push(sc(new THREE.SphereGeometry(0.075, 12, 10), 1.0, 1.0, 1.05, 0, 0.44, 0.27, HIDE)); // skull
-  geos.push(sc(new THREE.SphereGeometry(0.06, 10, 8), 1.0, 0.85, 0.9, 0, 0.425, 0.315, FACE)); // face
-  geos.push(sc(new THREE.SphereGeometry(0.04, 8, 6), 1.1, 0.8, 1.2, 0, 0.405, 0.365, FACE)); // muzzle
-  geos.push(sc(new THREE.SphereGeometry(0.075, 8, 4), 1.05, 0.28, 0.6, 0, 0.475, 0.31, DARK)); // brow ridge
-  geos.push(sc(new THREE.SphereGeometry(0.009, 5, 4), 3, 1, 1, 0, 0.402, 0.402, DARK)); // nostrils
-  for (const side of [-1, 1]) {
-    geos.push(sc(new THREE.SphereGeometry(0.012, 6, 5), 1, 1, 1, side * 0.028, 0.452, 0.35, DARK)); // eye
-    geos.push(sc(new THREE.SphereGeometry(0.03, 8, 6), 0.4, 1.0, 1.0, side * 0.078, 0.445, 0.265, FACE)); // ear
-  }
-
-  // Tail: tapering, thick at the base and curving up over the rump.
-  const tailPts = [P(0, 0.33, -0.27), P(0, 0.38, -0.37), P(0, 0.5, -0.43), P(0, 0.63, -0.4), P(0, 0.7, -0.31)];
-  const tailR = [0.026, 0.023, 0.019, 0.014, 0.008];
-  for (let i = 0; i < 4; i++) geos.push(taper(tailPts[i + 1], tailPts[i], tailR[i + 1], tailR[i], HIDE));
-  for (let i = 1; i < 5; i++) geos.push(sc(new THREE.SphereGeometry(tailR[i], 6, 5), 1, 1, 1, tailPts[i].x, tailPts[i].y, tailPts[i].z, HIDE));
-
-  // Legs mid-gallop: thigh/upper arm, bent knee/elbow, lower limb, hand/foot.
-  const limbs = [
-    // [shoulder/hip, joint, paw, radius, x sign]
-    [P(-0.07, 0.31, 0.16), P(-0.08, 0.17, 0.24), P(-0.08, 0.015, 0.29)], // front-left planted forward
-    [P(0.07, 0.31, 0.16), P(0.09, 0.24, 0.25), P(0.09, 0.14, 0.2)], // front-right lifted
-    [P(-0.07, 0.3, -0.18), P(-0.09, 0.22, -0.3), P(-0.09, 0.12, -0.26)], // back-left lifted
-    [P(0.07, 0.3, -0.18), P(0.09, 0.15, -0.14), P(0.09, 0.015, -0.2)], // back-right planted
-  ];
-  for (const [hip, knee, paw] of limbs) {
-    geos.push(taper(hip, knee, 0.042, 0.03, HIDE));
-    geos.push(taper(knee, paw, 0.03, 0.019, HIDE));
-    geos.push(sc(new THREE.SphereGeometry(0.03, 8, 6), 1, 1, 1, knee.x, knee.y, knee.z, HIDE)); // knee/elbow
-    geos.push(sc(new THREE.SphereGeometry(0.042, 8, 6), 1, 1, 1, hip.x, hip.y, hip.z, HIDE)); // shoulder/hip
-    geos.push(sc(new THREE.SphereGeometry(0.026, 6, 5), 1, 0.55, 1.5, paw.x, Math.max(paw.y - 0.005, 0.012), paw.z + 0.015, DARK));
-  }
-
-  const merged = mergeGeometries(geos);
-  const pos = merged.attributes.position;
-  const uv = new Float32Array(pos.count * 2);
-  for (let i = 0; i < pos.count; i++) {
-    uv[i * 2] = pos.getZ(i) * 7 + pos.getX(i) * 9;
-    uv[i * 2 + 1] = pos.getY(i) * 7 + pos.getX(i) * 2;
-  }
-  merged.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  const hide = hideTextures();
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, map: hide.map, bumpMap: hide.bump, bumpScale: 1.0, roughnessMap: hide.bump });
-  const mesh = new THREE.Mesh(merged, material);
+  const mesh = new THREE.Mesh(emptyMeshGeometry(), new THREE.MeshStandardMaterial({ color: HIDE }));
   mesh.castShadow = true;
   mesh.receiveShadow = true;
+  loadRealAnimal('monkey').then((m) => { if (m) { mesh.geometry = m.geometry; mesh.material = m.material; } else mesh.visible = false; });
   return mesh;
 }
 
@@ -200,92 +77,6 @@ export function createMonkeyNPC(position, rotationY = 0, name = 'npc_monkey') {
 // trade-off this session already made for the monkey's running pose being static
 // per-frame rather than animated.
 // ---------------------------------------------------------------------------
-
-const HIDE_NEUTRAL = 0xd8d4c8; // near-white — InstancedMesh.setColorAt multiplies the real tint over this
-const HORN_DARK = 0x3a332a;
-
-/** Returns raw geometry (not a Mesh) — body/hump/neck/head/horns/4 static legs, same
- * InstancedMesh-base purpose as before, reworked for Wave 4 item 4 ("cows/buffalo
- * read tiny and blocky — real size, ~1.4m at the shoulder, smoother body shapes"):
- * the torso/neck/legs/tail are now round capsules instead of flat boxes (same
- * capsuleBetween() technique the monkey rework already proved out for limbs), and
- * the shoulder height is tuned to a real ~1.4m (torsoY + torsoRadius below). Buffalo
- * vs. cow is still one shared geometry (one InstancedMesh, one draw call either
- * way) — createCattleHerd() applies the "heavier/bigger" difference as a per-
- * instance non-uniform scale baked into that instance's own matrix, so the extra
- * bulk costs nothing structurally. */
-export function buildBovineGeometry({ legs = true, udder = true, lying = false } = {}) {
-  if (lying) { legs = false; udder = false; }
-  const geos = [];
-  const legLen = 0.82;
-  const torsoRadius = 0.3;
-  const torsoHalfLen = 0.55;
-  const torsoY = legLen + torsoRadius;
-  const sc = (g, sx, sy, sz, x, y, z, color) => part(g, new THREE.Matrix4().makeScale(sx, sy, sz).setPosition(x, y, z), color);
-
-  // Barrel: one long ribcage/flank ellipsoid, a slightly higher rump, and the zebu shoulder hump.
-  geos.push(sc(new THREE.SphereGeometry(0.34, 16, 12), 0.95, 0.97, 2.1, 0, torsoY, 0.05, HIDE_NEUTRAL));
-  geos.push(sc(new THREE.SphereGeometry(0.3, 12, 10), 0.92, 0.95, 1.1, 0, torsoY + 0.04, -0.4, HIDE_NEUTRAL));
-  geos.push(sc(new THREE.SphereGeometry(0.2, 10, 8), 0.7, 0.85, 1.2, 0, torsoY + 0.27, 0.4, HIDE_NEUTRAL));
-  geos.push(sc(new THREE.SphereGeometry(0.12, 8, 6), 0.6, 1.0, 1.9, 0, torsoY - 0.2, 0.62, HIDE_NEUTRAL)); // dewlap
-  if (udder) geos.push(sc(new THREE.SphereGeometry(0.1, 8, 6), 1, 0.9, 1.1, 0, torsoY - 0.3, -0.42, 0xc9a595)); // udder
-
-  // Neck (stout, tapering to the head) and a long wedge-shaped face.
-  const neckBase = P(0, torsoY + 0.05, torsoHalfLen + torsoRadius - 0.35);
-  const neckTop = P(0, torsoY + 0.25, torsoHalfLen + torsoRadius + 0.3);
-  geos.push(capsuleBetween(neckBase, neckTop, 0.19, HIDE_NEUTRAL, 4, 12));
-  const headY = torsoY + 0.24;
-  const headZ = torsoHalfLen + torsoRadius + 0.5;
-  geos.push(sc(new THREE.SphereGeometry(0.14, 12, 10), 0.85, 1.0, 1.45, 0, headY, headZ, HIDE_NEUTRAL));
-  geos.push(sc(new THREE.SphereGeometry(0.09, 8, 6), 1, 0.8, 1.0, 0, headY - 0.07, headZ + 0.2, HORN_DARK)); // muzzle
-  for (const side of [-1, 1]) {
-    geos.push(part(new THREE.ConeGeometry(0.03, 0.2, 6), new THREE.Matrix4().makeRotationZ(side * -0.6).setPosition(side * 0.14, headY + 0.14, headZ - 0.12), 0xd8d0bb));
-    geos.push(sc(new THREE.SphereGeometry(0.08, 8, 6), 1.1, 0.3, 0.7, side * 0.17, headY + 0.03, headZ - 0.12, HIDE_NEUTRAL)); // ear
-    geos.push(sc(new THREE.SphereGeometry(0.016, 6, 5), 1, 1, 1, side * 0.1, headY + 0.04, headZ + 0.05, 0x1a1410));
-  }
-
-  // Legs: one smooth tapering cylinder each, dark hoof; hind legs set slightly back at the hock.
-  if (legs) for (const [lx, lz, hind] of [[-0.19, 0.5, 0], [0.19, 0.5, 0], [-0.19, -0.5, 1], [0.19, -0.5, 1]]) {
-    const top = P(lx, torsoY - 0.05, lz), bot = P(lx, 0.09, lz - (hind ? 0.08 : 0));
-    const dir = new THREE.Vector3().subVectors(top, bot);
-    const len = dir.length();
-    const q = new THREE.Quaternion().setFromUnitVectors(_yAxis, dir.clone().normalize());
-    const m = new THREE.Matrix4().makeRotationFromQuaternion(q).setPosition((top.x + bot.x) / 2, (top.y + bot.y) / 2, (top.z + bot.z) / 2);
-    geos.push(part(new THREE.CylinderGeometry(hind ? 0.12 : 0.1, 0.045, len, 10), m, HIDE_NEUTRAL));
-    geos.push(sc(new THREE.CylinderGeometry(0.055, 0.07, 0.09, 8), 1, 1, 1.15, bot.x, 0.045, bot.z, HORN_DARK));
-  }
-
-  if (!lying) {
-    // Tail: thin rope with a dark switch tuft.
-    geos.push(capsuleBetween(P(0, torsoY + 0.2, -torsoHalfLen - torsoRadius + 0.05), P(0, 0.4, -torsoHalfLen - torsoRadius - 0.1), 0.022, HIDE_NEUTRAL, 3, 6));
-    geos.push(sc(new THREE.SphereGeometry(0.05, 6, 5), 1, 2.2, 1, 0, 0.32, -torsoHalfLen - torsoRadius - 0.1, HORN_DARK));
-  } else {
-    // Lying down, chewing cud (G1: the road cow used to be the standing cow sunk 0.76 m, legs and tail through the road).
-    // The barrel rests on the ground, forelegs folded under the chest, one hind leg out to the side, tail on the ground.
-    const drop = 0.7;
-    for (const g of geos) g.translate(0, -drop, 0);
-    for (const side of [-1, 1]) {
-      geos.push(capsuleBetween(P(side * 0.2, 0.075, 0.5), P(side * 0.17, 0.07, 0.14), 0.075, HIDE_NEUTRAL, 4, 8)); // folded foreleg
-      geos.push(sc(new THREE.SphereGeometry(0.06, 8, 6), 1.1, 0.8, 1.2, side * 0.17, 0.05, 0.12, HORN_DARK)); // hoof tucked under
-    }
-    geos.push(capsuleBetween(P(0.3, 0.13, -0.5), P(0.5, 0.08, -0.08), 0.085, HIDE_NEUTRAL, 4, 8)); // hind leg out to the side
-    geos.push(sc(new THREE.SphereGeometry(0.06, 8, 6), 1.2, 0.8, 1.1, 0.52, 0.05, -0.02, HORN_DARK));
-    geos.push(capsuleBetween(P(-0.27, 0.11, -0.55), P(-0.31, 0.08, -0.22), 0.08, HIDE_NEUTRAL, 4, 8)); // hind leg folded under
-    geos.push(capsuleBetween(P(0, torsoY + 0.2 - drop, -torsoHalfLen - torsoRadius + 0.05), P(0.14, 0.03, -1.0), 0.022, HIDE_NEUTRAL, 3, 6)); // tail
-    geos.push(sc(new THREE.SphereGeometry(0.05, 6, 5), 2.0, 0.6, 1, 0.22, 0.032, -1.03, HORN_DARK));
-  }
-
-  const merged = mergeGeometries(geos);
-  // Seamless projected UVs so one hide texture runs across every part (hair grain, soft patches).
-  const pos = merged.attributes.position;
-  const uv = new Float32Array(pos.count * 2);
-  for (let i = 0; i < pos.count; i++) {
-    uv[i * 2] = pos.getZ(i) * 0.9 + pos.getX(i) * 1.3;
-    uv[i * 2 + 1] = pos.getY(i) * 0.9 + pos.getX(i) * 0.4;
-  }
-  merged.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  return merged;
-}
 
 /** Shared hide material (grain map + bump) for a single, non-instanced bovine mesh, e.g. the bullock cart's pair.
  * `tint` multiplies the near-white vertex colours, like setColorAt does for the herd. */
@@ -327,57 +118,6 @@ function hideTextures() {
   return _hideTex;
 }
 
-/** A simple standing dog — body, head, snout, ears, tail, 4 legs, one merged
- * geometry, same InstancedMesh-base purpose as buildBovineGeometry(). Local +Z
- * front, matching this file's other animals. Wave 4 item 4 ("dogs lean"): a
- * slightly longer, thinner body and rounder capsule legs instead of boxes. */
-export function buildDogGeometry() {
-  const geos = [];
-  const sc = (g, sx, sy, sz, x, y, z, color) => part(g, new THREE.Matrix4().makeScale(sx, sy, sz).setPosition(x, y, z), color);
-  const FUR = 0xffffff, DARK = 0x2e2822, PALE = 0xe6dcc8;
-  // Indian pariah dog: lean, deep chest tucked up to a slim waist, wedge head, prick ears, sickle tail.
-  geos.push(sc(new THREE.SphereGeometry(0.12, 12, 10), 0.95, 1.05, 1.5, 0, 0.36, 0.12, FUR)); // chest / ribcage
-  geos.push(sc(new THREE.SphereGeometry(0.095, 10, 8), 0.95, 1.0, 1.6, 0, 0.35, -0.12, FUR)); // waist and loin
-  geos.push(sc(new THREE.SphereGeometry(0.1, 10, 8), 1.0, 1.0, 1.1, 0, 0.35, -0.24, FUR)); // haunch
-  geos.push(sc(new THREE.SphereGeometry(0.075, 8, 6), 0.9, 0.8, 1.2, 0, 0.3, 0.2, PALE)); // pale chest patch
-  geos.push(capsuleBetween(P(0, 0.4, 0.2), P(0, 0.5, 0.31), 0.06, FUR, 4, 8)); // neck
-  geos.push(sc(new THREE.SphereGeometry(0.075, 10, 8), 0.95, 0.95, 1.15, 0, 0.51, 0.35, FUR)); // skull
-  geos.push(sc(new THREE.SphereGeometry(0.045, 8, 6), 0.9, 0.8, 1.7, 0, 0.485, 0.44, FUR)); // muzzle
-  geos.push(sc(new THREE.SphereGeometry(0.02, 6, 5), 1, 0.8, 1, 0, 0.49, 0.5, DARK)); // nose
-  for (const side of [-1, 1]) {
-    const ear = new THREE.ConeGeometry(0.04, 0.1, 5);
-    geos.push(part(ear, new THREE.Matrix4().makeRotationZ(side * -0.25).setPosition(side * 0.045, 0.6, 0.32), FUR)); // prick ear
-    geos.push(sc(new THREE.SphereGeometry(0.009, 5, 4), 1, 1, 1, side * 0.045, 0.525, 0.4, DARK)); // eye
-  }
-  // Sickle tail: base up and back, tip curling over the rump.
-  geos.push(capsuleBetween(P(0, 0.38, -0.31), P(0, 0.48, -0.4), 0.025, FUR, 3, 6));
-  geos.push(capsuleBetween(P(0, 0.48, -0.4), P(0, 0.55, -0.34), 0.017, FUR, 3, 6));
-  // Legs: tapering, with a hock bend on the hind pair and pale paws.
-  const taper = (top, bot, rt, rb, color) => {
-    const dir = new THREE.Vector3().subVectors(top, bot);
-    const q = new THREE.Quaternion().setFromUnitVectors(_yAxis, dir.clone().normalize());
-    const m = new THREE.Matrix4().makeRotationFromQuaternion(q).setPosition((top.x + bot.x) / 2, (top.y + bot.y) / 2, (top.z + bot.z) / 2);
-    return part(new THREE.CylinderGeometry(rt, rb, dir.length(), 7), m, color);
-  };
-  for (const side of [-1, 1]) {
-    const x = side * 0.06;
-    geos.push(taper(P(x, 0.33, 0.17), P(x, 0.03, 0.18), 0.036, 0.02, FUR)); // fore
-    geos.push(sc(new THREE.SphereGeometry(0.024, 6, 5), 1, 0.6, 1.4, x, 0.015, 0.195, PALE));
-    geos.push(taper(P(x, 0.33, -0.24), P(x, 0.17, -0.3), 0.045, 0.027, FUR)); // thigh
-    geos.push(taper(P(x, 0.17, -0.3), P(x, 0.03, -0.26), 0.025, 0.019, FUR)); // lower leg
-    geos.push(sc(new THREE.SphereGeometry(0.024, 6, 5), 1, 0.6, 1.4, x, 0.015, -0.245, PALE));
-  }
-  const merged = mergeGeometries(geos);
-  const pos = merged.attributes.position;
-  const uv = new Float32Array(pos.count * 2);
-  for (let i = 0; i < pos.count; i++) {
-    uv[i * 2] = pos.getZ(i) * 7 + pos.getX(i) * 9;
-    uv[i * 2 + 1] = pos.getY(i) * 7 + pos.getX(i) * 2;
-  }
-  merged.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  return merged;
-}
-
 const animalHash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const COW_TINTS = [0xd9c9a0, 0xe8e0d0, 0xc4a876]; // tan/white — cow
 const BUFFALO_TINTS = [0x3a3a38, 0x2a2a28]; // dark grey/black — buffalo
@@ -401,66 +141,6 @@ const _herdEuler = new THREE.Euler();
 /** Every herd/pack mesh created, with its footprint radius, so the dev-mode penetration guard
  * (devCheckPenetration in src/main.js) can test animals against the real colliders. Streamed zones
  * detach their meshes, so the guard only checks meshes still in the scene (mesh.parent). */
-
-// Drop-in animal models: public/assets/models/cow.glb and dog.glb (docs/asset-slots.md). One shared
-// geometry per file, loaded once on the first herd that asks, then swapped into every InstancedMesh of
-// that kind. A missing or unparseable file leaves the code-built animal exactly as it was. The file must
-// be one mesh (or meshes merged here) with a single material; the model faces +Z, base at y=0 after fitting.
-const ANIMAL_MODEL_BOX = { cow: { w: 0.8, h: 1.4, d: 1.9 }, dog: { w: 0.35, h: 0.55, d: 0.9 } };
-const animalModelCache = {};
-function loadAnimalModel(kind) {
-  if (animalModelCache[kind]) return animalModelCache[kind];
-  const url = `assets/models/${kind}.glb`;
-  animalModelCache[kind] = (async () => {
-    try {
-      // answered from the build-time model manifest (one shared fetch), so a missing cow.glb / dog.glb costs no 404 request
-      if (!(await urlExists(url, kind))) return null;
-      const gltf = await getGLTFLoader().loadAsync(url);
-      gltf.scene.updateMatrixWorld(true);
-      const geoms = [];
-      let material = null;
-      gltf.scene.traverse((o) => {
-        if (!o.isMesh) return;
-        const g = o.geometry.clone().applyMatrix4(o.matrixWorld);
-        for (const name of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(name)) g.deleteAttribute(name);
-        if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
-        if (!g.attributes.normal) g.computeVertexNormals();
-        geoms.push(g.index ? g.toNonIndexed() : g);
-        material = material || (Array.isArray(o.material) ? o.material[0] : o.material);
-      });
-      if (!geoms.length) return null;
-      const geometry = mergeGeometries(geoms);
-      geometry.computeBoundingBox();
-      const size = geometry.boundingBox.getSize(new THREE.Vector3());
-      const box = ANIMAL_MODEL_BOX[kind];
-      const k = Math.min(box.w / size.x, box.h / size.y, box.d / size.z); // uniform, never stretched
-      const c = geometry.boundingBox.getCenter(new THREE.Vector3());
-      geometry.translate(-c.x, -geometry.boundingBox.min.y, -c.z);
-      geometry.scale(k, k, k);
-      geometry.computeBoundingSphere();
-      const m = mipBiasMaterial(material.clone());
-      m.roughness = Math.max(m.roughness ?? 1, 0.8);
-      m.metalness = 0;
-      return { geometry, material: m };
-    } catch (err) {
-      console.error(`Animal model ${url} failed to load, keeping the code-built one`, err);
-      return null;
-    }
-  })();
-  return animalModelCache[kind];
-}
-function swapInAnimalModel(mesh, kind) {
-  loadAnimalModel(kind).then((model) => {
-    if (!model) return;
-    mesh.geometry = model.geometry;
-    mesh.material = model.material;
-    if (mesh.instanceColor) { // keep the per-animal tint subtle on a real textured model
-      const white = new THREE.Color(0xffffff);
-      for (let i = 0; i < mesh.count; i++) { const t = new THREE.Color(); mesh.getColorAt(i, t); mesh.setColorAt(i, t.lerp(white, 0.75)); }
-      mesh.instanceColor.needsUpdate = true;
-    }
-  });
-}
 
 // ---- 5 Dec: shared agents registry + waiting for vehicles ---------------------------------------------------------------------------------------------
 // Each animal keeps a cached id and its previous spot; one agents.put per animal per frame, no allocation. Roamers never wander onto a road (ROAD_EMPTY_MARGIN),
@@ -519,7 +199,7 @@ export const DOG_FOOTPRINT_RADIUS = 0.4;
 // Slow roaming (visual only; the static collider box stays at the animal's home, so the roam radius is kept small).
 // Each animal picks a point inside its radius, turns toward it and walks, then stands a while. Only runs while the mesh was
 // actually rendered in the last ~0.25 s and its camera is within ROAM_NEAR metres, so off-screen and far herds cost nothing.
-const ROAM_NEAR = 70;
+const ROAM_NEAR = 30; // 5 Dec: animals only move and sway within 30 m of the camera
 function makeRoamer(mesh, instances, { radius, speed, pauseMin, pauseMax, bodyR = 1 }) {
   if (!instances.length) return () => false; // every animal of this herd may have been removed off a road (25 Nov)
   const cam = new THREE.Vector3();
@@ -548,39 +228,26 @@ function makeRoamer(mesh, instances, { radius, speed, pauseMin, pauseMax, bodyR 
   };
 }
 
-/** A stationary herd — real geometry, one InstancedMesh, real world positions (not
- * decorative-only placeholders), covering both cows and buffalo via per-instance
- * tint (see the module doc comment above). `placements` is a flat [{x,z,rotationY,
- * buffalo}] list — `buffalo: true` picks a BUFFALO_TINTS colour AND a bigger,
- * non-uniform scale baked into that instance's own matrix (Wave 4 item 4: "buffalo
- * heavier and darker") — still one shared geometry/InstancedMesh/draw call.
- * Returns `{ mesh, update(dt) }` — update() drives a slow per-instance grazing sway
- * (gentle vertical bob + a touch of head-down pitch via the whole instance's own
- * rotation, since an InstancedMesh can't animate one sub-part independently) so the
- * herd doesn't read as a frozen diorama (Wave 4 item 4: "slow grazing... motion"). */
-export function createCattleHerd(placements) {
-  placements = roadEmptyPlacements(placements, (p) => (p.buffalo ? 1.05 : 0.95), (p) => (p.buffalo ? 0.5 : 0.42), 'cattle');
-  const geometry = buildBovineGeometry();
-  const hide = hideTextures();
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, map: hide.map, bumpMap: hide.bump, bumpScale: 1.2, roughnessMap: hide.bump });
-  const mesh = new THREE.InstancedMesh(geometry, material, placements.length);
-  mesh.name = 'cattle_herd';
-  mesh.userData.colliderBoxes = placements.map((p) => animalColliderBox(p.x, p.z, p.rotationY ?? 0, p.buffalo ? 1.05 : 0.95, p.buffalo ? 0.5 : 0.42));
-  ANIMAL_MESHES.push({ mesh, placements, radius: COW_FOOTPRINT_RADIUS });
+/** One herd of one real kind ('cow' | 'buffalo'): one InstancedMesh of the real scan (src/realAnimals.js), per-animal size, tint and brightness from
+ * its own position, slow roam and idle sway (both only within ROAM_NEAR = 30 m of the camera), every animal reporting to the shared agents registry. */
+function realHerd(list, kind) {
+  const buf = kind === 'buffalo';
+  const mesh = realAnimalMesh(kind, list.length, { name: 'cattle_herd', tintBlend: buf ? 0.85 : 0.45 });
+  mesh.userData.colliderBoxes = list.map((p) => animalColliderBox(p.x, p.z, p.rotationY ?? 0, buf ? 1.05 : 0.95, buf ? 0.5 : 0.42));
+  ANIMAL_MESHES.push({ mesh, placements: list, radius: COW_FOOTPRINT_RADIUS });
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   const color = new THREE.Color();
-  const instances = placements.map((p, i) => {
+  const instances = list.map((p, i) => {
     // 25 Nov variety: size, tint pick and brightness come from the animal's own position (deterministic, no two neighbours alike)
     const h1 = animalHash(p.x, p.z), h2 = animalHash(p.z + 3.1, p.x), h3 = animalHash(p.x * 0.7 + 1, p.z * 1.3 + 2);
-    const sz = 0.92 + 0.16 * h1; // body size +-8%, a little leaner or heavier
-    const scale = p.buffalo ? { x: 1.12 * sz, y: 1.12 * sz, z: 1.22 * sz * (0.96 + 0.08 * h2) } : { x: sz, y: sz, z: sz * (0.96 + 0.08 * h2) };
-    const tints = p.buffalo ? BUFFALO_TINTS : COW_TINTS;
+    const sz = (0.92 + 0.16 * h1) * (p.s ?? 1); // body size +-8%, a little leaner or heavier
+    const scale = { x: sz, y: sz, z: sz * (0.96 + 0.08 * h2) };
+    const tints = buf ? BUFFALO_TINTS : COW_TINTS;
     mesh.setColorAt(i, color.setHex(tints[Math.floor(h3 * tints.length) % tints.length]).multiplyScalar(0.88 + 0.24 * h2));
-    return { buf: !!p.buffalo, x: p.x, y: p.y ?? 0, z: p.z, rotY: p.rotationY ?? 0, scale, t: i * 1.7 + (p.buffalo ? 3 : 0), rate: 0.35 + (i % 3) * 0.05 };
+    return { buf, x: p.x, y: p.y ?? 0, z: p.z, rotY: p.rotationY ?? 0, scale, t: i * 1.7 + (buf ? 3 : 0), rate: 0.35 + (i % 3) * 0.05 };
   });
-  // Idle motion keeps all four hooves planted (G1: the old head-down pitch swung the whole rigid body about its centre,
-  // driving the front hooves 5 cm into the ground): a slow shift of the head side to side and the barrel breathing.
+  // Idle motion keeps all four hooves planted: a slow shift of the head side to side and the barrel breathing.
   function applyInstance(i, inst, graze) {
     _herdEuler.set(0, inst.rotY + graze * 0.035, 0);
     _herdQuat.setFromEuler(_herdEuler);
@@ -593,35 +260,49 @@ export function createCattleHerd(placements) {
   instances.forEach((inst, i) => applyInstance(i, inst, 0));
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  swapInAnimalModel(mesh, 'cow');
   markFigure(mesh);
   keepOnGround(mesh, (scene) => {
     instances.forEach((inst, i) => { applyInstance(i, inst, 0); mesh.instanceMatrix.needsUpdate = true; const dy = settleDy(scene, mesh, i); if (Math.abs(dy) < 1.2) inst.y += dy; applyInstance(i, inst, 0); });
   });
-  initAgentIds(instances, 'cow');
+  initAgentIds(instances, buf ? 'buffalo' : 'cow');
   const roam = makeRoamer(mesh, instances, { radius: 1.6, speed: 0.3, pauseMin: 8, pauseMax: 20, bodyR: 1.1 });
   function update(dt) {
-    roam(dt);
+    const near = roam(dt);
     for (let i = 0; i < instances.length; i++) {
       const inst = instances[i];
       reportAnimal(inst, 'animal', inst.buf ? 0.9 : 0.8, dt);
+      if (!near) continue; // beyond 30 m (or off screen): no animation, no matrix writes
       inst.t += dt * inst.rate;
       applyInstance(i, inst, Math.sin(inst.t));
     }
-    mesh.instanceMatrix.needsUpdate = true;
+    if (near) mesh.instanceMatrix.needsUpdate = true;
   }
   return { mesh, update };
 }
 
-/** A pack of stationary street dogs, same InstancedMesh pattern, with the same
- * slow idle sway as the cattle herd above. Returns `{ mesh, update(dt) }`. */
+/** A stationary herd of REAL cattle: placements is a flat [{x, z, rotationY, buffalo?, s?}] list. Cows use the real cow scan, `buffalo: true` the real water
+ * buffalo scan (two InstancedMeshes at most, so at most two draw calls). Returns `{ mesh, update(dt) }`; `mesh` is a Group holding them (callers add it, name it
+ * and update it as before). */
+export function createCattleHerd(placements) {
+  placements = roadEmptyPlacements(placements, (p) => (p.buffalo ? 1.05 : 0.95), (p) => (p.buffalo ? 0.5 : 0.42), 'cattle');
+  const group = new THREE.Group();
+  group.name = 'cattle_herd';
+  const subs = [];
+  for (const kind of ['cow', 'buffalo']) {
+    const list = placements.filter((p) => !!p.buffalo === (kind === 'buffalo'));
+    if (!list.length) continue;
+    const h = realHerd(list, kind);
+    h.mesh.name = `cattle_herd_${kind}`;
+    group.add(h.mesh);
+    subs.push(h);
+  }
+  return { mesh: group, update: (dt) => { for (const h of subs) h.update(dt); } };
+}
+
+/** A pack of stationary street dogs: the real dog scan, one InstancedMesh, slow roam and idle sway within 30 m. Returns `{ mesh, update(dt) }`. */
 export function createDogPack(placements) {
   placements = roadEmptyPlacements(placements, 0.42, 0.2, 'dog');
-  const geometry = buildDogGeometry();
-  const hide = hideTextures();
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, map: hide.map, bumpMap: hide.bump, bumpScale: 1.0, roughnessMap: hide.bump });
-  const mesh = new THREE.InstancedMesh(geometry, material, placements.length);
-  mesh.name = 'dog_pack';
+  const mesh = realAnimalMesh('dog', placements.length, { name: 'dog_pack', tintBlend: 0.5 });
   mesh.userData.colliderBoxes = placements.map((p) => animalColliderBox(p.x, p.z, p.rotationY ?? 0, 0.42, 0.2));
   ANIMAL_MESHES.push({ mesh, placements, radius: DOG_FOOTPRINT_RADIUS });
   mesh.castShadow = true;
@@ -643,7 +324,6 @@ export function createDogPack(placements) {
   instances.forEach((inst, i) => applyInstance(i, inst, 0));
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  swapInAnimalModel(mesh, 'dog');
   markFigure(mesh);
   keepOnGround(mesh, (scene) => {
     instances.forEach((inst, i) => { applyInstance(i, inst, 0); const dy = settleDy(scene, mesh, i); if (Math.abs(dy) < 1.2) inst.y += dy; applyInstance(i, inst, 0); });
@@ -651,14 +331,15 @@ export function createDogPack(placements) {
   initAgentIds(instances, 'dog');
   const roam = makeRoamer(mesh, instances, { radius: 3, speed: 0.7, pauseMin: 4, pauseMax: 11, bodyR: 0.45 });
   function update(dt) {
-    roam(dt);
+    const near = roam(dt);
     for (let i = 0; i < instances.length; i++) {
       const inst = instances[i];
       reportAnimal(inst, 'animal', 0.35, dt);
+      if (!near) continue;
       inst.t += dt * inst.rate;
       applyInstance(i, inst, Math.sin(inst.t));
     }
-    mesh.instanceMatrix.needsUpdate = true;
+    if (near) mesh.instanceMatrix.needsUpdate = true;
   }
   return { mesh, update };
 }

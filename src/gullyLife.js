@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { signPageMaterial } from './signAtlasHub.js';
 import { batchLiveMesh } from './placeBatch.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { buildBovineGeometry, createHideMaterial } from './animals.js';
+import { realAnimalMesh } from './realAnimals.js';
 import { getTiledMaterial } from './materials.js';
 import { oldHouseMaterial } from './stagingYard.js';
 import { allRoadLines } from './mapRoads.js';
@@ -255,7 +255,7 @@ export function createGullyLife(scene) {
         cyl('wood', 0.05, 0.065, 0.7, 0.6, 0.33, 0.9, 0x6e5238, 0, 7);
         for (let i = 0; i < 5; i++) { const g = prep(new THREE.IcosahedronGeometry(0.11, 1)); g.scale(1, 0.25, 1); place(g, (rand() - 0.5) * 1.6, 0.02, -1.0 - rand() * 0.8, rand() * 6, 'concrete', i % 3 === 2 ? 0x7a6a52 : 0x3e3224); }
         const b = wl(0.1, 0, 0.1);
-        animals.push({ x: b.x, z: b.z, yaw: frame.yaw + 0.05, s: [1.14, 1.1, 1.24], tint: 0x34322e, sit: false });
+        animals.push({ x: b.x, z: b.z, yaw: frame.yaw + 0.05, s: [1.0, 1.0, 1.05], tint: 0x34322e, sit: false });
         col(1.2, 2.6, 0.1, 0.0, true); col(1.6, 0.8, 0, 1.4);
       },
     };
@@ -337,9 +337,8 @@ export function createGullyLife(scene) {
 
     const c = new THREE.Color();
     if (animals.length) {
-      const hide = createHideMaterial(0xffffff);
       const list = animals;
-      const mesh = new THREE.InstancedMesh(buildBovineGeometry({}), hide, list.length);
+      const mesh = realAnimalMesh('buffalo', list.length, { name: 'gully_life_buffalo', tintBlend: 0.85 }); // 5 Dec: the real water buffalo scan
       mesh.name = 'gully_life_buffalo';
       list.forEach((a, i) => { a.mesh = mesh; a.idx = i; a.y = 0; mesh.setMatrixAt(i, _m4.compose(_v.set(a.x, 0, a.z), _q.setFromEuler(_e.set(0, a.yaw, 0)), new THREE.Vector3(...a.s))); mesh.setColorAt(i, c.setHex(a.tint)); });
       mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;

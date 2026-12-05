@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { batchLiveMesh } from './placeBatch.js';
 import { figureMesh } from './staticPeople.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { buildBovineGeometry, buildDogGeometry, createHideMaterial, vehicleBodyNear, vehicleCantStopAt } from './animals.js';
+import { vehicleBodyNear, vehicleCantStopAt } from './animals.js';
+import { realAnimalMesh } from './realAnimals.js';
 import { getTiledMaterial } from './materials.js';
 import { registerInteraction } from './interactions.js';
 import { mapRoadLines } from './mapRoads.js';
@@ -135,46 +136,7 @@ class Batch {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// goat: Barbari-type village goat, ~0.62 m at the shoulder, local +Z front, one merged hide-UV geometry
-function buildGoatGeometry() {
-  const geos = [];
-  const FUR = 0xffffff, DARK = 0x2a2420, HORN = 0x6a6258, PALE = 0xd8d0c0;
-  const sph = (r, sx, sy, sz, x, y, z, c, ws = 10, hs = 8) => { const g = new THREE.SphereGeometry(r, ws, hs); g.scale(sx, sy, sz); g.translate(x, y, z); return colour(g, c); };
-  const cap = (p0, p1, r, c) => colour(between((len) => new THREE.CapsuleGeometry(r, Math.max(0.001, len - 2 * r), 3, 7), p0, p1), c);
-  const cyl = (p0, p1, rt, rb, c) => colour(between((len) => new THREE.CylinderGeometry(rt, rb, len, 6), p0, p1), c);
-  geos.push(sph(0.16, 1.0, 1.08, 2.0, 0, 0.56, 0.0, FUR, 12, 10)); // barrel
-  geos.push(sph(0.13, 1.0, 1.0, 1.2, 0, 0.58, -0.2, FUR)); // rump
-  geos.push(sph(0.1, 0.9, 1.0, 1.1, 0, 0.6, 0.22, FUR)); // withers
-  geos.push(cap(P(0, 0.62, 0.24), P(0, 0.8, 0.38), 0.065, FUR)); // neck
-  geos.push(sph(0.07, 0.85, 0.95, 1.5, 0, 0.83, 0.44, FUR)); // head
-  geos.push(sph(0.045, 0.8, 0.8, 1.2, 0, 0.79, 0.53, PALE)); // muzzle
-  geos.push(cyl(P(0, 0.74, 0.5), P(0, 0.66, 0.52), 0.015, 0.006, DARK)); // beard
-  for (const s of [-1, 1]) {
-    geos.push(cap(P(s * 0.05, 0.86, 0.4), P(s * 0.13, 0.76, 0.42), 0.022, FUR)); // drooping ear
-    geos.push(cyl(P(s * 0.03, 0.89, 0.42), P(s * 0.055, 0.98, 0.33), 0.016, 0.004, HORN)); // swept-back horn
-    geos.push(sph(0.009, 1, 1, 1, s * 0.055, 0.85, 0.48, DARK, 5, 4)); // eye
-    for (const [lz, hind] of [[0.18, 0], [-0.2, 1]]) {
-      const top = P(s * 0.075, 0.5, lz), knee = P(s * 0.075, 0.24, lz + (hind ? -0.04 : 0.01)), foot = P(s * 0.075, 0.03, lz + (hind ? 0.0 : 0.01));
-      geos.push(cyl(top, knee, hind ? 0.04 : 0.032, 0.02, FUR));
-      geos.push(cyl(knee, foot, 0.02, 0.016, FUR));
-      geos.push(sph(0.02, 1, 0.8, 1.2, foot.x, 0.02, foot.z + 0.005, DARK, 5, 4)); // hoof
-    }
-  }
-  geos.push(cap(P(0, 0.62, -0.33), P(0, 0.72, -0.37), 0.022, FUR)); // short upright tail
-  const merged = mergeGeometries(geos.map((g) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k); return g.index ? g.toNonIndexed() : g; }));
-  const pos = merged.attributes.position, uv = new Float32Array(pos.count * 2);
-  for (let i = 0; i < pos.count; i++) { uv[i * 2] = pos.getZ(i) * 4 + pos.getX(i) * 5; uv[i * 2 + 1] = pos.getY(i) * 4 + pos.getX(i) * 1.5; }
-  merged.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  return merged;
-}
-
-/** the shared dog geometry turned onto its side: the afternoon sleep, legs out, flat on the ground */
-function sleepingDogGeometry() {
-  const g = buildDogGeometry();
-  g.rotateZ(Math.PI / 2);
-  g.translate(0.35, 0.115, 0);
-  return g;
-}
+// goat, dog and cattle: the real scans (src/realAnimals.js), one InstancedMesh per kind
 
 /** the lathi only (the herder himself is a baked static figure, src/staticPeople.js), one geometry */
 function herderGeometry() {
@@ -263,7 +225,7 @@ export function createRoadEvents(scene) {
   const info = { placed: {}, drawCalls: 0, tris: 0 };
   if (typeof window !== 'undefined') window.__roadEvents = info;
   let built = false, frames = 0, last = 0, elapsed = 0;
-  let bovine = null, lying = null, dogs = null, goats = null, herder = null, player = null;
+  let bovines = [], dogs = null, goats = null, herder = null, player = null;
   const bov = [], slp = [], herd = [];
   let crossing = null;
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
@@ -284,7 +246,7 @@ export function createRoadEvents(scene) {
       let lat = COW_SITE.lat;
       for (const L of [8, -8, 9.5, -9.5, 11, -11, 13, -13]) { if (clearAt(cf.x + cf.nx * L, cf.z + cf.nz * L, 2.0)) { lat = L; break; } }
       const site = { x: cf.x + cf.nx * lat, z: cf.z + cf.nz * lat, yaw: cf.yaw + COW_SITE.turn };
-      bov.push({ x: site.x, y: 0, z: site.z, yaw: site.yaw, s: [1, 1, 1], tint: 0xd6ccb4, sit: true, ph: 0.4 }); // lying-down geometry, belly and folded legs on the road (G1)
+      bov.push({ x: site.x, y: 0, z: site.z, yaw: site.yaw, s: [1, 1, 1], tint: 0xd6ccb4, k: 'cow', ph: 0.4 }); // 5 Dec: the real cow standing (no real lying-down model exists, the primitive lying one was removed)
       box(2.05, 0.95, site, 0, 0.1, 0, true);
       dungPats(b, site, [[0.15, -1.45, 1.1], [-0.3, -1.9, 0.8], [0.5, -2.6, 1.0]], 11);
       registerInteraction({
@@ -348,8 +310,8 @@ export function createRoadEvents(scene) {
       buildKhoonta(b, site, 23);
       const at = (lx, lz) => new THREE.Vector3(lx, 0, lz).applyAxisAngle(_y, site.yaw).add(new THREE.Vector3(site.x, 0, site.z));
       const bp = at(0.05, -0.15), cp = at(-1.55, -0.85);
-      bov.push({ x: bp.x, y: 0, z: bp.z, yaw: site.yaw + 0.04, s: [1.14, 1.1, 1.24], tint: 0x34322e, graze: true, ph: 1.3 });
-      bov.push({ x: cp.x, y: 0, z: cp.z, yaw: site.yaw + 2.6, s: [0.56, 0.58, 0.56], tint: 0x5a4a3c, ph: 2.2 }); // calf, brown-grey
+      bov.push({ x: bp.x, y: 0, z: bp.z, yaw: site.yaw + 0.04, s: [1.0, 1.0, 1.06], tint: 0x34322e, k: 'buffalo', graze: true, ph: 1.3 });
+      bov.push({ x: cp.x, y: 0, z: cp.z, yaw: site.yaw + 2.6, s: [0.55, 0.55, 0.55], tint: 0xc8b898, k: 'cow', ph: 2.2 }); // calf: the real cow scan at 0.55
       box(1.2, 2.6, site, 0.05, -0.1, 0, true); // buffalo
       box(0.6, 1.2, site, -1.55, -0.85, 2.6, true); // calf
       box(1.6, 0.7, site, 0, 1.75); // naand
@@ -361,29 +323,20 @@ export function createRoadEvents(scene) {
 
     // meshes
     const meshes = b.flush(group);
-    const hideMat = createHideMaterial(0xffffff);
-    const standing = bov.filter((a) => !a.sit), sitting = bov.filter((a) => a.sit);
-    if (standing.length) {
-      bovine = new THREE.InstancedMesh(buildBovineGeometry(), hideMat, standing.length);
-      bovine.name = 'road_events_bovine';
-      standing.forEach((a, i) => { a.mesh = bovine; a.idx = i; bovine.setColorAt(i, _c.setHex(a.tint)); });
-      group.add(bovine);
-    }
-    if (sitting.length) {
-      lying = new THREE.InstancedMesh(buildBovineGeometry({ lying: true }), hideMat, sitting.length);
-      lying.name = 'road_events_bovine_lying';
-      sitting.forEach((a, i) => { a.mesh = lying; a.idx = i; lying.setColorAt(i, _c.setHex(a.tint)); });
-      group.add(lying);
+    for (const kind of ['cow', 'buffalo']) {
+      const list = bov.filter((a) => (a.k || 'cow') === kind);
+      if (!list.length) continue;
+      const mesh = realAnimalMesh(kind, list.length, { name: `road_events_bovine_${kind}`, tintBlend: kind === 'buffalo' ? 0.85 : 0.45 });
+      list.forEach((a, i) => { a.mesh = mesh; a.idx = i; mesh.setColorAt(i, _c.setHex(a.tint)); });
+      group.add(mesh); bovines.push(mesh);
     }
     if (slp.length) {
-      dogs = new THREE.InstancedMesh(sleepingDogGeometry(), hideMat, slp.length);
-      dogs.name = 'road_events_dogs';
+      dogs = realAnimalMesh('dog', slp.length, { name: 'road_events_dogs', tintBlend: 0.5 });
       slp.forEach((a, i) => dogs.setColorAt(i, _c.setHex(a.tint)));
       group.add(dogs);
     }
     if (herd.length) {
-      goats = new THREE.InstancedMesh(buildGoatGeometry(), hideMat, herd.length);
-      goats.name = 'road_events_goats'; goats.frustumCulled = false;
+      goats = realAnimalMesh('goat', herd.length, { name: 'road_events_goats', tintBlend: 0.7 });
       herd.forEach((g, i) => goats.setColorAt(i, _c.setHex(g.tint)));
       group.add(goats);
       herder = figureMesh('m', 778); // 3 Dec: baked static figure; the lathi is a child mesh
@@ -392,7 +345,7 @@ export function createRoadEvents(scene) {
       group.add(herder);
     }
     if (herder) { herder.castShadow = true; herder.userData.noAutoCollider = true; }
-    for (const m of [bovine, lying, dogs, goats]) if (m) { markFigure(m); batchLiveMesh(m); m.castShadow = true; m.receiveShadow = true; m.userData.noAutoCollider = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    for (const m of [...bovines, dogs, goats]) if (m) { markFigure(m); batchLiveMesh(m); m.castShadow = true; m.receiveShadow = true; m.userData.noAutoCollider = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
     (meshes.wood || meshes.concrete || group.children[0]).userData.colliderBoxes = colliders;
     animate(0);
     // feet on the road / verge surface (src/standOn.js): standing and lying cattle and the sleeping dogs settle once their
