@@ -74,7 +74,8 @@ const FRAG_TINT = `
     float reg = tw * smoothstep(uHem + 0.03, uHem + 0.06, y) * (1.0 - smoothstep(0.78, 0.80, y)) * (1.0 - neck) * body;
     outc = mix(outc, tk.rgb * even, max(light, reg) * tk.a);
   } else if (uBaseId > 1.5) {                                  // 2 Dec (f) seated rider: by bone region (bind pose = the seated pose) + one colour test (skin is warm: red well above blue; grey shirt ~0, beige trousers ~0.12)
-    float skin = smoothstep(0.17, 0.23, s.r - s.b), hands = 1.0 - smoothstep(0.4, 0.6, vReg.z), legR = smoothstep(0.4, 0.6, vTint.z);
+    // 5 Dec (c): shirt-hem cloth by the hands carries hand weight 0.4-0.8 and was skipped as 'hand' (white waist patch on the player rider): it counts as hand only if skin-warm or weight > 0.8
+    float skin = smoothstep(0.17, 0.23, s.r - s.b), hands = 1.0 - smoothstep(0.4, 0.6, vReg.z) * mix(smoothstep(0.10, 0.17, s.r - s.b), 1.0, smoothstep(0.80, 0.92, vReg.z)), legR = smoothstep(0.4, 0.6, vTint.z);
     // 5 Dec (owner: white specks on the player rider's jeans, pale patch at the shirt hem): Tripo's beige trouser / shirt-hem texels reach r-b 0.2+ and the
     // colour skin test left them untinted. Skin can only show at the ankles/feet (y < 0.13) and the arms/neck (y > 0.56), so the test is off between them,
     // and off on the back of the torso (no skin there below the collar). tmp/speck_all.mjs: visibly light untinted 191 -> 53 on seatrider_lo
@@ -337,7 +338,7 @@ function patchMaterial(mat, base, spec) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint; vReg = aReg;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_TINT);
   };
-  mat.customProgramCacheKey = () => prevKey() + 'cvar10';
+  mat.customProgramCacheKey = () => prevKey() + 'cvar11';
   mat.needsUpdate = true;
 }
 
