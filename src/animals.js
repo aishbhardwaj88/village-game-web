@@ -4,6 +4,7 @@ import { getGLTFLoader } from './loaders.js';
 import { mipBiasMaterial, mipBiasObject } from './characterLight.js';
 import { urlExists } from './assetSlots.js';
 import { keepOnGround, markFigure, settleDy } from './standOn.js';
+import * as agents from './agents.js'; // 5 Dec: animals report to the shared registry; vehicles never hit them
 import { drawnRoadClearance, roadEmptyPush, ROAD_EMPTY_MARGIN } from './mapRoads.js';
 
 // 25 Nov, her order (ROADS MUST BE EMPTY): no animal stands or roams on a road. Every placement is pushed straight away from the nearest road
@@ -461,6 +462,27 @@ function swapInAnimalModel(mesh, kind) {
   });
 }
 
+// ---- 5 Dec: shared agents registry + waiting for vehicles ---------------------------------------------------------------------------------------------
+// Each animal keeps a cached id and its previous spot; one agents.put per animal per frame, no allocation. Roamers never wander onto a road (ROAD_EMPTY_MARGIN),
+// but one that is about to step towards a moving vehicle's lane holds for up to 4 s (or until a vehicle has stopped for it: agents.yieldedTo), then goes on.
+const _veh = []; let _vehT = -1e9;
+function movingVehicles(now) {
+  if (now - _vehT < 250) return _veh; _vehT = now; _veh.length = 0;
+  const src = typeof window !== 'undefined' && window.__traffic && window.__traffic.vehicles, list = typeof src === 'function' ? src() : src; if (!list) return _veh;
+  for (const v of list) { const px = v.pos ? v.pos.x : v.x, pz = v.pos ? v.pos.z : v.z; if (px === undefined || !((v.speed || 0) > 0.3)) continue; _veh.push({ x: px, z: pz, sp: v.speed }); }
+  return _veh;
+}
+/** true when a moving vehicle will be within 3 s / near (x, z) */
+function vehicleSoon(x, z, now) { for (const v of movingVehicles(now)) { const dx = x - v.x, dz = z - v.z, R = Math.min(30, v.sp * 3 + 5); if (dx * dx + dz * dz < R * R) return true; } return false; }
+const _AG_VMIN = 0.05;
+export function initAgentIds(instances, prefix) { for (let i = 0; i < instances.length; i++) { const n = instances[i]; n.aid = prefix + ':' + i; n.px = n.x; n.pz = n.z; n.vw = 0; } }
+/** one put per animal; velocity from the previous frame; resting animals are static. Exported for tools/agents-writers-check.mjs */
+export function reportAnimal(n, kind, r, dt) {
+  let vx = 0, vz = 0; if (dt > 0) { vx = (n.x - n.px) / dt; vz = (n.z - n.pz) / dt; } n.px = n.x; n.pz = n.z;
+  const still = vx * vx + vz * vz < _AG_VMIN * _AG_VMIN;
+  agents.put(n.aid, kind, n.x, n.z, r, still ? 0 : vx, still ? 0 : vz, still);
+}
+
 export const ANIMAL_MESHES = [];
 const COW_FOOTPRINT_RADIUS = 0.9;
 // Exported so any other moving-dog routine (e.g. src/cyclistEvents.js's follow/home dog) uses the
@@ -489,7 +511,10 @@ function makeRoamer(mesh, instances, { radius, speed, pauseMin, pauseMax, bodyR 
       if (dist < 0.08) { n.seed = (n.seed * 16807 + 5) % 2147483647; n.wait = pauseMin + (n.seed % 1000) / 1000 * (pauseMax - pauseMin); continue; }
       let da = Math.atan2(dx, dz) - n.rotY; da = Math.atan2(Math.sin(da), Math.cos(da));
       n.rotY += da * Math.min(1, dt * 2.5);
-      if (Math.abs(da) < 0.7) { const st = Math.min(dist, speed * dt); n.x += (dx / dist) * st; n.z += (dz / dist) * st; }
+      if (Math.abs(da) < 0.7) {
+        const nowMs = performance.now();
+        if (n.aid && vehicleSoon(n.x + (dx / dist) * 1.5, n.z + (dz / dist) * 1.5, nowMs)) { n.vw += dt; if (n.vw < 4 && !agents.yieldedTo(n.aid)) continue; } else if (n.vw > 0) n.vw = Math.max(0, n.vw - dt * 2);
+        const st = Math.min(dist, speed * dt); n.x += (dx / dist) * st; n.z += (dz / dist) * st; }
     }
     return true;
   };
@@ -524,7 +549,7 @@ export function createCattleHerd(placements) {
     const scale = p.buffalo ? { x: 1.12 * sz, y: 1.12 * sz, z: 1.22 * sz * (0.96 + 0.08 * h2) } : { x: sz, y: sz, z: sz * (0.96 + 0.08 * h2) };
     const tints = p.buffalo ? BUFFALO_TINTS : COW_TINTS;
     mesh.setColorAt(i, color.setHex(tints[Math.floor(h3 * tints.length) % tints.length]).multiplyScalar(0.88 + 0.24 * h2));
-    return { x: p.x, y: p.y ?? 0, z: p.z, rotY: p.rotationY ?? 0, scale, t: i * 1.7 + (p.buffalo ? 3 : 0), rate: 0.35 + (i % 3) * 0.05 };
+    return { buf: !!p.buffalo, x: p.x, y: p.y ?? 0, z: p.z, rotY: p.rotationY ?? 0, scale, t: i * 1.7 + (p.buffalo ? 3 : 0), rate: 0.35 + (i % 3) * 0.05 };
   });
   // Idle motion keeps all four hooves planted (G1: the old head-down pitch swung the whole rigid body about its centre,
   // driving the front hooves 5 cm into the ground): a slow shift of the head side to side and the barrel breathing.
@@ -545,11 +570,13 @@ export function createCattleHerd(placements) {
   keepOnGround(mesh, (scene) => {
     instances.forEach((inst, i) => { applyInstance(i, inst, 0); mesh.instanceMatrix.needsUpdate = true; const dy = settleDy(scene, mesh, i); if (Math.abs(dy) < 1.2) inst.y += dy; applyInstance(i, inst, 0); });
   });
+  initAgentIds(instances, 'cow');
   const roam = makeRoamer(mesh, instances, { radius: 1.6, speed: 0.3, pauseMin: 8, pauseMax: 20, bodyR: 1.1 });
   function update(dt) {
     roam(dt);
     for (let i = 0; i < instances.length; i++) {
       const inst = instances[i];
+      reportAnimal(inst, 'animal', inst.buf ? 0.9 : 0.8, dt);
       inst.t += dt * inst.rate;
       applyInstance(i, inst, Math.sin(inst.t));
     }
@@ -593,11 +620,13 @@ export function createDogPack(placements) {
   keepOnGround(mesh, (scene) => {
     instances.forEach((inst, i) => { applyInstance(i, inst, 0); const dy = settleDy(scene, mesh, i); if (Math.abs(dy) < 1.2) inst.y += dy; applyInstance(i, inst, 0); });
   });
+  initAgentIds(instances, 'dog');
   const roam = makeRoamer(mesh, instances, { radius: 3, speed: 0.7, pauseMin: 4, pauseMax: 11, bodyR: 0.45 });
   function update(dt) {
     roam(dt);
     for (let i = 0; i < instances.length; i++) {
       const inst = instances[i];
+      reportAnimal(inst, 'animal', 0.35, dt);
       inst.t += dt * inst.rate;
       applyInstance(i, inst, Math.sin(inst.t));
     }

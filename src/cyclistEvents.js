@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { batchLiveMesh } from './placeBatch.js';
+import * as agents from './agents.js'; // 5 Dec: the chasing dog reports to the shared registry
 import { buildDogGeometry, createHideMaterial, DOG_FOOTPRINT_RADIUS } from './animals.js';
 import { getTiledMaterial } from './materials.js';
 import { mapRoadLines } from './mapRoads.js';
@@ -179,6 +180,7 @@ export function createCyclistEvents(scene, { getPlayer, isOnCycle }) {
         dog.yaw = Math.atan2(nx, nz); moving = true;
       }
     }
+    { const vx = dt > 0 ? (dog.x - (dog.px ?? dog.x)) / dt : 0, vz = dt > 0 ? (dog.z - (dog.pz ?? dog.z)) / dt : 0; dog.px = dog.x; dog.pz = dog.z; const still = vx * vx + vz * vz < 0.0025; agents.put('dog:chase', 'animal', dog.x, dog.z, 0.35, still ? 0 : vx, still ? 0 : vz, still || dog.state === 'sleep'); }
     info.dogState = dog.state; info.dog = dog;
     const trot = moving ? Math.abs(Math.sin(elapsed * 13)) * 0.05 : 0;
     const lie = dog.state === 'sleep' ? 0.55 : 1; // curled and low when asleep

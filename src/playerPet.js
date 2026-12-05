@@ -5,6 +5,7 @@
  * so the dog cannot pass through buildings or people. A dog that falls > 14 m behind (fast bike, teleport) is put 2 m behind the player.
  */
 import * as THREE from 'three';
+import * as agents from './agents.js'; // 5 Dec: the dog reports to the shared registry
 import { createFollower, hopOffset } from './petFollow.js';
 
 const DOG_H = 0.36, DOG_R = 0.2;
@@ -28,7 +29,7 @@ export async function startPlayerPet({ scene, player, groundAt, resolveMove, per
   pivot.position.copy(player.position).add(back); pivot.position.y = groundAt(pivot.position.x, pivot.position.z, player.position.y);
   scene.add(pivot);
   const follower = createFollower(pivot, player, { gap: 1.5 });
-  let t = 0;
+  let t = 0, ppx = pivot.position.x, ppz = pivot.position.z;
   return {
     pivot,
     update(dt) {
@@ -46,6 +47,7 @@ export async function startPlayerPet({ scene, player, groundAt, resolveMove, per
       }
       const sp = pivot._speed || 0;
       pivot.position.y = groundAt(pivot.position.x, pivot.position.z, pivot.position.y) + hopOffset(t, sp) + (pivot._hop || 0);
+      { const vx = (pivot.position.x - ppx) / dt, vz = (pivot.position.z - ppz) / dt; ppx = pivot.position.x; ppz = pivot.position.z; const still = vx * vx + vz * vz < 0.0025; agents.put('pet', 'pet', ppx, ppz, 0.35, still ? 0 : vx, still ? 0 : vz, still); }
       if (walk) walk.timeScale = 0.3 + 1.4 * sp;
       mixer.update(dt);
       if (tail) tail.rotation.z += Math.sin(t * 14) * 0.25 * dt * 6;

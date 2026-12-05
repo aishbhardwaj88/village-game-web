@@ -14,6 +14,7 @@ import { staticBoxesNear, circleHitsAnyBox, resolveCollisions, colliderStats } f
 import { getRoads } from './layout/layout.js';
 import { pointAt } from './roamingTraffic.js';
 import * as THREE from 'three';
+import * as agents from './agents.js'; // 5 Dec: every person reports to the shared registry (vehicles never hit anyone)
 
 const CELL = 4, R = 0.35, MIN_GAP = 0.6, VEH_NEAR = 15, STATIC_R = 0.4;
 const LAT = [0, 0.3, 0.6, 0.9, 1.3]; // 3 Dec (art director: people drift and merge): at most 1.3 m sideways, eased slowly, never a jump
@@ -24,15 +25,25 @@ const chk = (typeof window !== 'undefined') ? (window.__crowdCheck = window.__cr
 let frame = 0, nextId = 1, msSum = 0, stepMs = 0, vehs = [], vehStamp = -1, pl = null;
 
 /** a person handle: x, z (current), vx, vz, dl (lateral shift), slow (0..1 speed factor), turn (reverse request) */
-export function person(group) { return { id: nextId++, group: group || 0, x: 0, z: 0, hx: 0, hz: 0, dl: 0, slow: 1, turn: false, blockT: 0, on: false, cell: null, yaw: 0, mvx: 0, mvz: 0, spd: 0, face: undefined }; }
+export function person(group) { const id = nextId++; return { id, aid: 'crowd:' + id, pt: 0, avx: 0, avz: 0, vwait: 0, group: group || 0, x: 0, z: 0, hx: 0, hz: 0, dl: 0, slow: 1, turn: false, blockT: 0, on: false, cell: null, yaw: 0, mvx: 0, mvz: 0, spd: 0, face: undefined }; }
 function cellOf(x, z) { return key(Math.floor(x / CELL), Math.floor(z / CELL)); }
-export function register(p, x, z) { p.seen = frame; p.x = x; p.z = z; p.on = true; people.add(p); const k = cellOf(x, z); p.cell = k; let a = grid.get(k); if (!a) grid.set(k, (a = [])); a.push(p); }
+export function register(p, x, z) { p.pt = 0; agents.put(p.aid, 'person', x, z, p.group === 2 ? 0.3 : 0.35, 0, 0, true); p.seen = frame; p.x = x; p.z = z; p.on = true; people.add(p); const k = cellOf(x, z); p.cell = k; let a = grid.get(k); if (!a) grid.set(k, (a = [])); a.push(p); }
+const AG_MIN_V = 0.15;
+/** 5 Dec: one agents.put per person per call (no allocation: velocity is low-passed on the handle, id string is cached on it) */
+function report(p, x, z) {
+  const now = performance.now(), dt = (now - p.pt) / 1000; let vx = p.avx, vz = p.avz;
+  if (p.pt && dt > 0.001 && dt < 0.5) { const k = Math.min(1, dt * 8); vx += ((x - p.x) / dt - vx) * k; vz += ((z - p.z) / dt - vz) * k; } else { vx = 0; vz = 0; }
+  p.pt = now; p.avx = vx; p.avz = vz;
+  const sp2 = vx * vx + vz * vz, still = sp2 < AG_MIN_V * AG_MIN_V;
+  agents.put(p.aid, 'person', x, z, p.group === 2 ? 0.3 : 0.35, still ? 0 : vx, still ? 0 : vz, still);
+}
 export function update(p, x, z) {
+  report(p, x, z);
   p.seen = frame; p.x = x; p.z = z; const k = cellOf(x, z); if (k === p.cell) return;
   const o = grid.get(p.cell); if (o) { const i = o.indexOf(p); if (i >= 0) o.splice(i, 1); }
   let a = grid.get(k); if (!a) grid.set(k, (a = [])); a.push(p); p.cell = k;
 }
-export function remove(p) { if (!p.on) return; p.on = false; people.delete(p); const o = grid.get(p.cell); if (o) { const i = o.indexOf(p); if (i >= 0) o.splice(i, 1); } p.cell = null; p.blockT = 0; p.turn = false; }
+export function remove(p) { if (!p.on) return; agents.remove(p.aid); p.pt = 0; p.on = false; people.delete(p); const o = grid.get(p.cell); if (o) { const i = o.indexOf(p); if (i >= 0) o.splice(i, 1); } p.cell = null; p.blockT = 0; p.turn = false; }
 const _q = [];
 /** people within r of (x, z), reused array (the player is included as a handle with group -1) */
 export function query(x, z, r) {
@@ -77,7 +88,9 @@ function loadVehicles() {
   }
 }
 function vehHit(x, z, margin) { for (const v of vehs) { const dx = x - v.x, dz = z - v.z; if (dx * dx + dz * dz > 100) continue; const lx = dx * v.c - dz * v.s, lz = dx * v.s + dz * v.c; if (Math.abs(lx) < v.hw + margin && Math.abs(lz) < v.hl + margin) return true; } return false; }
-function vehNear(x, z) { for (const v of vehs) { const dx = x - v.x, dz = z - v.z; if (dx * dx + dz * dz < VEH_NEAR * VEH_NEAR) return true; } return false; }
+/** a vehicle that is moving and will reach (x, z) within about 3 s (distance <= speed*3 + half length + 4, capped at VEH_NEAR), or any vehicle within 4 m */
+function vehNear(x, z) { for (const v of vehs) { const dx = x - v.x, dz = z - v.z, d2 = dx * dx + dz * dz; if (d2 < 16) return true; const reach = Math.min(VEH_NEAR, v.speed * 3 + v.hl + 4); if (v.speed > 0.3 && d2 < reach * reach) return true; } return false; }
+const VEH_WAIT = 4;
 
 // ---- the step ---------------------------------------------------------------------------------------------------------------------------------
 function peopleClear(p, x, z, gap) { for (const q of query(x, z, gap)) if (q !== p) return false; return true; }
@@ -97,7 +110,9 @@ export function step(p, tx, tz, nx, nz, pathOff, roadHalf, hx, hz, dt, snap) {
 }
 function step0(p, tx, tz, nx, nz, pathOff, roadHalf, hx, hz, dt, snap) {
   loadVehicles();
-  const vnear = vehs.length > 0 && vehNear(tx, tz);
+  let vnear = vehs.length > 0 && vehNear(tx, tz); const vraw = vnear;
+  // 5 Dec: hold at the lane edge while a moving vehicle is about to arrive; go once a vehicle has stopped for me (agents.yieldedTo) or after 4 s (the vehicle yields)
+  if (vraw && !snap) { p.vwait += dt; if (p.vwait > VEH_WAIT || agents.yieldedTo(p.aid)) vnear = false; } else if (p.vwait > 0) p.vwait = Math.max(0, p.vwait - dt * 2);
   // candidate order: nearest to the ideal spot, the walker's LEFT first on ties (walker's left = n * sign(walking dir . path fwd) ; the caller passes n already for the walker)
   let best = null, bestDl = 0, wantDl = p.dl;
   const tryDl = (dl) => {
