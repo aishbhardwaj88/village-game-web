@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 321: no-op. Blockers unchanged (gh denied, CC0 blocked, browser steps need real GPU). Not re-tested this run (A6: 319 re-tested same day, nothing re-verifiable changed since).
+Last updated: 5 Dec, run 322: no-op. missions 401 pass 0 fail; gh still denied; blockers unchanged.
 Items temple/sabzi/load done run 302; rest needs real browser. Deadline 25 Nov passed.
 New since run 309: docs/asset-baseline.md landed (earlier session, not this loop) -
 real draw-call/tri numbers for 5 cameras, informational, doesn't unblock anything
