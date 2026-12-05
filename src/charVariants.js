@@ -80,6 +80,9 @@ const FRAG_TINT = `
     // and off on the back of the torso (no skin there below the collar). tmp/speck_all.mjs: visibly light untinted 191 -> 53 on seatrider_lo
     skin *= 1.0 - smoothstep(0.13, 0.15, y) * (1.0 - smoothstep(0.56, 0.60, y));
     skin *= 1.0 - (1.0 - vTint.y) * smoothstep(0.5, 0.6, vReg.w) * (1.0 - smoothstep(0.105, 0.115, abs(vReg.x))) * (1.0 - smoothstep(0.76, 0.78, y));
+    // 5 Dec (b): ankle trouser hem (y 0.07-0.13) is beige and warm like skin; bone weights separate it: shin-weighted (> 0.35) is the hem, foot-weighted (sandal + bare foot) keeps the skin test
+    float hemL = smoothstep(0.28, 0.36, vTint.z) * smoothstep(0.06, 0.075, y) * max(1.0 - smoothstep(0.26, 0.31, sat), smoothstep(0.68, 0.74, lum)); // + colour: bare shin skin there is more saturated (0.3-0.4) and darker (~0.6) than the pale cloth
+    skin *= 1.0 - hemL; legR = max(legR, hemL);
     float belt = 1.0 - smoothstep(0.465, 0.48, y), torso = smoothstep(0.4, 0.6, vReg.w) * hands * body;
     legR *= 1.0 - (1.0 - vTint.y) * (1.0 - belt); // 2 Dec (h): the pale 'crack' = back shirt-hem texels weighted to the THIGH bones (y up to 0.50, z -0.10..-0.25) got the trouser tint above the belt: behind the body, above the belt is shirt
     float shirt = torso * (1.0 - belt) * (1.0 - skin) * (1.0 - legR);
@@ -334,7 +337,7 @@ function patchMaterial(mat, base, spec) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DECL).replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = aTint; vReg = aReg;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DECL).replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_TINT);
   };
-  mat.customProgramCacheKey = () => prevKey() + 'cvar9';
+  mat.customProgramCacheKey = () => prevKey() + 'cvar10';
   mat.needsUpdate = true;
 }
 
