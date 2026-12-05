@@ -16,7 +16,7 @@
 import { canSwap, notePop } from './canSwap.js';
 import { conflict, stopCap, YC } from './yieldCore.js'; // 5 Dec: vehicles yield to people and animals (predictive)
 import * as agents from './agents.js';
-import { buildLaneGraph, sampleLane } from './laneGraph.js';
+import { buildLaneGraph, sampleLane, rigLaneOk, rigNext } from './laneGraph.js';
 import * as THREE from 'three';
 import { getRoads } from './layout/layout.js';
 import { VEHICLE_PAINT, applyVehicleColour } from './vehicleVariants.js';
@@ -103,8 +103,8 @@ export function createTrafficCore(graph, rnd, markYield = null) {
   const stats = { watchdog: 0, grants: 0, overtakes: 0 };
   const st = (n) => { let s = ns.get(n.id); if (!s) { s = { holder: null, queue: [], node: n }; ns.set(n.id, s); } return s; };
   const widest = (n) => Math.max(...n.incoming.map((l) => l.width));
-  function pickConn(lane, hl) {
-    const opts = lane.next; if (!opts.length) return null;
+  function pickConn(lane, hl, rig = false) {
+    const opts = rig ? rigNext(lane) : lane.next; if (!opts.length) return null; // 5 Dec: the rig never routes onto a lane.noRig lane (src/laneGraph.js)
     const nonU = opts.filter((c) => c.turn !== 'uturn'), pool = nonU.length ? nonU : opts, roomy = pool.filter((c) => c.dst.len > 2 * hl + 3), pl = roomy.length ? roomy : pool;
     let tot = 0; const w = pl.map((c) => { const x = c.turn === 'straight' ? 3 : 1.5; tot += x; return x; });
     let r = rnd() * tot; for (let i = 0; i < pl.length; i++) { if (r < w[i]) return pl[i]; r -= w[i]; }
@@ -112,7 +112,7 @@ export function createTrafficCore(graph, rnd, markYield = null) {
   }
   function extend(v) {
     let rem = -v.s; for (const l of v.plan) rem += l.len;
-    while (rem < TC.LOOK && v.plan.length < 8) { const last = v.plan[v.plan.length - 1], nx = last.kind === 'road' ? pickConn(last, v.hl) : last.next[0]; if (!nx) break; v.plan.push(nx); rem += nx.len; }
+    while (rem < TC.LOOK && v.plan.length < 8) { const last = v.plan[v.plan.length - 1], nx = last.kind === 'road' ? pickConn(last, v.hl, v.rig) : last.next[0]; if (!nx) break; v.plan.push(nx); rem += nx.len; }
   }
   function place(v, snap) {
     const q = sampleLane(v.lane, v.s), qa = sampleLane(v.lane, v.s - 1), qb = sampleLane(v.lane, v.s + 1);
@@ -121,11 +121,13 @@ export function createTrafficCore(graph, rnd, markYield = null) {
   }
   /** Add a vehicle on a road lane at s if there is room (no vehicle within 9 m by centre, same lane clear). Returns the vehicle or null. */
   function tryAdd(spec, lane, s) {
+    const rig = !!(spec.rig || (KINDS[spec.kind] && KINDS[spec.kind].rig) || spec.len > 5);
+    if (rig && !rigLaneOk(lane)) return null; // 5 Dec: rig only on rig-legal lanes
     if (lane.kind !== 'road' || lane.len < spec.len + 3 || s < spec.len / 2 + 0.5 || s > lane.len - spec.len / 2 - 0.5) return null;
     const q = sampleLane(lane, s);
     for (const o of vehicles) { if (Math.hypot(o.x - q.x, o.z - q.z) < 9) return null; }
     for (const o of obs) { if (Math.hypot(o.x - q.x, o.z - q.z) < spec.len + 2) return null; }
-    const v = { id: uid++, spec, lane, s, plan: [lane], speed: Math.min(2, spec.cruise), cruise: spec.cruise, hl: spec.len / 2, hw: spec.wid / 2, S: steerOf(spec), psi: 0, psiW: 0, lat: 0, latTarget: 0, overtake: null,
+    const v = { id: uid++, spec, lane, s, plan: [lane], speed: Math.min(2, spec.cruise), cruise: spec.cruise, hl: spec.len / 2, hw: spec.wid / 2, S: steerOf(spec), rig, psi: 0, psiW: 0, lat: 0, latTarget: 0, overtake: null,
       holds: null, qnode: null, stopT: 0, obsT: 0, pass: null, x: 0, z: 0, yaw: 0, tyaw: 0, dyaw: 0 };
     extend(v); place(v, true); vehicles.push(v); return v;
   }
@@ -136,6 +138,9 @@ export function createTrafficCore(graph, rnd, markYield = null) {
     const i = vehicles.indexOf(v); if (i >= 0) vehicles.splice(i, 1);
   }
   const intrudes = (q) => q.lat > 0.15 && q.lat + q.hw > q.lane.width / 4 + 0.05; // 5 Dec: body actually over the centre line (a small sideways shift round a person stays in its own half)
+  // 5 Dec (Opus): an oncoming one only counts as in the way when the two bodies' sideways spans (+ swing + 0.3 m) actually overlap. Without this a
+  // passer pulling back in and the oncoming one waiting for it each saw the other as a stopped obstacle: mutual hold (yield-sim seed 1, 88 s).
+  const latHit = (v, o, L) => { const vr = v.lat + v.hw + v.hl * Math.max(0, Math.sin(v.psi)), ol = L.width / 2 - o.lat - o.hw - o.hl * Math.max(0, Math.sin(o.psi)); return vr + 0.3 > ol; }; // front corners (psi > 0: nose to the right, towards the other lane)
   /** nearest obstacle ahead along the plan: { free (bumper gap, m), speed } or null */
   function leader(v) {
     let best = null, off = -v.s;
@@ -145,7 +150,7 @@ export function createTrafficCore(graph, rnd, markYield = null) {
         if (o === v || o === v.overtake) continue;
         let d = null, os = o.speed;
         if (o.lane === L) { d = off + o.s; if (i === 0 && (o.s < v.s || (o.s === v.s && o.id < v.id))) d = null; }
-        else if (L.twin && o.lane === L.twin && ((i === 0 && intrudes(v)) || intrudes(o))) { d = off + (L.len - o.s); os = 0; } // one of us is out in the opposite lane
+        else if (L.twin && o.lane === L.twin && ((i === 0 && intrudes(v)) || intrudes(o)) && latHit(v, o, L)) { d = off + (L.len - o.s); os = 0; } // one of us is out in the opposite lane
         if (d === null || d <= 0 || d > TC.LOOK) continue;
         const free = d - o.hl - v.hl;
         if (!best || free < best.free) best = { free, speed: os, o };
@@ -177,7 +182,7 @@ export function createTrafficCore(graph, rnd, markYield = null) {
       if (w.lane === L.twin) { const e = L.len - w.s; if (e > lo - w.hl && e < end + 10 + Math.max(w.speed, w.cruise, 1) * T) return; } // each oncoming one at its own speed (a flat 5 m/s made a slow bicycle block the road for 40 s)
       if (w.lane === L && w.s > o.s && w.s < hi + 10) return;
     }
-    const S = v.S, sw = v.hl * Math.sin(S.psiMax), need = (o.lat || 0) + o.hw + o.hl * 0.12 + v.hw + 0.35 + sw + S.extra, hiOpp = (3 * L.width) / 4 - v.hw - 0.1 - sw;
+    const S = v.S, sw = v.hl * Math.sin(S.psiMax), need = (o.lat || 0) + o.hw + o.hl * 0.12 + v.hw + 0.35 + sw + S.extra, hiOpp = (3 * L.width) / 4 - v.hw - 0.1; // 5 Dec (Opus): swing counted once, on the inner side; the outer corners peak at the final line (pure pursuit eases psi to ~0 there), so no swing on the far kerb side
     if (need > hiOpp) return; // 5 Dec: the passing line must clear the stopped one AND keep every corner on the road (rig swing included); else wait
     v.overtake = o; v.latTarget = need; stats.overtakes++;
   }
@@ -435,7 +440,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     if (!shadowSlots.length) return;
     const spot = randomSpot(pp); if (!spot) return;
     const K = KINDS[file], cruise = K.speed[0] + rnd() * (K.speed[1] - K.speed[0]);
-    if (K.rig && spot.lane.width < 4.4) return; // the rig is wide: never on the narrow lanes
+    if (K.rig && !rigLaneOk(spot.lane)) return; // the rig is wide: only on rig-legal lanes (lane.noRig, src/laneGraph.js)
     const cv = core.tryAdd({ kind: file, len: K.len, wid: K.wid, cruise }, spot.lane, spot.s); if (!cv) return;
     if (!dress(file, K, cv, false)) core.remove(cv);
   }
@@ -490,7 +495,9 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     const people = []; for (const e of reg) { people.push(e); if (e.kind === 'person') hasPerson = true; else if (e.kind === 'player') hasPlayer = true; }
     if (!hasPerson) { let crowd = null; try { crowd = getPeople ? getPeople() : null; } catch (e) { crowd = null; } if (crowd) for (const c of crowd) people.push({ id: c.id, kind: 'person', x: c.x, z: c.z, r: c.r || 0.3, vx: c.vx || 0, vz: c.vz || 0, static: !!c.static }); }
     // 4 Dec: pump-loop vehicles are obstacles for the roaming core, and the pump core brakes for the core's vehicles, the player and people
-    const pumpObs = pump.vehicles.map((o) => ({ id: `pump${o.id}`, kind: 'vehicle', x: o.x, z: o.z, r: 1.0 }));
+    // 5 Dec (Opus): each pump vehicle as a chain of circles covering its real oriented box (r = hw * 1.42 reaches the corners), not one 1.0 m circle
+    // (the audit measured motorbike / auto overlaps up to 0.74 m against the petrol loop with the single circle).
+    const pumpObs = []; for (const o of pump.vehicles) { const fx = Math.sin(o.yaw), fz = Math.cos(o.yaw), r = o.hw * 1.42, n = Math.max(1, Math.ceil((2 * o.hl - 2 * o.hw) / o.hw) + 1); for (let k = 0; k < n; k++) { const a = n === 1 ? 0 : -o.hl + o.hw + ((2 * o.hl - 2 * o.hw) * k) / (n - 1); pumpObs.push({ id: `pump${o.id}_${k}`, kind: 'vehicle', x: o.x + fx * a, z: o.z + fz * a, r }); } }
     core.step(dt, hasPlayer ? null : pp, people.concat(pumpObs));
     if (pump.vehicles.length) pump.step(dt, [...(hasPlayer ? [] : [{ id: 'player', x: pp.x, z: pp.z, r: 0.45 }]), ...people, ...core.vehicles.map((o) => ({ x: o.x, z: o.z, hl: o.hl, hw: o.hw }))], agents.markYield);
     for (let i = active.length - 1; i >= 0; i--) {

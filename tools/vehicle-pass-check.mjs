@@ -56,8 +56,15 @@ const CURVED = wide.filter((l) => l.len > 100 && Math.abs(yawSpan(l).m) > 0.3);
 const JUNCT = []; for (const l of wide) if (l.len > 60) for (const c of l.next) if (c.turn !== 'uturn' && c.dst.len > 45 && c.dst.width >= 4.4 && c.dst.twin) JUNCT.push({ A: l, c });
 if (!STRAIGHT.length || !CURVED.length || !JUNCT.length) { console.log('FAIL: no suitable lanes', STRAIGHT.length, CURVED.length, JUNCT.length); process.exit(1); }
 const ROADS = ['straight', 'curved', 'junction'];
-function layoutOf(road, seed) {
+// 5 Dec scope change (coordinator, after lane.noRig landed in src/laneGraph.js): the 6.6 m rig can never spawn on or be routed onto a noRig lane,
+// so the rig is tested on rig-legal lanes only, and a stopped rig is never placed on a noRig lane (that scenario is reported as n/a, not passed).
+const RIG_SETS = { STRAIGHT: STRAIGHT.filter((l) => !l.noRig), CURVED: CURVED.filter((l) => !l.noRig), JUNCT: JUNCT.filter(({ A, c }) => !A.noRig && !c.noRig && !c.dst.noRig) };
+function layoutOf(road, seed, rig = false) {
   const i = seed - 1;
+  if (rig) { const { STRAIGHT, CURVED, JUNCT } = RIG_SETS; return layoutIn(road, i, STRAIGHT, CURVED, JUNCT); }
+  return layoutIn(road, i, STRAIGHT, CURVED, JUNCT);
+}
+function layoutIn(road, i, STRAIGHT, CURVED, JUNCT) {
   if (road === 'straight') { const A = STRAIGHT[i % STRAIGHT.length], s0 = 6 + i * 1.5; return { A, s0, TL: A, sO: s0 + 55, dObs: 55 }; }
   if (road === 'curved') { const A = CURVED[i % CURVED.length], { at } = yawSpan(A), sO = Math.min(at, A.len - 15), s0 = Math.max(6, sO - 45); return { A, s0, TL: A, sO, dObs: sO - s0 }; }
   const { A, c } = JUNCT[(i * 5) % JUNCT.length], s0 = A.len - 28; return { A, s0, c, TL: c.dst, sO: 20, dObs: A.len - s0 + c.len + 20 };
@@ -76,7 +83,7 @@ function run(kind, road, scen, mode, seed, wantTrace) {
   agents.clear();
   let sd = seed * 7919 + NAMES.indexOf(kind) * 131 + SCEN.indexOf(scen) * 17 + mode * 3 + 5; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
   const core = createTrafficCore(g, rnd, agents.markYield), K = KINDS[kind], S = STEER[kind];
-  const { A, s0, c, TL, sO, dObs } = layoutOf(road, seed);
+  const { A, s0, c, TL, sO, dObs } = layoutOf(road, seed, !!K.rig);
   const start = K.speed[0] + (K.speed[1] - K.speed[0]) * (mode / 2);
   const sub = core.tryAdd({ kind, len: K.len, wid: K.wid, cruise: start }, A, s0 + rnd() * 2);
   if (!sub) return { err: 'no spawn' };
@@ -91,7 +98,7 @@ function run(kind, road, scen, mode, seed, wantTrace) {
     const a = { x: f.q.x + f.lx * (W / 4 + 1.5), z: f.q.z + f.lz * (W / 4 + 1.5) }, b = { x: f.q.x - f.lx * (3 * W / 4 + 1.5), z: f.q.z - f.lz * (3 * W / 4 + 1.5) };
     walkers.push({ id: scen, kind: dog ? 'animal' : 'person', r: dog ? 0.35 : 0.3, speed: sp, look: dog ? [1, 3] : [1.5, 5], a, b, x: a.x, z: a.z, vx: 0, vz: 0, dir: 1, mode: 'wait', wait: Math.max(0, (dObs - (dog ? 11 : 14)) / Math.max(start, 1)) + rnd() });
   }
-  if (scen.startsWith('stopped')) { const k = scen === 'stopped+oncoming' ? NAMES[(seed + mode) % NAMES.length] : scen.slice(8); const o = addVeh(k, TL, sO, 0); if (!o) return { err: 'no stopped spawn' }; o.speed = 0; others.push(o); }
+  if (scen.startsWith('stopped')) { const k = scen === 'stopped+oncoming' ? NAMES[(seed + mode) % NAMES.length] : scen.slice(8); if (KINDS[k].rig && TL.noRig) return { na: `stopped rig on noRig lane ${TL.id}` }; const o = addVeh(k, TL, sO, 0); if (!o) return { err: 'no stopped spawn' }; o.speed = 0; others.push(o); }
   const onc = scen.includes('oncoming'), oncList = [];
   const refill = () => { if (!onc) return; for (let i = oncList.length - 1; i >= 0; i--) if (oncList[i].lane !== TL.twin) { core.remove(oncList[i]); oncList.splice(i, 1); } if (oncList.every((o) => o.s > 300) && oncList.length < 4) { const k = NAMES[Math.floor(rnd() * NAMES.length)], o = addVeh(k, TL.twin, 8, KINDS[k].speed[0] + rnd() * (KINDS[k].speed[1] - KINDS[k].speed[0])); if (o) oncList.push(o); } };
   if (onc) { for (let s = 10 + rnd() * 20; s < TL.twin.len - 20 && oncList.length < 3; s += 300) { const k = NAMES[Math.floor(rnd() * NAMES.length)], o = addVeh(k, TL.twin, s, KINDS[k].speed[0] + rnd() * (KINDS[k].speed[1] - KINDS[k].speed[0])); if (o) oncList.push(o); } }
@@ -150,6 +157,7 @@ for (const kind of NAMES) {
   for (const road of ROADS) for (const scen of SCEN) for (let mode = 0; mode < 3; mode++) for (const seed of SEEDS) {
     const wantTrace = !trace && road === 'straight' && scen === 'seated' && mode === 1 && seed === 1;
     const r = run(kind, road, scen, mode, seed, wantTrace); A.n++;
+    if (r.na) { A.na = (A.na || 0) + 1; A.n--; continue; }
     if (r.err) { A.err++; if (A.firstFails.length < 4) A.firstFails.push(`${road}/${scen}/m${mode}/s${seed}: ${r.err}`); continue; }
     if (wantTrace) trace = r.trace;
     A.minAg = Math.min(A.minAg, r.minAg); A.minVeh = Math.min(A.minVeh, r.minVeh); A.overlaps += r.overlaps; A.yaw = Math.max(A.yaw, r.yawMax); A.yawAny = Math.max(A.yawAny || 0, r.yawAny); A.psiW = Math.max(A.psiW, r.psiW); A.psiAcc = Math.max(A.psiAcc, r.psiAcc);
@@ -163,7 +171,7 @@ for (const kind of NAMES) {
   rows.push({ kind, A, bad, trace });
 }
 const pad = (s, n) => String(s).padEnd(n);
-console.log(`lanes: straight ${STRAIGHT.length}, curved ${CURVED.length}, junction pairs ${JUNCT.length}; ${SCEN.length} scenarios x 3 roads x 3 speeds x ${SEEDS.length} seeds per kind`);
+console.log(`lanes: straight ${STRAIGHT.length}, curved ${CURVED.length}, junction pairs ${JUNCT.length} (rig: ${RIG_SETS.STRAIGHT.length}/${RIG_SETS.CURVED.length}/${RIG_SETS.JUNCT.length}, n/a runs: ${rows.map((r) => r.kind + ' ' + (r.A.na || 0)).join(', ')}); ${SCEN.length} scenarios x 3 roads x 3 speeds x ${SEEDS.length} seeds per kind`);
 console.log(pad('kind', 14) + pad('runs', 6) + pad('minGapAg', 10) + pad('minGapVeh', 10) + pad('offRate', 9) + pad('steerW/lim', 12) + pad('overshoot', 10) + pad('maxStop', 9) + pad('lead(s)', 8) + pad('slide', 6) + pad('wall/zone', 10) + pad('passes', 7) + 'result');
 for (const { kind, A, bad } of rows) console.log(pad(kind, 14) + pad(A.n, 6) + pad(A.minAg.toFixed(2), 10) + pad(A.minVeh.toFixed(2), 10) + pad(A.yaw.toFixed(2), 9) + pad(`${A.psiW.toFixed(2)}/${STEER[kind].yawMax}`, 12) + pad(A.over.toFixed(3), 10) + pad(A.stop.toFixed(1), 9) + pad(A.lead === 1e9 ? '-' : A.lead.toFixed(2), 8) + pad(A.slide, 6) + pad(`${A.wall}/${A.noV}`, 10) + pad(A.passes, 7) + (bad ? 'FAIL' : 'PASS'));
 for (const { kind, A, bad, trace } of rows) {
