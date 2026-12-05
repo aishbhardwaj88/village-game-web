@@ -1,4 +1,10 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 317 (5 Dec): no-op. Stored-prompt LOOKS LIST 1-8 already settled/reported
+  (run ~140, see STATE.md), not redone. Checked BACKLOG [ACTIVE] items: all still
+  gated-her, need-real-browser, need-CC0-network, or shops-worker cross-scope -
+  no new unblock. Re-tested the 2 cheap blockers fresh: `gh` still denied; both
+  polyhaven.com and ambientcg.com still 403 at the agent proxy. No TODO/FIXME in
+  src/ worth picking up. No live reply from her. No code change.
 - Run 311 (5 Dec): no-op. Re-tested both cheap blockers live: `gh auth status` denied
   by the Bash permission layer; polyhaven.com/ambientcg.com both still 403 at the
   agent proxy (fresh curl, not transient). missions-check 399/0/3, no regression
