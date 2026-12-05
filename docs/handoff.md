@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 331 (5 Dec, hourly loop): OVERNIGHT_QUEUE.md Q1 P0 (hero/cycle stuck) -
+  partial fix, src/playerVehicleGuard.js keepOut(): push-then-wall ran once/frame
+  and reverted to the start position whenever the wall re-created the same
+  overlap, so a wall+body wedge never escaped (cancelled every frame). Now
+  alternates push/wall up to 3 rounds before the same revert-if-worse guard.
+  Node-verified only: hard-check/vehicle-check PASS, intersection-audit unchanged
+  pre/post (same 11 pre-existing findings). "Stuck, nothing near" variant
+  unexplained, left open/unticked. Tier 1 green; licence-audit pre-existing fail.
 - Asset gap audit (5 Dec, Sonnet agent, medium effort, chosen as the default for build work): 111 slim models wanted, 109 placed, 5 flipped to SKIP with evidence, 2 thalis placed, kite/train left as questions (NEEDS_YOU). slim-placement-check, plant, lane-wall, roaming, vehicle-overlap PASS, build:unchecked 0, camera-measure crashed (software GL). Details docs/asset-gaps.md. No other agents.
 - Run 325 (5 Dec): no-op. LOOKS LIST 1-8 settled/reported (run ~140, STATE.md), not
   redone. BACKLOG [ACTIVE] items re-scanned: all still gated-her, need-real-browser,

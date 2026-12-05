@@ -1,41 +1,40 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 330: HEAD==origin/main at 07a5ade. missions-check 401/0/1 warn, build:unchecked green. No code diff, no new unblocked item.
-Blockers unchanged (gh denied so CI unconfirmed, polyhaven/ambientcg 403). No new code item unblocked.
+Last updated: 5 Dec, run 331. New: docs/OVERNIGHT_QUEUE.md landed between run 330
+and this one (different session) - her fresh 5 Dec playtest list, P0/P1, she tests
+today. This now outranks LOOKS LIST/BACKLOG until done or parked. Picked up Q1
+(P0, hero/cycle stuck): partial fix, playerVehicleGuard.js keepOut() (detail in
+handoff.md run 331), node-verified only, box left unticked ("stuck on empty road"
+variant still unexplained). Tier 1 green; licence-audit pre-existing fail, not mine.
 Items temple/sabzi/load done run 302; rest needs real browser. Deadline 25 Nov passed.
-New since run 309: docs/asset-baseline.md landed (earlier session, not this loop) -
-real draw-call/tri numbers for 5 cameras, informational, doesn't unblock anything
-here (still needs real GPU/browser to re-measure after any change).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
 after Play on this container's SwiftShader software GL).
 ## Current state
-- LOOKS LIST (1-8, the stored-prompt list) settled/parked, already reported
-  to her (run ~140, "Looks fixes ready") - don't re-report. 1 walls=materials.js
-  mix; 2 chauraha overlap=none found, her call; 3 haystacks roughness=1; 4/5
-  plants+furniture=villageProps.js; 6 cycle speed=her verdict, don't revert;
-  7 double-fetch fixed, rest [PAUSED-MAP]; 8 missions 399/0/3.
-- BACKLOG.md [ACTIVE] items all still need real-browser work (Tier-2 post-
-  Play), CC0 network, her taste call, or shops-worker/her cross-scope OK.
-  landLayout.js: data-reconcile half already done (24 Nov, re-confirmed run
-  235); only the shopsPlace.js consumer swap is parked. GAME_COMPLETE.md says
-  game is done - everything open is optional polish.
-- Lots of real work landed between run 246 and 300 outside this doc's view
-  (bus/train, electric poles, plants, hero shops, loaded carts, signage,
-  shadow culling, posters v2 now LIVE per her order 4 Dec). public/assets
-  187MB+ vs 56MB cap - characters (134MB) parked. handoff.md holds 4/5 Dec
-  entries; rest in docs/archive/handoff-history.md, nothing lost.
-- Run 319: re-tested gh (denied) and CC0 network (polyhaven.com proxy 403),
-  both reconfirmed still blocked in this container, not newly fixed.
+- ACTIVE: OVERNIGHT_QUEUE.md Q2-Q12 still open after Q1's partial fix: Q2 load/
+  measure (Lane H, may overlap the separate "load lane" session), Q3-Q5 (Lane F1,
+  Q3/Q4 likely shop-signboard scope - check before touching), Q6 shadows (Lane E),
+  Q7/Q8 villagers (Lane B), Q9 clothing variety (Lane C), Q10 dog (Lane D), Q11
+  cattle models + Q12 plant-to-wall distance (Lane G).
+- LOOKS LIST (1-8) settled/parked, already reported (run ~140) - don't re-report,
+  don't re-pick until OVERNIGHT_QUEUE.md is done/parked.
+- BACKLOG.md [ACTIVE] items all still need real-browser work, CC0 network, her
+  taste call, or shops-worker cross-scope OK. GAME_COMPLETE.md says game is done.
+- public/assets 187MB+ vs 56MB cap - characters (134MB) parked, raised cap in
+  CLAUDE.md covers it. handoff.md holds 4/5 Dec; rest in docs/archive/.
+- Separate parallel sessions running too: "load lane" (blocked) and "missions
+  lane" (no-repo-access) - don't duplicate their work.
 ## Next items
-1. Watch for her reply (phone notification already sent run 140 + 220, not
-   repeated since - her note: silence = keep schedule as is, don't re-push).
-2. If a real code task ever unblocks (her reply, a Settings>Capabilities
-   change, or a cross-scope OK), do that before the no-op log line.
-3. BACKLOG.md next for an A3/A4 trim if it ever exceeds 80 lines (currently 75).
+1. Continue OVERNIGHT_QUEUE.md: Q5 (wire height) or Q11/Q12 (cattle/plants) look
+   like the next lowest-risk picks (likely Tier 1/data); Q6/Q7/Q8 touch movement
+   or materials (Tier 2, one per commit).
+2. If she reports Q1 still happens, get her exact repro (location, vehicle, what
+   was/wasn't nearby) before digging further.
+3. Old 3 blockers (gh, CC0 network, real browser) still stand; OVERNIGHT_QUEUE.md
+   is the priority over re-confirming them.
 ## Known about this container
-- Fresh/not fresh varies by firing (node_modules missing -> npm ci; HEAD
-  detached + stale local main -> fetch+checkout -B) - routine, don't log as
-  a finding. Headless browser loads fine, 0 errors; post-Play/long-ride
-  steps die on software-GL CPU. `gh` denied by Bash permission layer since
-  ~185 - CI can't be confirmed.
+- Fresh/not fresh varies by firing (node_modules missing -> npm ci; HEAD detached
+  + stale local main -> fetch+checkout -B, confirm with a real fetch first, it can
+  be a stale-ref false alarm) - routine, don't log as a finding. Headless browser
+  loads fine, 0 errors; post-Play/long-ride steps die on software-GL CPU. `gh`
+  denied by Bash permission layer since ~185 - CI can't be confirmed.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed 140+220): same 3
   blockers, 191+ consecutive no-ops (run 301+) - already open, no dup needed.

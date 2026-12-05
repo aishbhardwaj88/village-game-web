@@ -199,14 +199,24 @@ export function limitSpeed(speed, dt, x, z, yaw, nose, halfW, obst, prev = speed
 
 /** Contact limit: push the box centre `pos` out of every obstacle (slide along the contact normal), re-apply the walls through
  *  `wallFn(pos)` (main.js: resolveOrientedCollisions with the wall boxes), and if the walls squeezed it back into something worse than at
- *  (bx, bz) put it back there. Returns true if pos changed. */
+ *  (bx, bz) put it back there. Returns true if pos changed.
+ *  5 Dec bug (her overnight list, Q1): wallFn can re-introduce the overlap pushOut just cleared (pinned between a wall and a
+ *  person/animal), and a single pushOut->wallFn pass never re-checks the obstacle after the wall moves it back - so a vehicle genuinely
+ *  wedged between the two never escaped: each frame undid the other's progress and the final guard below only ever put it back where it
+ *  already was. Alternate the two (Gauss-Seidel style) until a round makes no further progress, so real separation accumulates
+ *  frame to frame instead of cancelling; the final revert-to-(bx,bz) guard is unchanged and still the last word. */
 export function keepOut(pos, yaw, hw, hl, obst, wallFn, bx, bz) {
   if (!obst.length) return false;
   const x0 = pos.x, z0 = pos.z;
   if (overlapDepth(pos.x, pos.z, yaw, hw, hl, obst, HARD.SKIN) <= 0) return false;
-  pushOut(pos, yaw, hw, hl, obst);
-  if (wallFn) wallFn(pos);
-  const d = overlapDepth(pos.x, pos.z, yaw, hw, hl, obst);
+  let d = Infinity;
+  for (let round = 0; round < 3; round++) {
+    const before = overlapDepth(pos.x, pos.z, yaw, hw, hl, obst);
+    pushOut(pos, yaw, hw, hl, obst);
+    if (wallFn) wallFn(pos);
+    d = overlapDepth(pos.x, pos.z, yaw, hw, hl, obst);
+    if (d >= before - 1e-5) break; // this round made no further progress: later rounds won't either
+  }
   if (d > 1e-4 && d > overlapDepth(bx, bz, yaw, hw, hl, obst)) { pos.x = bx; pos.z = bz; }
   return pos.x !== x0 || pos.z !== z0;
 }
