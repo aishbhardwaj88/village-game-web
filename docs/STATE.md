@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 5 Dec, run 301: no-op. Same 3 blockers unchanged (gh denied,
+Last updated: 5 Dec, run 302: checks only (temple ok, load 3.74 MB, missions 0 fail). Same 3 blockers.
 polyhaven/ambientcg 403, no real browser here). Note: this file hadn't been
 getting rewritten for a long stretch of prior firings - restored this run.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die

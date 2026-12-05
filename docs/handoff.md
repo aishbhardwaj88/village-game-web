@@ -1128,3 +1128,9 @@ Run 278 (4 Dec): no-op. missions-check 399/0/3. gh still denied (CI unconfirmabl
   been rewritten since run 246 (54 runs stale, violating efficiency.md A2) - every
   run since was logging to handoff.md only; rewritten this run, docs-only. No
   code touched, no agents.
+
+## Run 302 (5 Dec) - checks only, no game change needed
+- Temple: map and game agree, both face -z (math: ry -92 deg on a west-gate build = front 0.035,-0.999). AS_DRAWN keeps it. Sabzi 132 vs map 140 deg is the 8 deg road-square nudge. Nothing to fix.
+- Load before Play measured 3.74 MB (load-play-test, HEAD), under the 4-6 MB target; the 10.7 MB figure is not reproduced.
+- missions-check 399 pass / 0 fail / 3 warn; build:unchecked exit 0. gh still denied, Actions unconfirmable here.
+- Not done: hard-coded coords for moved places (needs real browser to verify), "unsliced land-layer" has no BACKLOG entry. No agents.
