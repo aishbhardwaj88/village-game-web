@@ -76,7 +76,7 @@ function addBankSegment(group, minX, maxX, z, halfSpanZ, collider) {
   if (maxX <= minX) return;
   const width = maxX - minX;
   const cx = (minX + maxX) / 2;
-  const bank = texturedBox(width, 0.35, halfSpanZ * 2, 'ground', { tint: BANK_TINT, tileSize: 2, tintStrength: 0.5 });
+  const bank = texturedBox(width, 0.35, halfSpanZ * 2, 'brown_mud_02', { tint: BANK_TINT, tileSize: 2, tintStrength: 0.5 });
   bank.position.set(cx, 0.175, z);
   bank.name = 'canal_bank';
   bank.castShadow = false; // low, flat ground-level feature — not worth its own shadow pass cost

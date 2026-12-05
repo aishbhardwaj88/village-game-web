@@ -24,7 +24,7 @@ export function buildFieldChannel(a, b) {
   group.add(water);
 
   for (const side of [-1, 1]) {
-    const lip = texturedThickBox(len, 0.22, 0.7, 'ground', { tint: 0x8a7248, tileSize: 2, tintStrength: 0.5, collider: false });
+    const lip = texturedThickBox(len, 0.22, 0.7, 'brown_mud_02', { tint: 0x8a7248, tileSize: 2, tintStrength: 0.5, collider: false });
     lip.position.set(0, 0.11, side * (WIDTH / 2 + 0.3));
     lip.name = 'field_channel_lip';
     lip.castShadow = false;

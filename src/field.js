@@ -151,7 +151,7 @@ function buildFieldGround(x0, x1, tint, name, cut) {
   }
   geometry.computeVertexNormals();
   geometry.setAttribute('color', new THREE.BufferAttribute(cArr, 3));
-  const material = getTiledMaterial('ground', {
+  const material = getTiledMaterial('red_dirt_mud_01', {
     repeatX: width / 5,
     repeatY: FIELD_SIZE.z / 5,
     tint,
