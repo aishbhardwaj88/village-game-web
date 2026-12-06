@@ -1,20 +1,20 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 366. Real code commit this run (not a no-op): second-
-loading-screen fix in src/main.js onStart (see handoff). build:unchecked ok (fresh
-npm ci, node_modules was stale), dup/clone/visibility ok; licence-audit --check
-still FAILS on baked files (signage-atlas, vehicles_baked) lacking provenance, pre-
-existing, see NEEDS_YOU. Full `npm run build`'s browser-based checks (world-
-validator, regression-check) not run - known container crash (A7) - verified this
-diff by code read instead (preCompile() only called here while renderOK is false;
-no other caller runs while renderOK is false, so no concurrency). LAST_FULL_PASS=
-3362c4f still (outside shallow history; Tier 2 browser checks die after Play on
-this container's SwiftShader software GL - unchanged limitation).
+Last updated: 6 Dec, run 366. No-op (66th-ish straight since run 301): attempted
+the real-browser verification of the second-loading-screen fix (STATE's own next-
+item from run 365) with a fresh one-off script (tmp/cont-verify.mjs, gitignored):
+built dist (npm ci needed first, node_modules was stale again), seeded a
+dopahar_save in localStorage, reloaded, clicked #continue-btn. Got "Target
+crashed" from Playwright/SwiftShader on 2/2 tries - same known container limit as
+A7 (post-Play/Continue rendering work dies here), now confirmed specifically for
+this fix too, not just world-validator/regression-check. Not retried a 3rd time
+(A6). No other code touched. build:unchecked not re-run (no src/ diff this run).
+LAST_FULL_PASS=3362c4f still (Tier 2 browser checks die here - unchanged).
 ## Current state
-- Second-loading-screen fix is real but UNVERIFIED in a real browser (this
-  container can't run one past Play reliably). Next session with real-browser
-  access: load-play-test.mjs / boot-profile.mjs after Play/Continue and confirm
-  the ~6.3s stall is gone and nothing silently never renders (watch for renderOK
-  staying false - preCompile() rejecting would need a .catch, already added).
+- Second-loading-screen fix (f88b231) is real but STILL UNVERIFIED in a real
+  browser - this container cannot run one past Continue/Play (confirmed again
+  this run, 2/2 crashes). Needs a session with a real GPU/real browser, not this
+  container, to confirm the ~6.3s stall is gone (watch for renderOK staying false
+  - preCompile() rejecting would need a .catch, already added).
 - ACTIVE: Q2 (Lane H, load lane's job, flagged broken) and Q3-Q5 (shops-worker
   scope) are the only OVERNIGHT_QUEUE items not confirmed code-complete here. Q1
   needs her exact repro of "stuck, nothing near" before digging further.
@@ -29,8 +29,9 @@ this container's SwiftShader software GL - unchanged limitation).
   missions work is unowned until she fixes those tasks. Flagged in NEEDS_YOU.md, no
   dup needed. No commits from either lane since run 332.
 ## Next items
-1. If a real-browser session is available, verify the second-loading-screen fix
-   (above) before touching it again.
+1. Second-loading-screen verification: this container crashes 2/2 on the post-
+   Continue render step (run 366) - don't retry it again here, it's the same
+   known limit as A7. Only a real-GPU session can close this out.
 2. If she gives Q1's exact repro, chase that case next.
 3. Otherwise nothing is newly unblocked: don't re-run the same node/gh/network
    checks same-day (A6) - re-verify only if several days have passed, something
