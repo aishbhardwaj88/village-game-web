@@ -786,3 +786,4 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
   elsewhere, NEEDS_YOU.md tail re-read, no new reply from her. No agents.
 - Run 353 (6 Dec): no-op. gh denied again (CI unconfirmable). Temple/sabzi fronts decided 2 Dec; rest of list needs real-browser, her taste call or has no new input. HEAD==origin/main, no new commits. No agents.
 - Run 355 (6 Dec): no-op. Stored list settled (temple/sabzi 2 Dec, load 3.74 MB, no hard-coded moved coords, land layers her call). missions-check run, gh denied, CI unconfirmable. No agents.
+- Run 357 (6 Dec): no-op. HEAD==origin/main (ce1db76), no new commits or reply from her. Stored prompt list (temple/sabzi fronts, moved-place coords, load size, land layers) is the stale 24-25 Nov list: fronts decided 2 Dec, rest [PAUSED-MAP]/gated. gh denied, CI unconfirmable. No agents.
