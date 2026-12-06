@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 385 (no-op: HEAD==origin/main, clean tree, no new
+Last updated: 6 Dec, run 386 (no-op: missions-check 0 fail, temple/sabzi fronts + load 4.63 MB already settled per BACKLOG; gh denied). Prev run 385 (no-op: HEAD==origin/main, clean tree, no new
 commits/reply from her since run 384; BACKLOG [ACTIVE] re-scanned, all still
 gated; gh/CC0-network not re-checked, checked fresh run 383, A6). Runs 368-384
 all no-op (same 3 blockers). Last real code change run 367 (ended a ~66-run

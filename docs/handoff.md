@@ -925,3 +925,6 @@ all still gated: her taste call, real-browser container limit, CC0-network,
 or shops/missions-lane cross-scope. Scheduled prompt's LOOKS LIST (1-8)
 stale/settled since run ~140, not re-picked. Meta-escalation (NEEDS_YOU, since
 1 Dec, pushed runs ~140/220) not re-pushed: same 3 blockers, no new info. No agents.
+
+## Run 386 (6 Dec)
+- No-op. missions-check: 401 PASS, 0 FAIL, 1 WARN. Stale list items (temple/sabzi fronts, load size) already settled 2/4 Dec. gh denied, CI unconfirmed. No agents.
