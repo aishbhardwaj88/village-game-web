@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 362 (6 Dec)
+No-op for this loop, but HEAD moved since run 361 (6925e87 -> 4fec395): another
+session landed 2 real commits (her-yes character triangle cut to 12k, slim
+heavy/school/non-hero models, -16MB/900k tris). Verified them for her: `npm run
+build:unchecked` exits 0, check-dup-models/check-material-clone/place-visibility-check
+all pass; licence-audit still fails but only on the same pre-existing gaps already
+in NEEDS_YOU.md (Tripo plan, 17 old sources, vehicle sources) - nothing new broke.
+gh denied again (CI unconfirmable). No new reply from her, no new BACKLOG unblock. No agents.
 - Run 356 (6 Dec, hourly loop): no-op, 55th straight since run 301. Fresh container
   (node_modules missing, npm ci rerun). HEAD was detached at a stale local main;
   fetch+checkout -B confirmed HEAD==origin/main, no lost work. Stored LOOKS LIST (1-8)
