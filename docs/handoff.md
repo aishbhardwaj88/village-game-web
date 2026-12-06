@@ -740,3 +740,4 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
   (196MB vs 90MB, parked chars); missions 402: 401/0/1. HEAD==origin/main, clean tree,
   no new commits elsewhere. gh denied. Every BACKLOG item gated-her/browser/CC0/cross-
   scope. Meta-escalation already open, not re-pushed (no new info). No agents.
+## Run 345 (6 Dec): no-op. Stored list all settled (temple/sabzi decided 2 Dec, load 3.74 MB, no hard-coded moved coords, land layers her call). missions 401/0/1, build:unchecked ok. gh denied, CI unconfirmable. No agents.
