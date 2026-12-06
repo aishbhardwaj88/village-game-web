@@ -1,4 +1,11 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 342 (6 Dec, hourly loop): no-op, 42nd straight since run 301 (sanctioned by this
+  loop's own stored prompt: "if nothing is unblocked, write one log line and end").
+  node_modules was missing this firing (fresh container) - ran npm ci, re-verified
+  missions-check clean (401/0/1, same as STATE.md). No new commits from any other
+  lane since run 332 (load-lane/missions-lane still not committing - see NEEDS_YOU.md,
+  already flagged, not a dup). gh re-tried, still denied at the Bash permission layer
+  (CI unconfirmable). NEEDS_YOU.md tail re-read, no new reply from her. No agents.
 - Run 332 (5 Dec, hourly loop): no code change. OVERNIGHT_QUEUE re-checked with
   node tools only (no browser in this container): plant-placement-check,
   animal-model-check (0 primitive builders, dogRig.js never committed) and
