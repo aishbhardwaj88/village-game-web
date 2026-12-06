@@ -1,5 +1,7 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 349. No code change. missions-check 0 fail (401 pass, 1 warn), build:unchecked exit 0. Temple/sabzi fronts already decided 2 Dec. gh still denied.
+Last updated: 6 Dec, run 350. No code change since run 349 (HEAD==origin/main, clean
+tree, no new commits elsewhere). Temple/sabzi fronts already decided 2 Dec. gh still
+denied (not re-checked today, confirmed run 346-347, A6).
 scheduled task's own prompt: end on one log line when nothing is unblocked). build:unchecked
 exit 0, same pre-existing overages (196MB vs 90MB cap, parked chars; load 13.0MB/7.2s).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play

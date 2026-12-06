@@ -756,3 +756,9 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
   re-checked today (already confirmed denied run 346-347, same day). No agents.
 
 - Run 349 (6 Dec): no-op. missions-check 0 fail, build:unchecked ok, gh denied so CI unconfirmed. Moved-place coords, load size cut, land-layer need real-browser or her call.
+- Run 350 (6 Dec): no-op, 50th straight (since run 301). HEAD==origin/main, clean tree,
+  no new commits elsewhere since run 349. NEEDS_YOU.md tail re-read in full, no new
+  reply from her. Every BACKLOG [ACTIVE] item and the stored LOOKS LIST still gated-
+  her/real-browser/CC0-network/shops-worker-scope (STATE.md, A6 - not re-audited since
+  nothing changed). gh/network blockers not re-checked today (already confirmed denied
+  run 346-347, same day). No agents.
