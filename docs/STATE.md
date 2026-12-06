@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 364. HEAD==origin/main (113c6c5), unchanged since run 363,
+Last updated: 6 Dec, run 365. HEAD 495b48c (4 commits from other sessions since 364: char/prop reverts to original detail by her call, second loading wait). missions-check 0 fail, build:unchecked ok, dup/clone/visibility ok; licence-audit --check FAILS on baked files (signage-atlas, vehicles_baked) lacking provenance, see NEEDS_YOU. public/assets now 241MB (reverts, her call). Previous header: run 364. HEAD==origin/main (113c6c5), unchanged since run 363,
 clean tree (local ref was detached again, routine quirk, fixed with checkout -B, no
 lost work). No new commits from elsewhere since run 362's 2 commits. Not re-running
 build/missions/licence checks this run - no diff since run 363 already verified them
