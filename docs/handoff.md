@@ -847,3 +847,11 @@ No-op. HEAD==origin/main (6925e87), no code change since run 349. gh denied agai
   licence gap (unrelated). Real-browser confirm still owed, same container
   limit as 365/366. gh denied. No agents.
 - Run 368 (6 Dec): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords. Load before Play is 10.7 MB since f88b231 (second-loading fix moved +6.5 MB behind the title): cutting it brings the second loading screen back, so that is her call, not engineering's. missions-check 401/0/1, build:unchecked ok. gh denied, CI unconfirmable. No agents.
+- Run 369 (6 Dec): no-op. Re-checked today (changed since last check = worth it):
+  gh still denied (CI unconfirmable), polyhaven.com/ambientcg.com still both 403 at
+  the agent proxy - no change. Scheduled prompt's LOOKS LIST (1-8) is the stale
+  24 Nov list, already settled/reported since run ~140 (STATE.md) - not re-picked.
+  Every BACKLOG [ACTIVE] item still gated: her taste call (material board, tractor-
+  icon feel verdict), real-browser container limit (lane continuity, NPC/animal
+  trace), CC0 network (prop sourcing), or shops/missions-lane cross-scope.
+  HEAD==origin/main (9b18f97), clean tree, no new commits/reply from her. No agents.
