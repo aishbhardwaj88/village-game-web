@@ -362,6 +362,15 @@ async function main() {
   let slotNear = Promise.resolve(); // set where the slots are resolved below
   const warmState = { left: Infinity, scanAt: 0 }; if (new URLSearchParams(window.location.search).has('nowarm')) { warmState.left = 0; warmState.scanAt = Infinity; }
   const afterMs = (ms) => new Promise((r) => setTimeout(r, ms));
+  let _postPlayMade = false;
+  function makePostPlaySystems() { // 6 Dec (the second loading wait): everything onStart used to create is built behind the title, so its shaders compile and its textures upload before Play is offered
+    if (_postPlayMade) return; _postPlayMade = true;
+    try { startWallPosters(scene).catch((e) => console.warn('[wall_posters]', e)); } catch (e) { console.warn('[wall_posters]', e); }
+    try { roaming = createRoamingTraffic(scene, { getPlayer: () => player.position, groundAt: (x, z) => groundHeightAt(x, z, 0), getPeople: () => crowdMod.obstacles(), assetSlots }); } catch (e) { console.warn('[roaming_traffic]', e); }
+    try { women = createWomenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[women]', e); }
+    try { men = createMenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[men]', e); }
+    try { kids = createKidsBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[kids]', e); }
+  }
   setReadyGate(async () => {
     _lm.gateStart = performance.now();
     try {
@@ -371,6 +380,7 @@ async function main() {
       for (let pass = 0; pass < 40; pass++) {
         if (zoneManager) zoneManager.setGate(gateSpawns, GATE_RADIUS);
         await lateDone();
+        if (pass === 0) { try { makePostPlaySystems(); } catch (e) { console.warn('[post_play_early]', e); } }
         for (;;) { if (!zoneManager || zoneManager.gateDone()) break; await afterMs(40); }
         await downloadsIdle();
         _lm.ringBuilt = performance.now(); reportStage('ring');
@@ -2328,11 +2338,7 @@ if (!DBG_OFF.has('props3d')) {
       if (isContinue && contSpawn) { player.position.set(contSpawn.x, 0, contSpawn.z); if (contSpawn.yaw !== null) camRig.yaw = contSpawn.yaw; } // 5 Dec: Continue restores the saved spot and facing, never the opening point
       if (isContinue && getTravel() === 'walk' && !new URLSearchParams(window.location.search).get('play')) onCycle = false;
       setTimeout(() => { startPlayerPet({ scene, player, groundAt: (x, z, y) => Math.max(groundHeightAt(x, z, y), moverSurfaceAt(scene, x, z, y || 0, 0.25)), resolveMove, personBoxes: (self) => otherVehicleBoxes(null).concat(crowdMod.personBoxes(self, self.position.x, self.position.z)) , isRiding: () => onCycle }).then((p) => { playerPet = p; }).catch((e) => console.warn('[player_pet]', e)); }, 2500); // lazy: after Play, after the first frames
-      try { startWallPosters(scene).catch((e) => console.warn('[wall_posters]', e)); } catch (e) { console.warn('[wall_posters]', e); }
-      try { roaming = createRoamingTraffic(scene, { getPlayer: () => player.position, groundAt: (x, z) => groundHeightAt(x, z, 0), getPeople: () => crowdMod.obstacles(), assetSlots }); } catch (e) { console.warn('[roaming_traffic]', e); }
-      try { women = createWomenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[women]', e); }
-      try { men = createMenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[men]', e); }
-      try { kids = createKidsBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[kids]', e); }
+      makePostPlaySystems(); // 6 Dec: normally already built behind the title (setReadyGate), so Continue does not wait for their downloads; this is the fallback
       // D2 (6 Dec, second-loading-screen fix): the builders just above (posters, roaming traffic, bystanders) add new
       // materials to `scene` synchronously. Without a compile here, their shader programs compile inside the first
       // renderOK composer.render() call instead — one long blocking task, measured ~6.3s (tmp/cont-prof.mjs profile,
