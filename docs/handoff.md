@@ -903,3 +903,5 @@ gh/CC0-network checked fresh run 379, not re-checked (A6). BACKLOG [ACTIVE]
 all still gated: her taste call, real-browser container limit, CC0-network,
 or shops/missions-lane cross-scope. Scheduled prompt's LOOKS LIST (1-8)
 stale/settled since run ~140, not re-picked. No agents.
+
+## Run 382 (6 Dec): no-op. missions-check 401 pass / 0 fail / 1 warn (temple bell, already in NEEDS_YOU). Temple/sabzi fronts already decided 2 Dec. Load size, moved-place coords, land-layer slicing need a real browser or her call. gh denied, CI unconfirmable. No agents.
