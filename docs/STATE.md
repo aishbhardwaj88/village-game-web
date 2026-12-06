@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 374 (missions-check 0 fail), prior run 373 (no-op, nothing newly unblocked, gh/CC0-network
-not re-checked, A6). Last real code change run 367 (ended a ~66-run no-op streak): tractor/
-bicycle travel-switch icon (her 6 Dec order) - src/travelZone.js
+Last updated: 6 Dec, run 375 (no-op, full BACKLOG re-read, nothing newly
+unblocked; node_modules had gone missing again, reinstalled). Last real code
+change run 367 (ended a ~66-run no-op streak): tractor/bicycle travel-switch
+icon (her 6 Dec order) - src/travelZone.js
 (tractorZoneAt via laneGraph's rigLaneOk, node-verified against the known 52/82
 rig-ok-lane count) + main.js icon swap logic. build:unchecked clean; licence/dup/
 material-clone/visibility pre-existing-only. Full `npm run build` still can't
@@ -23,13 +24,12 @@ LAST_FULL_PASS=3362c4f still (Tier 2 browser checks die here).
   "load lane"/"missions lane" are different sessions with NO repo/gh access -
   unowned until she fixes those. No commits from either since run 332.
 ## Next items
-1. Travel-switch review link already sent (run 367); if she wants changes, rework
-   that live item, don't re-build it blind (5a1).
+1. Travel-switch review link already sent (run 367); if she wants changes,
+   rework that live item, don't re-build it blind (5a1).
 2. Second-loading-screen: crashes 2/2 on post-Continue render here - don't retry
    again, same known limit as A7. Only a real-GPU session closes it.
-3. If she gives Q1's exact repro, chase that case next.
-4. If "load lane"/"missions lane" start committing again, read their recent work
-   first so nothing duplicates.
+3. If she gives Q1's exact repro, chase that case next; if "load lane"/
+   "missions lane" start committing again, read their recent work first.
 ## Known about this container
 - Fresh/not fresh varies by firing (node_modules missing -> npm ci; HEAD detached
   + stale local main -> fetch+checkout -B) - routine, don't log as a finding.

@@ -877,3 +877,13 @@ gh/CC0-network checked fresh run 371 today, not re-audited (A6). No agents.
 
 ## Run 374 (6 Dec): no-op
 Scheduled list re-read. Temple/sabzi fronts already decided 2 Dec (NEEDS_YOU, status decided). Load size 10.7 MB is her call (NEEDS_YOU l.93). missions-check after npm ci: 402 tests, 0 FAIL, 1 WARN. gh denied (CI unreadable). No code change, no agents.
+
+## Run 375 (6 Dec): no-op
+HEAD was detached at stale local main (e6635c6==origin/main); fetch+checkout -B,
+no lost work. node_modules missing, reinstalled (npm ci). missions-check fresh:
+402 tests, 401 PASS, 0 FAIL, 1 WARN (temple_bell, same known warning). BACKLOG
+[ACTIVE] re-read in full: all gated (her taste call, real-browser container
+limit, CC0-network 403, PAUSED-MAP, or shops/missions-lane cross-scope), none
+newly unblocked. Scheduled prompt's LOOKS LIST (1-8) stale/settled since run
+~140, not re-picked. No new commits/reply from her since run 374. gh/CC0-network
+not re-checked (same day, checked run 371, A6). No agents.
