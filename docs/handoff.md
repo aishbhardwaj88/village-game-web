@@ -874,3 +874,6 @@ since run 372. Scheduled prompt's LOOKS LIST (1-8) stale/settled since run
 ~140, not re-picked. BACKLOG [ACTIVE] all still gated: her taste call,
 real-browser container limit, CC0-network, or shops/missions-lane cross-scope.
 gh/CC0-network checked fresh run 371 today, not re-audited (A6). No agents.
+
+## Run 374 (6 Dec): no-op
+Scheduled list re-read. Temple/sabzi fronts already decided 2 Dec (NEEDS_YOU, status decided). Load size 10.7 MB is her call (NEEDS_YOU l.93). missions-check after npm ci: 402 tests, 0 FAIL, 1 WARN. gh denied (CI unreadable). No code change, no agents.
