@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 350. No code change since run 349 (HEAD==origin/main, clean
+Last updated: 6 Dec, run 351. No code change since run 349; items settled (see handoff).
 tree, no new commits elsewhere). Temple/sabzi fronts already decided 2 Dec. gh still
 denied (not re-checked today, confirmed run 346-347, A6).
 scheduled task's own prompt: end on one log line when nothing is unblocked). build:unchecked

@@ -762,3 +762,4 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
   her/real-browser/CC0-network/shops-worker-scope (STATE.md, A6 - not re-audited since
   nothing changed). gh/network blockers not re-checked today (already confirmed denied
   run 346-347, same day). No agents.
+- Run 351 (6 Dec): no-op. Temple/sabzi decided 2 Dec; no hard-coded moved coords; load 3.74 MB pre-Play in target; land layers her call. gh denied, CI unconfirmable. No code touched.
