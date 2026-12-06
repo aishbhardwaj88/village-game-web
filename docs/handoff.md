@@ -748,3 +748,9 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
   her. Every BACKLOG [ACTIVE] item still gated-her/real-browser/CC0-network/shops-
   worker-scope - none newly unblocked. HEAD==origin/main, clean tree. No agents. No agents.
 - Run 347 (6 Dec): no-op. missions 401/0/1, build:unchecked exit 0. Temple/sabzi already decided 2 Dec; load size, moved-place coords, land-layer need browser or her call. gh denied, CI unconfirmed.
+- Run 348 (6 Dec): no-op, 48th straight (since run 301). build:unchecked exit 0 (same
+  pre-existing overages: 196MB vs 90MB cap, parked chars; load 13.0MB/7.2s, pre-existing).
+  HEAD==origin/main, clean tree, no new commits elsewhere, no new reply in NEEDS_YOU.md.
+  Every BACKLOG [ACTIVE] item and the stored LOOKS LIST still gated-her/real-browser/
+  CC0-network/shops-worker-scope (per STATE.md, not re-audited, A6). gh/network not
+  re-checked today (already confirmed denied run 346-347, same day). No agents.

@@ -1,7 +1,7 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 346. No code change (301-346 no-ops, sanctioned by the
-scheduled task's own prompt: end on one log line when nothing is unblocked). missions
-401/0/1 green; build:unchecked exit 0; licence-audit pre-existing fail, not mine.
+Last updated: 6 Dec, run 348. No code change (301-348 no-ops, sanctioned by the
+scheduled task's own prompt: end on one log line when nothing is unblocked). build:unchecked
+exit 0, same pre-existing overages (196MB vs 90MB cap, parked chars; load 13.0MB/7.2s).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play
 on this container's SwiftShader software GL). Scheduled task's own stored prompt still
 carries the stale 24 Nov LOOKS LIST as fresh work - ignore it, see line below.
@@ -13,21 +13,21 @@ carries the stale 24 Nov LOOKS LIST as fresh work - ignore it, see line below.
   since) - don't re-pick, don't re-audit.
 - BACKLOG.md [ACTIVE] items all still need real-browser work, CC0 network (blocked),
   her taste call, or shops-worker cross-scope. GAME_COMPLETE.md says game is done.
-- public/assets 187MB+ vs 56MB cap - characters (134MB) parked, raised cap in CLAUDE.md
+- public/assets 196MB+ vs 90MB cap - characters (134MB) parked, raised cap in CLAUDE.md
   covers it. handoff.md growing past the 8-line/entry rule (pre-existing bloat, not
   re-tidied per "no note tidying to fill a run" - leave for a run with real code work).
 - "load lane"/"missions lane" are different sessions with NO repo/gh access at all -
   Q2/missions work is effectively unowned until she fixes those tasks; don't assume
   it's covered. Flagged open in NEEDS_YOU.md, no dup needed. No commits from either
   lane seen since run 332.
-- Run 346: gh still denied (Bash permission layer, direct denial). CC0 network
-  re-tested fresh this run (first retest since 336): polyhaven/ambientcg still 403
-  at the egress proxy. HEAD==origin/main, clean tree, no new commits.
+- Run 346-347 confirmed fresh: gh still denied (Bash permission layer, direct denial);
+  polyhaven/ambientcg still 403 at the egress proxy. Not re-checked run 348 (same day,
+  A6 - no reason to think it changed in <1hr).
 ## Next items
 1. If she gives Q1's exact repro, chase that case next.
 2. Otherwise nothing is newly unblocked: don't re-run the same node/gh/network checks
    same-day (A6) - check for her reply first, re-verify only if something plausibly
-   changed.
+   changed, or if it's been several days since the last check.
 3. If "load lane"/"missions lane" start committing again, read their recent work
    before touching Q2/missions so nothing duplicates.
 ## Known about this container
@@ -37,5 +37,5 @@ carries the stale 24 Nov LOOKS LIST as fresh work - ignore it, see line below.
   errors; post-Play/long-ride steps die on software-GL CPU. `gh` denied by Bash
   permission layer since ~185 - CI can't be confirmed.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed 140+220): same 3 blockers,
-  no-ops since run 301, now at 346 - already open, no dup. The "load lane"/"missions
+  no-ops since run 301, now at 348 - already open, no dup. The "load lane"/"missions
   lane" no-repo-access finding is separate (zero access, pure token waste), not a dup.
