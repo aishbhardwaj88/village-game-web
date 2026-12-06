@@ -182,14 +182,19 @@ export function mapBandClearance(x, z) {
  * The scuffed apron past the wander (0.8 to 1.8 m of fading dirt) is ground colour, not road, and is not counted.
  */
 export const ROAD_EMPTY_MARGIN = 0.6; // an object must stand at least this far beyond the drawn edge (25 Nov: 0.6 = 0.3 clear + the highway apron alpha 0.5 band that the drawn edge omits)
-let _drawnSegs = null;
+let _drawnSegs = null, _segGrid = null;
 const APRON_A5 = { highway: 0.58, road: 0.42, lane: 0.31, back: 0.19, track: 0.46, path: 0.17 }; // metres past the band where the dusty apron is still alpha >= 0.5 (25 Nov re-scan model)
 export function drawnRoadClearance(x, z) {
   if (!isNewLayout()) return 99; // the retired old layout keeps its own roads
   if (!_drawnSegs) { _drawnSegs = []; for (const r of getRoads()) { const k = ROAD_KINDS[r.kind] || ROAD_KINDS.lane; for (let i = 0; i + 1 < r.pts.length; i++) _drawnSegs.push({ a: r.pts[i], b: r.pts[i + 1], e: (r.width || 4) / 2 + Math.max(k.amp * 1.4, APRON_A5[r.kind] ?? 0.31) }); }
     { const { x: cx, z: cz, ringR, ringW } = CHAURAHA, kr = ROAD_KINDS.road; for (let i = 0; i < 40; i++) { const a0 = (i / 40) * Math.PI * 2, a1 = ((i + 1) / 40) * Math.PI * 2; _drawnSegs.push({ a: [cx + Math.cos(a0) * ringR, cz + Math.sin(a0) * ringR], b: [cx + Math.cos(a1) * ringR, cz + Math.sin(a1) * ringR], e: ringW / 2 + Math.max(kr.amp * 1.4, APRON_A5.road) }); } } /* 25 Nov: the chauraha ring is drawn from CHAURAHA, not from getRoads(), so it was invisible to every clearance test */ }
   let best = 1e9;
-  for (const s of _drawnSegs) {
+  // 6 Dec (second loading wait): the brute-force scan over every drawn segment took ~5.7 s of CPU right after Continue (scatter purge, birds, animals call it
+  // thousands of times). A 30 m grid gives the same answer wherever a road is within 30 m (all callers compare against metres, not tens of metres).
+  if (!_segGrid) { _segGrid = new Map(); const C = 30; for (const sg of _drawnSegs) { const x0 = Math.floor((Math.min(sg.a[0], sg.b[0]) - sg.e - C) / C), x1 = Math.floor((Math.max(sg.a[0], sg.b[0]) + sg.e + C) / C), z0 = Math.floor((Math.min(sg.a[1], sg.b[1]) - sg.e - C) / C), z1 = Math.floor((Math.max(sg.a[1], sg.b[1]) + sg.e + C) / C); for (let gx = x0; gx <= x1; gx++) for (let gz = z0; gz <= z1; gz++) { const k = gx * 100003 + gz; let a = _segGrid.get(k); if (!a) _segGrid.set(k, (a = [])); a.push(sg); } } }
+  const cand = _segGrid.get(Math.floor(x / 30) * 100003 + Math.floor(z / 30));
+  if (!cand) return 99;
+  for (const s of cand) {
     const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], L2 = dx * dx + dz * dz || 1;
     const t = Math.max(0, Math.min(1, ((x - s.a[0]) * dx + (z - s.a[1]) * dz) / L2));
     best = Math.min(best, Math.hypot(x - (s.a[0] + dx * t), z - (s.a[1] + dz * t)) - s.e);
