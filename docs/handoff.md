@@ -768,3 +768,4 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
   (STATE.md, A6, not re-audited). gh/network not re-checked today (already confirmed
   denied run 346-347, same day). HEAD==origin/main, clean tree, no new commits
   elsewhere, NEEDS_YOU.md tail re-read, no new reply from her. No agents.
+- Run 353 (6 Dec): no-op. gh denied again (CI unconfirmable). Temple/sabzi fronts decided 2 Dec; rest of list needs real-browser, her taste call or has no new input. HEAD==origin/main, no new commits. No agents.
