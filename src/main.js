@@ -2333,7 +2333,14 @@ if (!DBG_OFF.has('props3d')) {
       try { women = createWomenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[women]', e); }
       try { men = createMenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[men]', e); }
       try { kids = createKidsBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[kids]', e); }
-      if (isLateDone() && deferredMapsDone()) renderOK = true; else Promise.allSettled([lateDone(), deferredMapsReady()]).then(() => { renderOK = true; _lm.lateHeldFrame = performance.now(); }); // never a half-built village on screen, nor one still missing its normal/roughness maps (src/deferredMaps.js)
+      // D2 (6 Dec, second-loading-screen fix): the builders just above (posters, roaming traffic, bystanders) add new
+      // materials to `scene` synchronously. Without a compile here, their shader programs compile inside the first
+      // renderOK composer.render() call instead — one long blocking task, measured ~6.3s (tmp/cont-prof.mjs profile,
+      // docs/handoff.md 6 Dec). Compile them off that path first, same as the pre-Play gate does (setReadyGate above);
+      // renderOK only flips once that resolves, so the (still-visible) title screen absorbs the cost instead of a stall
+      // right after it. No change to what builds or when — only when its shaders get compiled.
+      const compileThenShow = () => { preCompile().catch(() => {}).then(() => { renderOK = true; _lm.lateHeldFrame = performance.now(); }); };
+      if (isLateDone() && deferredMapsDone()) compileThenShow(); else Promise.allSettled([lateDone(), deferredMapsReady()]).then(compileThenShow); // never a half-built village on screen, nor one still missing its normal/roughness maps (src/deferredMaps.js)
       _lm.playPressed = performance.now(); postPressWarmUntil = _lm.playPressed + 60000; // D1: no 3D frame under the opaque title; its first-frame cost (textures/shaders already warmed) lands here
       startStreaming(scene, propPos, { x: player.position.x, z: player.position.z }, requestColliderRebuild); // props are already ready (the title gate waited for them); the ring takes over
       minimap.setActive(true);

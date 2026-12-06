@@ -1,4 +1,13 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 366 (6 Dec)
+Second-loading-screen fix (continuing run 362's Opus profile, real code work, not
+stale-list): onStart's posters/traffic/bystanders add materials synchronously; the
+first composer.render() after Play used to compile them (the measured 6.3s block).
+renderOK now flips only after an awaited preCompile() instead, same mechanism the
+pre-Play gate uses - no change to what builds or when, only when it compiles.
+build:unchecked (fresh npm ci, node_modules was stale) exits 0, dup/matclone/
+visibility pass; licence-audit still fails, pre-existing/unrelated. Full build's
+browser checks skipped (container crash, A7) - verified by code read. Pushed.
 ## Run 362 (6 Dec)
 No-op for this loop, but HEAD moved since run 361 (6925e87 -> 4fec395): another
 session landed 2 real commits (her-yes character triangle cut to 12k, slim
