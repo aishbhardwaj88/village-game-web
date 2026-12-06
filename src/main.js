@@ -3324,7 +3324,7 @@ if (!DBG_OFF.has('props3d')) {
   });
 
   let lastAgentPX = NaN, lastAgentPZ = NaN; // 5 Dec (L5): player velocity for agents.put
-  let zoneHold = false, zoneHoldAt = 0, zoneHoldCool = 0; // zone stream hold (26 Nov): shares the prop hold's notice
+  let _preFrame = 0; let zoneHold = false, zoneHoldAt = 0, zoneHoldCool = 0; // zone stream hold (26 Nov): shares the prop hold's notice
   function tick(now) {
     requestAnimationFrame(tick);
     const _pt0 = performance.now();
@@ -3336,7 +3336,7 @@ if (!DBG_OFF.has('props3d')) {
     updateCharacterAnims(started && paused ? 0 : dt);
     if (FOLLOW_SUN_SHADOWS) sunRig.position.set(Math.round(player.position.x), 0, Math.round(player.position.z));
 
-    if (!started && zoneManager) { zoneManager.update(gateSpawns[0].x, gateSpawns[0].z, 0, null); syncPlaceBatches(); } // 26 Nov: zones around the spawn build behind the title (the gate waits for them)
+    if (!started && zoneManager) { zoneManager.setKeepAll(true); const _gs = gateSpawns[(_preFrame++) % gateSpawns.length]; zoneManager.update(_gs.x, _gs.z, 0, null); syncPlaceBatches(); } else if (zoneManager) zoneManager.setKeepAll(false); // 6 Dec: alternate between the new-game spawn and the saved spot, so either button lands in a built village (no second wait) // 26 Nov: zones around the spawn build behind the title (the gate waits for them)
     if (zoneHold && zoneManager) { // 3 Dec: the zone hold is released here, not only in the update branch below, which never runs while held (an early Continue press deadlocked on the title); zones keep building while held
       zoneManager.update(player.position.x, player.position.z, 0, camera); syncPlaceBatches();
       if (zoneManager.holes(player.position.x, player.position.z) === 0 || _pt0 - zoneHoldAt > 1200) { zoneHold = false; zoneHoldCool = _pt0 + 2000; }

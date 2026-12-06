@@ -149,6 +149,8 @@ export function createZoneManager(scene) {
   function gateDone() { if (!gate) return true; for (const z of zones.values()) if (z.forceBuild && (!z.active || z.job)) return false; return !queueBusy() && !placeBatchPending() && !colPending && !colStep && rebuildAt < 0 && lateRebuildAt < 0; } // not settled(): that counts far downloads, which keep streaming after Play
   function gateStatus() { let left = 0, job = 0, first = ''; for (const z of zones.values()) if (z.forceBuild) { if (!z.active) { left++; if (!first) first = z.name; } if (z.job) job++; } return { left, job, first, queue: queueBusy(), batch: placeBatchPending(), colPending, colStep: !!colStep, rebuildAt, lateRebuildAt }; }
   if (typeof window !== 'undefined') window.__gateStatus = gateStatus;
+  let keepAll = false; // 6 Dec: behind the title zones around BOTH possible spawns (new game and the saved spot) are built, so Continue never lands among holes; nothing is torn down meanwhile
+  function setKeepAll(v) { keepAll = !!v; }
   function clearGate() { gate = null; playing = true; for (const z of zones.values()) z.forceBuild = false; }
   /** Zones that should already exist (inside their own build radius) and do not: the player outran the stream. */
   function holes(px, pz) { let n = 0; for (const z of zones.values()) if (!z.active && !z.detail && Math.hypot(z.x - px, z.z - pz) <= (z.ownRadius ?? z.buildRadius)) n++; return n; }
@@ -215,7 +217,7 @@ export function createZoneManager(scene) {
           const ahead = heading > 0.3 ? (dx * travelX + dz * travelZ) / (d || 1) : 0;
           wanted.push([zone.forceBuild || d <= zone.buildRadius + 30 ? d - 1000 : d - 150 * Math.max(0, ahead), zone]);
         }
-      } else if (d > Math.max(zone.teardownRadius, zone.buildRadius + SIGHT_EXTRA + 30, TEARDOWN_EXTRA)) {
+      } else if (!keepAll && d > Math.max(zone.teardownRadius, zone.buildRadius + SIGHT_EXTRA + 30, TEARDOWN_EXTRA)) {
         scene.remove(zone.group);
         disposeObject(zone.group);
         zone.group = null;
@@ -280,5 +282,5 @@ export function createZoneManager(scene) {
   }
   function settled() { const s = status(); return !s.unbuilt && !s.loads && !s.queue && !s.batch && !s.colliders; }
 
-  return { register, update, zones, hooks, status, settled, setGate, gateDone, clearGate, holes };
+  return { register, update, zones, hooks, status, settled, setGate, gateDone, clearGate, holes, setKeepAll };
 }
