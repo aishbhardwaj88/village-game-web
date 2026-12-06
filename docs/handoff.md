@@ -734,3 +734,9 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
   confirmed denied run 336). NEEDS_YOU.md tail re-read, no new reply from her. No agents.
 ## Run 341 (5 Dec): no-op. Temple/sabzi decided 2 Dec (faces -z as drawn); no hard-coded moved coords; load 3.74 MB measured (run 302), land layers her call. missions-check 401/0/1, build:unchecked pass. gh denied, CI unconfirmed. No agents.
 ## Run 343 (6 Dec): no-op. Scheduled prompt is stale (deadline 25 Nov, past): temple/sabzi decided 2 Dec, load 3.74 MB, no hard-coded moved coords, all per run 341. gh denied, CI unconfirmed. No agents.
+## Run 344 (6 Dec): no-op, 44th straight (since run 301). Scheduled prompt's LOOKS LIST
+  is the same stale 24 Nov list settled at run ~140, re-confirmed dozens of times since
+  - re-doing it would be a duplicate audit (A6), not taken. build:unchecked EXIT 0
+  (196MB vs 90MB, parked chars); missions 402: 401/0/1. HEAD==origin/main, clean tree,
+  no new commits elsewhere. gh denied. Every BACKLOG item gated-her/browser/CC0/cross-
+  scope. Meta-escalation already open, not re-pushed (no new info). No agents.
