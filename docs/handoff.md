@@ -808,3 +808,4 @@ re-audited, A6). NEEDS_YOU.md tail re-read, no new reply from her. No agents.
 
 ## Run 361 (6 Dec)
 No-op. HEAD==origin/main (6925e87), no code change since run 349. gh denied again, CI unconfirmable. Stated list items (temple/sabzi fronts decided 2 Dec, rest gated per STATE.md) not re-audited. No agents.
+- 6 Dec Sonnet/medium: slimmed 6 heavy slim models, primary_school and 20 non-hero character GLBs via new tools/shrink-sloppy.js (normal simplify, sloppy fallback); bus 49 materials cannot merge without changing materials, so only its 27k-tri steering wheel was cut; no GPU, look unverified.
