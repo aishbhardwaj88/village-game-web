@@ -797,3 +797,11 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
 
 ## Run 359 (6 Dec)
 No-op. Stale 25 Nov prompt list (temple/sabzi fronts settled 2 Dec, moved-place coords, load size, land-layer) has no newly unblocked item; gh still denied, CI unconfirmable. No agents ran.
+
+## Run 360 (6 Dec)
+No-op, 59th straight since run 301. Fresh container (node_modules missing, npm ci
+rerun; HEAD detached at stale local main, fixed with checkout -B, HEAD==origin/main
+a8a8e08, no lost work). gh denied again (CI unconfirmable, same as run 357-359).
+Stale 24 Nov LOOKS LIST and every BACKLOG [ACTIVE] item re-confirmed gated (her
+taste call / real-browser / CC0-network / shops-worker-scope, per STATE.md - not
+re-audited, A6). NEEDS_YOU.md tail re-read, no new reply from her. No agents.

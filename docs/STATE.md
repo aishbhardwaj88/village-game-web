@@ -1,12 +1,12 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 359. No code change since run 349; items settled (see handoff).
-HEAD==origin/main (4ed1101) before this run (local ref was detached again, routine
+Last updated: 6 Dec, run 360. No code change since run 349; items settled (see handoff).
+HEAD==origin/main (a8a8e08) before this run (local ref was detached again, routine
 quirk, fixed with checkout -B, no lost work). Temple/sabzi fronts decided 2 Dec. gh
-denied (confirmed run 357, same day, not re-checked - A6). Scheduled task's stored
-prompt still carries the stale 24 Nov LOOKS LIST as fresh work - ignore it, see below.
-build:unchecked not re-run this run (no code touched, nothing to verify - A6).
-LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play
-on this container's SwiftShader software GL).
+denied again this run (CI unconfirmable, same as runs 357-359). Scheduled task's
+stored prompt still carries the stale 24 Nov LOOKS LIST as fresh work - ignore it,
+see below. build:unchecked not re-run this run (no code touched, nothing to verify -
+A6). LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die
+after Play on this container's SwiftShader software GL).
 ## Current state
 - ACTIVE: Q2 (Lane H, load lane's job, flagged broken) and Q3-Q5 (shops-worker scope)
   are the only OVERNIGHT_QUEUE items not confirmed code-complete here. Q1 needs her
