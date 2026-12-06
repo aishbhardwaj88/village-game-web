@@ -867,3 +867,10 @@ CC0-network, or shops/missions-lane cross-scope - not re-audited beyond the
 network check above. No new reply in NEEDS_YOU.md tail. No agents.
 
 **6 Dec (scheduled run 372, no code change):** list items (temple/sabzi fronts, moved-place coords, load size, land slices) still settled per a6c25a6. missions-check 401 pass / 0 fail / 1 warn. gh denied, CI unverified. No agents.
+
+## Run 373 (6 Dec)
+No-op. HEAD==origin/main (e373f73), clean tree, no new commits/reply from her
+since run 372. Scheduled prompt's LOOKS LIST (1-8) stale/settled since run
+~140, not re-picked. BACKLOG [ACTIVE] all still gated: her taste call,
+real-browser container limit, CC0-network, or shops/missions-lane cross-scope.
+gh/CC0-network checked fresh run 371 today, not re-audited (A6). No agents.

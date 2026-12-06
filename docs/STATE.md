@@ -1,6 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 372 (no-op, fresh gh/CC0-network check, no change from
-369). Last real code change run 367 (ended a ~66-run no-op streak): tractor/
+Last updated: 6 Dec, run 373 (no-op, nothing newly unblocked, gh/CC0-network
+not re-checked, A6). Last real code change run 367 (ended a ~66-run no-op streak): tractor/
 bicycle travel-switch icon (her 6 Dec order) - src/travelZone.js
 (tractorZoneAt via laneGraph's rigLaneOk, node-verified against the known 52/82
 rig-ok-lane count) + main.js icon swap logic. build:unchecked clean; licence/dup/
