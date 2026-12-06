@@ -763,3 +763,8 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
   nothing changed). gh/network blockers not re-checked today (already confirmed denied
   run 346-347, same day). No agents.
 - Run 351 (6 Dec): no-op. Temple/sabzi decided 2 Dec; no hard-coded moved coords; load 3.74 MB pre-Play in target; land layers her call. gh denied, CI unconfirmable. No code touched.
+- Run 352 (6 Dec): no-op, 52nd straight (since run 301). Every BACKLOG [ACTIVE] item
+  and the stored LOOKS LIST still gated-her/real-browser/CC0-network/shops-worker-scope
+  (STATE.md, A6, not re-audited). gh/network not re-checked today (already confirmed
+  denied run 346-347, same day). HEAD==origin/main, clean tree, no new commits
+  elsewhere, NEEDS_YOU.md tail re-read, no new reply from her. No agents.

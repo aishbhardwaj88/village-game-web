@@ -1,9 +1,9 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 351. No code change since run 349; items settled (see handoff).
-tree, no new commits elsewhere). Temple/sabzi fronts already decided 2 Dec. gh still
-denied (not re-checked today, confirmed run 346-347, A6).
-scheduled task's own prompt: end on one log line when nothing is unblocked). build:unchecked
-exit 0, same pre-existing overages (196MB vs 90MB cap, parked chars; load 13.0MB/7.2s).
+Last updated: 6 Dec, run 352. No code change since run 349; items settled (see handoff).
+HEAD==origin/main before this run, no new commits elsewhere. Temple/sabzi fronts
+already decided 2 Dec. gh still denied (not re-checked today, confirmed run 346-347, A6).
+Scheduled task's own prompt: end on one log line when nothing is unblocked. build:unchecked
+last exit 0, same pre-existing overages (196MB vs 90MB cap, parked chars; load 13.0MB/7.2s).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play
 on this container's SwiftShader software GL). Scheduled task's own stored prompt still
 carries the stale 24 Nov LOOKS LIST as fresh work - ignore it, see line below.
@@ -23,8 +23,8 @@ carries the stale 24 Nov LOOKS LIST as fresh work - ignore it, see line below.
   it's covered. Flagged open in NEEDS_YOU.md, no dup needed. No commits from either
   lane seen since run 332.
 - Run 346-347 confirmed fresh: gh still denied (Bash permission layer, direct denial);
-  polyhaven/ambientcg still 403 at the egress proxy. Not re-checked run 348 (same day,
-  A6 - no reason to think it changed in <1hr).
+  polyhaven/ambientcg still 403 at the egress proxy. Not re-checked since (same day
+  each time, A6 - no reason to think it changed in under a few hours).
 ## Next items
 1. If she gives Q1's exact repro, chase that case next.
 2. Otherwise nothing is newly unblocked: don't re-run the same node/gh/network checks
@@ -38,6 +38,7 @@ carries the stale 24 Nov LOOKS LIST as fresh work - ignore it, see line below.
   fetch first) - routine, don't log as a finding. Headless browser loads fine, 0
   errors; post-Play/long-ride steps die on software-GL CPU. `gh` denied by Bash
   permission layer since ~185 - CI can't be confirmed.
-- Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed 140+220): same 3 blockers,
-  no-ops since run 301, now at 348 - already open, no dup. The "load lane"/"missions
-  lane" no-repo-access finding is separate (zero access, pure token waste), not a dup.
+- Meta-escalation in NEEDS_YOU.md (since 1 Dec, phone-pushed 140+220): same 3 blockers,
+  no-ops since run 301, now at 352 (her own text there says "ignore this and I'll keep
+  the schedule as is" absent a reply - so not re-pushing to phone again, just logging).
+  The "load lane"/"missions lane" no-repo-access finding is separate, not a dup.
