@@ -888,3 +888,9 @@ newly unblocked. Scheduled prompt's LOOKS LIST (1-8) stale/settled since run
 ~140, not re-picked. No new commits/reply from her since run 374. gh/CC0-network
 not re-checked (same day, checked run 371, A6). No agents.
 - Run 378 (6 Dec): no-op. Stale 25 Nov list unchanged (temple/sabzi decided 2 Dec; moved-place coords, load size, land layers her calls/real-GPU). missions-check 402: 401 pass, 0 fail. gh denied, CI unconfirmable. No agents.
+- Run 379 (6 Dec): no-op. Fresh gh + CC0 check: `gh` Bash-permission-denied again;
+  polyhaven.com/ambientcg.com both still 403 at the agent proxy. BACKLOG [ACTIVE]
+  all still gated: her taste call, real-browser container limit (confirmed
+  draw-call-audit.mjs also needs chromium+SwiftShader, same known limit), CC0
+  network, or shops/missions-lane cross-scope. Scheduled prompt's LOOKS LIST (1-8)
+  stale/settled since run ~140, not re-picked. No new reply from her. No agents.
