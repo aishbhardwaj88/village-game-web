@@ -805,3 +805,6 @@ a8a8e08, no lost work). gh denied again (CI unconfirmable, same as run 357-359).
 Stale 24 Nov LOOKS LIST and every BACKLOG [ACTIVE] item re-confirmed gated (her
 taste call / real-browser / CC0-network / shops-worker-scope, per STATE.md - not
 re-audited, A6). NEEDS_YOU.md tail re-read, no new reply from her. No agents.
+
+## Run 361 (6 Dec)
+No-op. HEAD==origin/main (6925e87), no code change since run 349. gh denied again, CI unconfirmable. Stated list items (temple/sabzi fronts decided 2 Dec, rest gated per STATE.md) not re-audited. No agents.
