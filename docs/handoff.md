@@ -856,3 +856,12 @@ No-op. HEAD==origin/main (6925e87), no code change since run 349. gh denied agai
   trace), CC0 network (prop sourcing), or shops/missions-lane cross-scope.
   HEAD==origin/main (9b18f97), clean tree, no new commits/reply from her. No agents.
 - Run 370 (6 Dec): no-op. Temple/sabzi fronts already decided (NEEDS_YOU 2 Dec), load size + unsliced land are her calls/real-GPU. missions-check 401 pass, 0 fail. gh denied, CI unconfirmable.
+
+## Run 371 (6 Dec)
+No-op. HEAD==origin/main (27803dc), clean tree. Fresh (not reused) gh + CC0
+check: `gh` Bash-permission-denied again; polyhaven.com and ambientcg.com both
+still 403 (connect_rejected) at the agent proxy - no change from run 369.
+Scheduled prompt's LOOKS LIST (1-8) stale/settled since run ~140, not re-picked.
+BACKLOG [ACTIVE] all still gated: her taste call, real-browser container limit,
+CC0-network, or shops/missions-lane cross-scope - not re-audited beyond the
+network check above. No new reply in NEEDS_YOU.md tail. No agents.
