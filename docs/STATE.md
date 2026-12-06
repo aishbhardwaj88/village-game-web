@@ -1,10 +1,10 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 356. No code change since run 349; items settled (see handoff).
-HEAD==origin/main before this run (stale local ref, not real divergence), no new
-commits elsewhere. Temple/sabzi fronts decided 2 Dec. gh denied (confirmed run 354,
-same day, not re-checked - A6). Scheduled task's stored prompt still carries the stale
-24 Nov LOOKS LIST as fresh work - ignore it, see below. build:unchecked last exit 0,
-same pre-existing overages (196MB vs 90MB cap, parked chars; load 13.0MB/7.2s).
+Last updated: 6 Dec, run 358. No code change since run 349; items settled (see handoff).
+HEAD==origin/main (4ed1101) before this run (local ref was detached again, routine
+quirk, fixed with checkout -B, no lost work). Temple/sabzi fronts decided 2 Dec. gh
+denied (confirmed run 357, same day, not re-checked - A6). Scheduled task's stored
+prompt still carries the stale 24 Nov LOOKS LIST as fresh work - ignore it, see below.
+build:unchecked not re-run this run (no code touched, nothing to verify - A6).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play
 on this container's SwiftShader software GL).
 ## Current state
@@ -36,5 +36,5 @@ on this container's SwiftShader software GL).
   browser loads fine, 0 errors; post-Play/long-ride steps die on software-GL CPU.
   `gh` denied by Bash permission layer since ~185 - CI can't be confirmed.
 - Meta-escalation in NEEDS_YOU.md (since 1 Dec, phone-pushed 140+220): same 3 blockers,
-  no-ops since run 301, now at 356 ("ignore this and I'll keep the schedule as is"
+  no-ops since run 301, now at 358 ("ignore this and I'll keep the schedule as is"
   absent a reply - not re-pushing to phone). "load lane"/"missions lane" finding is separate.

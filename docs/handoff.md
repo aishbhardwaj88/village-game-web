@@ -787,3 +787,10 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
 - Run 353 (6 Dec): no-op. gh denied again (CI unconfirmable). Temple/sabzi fronts decided 2 Dec; rest of list needs real-browser, her taste call or has no new input. HEAD==origin/main, no new commits. No agents.
 - Run 355 (6 Dec): no-op. Stored list settled (temple/sabzi 2 Dec, load 3.74 MB, no hard-coded moved coords, land layers her call). missions-check run, gh denied, CI unconfirmable. No agents.
 - Run 357 (6 Dec): no-op. HEAD==origin/main (ce1db76), no new commits or reply from her. Stored prompt list (temple/sabzi fronts, moved-place coords, load size, land layers) is the stale 24-25 Nov list: fronts decided 2 Dec, rest [PAUSED-MAP]/gated. gh denied, CI unconfirmable. No agents.
+- Run 358 (6 Dec): no-op, 57th straight since run 301. HEAD was detached at stale local
+  main again (routine quirk, fixed with checkout -B, no lost work, HEAD==origin/main
+  4ed1101). No new commits elsewhere, NEEDS_YOU.md tail re-read in full, no new reply
+  from her. Every BACKLOG [ACTIVE] item + stored LOOKS LIST still gated-her/real-
+  browser/CC0-network/shops-worker-scope (STATE.md, A6, not re-audited). gh/network
+  not re-checked today (confirmed denied run 357, same day). Meta-escalation note
+  stands at "not re-pushing to phone" (no new info to justify another push). No agents.
