@@ -855,3 +855,4 @@ No-op. HEAD==origin/main (6925e87), no code change since run 349. gh denied agai
   icon feel verdict), real-browser container limit (lane continuity, NPC/animal
   trace), CC0 network (prop sourcing), or shops/missions-lane cross-scope.
   HEAD==origin/main (9b18f97), clean tree, no new commits/reply from her. No agents.
+- Run 370 (6 Dec): no-op. Temple/sabzi fronts already decided (NEEDS_YOU 2 Dec), load size + unsliced land are her calls/real-GPU. missions-check 401 pass, 0 fail. gh denied, CI unconfirmable.
