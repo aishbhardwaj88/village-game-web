@@ -917,3 +917,11 @@ BACKLOG [ACTIVE] re-scanned: all still gated (her taste call, real-browser
 container limit, CC0-network, PAUSED-MAP, or shops/missions-lane cross-scope).
 Scheduled prompt's LOOKS LIST (1-8) stale/settled since run ~140, not re-picked.
 No agents.
+
+## Run 385 (6 Dec): no-op
+HEAD==origin/main, clean tree, no new commits/reply from her since run 384.
+gh/CC0-network checked fresh run 383, not re-checked (A6). BACKLOG [ACTIVE]
+all still gated: her taste call, real-browser container limit, CC0-network,
+or shops/missions-lane cross-scope. Scheduled prompt's LOOKS LIST (1-8)
+stale/settled since run ~140, not re-picked. Meta-escalation (NEEDS_YOU, since
+1 Dec, pushed runs ~140/220) not re-pushed: same 3 blockers, no new info. No agents.
