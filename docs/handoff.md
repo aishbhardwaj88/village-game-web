@@ -887,3 +887,4 @@ limit, CC0-network 403, PAUSED-MAP, or shops/missions-lane cross-scope), none
 newly unblocked. Scheduled prompt's LOOKS LIST (1-8) stale/settled since run
 ~140, not re-picked. No new commits/reply from her since run 374. gh/CC0-network
 not re-checked (same day, checked run 371, A6). No agents.
+- Run 378 (6 Dec): no-op. Stale 25 Nov list unchanged (temple/sabzi decided 2 Dec; moved-place coords, load size, land layers her calls/real-GPU). missions-check 402: 401 pass, 0 fail. gh denied, CI unconfirmable. No agents.
