@@ -105,24 +105,24 @@ const PRESETS = {
   web: Object.freeze({
     name: 'web',
     charTextures: 'original',
-    charNear: 40,
-    charMaxFull: 24,
-    charFar: 80,
+    charNear: 25, // 6 Dec lag cut: was 40
+    charMaxFull: 12, // 6 Dec lag cut: was 24
+    charFar: 50, // 6 Dec lag cut: was 80
     charMidHz: 20,
     charLoadRadius: 90,
-    shadowRadius: 70, // 5 Dec (Q6, every object needs a shadow): was 50. Beyond it big casters get a footprint blob (src/renderer.js)
+    shadowRadius: 50, // 6 Dec lag cut: back to 50 (was 70 on 5 Dec); footprint blobs still cover big objects. // 5 Dec (Q6, every object needs a shadow): was 50. Beyond it big casters get a footprint blob (src/renderer.js)
     charShadowRadius: 30,
     blobMaxDistance: 80,
     shadowMapSize: 2048,
-    shadowExtent: 70, // 5 Dec (Q6): 2048 px over 140 m = 0.068 m per texel (was 0.049 at 50 m), still one 2048 map
+    shadowExtent: 50, // 6 Dec lag cut: back to 50 m // 5 Dec (Q6): 2048 px over 140 m = 0.068 m per texel (was 0.049 at 50 m), still one 2048 map
     shadowFar: 200,
     pixelRatioMax: 1.5, // 25 Nov: was 1.0. Measured live on a 2x screen (1320x1336 css): p50 frame 31.2 ms at 1.0 vs 32.4 ms at 1.5, p95 40.9 both; faces were blurry at 1.0
     pixelRatioUpMax: 1.5, // adaptive resolution may climb to this when frames are fast (src/dynamicRes.js)
-    zoneAlwaysExtra: 110,
-    zoneSightExtra: 300,
-    zoneVisExtra: 130,
+    zoneAlwaysExtra: 70, // 6 Dec lag cut: was 110
+    zoneSightExtra: 230, // 6 Dec lag cut: was 300
+    zoneVisExtra: 80, // 6 Dec lag cut: was 130
     sunShadows: true,
-    shadowMinCasterM: 0.8, // 5 Dec (Q6): was 1.0
+    shadowMinCasterM: 1.0, // 6 Dec lag cut: back to 1.0 // 5 Dec (Q6): was 1.0
     adaptiveRes: true,
     canvasAA: false,
   }),
