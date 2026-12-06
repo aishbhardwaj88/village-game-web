@@ -58,17 +58,18 @@ wait, never stop a run. A `- [!]` item is skipped until its NEEDS_YOU line reads
       the game hanging at "Loading the village 0%". Fixed, verified live.
 - [ ] [ACTIVE] M7 optional flavour NPC (baagh keeper) - revisit if draw-call headroom
       opens up; not required for done.
-- [ ] [ACTIVE] src/kit/landLayout.js loadLandMap() (24 Nov item 7 dup download): the
-      real win (serve mapData.json instead of re-fetching the raw map file) was unsafe
-      while position work waited on the map (887/1643 objects have a packed `.rect` in
-      mapData.json vs 0/1643 in the raw file, plus per-place `adjust` nudges - already
-      sank 3 house-batch meshes once). Map is locked now, so this can be done properly:
-      reconcile the two files field-by-field before switching every `o.rect` consumer
-      (shopsPlace.js etc.), one Tier-2 commit, full build + regression-check.
-      NOTE 27 Nov: the main consumer is shopsPlace.js, which this loop may not edit
-      (shops worker's file per the scheduler's standing scope list) - this loop can
-      reconcile landLayout.js's own data but can't switch that consumer alone; needs
-      either the shops worker to do the swap or her OK to cross scope.
+- [!] [PAUSED-MAP] src/kit/landLayout.js loadLandMap() (24 Nov item 7 dup download):
+      BLOCKED: the real win (serve mapData.json instead of re-fetching the raw map
+      file) swaps which positions every consumer reads (shopsPlace.js's `map.places`,
+      every `o.rect` reader) by up to ~6 m/place (887/1643 objects have a packed
+      `.rect` in mapData.json vs 0/1643 in the raw file, plus per-place `adjust`
+      nudges) - already sank 3 house-batch meshes once when tried. That is
+      layout/position work under CLAUDE.md 5a-MAP (leave alone until the new map
+      lands), not just a shopsPlace.js cross-scope issue - see landLayout.js's own
+      top-of-file comment, which is the authoritative, more recent call (this entry
+      was stale: previously tagged [ACTIVE]/"map is locked now, can be done properly",
+      contradicting the code comment's own parked verdict - corrected 6 Dec run 356,
+      don't re-flip without a real reason). Re-check only once the map actually lands.
 GAME_COMPLETE.md is fully ticked and audit-confirmed; everything above is optional
 future polish layered on a finished game. See docs/NEEDS_YOU.md for anything blocked on
 her. See docs/efficiency.md / docs/STATE.md for the current ORDER-24NOV work, which

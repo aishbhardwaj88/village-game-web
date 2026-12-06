@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 356 (6 Dec, hourly loop): no-op, 55th straight since run 301. Fresh container
+  (node_modules missing, npm ci rerun). HEAD was detached at a stale local main;
+  fetch+checkout -B confirmed HEAD==origin/main, no lost work. Stored LOOKS LIST (1-8)
+  and all BACKLOG [ACTIVE] items re-confirmed gated (her taste call, real-browser,
+  CC0-network 403, shops-worker scope, or [PAUSED-MAP] per 5a-MAP - landLayout.js's
+  own reconciliation item IS the paused-map swap, re-read its file comment, not
+  separately actionable). NEEDS_YOU.md tail re-read in full: no new reply from her.
+  gh/network not re-checked (already confirmed denied same day, run 354/A6). No agents.
 - Run 354 (6 Dec, hourly loop): no-op, 53rd straight since run 301. Fresh container
   (node_modules missing, npm ci rerun). Detached HEAD at origin tip was just a stale
   local remote ref, not a real divergence - fetch+checkout -B confirmed HEAD==origin,
