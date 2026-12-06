@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- Run 354 (6 Dec, hourly loop): no-op, 53rd straight since run 301. Fresh container
+  (node_modules missing, npm ci rerun). Detached HEAD at origin tip was just a stale
+  local remote ref, not a real divergence - fetch+checkout -B confirmed HEAD==origin,
+  no lost work, no unpushed backlog. Re-tested both cheap blockers: `gh` still denied
+  by Bash permission layer; polyhaven.com/ambientcg.com both still 403 at the agent
+  proxy. missions-check 401/0/1, no regression. BACKLOG [ACTIVE] re-scanned incl.
+  landLayout.js item: its real-win half is [PAUSED-MAP]+shops-worker cross-scope, not
+  actually open. No commits from load/missions lanes since run 332. No code, no agents.
 - Run 342 (6 Dec, hourly loop): no-op, 42nd straight since run 301 (sanctioned by this
   loop's own stored prompt: "if nothing is unblocked, write one log line and end").
   node_modules was missing this firing (fresh container) - ran npm ci, re-verified

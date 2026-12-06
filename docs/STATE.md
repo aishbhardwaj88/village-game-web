@@ -1,7 +1,8 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 352. No code change since run 349; items settled (see handoff).
-HEAD==origin/main before this run, no new commits elsewhere. Temple/sabzi fronts
-already decided 2 Dec. gh still denied (not re-checked today, confirmed run 346-347, A6).
+Last updated: 6 Dec, run 354. No code change since run 349; items settled (see handoff).
+HEAD==origin/main before this run (detached-HEAD was a stale local ref, not real
+divergence), no new commits elsewhere. Temple/sabzi fronts already decided 2 Dec.
+gh still denied (re-checked this run, A6).
 Scheduled task's own prompt: end on one log line when nothing is unblocked. build:unchecked
 last exit 0, same pre-existing overages (196MB vs 90MB cap, parked chars; load 13.0MB/7.2s).
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play
@@ -22,9 +23,10 @@ carries the stale 24 Nov LOOKS LIST as fresh work - ignore it, see line below.
   Q2/missions work is effectively unowned until she fixes those tasks; don't assume
   it's covered. Flagged open in NEEDS_YOU.md, no dup needed. No commits from either
   lane seen since run 332.
-- Run 346-347 confirmed fresh: gh still denied (Bash permission layer, direct denial);
-  polyhaven/ambientcg still 403 at the egress proxy. Not re-checked since (same day
-  each time, A6 - no reason to think it changed in under a few hours).
+- Run 354 confirmed fresh: gh still denied (Bash permission layer, direct denial);
+  polyhaven/ambientcg still 403 at the egress proxy. missions-check 401/0/1, no
+  regression. landLayout.js BACKLOG item checked: its only remaining real work
+  (position-field switch) is [PAUSED-MAP]+shops-worker cross-scope, not actually open.
 ## Next items
 1. If she gives Q1's exact repro, chase that case next.
 2. Otherwise nothing is newly unblocked: don't re-run the same node/gh/network checks
