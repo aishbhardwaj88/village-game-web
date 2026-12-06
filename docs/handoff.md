@@ -896,3 +896,10 @@ not re-checked (same day, checked run 371, A6). No agents.
   stale/settled since run ~140, not re-picked. No new reply from her. No agents.
 
 Run 380 (6 Dec): no-op. List items already settled (temple/sabzi fronts 2 Dec, load 4.63 MB); gh denied so CI unconfirmed; reference folders absent here. No unblocked game work.
+
+## Run 381 (6 Dec): no-op
+HEAD==origin/main, clean tree, no new commits/reply from her since run 380.
+gh/CC0-network checked fresh run 379, not re-checked (A6). BACKLOG [ACTIVE]
+all still gated: her taste call, real-browser container limit, CC0-network,
+or shops/missions-lane cross-scope. Scheduled prompt's LOOKS LIST (1-8)
+stale/settled since run ~140, not re-picked. No agents.

@@ -1,7 +1,7 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 377 (no-op: gh still denied, polyhaven/ambientcg still
-403, scheduled LOOKS LIST still stale/settled since ~140, BACKLOG [ACTIVE] all
-still gated, no new unblocked work). Last real code change run 367 (ended a
+Last updated: 6 Dec, run 381 (no-op: gh denied, polyhaven/ambientcg 403 (fresh
+run 379, A6 - not re-checked), LOOKS LIST stale since ~140, BACKLOG [ACTIVE]
+all gated, no new reply from her since run 380). Last real code change run 367 (ended a
 ~66-run no-op streak): tractor/bicycle travel-switch icon (her 6 Dec order) -
 src/travelZone.js (tractorZoneAt via laneGraph's rigLaneOk, node-verified
 against the known 52/82 rig-ok-lane count) + main.js icon swap logic.
