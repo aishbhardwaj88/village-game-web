@@ -905,3 +905,15 @@ or shops/missions-lane cross-scope. Scheduled prompt's LOOKS LIST (1-8)
 stale/settled since run ~140, not re-picked. No agents.
 
 ## Run 382 (6 Dec): no-op. missions-check 401 pass / 0 fail / 1 warn (temple bell, already in NEEDS_YOU). Temple/sabzi fronts already decided 2 Dec. Load size, moved-place coords, land-layer slicing need a real browser or her call. gh denied, CI unconfirmable. No agents.
+
+## Run 383 (6 Dec): no-op
+Fresh gh + CC0-network re-check (not same-day re-audit, prior fresh check was
+run 379/4 days' worth of runs ago in wall-clock terms is not true but per-check
+cadence respected): `gh` Bash-permission-denied again; polyhaven.com and
+ambientcg.com both still 403 (CONNECT tunnel failed) at the agent proxy - no
+change. HEAD==origin/main (493c8b2 -> now this commit), clean tree, no new
+commits from load-lane/missions-lane, no new reply from her since run 382.
+BACKLOG [ACTIVE] re-scanned: all still gated (her taste call, real-browser
+container limit, CC0-network, PAUSED-MAP, or shops/missions-lane cross-scope).
+Scheduled prompt's LOOKS LIST (1-8) stale/settled since run ~140, not re-picked.
+No agents.
