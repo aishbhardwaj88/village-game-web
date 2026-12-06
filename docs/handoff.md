@@ -747,3 +747,4 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
   egress proxy (CONNECT tunnel failed). NEEDS_YOU.md tail re-read, no new reply from
   her. Every BACKLOG [ACTIVE] item still gated-her/real-browser/CC0-network/shops-
   worker-scope - none newly unblocked. HEAD==origin/main, clean tree. No agents. No agents.
+- Run 347 (6 Dec): no-op. missions 401/0/1, build:unchecked exit 0. Temple/sabzi already decided 2 Dec; load size, moved-place coords, land-layer need browser or her call. gh denied, CI unconfirmed.
