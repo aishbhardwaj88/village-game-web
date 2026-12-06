@@ -836,3 +836,13 @@ No-op. HEAD==origin/main (6925e87), no code change since run 349. gh denied agai
   as A7, now confirmed for this fix specifically. Not retried (A6). BACKLOG
   [ACTIVE] + stored LOOKS LIST still gated-her/real-browser/CC0-network/shops-
   worker-scope, not re-audited. gh/network not re-checked (same-day, A6). No agents.
+- Run 367 (6 Dec, Sonnet/medium): built the tractor/bicycle travel-switch icon,
+  her 6 Dec queued order. New src/travelZone.js: tractorZoneAt(x,z) via the
+  lane graph + rigLaneOk (matches the already-measured 52/82 rig-ok lanes,
+  node-checked). main.js: tractor icon shows off-tractor on a rig-ok lane, taps
+  teleport+mount the world's one tractor (trolley detached in place); bicycle
+  icon shows while on the tractor off that zone, taps dismount + force onCycle.
+  build:unchecked clean (347 modules); licence/dup/material-clone/visibility
+  all pre-existing-only. Full build still blocked pre-vite by the pre-existing
+  licence gap (unrelated). Real-browser confirm still owed, same container
+  limit as 365/366. gh denied. No agents.

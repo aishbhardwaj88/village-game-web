@@ -57,6 +57,7 @@ import { buildTrees } from './trees.js';
 import { BAAGH_POSITION, MANGO_TREE_PLACEMENTS, MANGO_KNOCK_POSITIONS } from './baagh.js';
 import { buildDust } from './dust.js';
 import { spawnVehicles, buildBikeGroup, updateWheel, TROLLEY_HALF_WIDTH, TROLLEY_HALF_LENGTH } from './vehicles.js';
+import { tractorZoneAt } from './travelZone.js'; // 6 Dec order: tractor/bicycle travel-switch icon, zone rules from rigLaneOk
 import { WALKABLE_RECTS } from './walkable.js';
 import { pt, localPt, ANCHORS, OLD_SHIFT } from './anchors.js';
 import { turnSiteGroup, applyTurn } from './turn.js';
@@ -857,6 +858,7 @@ async function main() {
   initStaticColliders(scene);
 
   const vehicles = spawnVehicles(scene);
+  const tractorVehicle = vehicles.find((v) => v.preset.kind === 'tractor'); // 6 Dec travel-switch icon: the one tractor already in the world, teleported to the player instead of walked to
   await yieldToMain(); // boot-CPU slice point (25 Nov): hand the thread back so no single task runs long
   const _csEntries = [], _csPool = [], _csTrolley = { x: 0, z: 0, radiusX: 1.2, radiusZ: 1.8 }; // contact-shadow scratch, reused every frame
 
@@ -3314,6 +3316,33 @@ if (!DBG_OFF.has('props3d')) {
       if (started && !pauseMenu.isOpen() && !dialogue.isOpen) toggleCycle();
     });
   }
+
+  // Tractor/bicycle travel-switch icons (her 6 Dec order) — an icon-based quick swap,
+  // in addition to the existing walk-up-and-E mount: the tractor icon teleports the
+  // one tractor already in the world to the player and mounts it (leaving its trolley
+  // where it stood, same as any other detach — reattach later with F, same as ever);
+  // the bicycle icon just dismounts, same as E, and makes sure the player's own cycle
+  // (not bare feet) is what they land on. Zone test: src/travelZone.js (rigLaneOk).
+  const tractorSwitchBtn = document.getElementById('tractor-switch-btn');
+  const bikeSwitchBtn = document.getElementById('bike-switch-btn');
+  const canSwitchTravel = () => started && !paused && !pauseMenu.isOpen() && !dialogue.isOpen && !sitting && !lying;
+  const switchToTractor = () => {
+    if (!tractorVehicle || mountedVehicle || !canSwitchTravel() || insideBuilding()) return;
+    if (tractorVehicle.trolley) looseTrolley = tractorVehicle.detachTrolley();
+    const yaw = onCycle ? cycleHeading : camRig.yaw; // face the way the player was already heading
+    tractorVehicle.group.position.set(player.position.x, 0, player.position.z); // vehicles are ground-based (see spawnVehicles) — never inherit the player's y (stairs/roof)
+    tractorVehicle.group.rotation.y = yaw;
+    tractorVehicle.speed = 0;
+    mount(tractorVehicle);
+    freeRoam.toast('On the tractor. Press E to get off.', 'ट्रैक्टर पर हो। उतरने के लिए E दबाओ।', 3000);
+  };
+  const switchToBike = () => {
+    if (!mountedVehicle || mountedVehicle.preset.kind !== 'tractor' || !canSwitchTravel()) return;
+    dismount();
+    if (!onCycle) toggleCycle(true);
+  };
+  if (tractorSwitchBtn) tractorSwitchBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); switchToTractor(); });
+  if (bikeSwitchBtn) bikeSwitchBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); switchToBike(); });
   // C4: B rings the handlebar bell while riding. Capture phase + stopImmediatePropagation so villageSounds.js's own
   // B-key ding (its listener, not ours) does not ring on top of it; on foot B still reaches that one.
   window.addEventListener('keydown', (e) => {
@@ -3336,6 +3365,7 @@ if (!DBG_OFF.has('props3d')) {
     }
   });
 
+  let travelZoneTimer = 0, travelZoneIsTractor = false; // 6 Dec travel-switch icon: tractorZoneAt() scans a few thousand lane sample points, so it's polled a few times a second, not every frame
   let lastAgentPX = NaN, lastAgentPZ = NaN; // 5 Dec (L5): player velocity for agents.put
   let _preFrame = 0; let zoneHold = false, zoneHoldAt = 0, zoneHoldCool = 0; // zone stream hold (26 Nov): shares the prop hold's notice
   function tick(now) {
@@ -3369,6 +3399,18 @@ if (!DBG_OFF.has('props3d')) {
       if (yaw || pitch) { cycleLookAt = now; if (Math.abs(cycleSpeed) < 0.3) cycleLookedAtRest = true; } // the cycle camera stops auto-following while the player looks round
       const interactPressed = input.consumeInteract();
       const attachPressed = input.consumeAttach();
+
+      // Tractor/bicycle travel-switch zone poll (6 Dec order) — a few times a second,
+      // not every frame (tractorZoneAt scans a few thousand lane sample points).
+      travelZoneTimer -= dt;
+      if (travelZoneTimer <= 0) {
+        travelZoneTimer = 0.3;
+        const tp = mountedVehicle ? mountedVehicle.group.position : player.position;
+        travelZoneIsTractor = tractorZoneAt(tp.x, tp.z);
+      }
+      const onTractor = mountedVehicle && mountedVehicle.preset.kind === 'tractor';
+      tractorSwitchBtn?.classList.toggle('visible', !!tractorVehicle && !mountedVehicle && travelZoneIsTractor && canSwitchTravel() && !insideBuilding());
+      bikeSwitchBtn?.classList.toggle('visible', !!onTractor && !travelZoneIsTractor && canSwitchTravel());
 
       // NPC life (item 8) — runs regardless of dialogue/mount/sit state, same as the
       // ambient world around the player. MAA_POSITION is the same Vector3 object the
