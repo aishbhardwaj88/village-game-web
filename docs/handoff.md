@@ -733,3 +733,4 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
   cross-scope - none newly unblocked. gh/network check not repeated today (A6,
   confirmed denied run 336). NEEDS_YOU.md tail re-read, no new reply from her. No agents.
 ## Run 341 (5 Dec): no-op. Temple/sabzi decided 2 Dec (faces -z as drawn); no hard-coded moved coords; load 3.74 MB measured (run 302), land layers her call. missions-check 401/0/1, build:unchecked pass. gh denied, CI unconfirmed. No agents.
+## Run 343 (6 Dec): no-op. Scheduled prompt is stale (deadline 25 Nov, past): temple/sabzi decided 2 Dec, load 3.74 MB, no hard-coded moved coords, all per run 341. gh denied, CI unconfirmed. No agents.
