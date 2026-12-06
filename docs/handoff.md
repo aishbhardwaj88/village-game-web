@@ -740,4 +740,10 @@ shops-worker scope. NEEDS_YOU.md tail re-read, no new reply from her. No agents.
   (196MB vs 90MB, parked chars); missions 402: 401/0/1. HEAD==origin/main, clean tree,
   no new commits elsewhere. gh denied. Every BACKLOG item gated-her/browser/CC0/cross-
   scope. Meta-escalation already open, not re-pushed (no new info). No agents.
-## Run 345 (6 Dec): no-op. Stored list all settled (temple/sabzi decided 2 Dec, load 3.74 MB, no hard-coded moved coords, land layers her call). missions 401/0/1, build:unchecked ok. gh denied, CI unconfirmable. No agents.
+## Run 345 (6 Dec): no-op. Stored list all settled (temple/sabzi decided 2 Dec, load 3.74 MB, no hard-coded moved coords, land layers her call). missions 401/0/1, build:unchecked ok. gh denied, CI unconfirmable.
+## Run 346 (6 Dec): no-op, 46th straight (since run 301). Re-checked both live blockers
+  fresh this run (A6 exception, several days since last check at 336): gh still denied
+  outright by the Bash permission layer; polyhaven.com/ambientcg.com still 403 at the
+  egress proxy (CONNECT tunnel failed). NEEDS_YOU.md tail re-read, no new reply from
+  her. Every BACKLOG [ACTIVE] item still gated-her/real-browser/CC0-network/shops-
+  worker-scope - none newly unblocked. HEAD==origin/main, clean tree. No agents. No agents.

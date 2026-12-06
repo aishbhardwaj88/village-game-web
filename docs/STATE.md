@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 344. No code change (301-344 no-ops, sanctioned by the
+Last updated: 6 Dec, run 346. No code change (301-346 no-ops, sanctioned by the
 scheduled task's own prompt: end on one log line when nothing is unblocked). missions
 401/0/1 green; build:unchecked exit 0; licence-audit pre-existing fail, not mine.
 LAST_FULL_PASS=3362c4f (outside shallow history; Tier 2 browser checks die after Play
@@ -20,8 +20,9 @@ carries the stale 24 Nov LOOKS LIST as fresh work - ignore it, see line below.
   Q2/missions work is effectively unowned until she fixes those tasks; don't assume
   it's covered. Flagged open in NEEDS_YOU.md, no dup needed. No commits from either
   lane seen since run 332.
-- Run 344: gh still denied (Bash permission layer, direct denial). CC0 network not
-  re-tested (confirmed 403 run 336). HEAD==origin/main, clean tree, no new commits.
+- Run 346: gh still denied (Bash permission layer, direct denial). CC0 network
+  re-tested fresh this run (first retest since 336): polyhaven/ambientcg still 403
+  at the egress proxy. HEAD==origin/main, clean tree, no new commits.
 ## Next items
 1. If she gives Q1's exact repro, chase that case next.
 2. Otherwise nothing is newly unblocked: don't re-run the same node/gh/network checks
@@ -36,5 +37,5 @@ carries the stale 24 Nov LOOKS LIST as fresh work - ignore it, see line below.
   errors; post-Play/long-ride steps die on software-GL CPU. `gh` denied by Bash
   permission layer since ~185 - CI can't be confirmed.
 - Meta-escalation in NEEDS_YOU.md (~run 109, phone-pushed 140+220): same 3 blockers,
-  no-ops since run 301, now at 344 - already open, no dup. The "load lane"/"missions
+  no-ops since run 301, now at 346 - already open, no dup. The "load lane"/"missions
   lane" no-repo-access finding is separate (zero access, pure token waste), not a dup.
