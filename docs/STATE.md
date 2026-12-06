@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 383 (no-op: fresh gh/CC0-network re-check this run, both
+Last updated: 6 Dec, run 384 (no-op: missions-check 401 pass/0 fail/1 warn; temple/sabzi fronts already decided 2 Dec; load size already her call in NEEDS_YOU; gh Bash-denied, CI unconfirmable). Prior run 383 (no-op: fresh gh/CC0-network re-check this run, both
 still blocked, see below; LOOKS LIST stale since ~140, BACKLOG [ACTIVE] all
 gated, no new reply from her since run 382). Last real code change run 367
 (ended a ~66-run no-op streak): tractor/bicycle travel-switch icon (her 6 Dec
