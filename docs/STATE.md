@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 375 (no-op, full BACKLOG re-read, nothing newly
+Last updated: 6 Dec, run 376 (no-op: temple/sabzi/load settled, missions-check 0 fail, gh denied, no new unblocked work). Prior: run 375
 unblocked; node_modules had gone missing again, reinstalled). Last real code
 change run 367 (ended a ~66-run no-op streak): tractor/bicycle travel-switch
 icon (her 6 Dec order) - src/travelZone.js
