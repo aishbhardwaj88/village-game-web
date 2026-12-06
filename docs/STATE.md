@@ -1,13 +1,13 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 376 (no-op: temple/sabzi/load settled, missions-check 0 fail, gh denied, no new unblocked work). Prior: run 375
-unblocked; node_modules had gone missing again, reinstalled). Last real code
-change run 367 (ended a ~66-run no-op streak): tractor/bicycle travel-switch
-icon (her 6 Dec order) - src/travelZone.js
-(tractorZoneAt via laneGraph's rigLaneOk, node-verified against the known 52/82
-rig-ok-lane count) + main.js icon swap logic. build:unchecked clean; licence/dup/
-material-clone/visibility pre-existing-only. Full `npm run build` still can't
-reach vite/world-validator (licence-audit fails first, pre-existing unsourced
-files, unrelated). Real-browser feel/usability still owed.
+Last updated: 6 Dec, run 377 (no-op: gh still denied, polyhaven/ambientcg still
+403, scheduled LOOKS LIST still stale/settled since ~140, BACKLOG [ACTIVE] all
+still gated, no new unblocked work). Last real code change run 367 (ended a
+~66-run no-op streak): tractor/bicycle travel-switch icon (her 6 Dec order) -
+src/travelZone.js (tractorZoneAt via laneGraph's rigLaneOk, node-verified
+against the known 52/82 rig-ok-lane count) + main.js icon swap logic.
+build:unchecked clean; licence/dup/material-clone/visibility pre-existing-only.
+Full `npm run build` still can't reach vite/world-validator (pre-existing,
+unrelated). Real-browser feel/usability still owed.
 LAST_FULL_PASS=3362c4f still (Tier 2 browser checks die here).
 ## Current state
 - NEW, UNVERIFIED IN BROWSER: tractor/bicycle travel-switch icons (run 367) - her
