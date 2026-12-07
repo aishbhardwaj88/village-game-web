@@ -21,3 +21,4 @@ Rule: she plays every few hours and sends bugs. Add each as a row, fix, tick onl
 | 16 | Wheat far too big, make proportional | OPEN | |
 | 17 | Gaushala empty: add cattle inside | OPEN | |
 | 18 | Gobar (dung cakes) floating in air: on ground or stuck on walls | OPEN | |
+| 19 | No two people share the same clothes (vary colour, texture or print) | OPEN | |
