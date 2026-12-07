@@ -42,7 +42,11 @@ function wipeBox(mesh, cx, cz, ry, hw, anyVert = false) {
   if (hit) { pos.needsUpdate = true; g.computeBoundingSphere(); } return hit;
 }
 // Fallback (2 Dec): tight box wipe on the other merged sign meshes. Box: along the wall hw, 0.4 m behind to 0.7 m out, height band hh around cy.
-const MERGED = ['bazaar_signboards', 'shop_signboards', 's7_mapobjects_signs', 'wayfinding_signs', 'small_shops_signs'];
+const MERGED = ['bazaar_signboards', 'shop_signboards', 's7_mapobjects_signs', 'wayfinding_signs', 'small_shops_signs',
+  // 7 Dec: every other legacy sign layer that can sit behind/over a new board (two layers showed at once on cloth shop, puncture shop...). Vendor carts (vendorSigns.js) are NOT here: they are the new boards.
+  'arm_frontage_signs', 'chauraha_edges_signs', 'gully_life_signs', 'main_road_frontage_signs', 'new_shop_signboards', 'milk_centre_sign', 's7_map_signs', 's7_map_signs_atlas', 'signboard'];
+const LEGACY_RE = /^(signboard(_\d+)?|shop_signboards\w*|bazaar_signboards\w*|small_shops_signs\w*|new_shop_signboards\w*|\w+_frontage_signs\w*|chauraha_edges_signs\w*|gully_life_signs\w*|milk_centre_sign\w*)$/;
+const isLegacySign = (o) => o.isMesh && !o.isBatchedMesh && !o.isInstancedMesh && !o.name.startsWith('signage_new') && o.geometry && o.geometry.attributes && o.geometry.attributes.position && (MERGED.includes(o.name) || LEGACY_RE.test(o.name) || (o.material && !Array.isArray(o.material) && o.material.name === 'signboard') || OLD.includes(o.name));
 function wipeTight(mesh, cx, cy, cz, ry, hw, hh) {
   const g = mesh.geometry; if (!g || !g.attributes.position) return 0; const pos = g.attributes.position; mesh.updateWorldMatrix(true, false);
   const v = new THREE.Vector3(), nx = Math.sin(ry), nz = Math.cos(ry), rx = Math.cos(ry), rz = -Math.sin(ry); let hit = 0;
@@ -50,6 +54,14 @@ function wipeTight(mesh, cx, cy, cz, ry, hw, hh) {
   const idx = g.index, nt = idx ? idx.count / 3 : pos.count / 3, I = (k) => (idx ? idx.getX(k) : k);
   for (let t = 0; t < nt; t++) { if (inside(I(t * 3)) && inside(I(t * 3 + 1)) && inside(I(t * 3 + 2))) { for (let k = 0; k < 3; k++) pos.setXYZ(I(t * 3 + k), 0, -500, 0); hit++; } }
   if (hit) { pos.needsUpdate = true; g.computeBoundingSphere(); } return hit;
+}
+const placedBoxes = []; const sweptAt = new WeakMap(); // every placed board (centre, yaw, size) + mesh -> boards count already swept
+// Duplicate sweep (7 Dec): wipe EVERY legacy sign triangle sitting inside any placed new board's box, whichever system built it and however late its zone streamed in. Returns triangles removed.
+function sweepLegacy(scene) {
+  let hit = 0; scene.traverse((o) => {
+    if (!isLegacySign(o) || sweptAt.get(o) === placedBoxes.length) return; sweptAt.set(o, placedBoxes.length);
+    for (const b of placedBoxes) hit += wipeTight(o, b.cx, b.cy, b.cz, b.ry, b.hw, b.hh);
+  }); return hit;
 }
 const tagHas = (o, id) => { const t = o.userData && o.userData.oldSignId; if (!t) return false; return (Array.isArray(t) ? t : String(t).split(',')).some((s) => String(s).trim() === id); };
 async function run() {
@@ -107,7 +119,7 @@ async function run() {
     const c0 = new THREE.Vector3(x, y, z);
     if (found.face) { const f = found.face, l = Math.hypot(f.nx, f.nz); c0.addScaledVector(nv, (f.x * f.nx + f.z * f.nz) / l - (x * nv.x + z * nv.z)); } // sit exactly on the old board's face
     if (m.id === 'SH-108') c0.y += 0.15; // cloth shop at 585.5,-75.9: the roof edge clipped the bottom of the frame (her 2 Dec note)
-    buildBoard(L0, m, c0, ry, x, z, 1); placedIds.add(m.id);
+    buildBoard(L0, m, c0, ry, x, z, 1); placedIds.add(m.id); placedBoxes.push({ id: m.id, cx: c0.x, cy: c0.y, cz: c0.z, ry, hw: m.csv_width_m / 2 + 0.5, hh: m.csv_height_m / 2 + 0.45 });
     n++;
   }
   const g = new THREE.Group(); g.name = 'signage_new'; scene.add(g);
@@ -164,14 +176,15 @@ async function run() {
         if (p.face) { const f = p.face, l = Math.hypot(f.nx, f.nz); c0.addScaledVector(nv, (f.x * f.nx + f.z * f.nz) / l - (x * nv.x + z * nv.z)); } // straggler: the old face plane is known
         c0.addScaledVector(nv, 0.05);
       }
-      buildBoard(L, m, c0, ry, c0.x, c0.z, sc); placedIds.add(id); pending.delete(id); fallback.placed.push(id); added++;
+      buildBoard(L, m, c0, ry, c0.x, c0.z, sc); placedIds.add(id); pending.delete(id); placedBoxes.push({ id, cx: c0.x, cy: c0.y, cz: c0.z, ry, hw: m.csv_width_m / 2 * sc + 0.5, hh: m.csv_height_m / 2 + 0.45 }); fallback.placed.push(id); added++;
     }
     if (added) flush(L, '_fb' + pass);
     hideTagged(); // late-streamed tagged copies of any placed board
+    fallback.swept = (fallback.swept || 0) + sweepLegacy(scene);
     fallback.pending = [...pending.keys()];
     window.__signageReplace.drawCalls = window.__signageReplace.meshes = g.children.length;
   };
-  runFallback(false); let ticks = 0;
+  runFallback(false); let ticks = 0; // runFallback also sweeps legacy sign layers (every placed board, every streamed-in mesh)
   // 2 Dec 2: zones stream in as the player walks, so keep retrying every 6 s for as long as boards are pending (never place a board with no old board behind it)
   const fbTimer = setInterval(() => { ticks++; try { runFallback(false); } catch (e) { fallback.error = String(e); } if (ticks % 5 === 0) hideTagged(); }, 6000);
 }
