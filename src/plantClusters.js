@@ -10,6 +10,7 @@
  *   - every plant keeps 0.8 m from the slim props listed in env.avoid and 0.3 m from the other plants.
  * Cluster kinds (weights below): flower bed, planter (pot + flowers, optional tulsi pot), shrub row, banana clump, creeper bed.
  */
+import { CROP_KEYS, onPaved } from './cropGuard.js';
 export const ROAD_MIN = 2.5; // m beyond the drawn road / lane edge: nothing the village plants stands closer
 const FAITH = /temple|mandir|masjid|mosque|gurudwara|gurdwara|church|mazar|dargah|shrine/i;
 export const WALL_MIN = 0.12, WALL_MAX = 1.3, WALL_NEAR = 0.1; // m off a wall face (the order allows 0.3-1.5; 0.45 keeps clear of the ok() building margin)
@@ -132,6 +133,7 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
   const put = (key, x, z, r, lo, hi, extra = {}, roadMin = ROAD_MIN, gap = 0.3) => {
     if (curRing) { const d = ringDist(curRing, x, z); if (d < 0.1 || d > 1.5) return false; }
     if (isFlowerPlant(key, extra) && wallDistAt(x, z) > FLOWER_MAX_WALL) return false; // 7 Dec order: every flower stands within 1 ft (0.3 m) of a wall, never in open ground; tools/flower-guard-check.mjs
+    if (CROP_KEYS.has(key) && onPaved(env.paved || [], x, z)) return false; // 8 Dec crop guard: a kitchen-garden plant never stands on a paved yard, slab or platform
     if (/^pot_/.test(key) && wallDistAt(x, z) > POT_MAX_WALL) return false; // 7 Dec order: a pot stands against a wall (centre within 1.0 m), never in open ground; tools/pot-guard-check.mjs
     if (nearGate(x, z) || !ok(x, z, roadMin) || near(x, z, gap) || nearAvoid(x, z) || !clearOfAll(x, z)) return false;
     remember(x, z);

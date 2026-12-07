@@ -7,6 +7,9 @@ import { labelKey, labelName, inRing, makeRoadIndex, hash01 } from './landLayout
 import { loadRaw } from '../materials.js';
 import { yieldToMain } from './lateBuild.js';
 import { natureCropFor, addNatureCrops } from '../natureModels.js';
+import { pavedPolys, pavedGround, onPaved } from '../cropGuard.js';
+import { EXISTING_FOOTPRINTS } from '../layout/footprints.js';
+import { getLayout } from '../layout/layout.js';
 
 /**
  * Fields, orchards floors and green strips of the approved map (?layout=new), as big painted ground patches:
@@ -197,6 +200,8 @@ function nearPack(mesh, total) {
 
 export async function build(map, { camera = null } = {}) {
   const roads = makeRoadIndex(map.roads);
+  // 8 Dec crop guard: no crop plant on a paved site (place yard slab, platform, parking), even where a field polygon overlaps it
+  const paved = [...pavedPolys(getLayout().list, EXISTING_FOOTPRINTS), ...pavedGround(map.objects)];
   const geos = [];
   const spots = { wheat: [], wheat_young: [], stubble: [], cane: [], sarson: [] };
   const natSpots = {};
@@ -234,7 +239,7 @@ export async function build(map, { camera = null } = {}) {
           const jx = x + (hash01(x, z) - 0.5) * step * 0.5, jz = z + (hash01(z, x) - 0.5) * step * 0.5;
           const cl = roads.clearance(jx, jz);
           if (cl < (look.plant === 'cane' ? 2.0 : 1.5) || cl > 14) continue; // 25 Nov (J) roads empty: cane clumps are ~1 m wide, 2.0 keeps them 0.6 m off the lane dust
-          if (!inRing(ring, jx, jz) || inKhet(jx, jz)) continue;
+          if (!inRing(ring, jx, jz) || inKhet(jx, jz) || onPaved(paved, jx, jz)) continue;
           const across = (-sa * jx + ca * jz) / (look.plant === 'cane' ? 1.1 : 0.75);
           if (look.plant !== 'sarson' && Math.abs(across - Math.round(across)) > 0.3) continue; // rows, with walkable furrows between (mustard closes over its rows)
           if (hash01(jx * 1.3, jz * 0.7) < 0.18) continue; // gaps: a hand-sown row is never full
@@ -251,7 +256,7 @@ export async function build(map, { camera = null } = {}) {
           const jx = x + (hash01(x, z) - 0.5) * nat.step * 0.7, jz = z + (hash01(z, x) - 0.5) * nat.step * 0.7;
           if (hash01(jx * 1.9, jz * 0.8) > nat.keep) continue;
           const cl = roads.clearance(jx, jz);
-          if (cl < 1.6 || cl > 12 || !inRing(ring, jx, jz) || inKhet(jx, jz)) continue;
+          if (cl < 1.6 || cl > 12 || !inRing(ring, jx, jz) || inKhet(jx, jz) || onPaved(paved, jx, jz)) continue;
           (natSpots[nat.key] || (natSpots[nat.key] = [])).push({ x: jx, z: jz, yaw: nat.rows ? Math.PI / 2 - angle + (hash01(jz, jx) - 0.5) * 0.2 : hash01(jx, jz) * 6.28, scale: hf });
         }
       }

@@ -78,7 +78,7 @@ function buildBed(b, g, group, gy) {
     if (!o.isMesh) return;
     const im = new THREE.InstancedMesh(o.geometry, o.material, pts.length); // one InstancedMesh per mesh, shared geometry and material
     pts.forEach((q, i) => {
-      _q.setFromAxisAngle(_y, q.yaw); _s.setScalar(q.k); _p.set(q.x - b.cx, gy(q.x, q.z) - y0 + (z.dy || 0), q.z - b.cz);
+      _q.setFromAxisAngle(_y, q.yaw); _s.set(q.k * (z.sx || 1), q.k, q.k * (z.sz || 1)); // 8 Dec: wheat_clump beds are drawn half width (sx/sz), same height _p.set(q.x - b.cx, gy(q.x, q.z) - y0 + (z.dy || 0), q.z - b.cz);
       _m.compose(_p, _q, _s).multiply(o.matrixWorld);
       im.setMatrixAt(i, _m);
     });

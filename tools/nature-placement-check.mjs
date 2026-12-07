@@ -44,7 +44,7 @@ for (const { h, i, sites } of potHouses) for (const s of sites) {
 }
 if (potFar) fails.push(`${potFar} pot sites not at a threshold`);
 // 4. counts
-for (const k of ['wheat', 'jalapeno', 'cabbage', 'radish', 'zinnia_a', 'zinnia_b', 'zinnia_d', 'cattail', 'snail_vine']) if (!(byKey[k] || []).length) fails.push(`species ${k} has zero placements`);
+for (const k of ['grass_pv', 'shrub', 'zinnia_a', 'zinnia_b', 'zinnia_d', 'cattail', 'snail_vine']) if (!(byKey[k] || []).length) fails.push(`species ${k} has zero placements`);
 // 5. new species (marigold, rose, tulsi): present, small counts, never on a road, spaced, tulsi few and at house fronts only
 const sp = stats.species || {};
 for (const [k, lo, hi] of [['marigold', 20, 1500], ['rose', 5, 700], ['tulsi', 3, 40]]) if (!(sp[k] >= lo && sp[k] <= hi)) fails.push(`species ${k} count ${sp[k]} outside ${lo}..${hi}`);

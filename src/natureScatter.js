@@ -10,6 +10,8 @@
 
 import { planBuildingPlants, ROAD_MIN, isFlowerPlant } from './plantClusters.js';
 import { plantOnPaved } from './plantSurface.js';
+import { pavedPolys, pavedGround } from './cropGuard.js';
+import { EXISTING_FOOTPRINTS } from './layout/footprints.js';
 export { ROAD_MIN };
 
 const hash01 = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -104,6 +106,7 @@ export function envFromWorld({ L, M, V, houses, walls, anchors = {}, avoid = [] 
     canalOk: (x) => !(Math.abs(x - canal.centre_x) < canal.width / 2 + canal.bank + 4),
     keepOut: V && V.inKeepOut ? V.inKeepOut : () => false,
     noGo, builds, houses, walls, ponds, avoid,
+    paved: [...pavedPolys(L.getLayout().list, EXISTING_FOOTPRINTS), ...pavedGround(ground)], // 8 Dec crop guard: sites where no crop plant may stand (plantClusters.js put())
     waterRings: water.filter((g) => /pond$|^Temple pond$/.test(nm(g.o))).map((g) => g.rg),
     edgeRings: G.filter((g) => /Water channel|Green strip|canal bank|Mango baagh|Greenery/.test(nm(g.o))).map((g) => ({ rg: g.rg, label: nm(g.o) })),
     trees: L.getObjects('trees').filter((t) => t.r <= 5.2).map((t) => ({ x: t.cx, z: t.cz, r: t.r })),
@@ -117,8 +120,8 @@ export function makeOk(env) {
   return (x, z, roadMin = ROAD_MIN) => { // 5 Dec order: every village plant stands 2.5 m beyond the drawn road / lane edge
     if (env.roadClear(x, z) < roadMin) return false;
     if (!env.canalOk(x) || env.keepOut(x, z)) return false;
-    for (const p of env.ponds) if (Math.hypot(x - p.x, z - p.z) < p.r0 + 0.3) return false;
     if (plantOnPaved(x, z)) return false; // 8 Dec row 20: never on concrete, paving, platforms, yards, forecourts (src/plantSurface.js)
+    for (const p of env.ponds) if (Math.hypot(x - p.x, z - p.z) < p.r0 + 0.3) return false;
     if (hit(env.noGo, x, z) || hit(env.builds, x, z)) return false;
     for (const h of env.houses) {
       const dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz > 100) continue;

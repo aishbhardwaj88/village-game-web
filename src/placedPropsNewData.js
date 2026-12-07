@@ -17,7 +17,7 @@ export const SIZE = {
   banana_plant: { r: 0.95, h: 3.0, n: 3.01 }, banana_tree: { r: 0.9, h: 3.18, n: 3.18 }, mango_tree: { r: 2.6, h: 6.6, n: 6.6 },
   cabbage: { r: 0.15, h: 0.21, n: 0.3 }, tomato_plant: { r: 0.33, h: 1.0, n: 1.0 }, radish_leaf: { r: 0.17, h: 0.11, n: 0.35 },
   eggplant: { r: 0.1, h: 0.05, n: 0.2 }, watermelon_bush: { r: 0.75, h: 0.59, n: 1.5 }, corn_a: { r: 0.5, h: 2.2, n: 2.2, dy: -0.17 },
-  corn_b: { r: 0.45, h: 2.3, n: 2.3 }, wheat_row: { r: 0.13, h: 0.75, n: 2.69 }, wheat_clump: { r: 0.32, h: 0.9, n: 0.9 },
+  corn_b: { r: 0.45, h: 2.3, n: 2.3 }, wheat_row: { r: 0.13, h: 0.75, n: 2.69 }, wheat_clump: { r: 0.2, h: 0.9, n: 0.9, sx: 0.5, sz: 0.5 },
 };
 export const TRIS = { scarecrow: 1680, fence_section: 216, fence_gate: 116, flower_pot: 1938, money_plant_pot: 2677, pot_plant_a: 158, pot_plant_b: 148, planter_long: 178, pot_plant_c: 58, pot_plant_d: 48, plant_in_pot: 1842, potted_plant_1: 767, potted_plant_2: 2714, potted_plant_med: 533, jasmine_climber: 2712, snail_vine_climber: 1842, banana_plant: 2879, banana_tree: 2836, mango_tree: 1730, cabbage: 1358, tomato_plant: 1358, radish_leaf: 700, eggplant: 1358, watermelon_bush: 1350, corn_a: 1355, corn_b: 1327, wheat_row: 1398, wheat_clump: 720 };
 export const FENCE_LEN = { fence_section: 1.8, fence_gate: 0.82 };
@@ -40,14 +40,14 @@ export function bedPoints(b) {
 export const PROPS = [
   { f: 'scarecrow', x: 888.54, z: 2.65, yaw: 0.842, k: 1.03 },
   { f: 'scarecrow', x: 880.66, z: 146.25, yaw: 5.667, k: 1.07 },
-  { f: 'scarecrow', x: 886.63, z: 221.54, yaw: 0.959, k: 0.97 },
+  { f: 'scarecrow', x: 888.63, z: 221.54, yaw: 0.959, k: 0.97 },
   { f: 'scarecrow', x: 494.88, z: 139.42, yaw: 4.121, k: 0.98 },
-  { f: 'scarecrow', x: 588.72, z: -141.53, yaw: 4.391, k: 1.03 },
+  { f: 'scarecrow', x: 587.22, z: -144.13, yaw: 4.391, k: 1.03 },
   { f: 'scarecrow', x: 545.31, z: -236.44, yaw: 4.83, k: 1 },
   { f: 'scarecrow', x: 464.15, z: -225.61, yaw: 3.204, k: 0.99 },
   { f: 'scarecrow', x: 344.47, z: -208.8, yaw: 5.267, k: 0.96 },
   { f: 'scarecrow', x: 754.23, z: 198.63, yaw: 4.545, k: 0.94 },
-  { f: 'scarecrow', x: 771.99, z: 146.35, yaw: 5.635, k: 1 },
+  { f: 'scarecrow', x: 769.99, z: 142.89, yaw: 5.635, k: 1 },
   { f: 'fence_section', x: 641.15, z: 46.19, yaw: -1.376, k: 1, run: 'run0' },
   { f: 'fence_section', x: 641.5, z: 47.96, yaw: -1.376, k: 1, run: 'run0' },
   { f: 'fence_gate', x: 641.75, z: 49.24, yaw: -1.376, k: 1, run: 'run0' },
@@ -100,8 +100,8 @@ export const BEDS = [
   { f: 'corn_a', cx: 744.01, cz: 142.62, yaw: 0, w: 4.4, d: 3.3, step: 1.1, seed: 3131, reg: 'c21' },
   { f: 'corn_b', cx: 778.1, cz: 247.22, yaw: 0.066, w: 5.5, d: 3.3, step: 1.1, seed: 6133, reg: 'c21' },
   { f: 'wheat_row', cx: 533.76, cz: -250.85, yaw: 0.183, w: 4.4, d: 5.6, step: 0.55, seed: 6135, reg: 'c32' },
-  { f: 'wheat_clump', cx: 442.92, cz: -242.68, yaw: -0.142, w: 4.8, d: 3.2, step: 0.8, seed: 6138, reg: 'c41' },
-  { f: 'wheat_clump', cx: 357.66, cz: -222.1, yaw: 0, w: 4.8, d: 3.2, step: 0.8, seed: 6139, reg: 'c42' },
+  { f: 'wheat_clump', cx: 442.92, cz: -242.68, yaw: -0.142, w: 4.8, d: 3.2, step: 0.6, seed: 6138, reg: 'c41' },
+  { f: 'wheat_clump', cx: 357.66, cz: -222.1, yaw: 0, w: 4.8, d: 3.2, step: 0.6, seed: 6139, reg: 'c42' },
   { f: 'tomato_plant', cx: 784.42, cz: 145.97, yaw: 0.04, w: 4.5, d: 2.7, step: 0.9, seed: 6142, reg: 'c7' },
 ];
 // END ROWS
