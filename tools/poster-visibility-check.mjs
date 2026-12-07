@@ -54,7 +54,7 @@ for (const p of P) {
 }
 const tiltShare = tiltN / pastedN;
 if (stretched) bad(`stretched posters ${stretched}`); if (badScale) bad(`bad scale ${badScale}`); if (badBottom) bad(`bad bottom height ${badBottom}`); if (tiltBad) bad(`bad tilt ${tiltBad}`);
-if (tiltShare < 0.35 || tiltShare > 0.55) bad(`tilted share ${(100 * tiltShare).toFixed(0)} %, expected about 45 %`);
+if (tiltN) bad(`tilted posters ${tiltN}, 7 Dec rule: every poster sits flat on the wall (no tilt)`); // was: tilted share 35-55 %
 const mirrored = P.filter((p) => p.w <= 0 || p.h <= 0).length; if (mirrored) bad('mirrored/negative size');
 // never twice on one wall (same wall plane + same design within 12 m)
 let dupWall = 0; { const seen = new Map(); for (const p of P) { const k = p.id + '|' + p.nx.toFixed(2) + ',' + p.nz.toFixed(2) + '|' + (p.cx + p.nx * 0).toFixed(0).slice(0, -0) ; for (const q of seen.get(p.id) || []) if (Math.abs(p.nx * q.nx + p.nz * q.nz - 1) < 0.01 && Math.abs((p.cx - q.cx) * p.nx + (p.cz - q.cz) * p.nz) < 0.05 && Math.hypot(p.cx - q.cx, p.cz - q.cz) < 12) dupWall++; (seen.get(p.id) || seen.set(p.id, []).get(p.id)).push(p); } }

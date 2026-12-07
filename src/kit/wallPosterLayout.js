@@ -343,7 +343,7 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
     if (a.items.length >= 10 || wl.ids.has(id)) return false;
     const sc = R(0.92, 1.08), w = c.w * sc, h = c.h * sc;
     let roll = 0;
-    if (rng() >= 0.55) roll = (R(3, 12) * Math.PI / 180) * (rng() < 0.5 ? -1 : 1);
+    if (rng() >= 0.55) { rng(); } // 7 Dec: no tilt, a poster is always flat against the wall (draws kept so the layout stays deterministic)
     const ar = Math.abs(roll), ew = w * Math.cos(ar) + h * Math.sin(ar), eh = w * Math.sin(ar) + h * Math.cos(ar);
     const left = a.items.length ? a.last.right + R(0.03, 0.1) : a.cursor;
     let bottom;
@@ -427,7 +427,7 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
     }
     if (!best) return false;
     const c = info[best].c, sc = R(0.92, 1.08), w = c.w * sc, h = c.h * sc;
-    let roll = 0; if (rng() >= 0.6) roll = (R(3, 10) * Math.PI / 180) * (rng() < 0.5 ? -1 : 1);
+    let roll = 0; if (rng() >= 0.6) { rng(); } // 7 Dec: no tilt
     const ar = Math.abs(roll), ew = w * Math.cos(ar) + h * Math.sin(ar), eh = w * Math.sin(ar) + h * Math.cos(ar);
     const fit = segs.filter((q) => q.t1 - q.t0 >= ew + 0.2); if (!fit.length) return false;
     const q = fit[Math.floor(rng() * fit.length)], left = R(q.t0 + 0.1, q.t1 - 0.1 - ew);

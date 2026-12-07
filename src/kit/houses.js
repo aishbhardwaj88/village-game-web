@@ -9,6 +9,7 @@ import { isNewLayout } from './housesLayout.js';
 import { dipHeightRaw } from '../dips.js';
 import { requestColliderRebuild } from '../collision.js';
 import { houseQuality } from './housesQuality.js';
+import { houseWallModel } from './houseWallModel.js';
 import { buildWallMurals } from './wallMurals.js'; // S7 WIRING (integrator, signage)
 
 /**
@@ -107,6 +108,7 @@ export function buildHouseBatch(entries, { withFar = true, withClutter = true, n
     x: e.x, z: e.z, y: e.y || 0, ry: e.ry,
     w: e.w ?? e.cw * (e.sx || 1), d: e.d ?? e.cd * (e.sz || 1),
     seed: i, kind: 'house',
+    ...(e.info ? houseWallModel(e.info, e.cd, e.sz || 1) : {}), // 7 Dec: side walls end at the facade (not the footprint front), top = roofY
     door: e.info?.door ? { x0: e.info.door.x0, x1: e.info.door.x1 } : undefined,
   }));
   const { mesh: muralMesh, stats: muralStats } = buildWallMurals(muralBoxes, { roads });
