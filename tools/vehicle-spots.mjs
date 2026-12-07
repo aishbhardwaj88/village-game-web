@@ -36,7 +36,7 @@ const polys = []; // obstacle polygons (world)
 const rect = (cx, cz, ry, lx0, lx1, lz0, lz1) => { const ux = [Math.cos(ry), -Math.sin(ry)], uz = [Math.sin(ry), Math.cos(ry)]; return [[lx0, lz0], [lx1, lz0], [lx1, lz1], [lx0, lz1]].map(([a, b]) => [cx + ux[0] * a + uz[0] * b, cz + ux[1] * a + uz[1] * b]); };
 for (const h of housePlan) polys.push({ n: `house#${h[0]}`, p: rect(h[1], h[2], h[3], -h[4] / 2, h[4] / 2, -h[5] / 2, h[5] / 2) });
 for (const [k, r] of Object.entries(shopRects)) polys.push({ n: k.split('@')[0], p: rect(r.cx, r.cz, r.ry, -r.w / 2, r.w / 2, -r.d / 2, r.d / 2) });
-const SKIP_OPEN = new Set(['field', 'khalihan', 'maidan', 'yard_volleyball', 'yard_akhada', 'gilli', 'yard_khel']);
+const SKIP_OPEN = new Set(['field', 'khalihan', 'maidan', 'yard_volleyball', 'yard_akhada', 'gilli', 'yard_khel', 'yard_petrol']);
 for (const pl of mapData.places) { const f = EXISTING_FOOTPRINTS[pl.id]; if (!f || SKIP_OPEN.has(pl.id)) continue; for (const b of f.boxes || [f.box]) polys.push({ n: pl.id, p: rect(pl.x, pl.z, pl.ry, b[0], b[1], b[2], b[3]) }); }
 for (const o of approved.objects) if (o.kind === 'solids' && (o.y1 ?? 1) > 0.5) for (const ring of o.rings) polys.push({ n: o.label.split('|')[0].trim(), p: ring });
 for (const o of polys) { o.x0 = Math.min(...o.p.map((q) => q[0])); o.x1 = Math.max(...o.p.map((q) => q[0])); o.z0 = Math.min(...o.p.map((q) => q[1])); o.z1 = Math.max(...o.p.map((q) => q[1])); }
