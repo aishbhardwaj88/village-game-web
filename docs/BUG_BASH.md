@@ -19,7 +19,7 @@ Rule: she plays every few hours and sends bugs. Add each as a row, fix, tick onl
 | 14 | Cabbage only in farm fields | OPEN | |
 | 15 | Scarecrow only at proper places (fields) | OPEN | |
 | 16 | Wheat far too big, make proportional | OPEN | |
-| 17 | Gaushala empty: add cattle inside | OPEN | |
-| 18 | Gobar (dung cakes) floating in air: on ground or stuck on walls | OPEN | |
+| 17 | Gaushala empty: add cattle inside | FIXED-UNSEEN | b915212, 12 animals, tools/gaushala-cattle-check.mjs |
+| 18 | Gobar (dung cakes) floating in air: on ground or stuck on walls | FIXED-UNSEEN | b915212, tools/gobar-guard-check.mjs |
 | 19 | No two people share the same clothes (vary colour, texture or print) | OPEN | |
 | 20 | Flowers and plants growing on concrete (never allowed) | OPEN | |
