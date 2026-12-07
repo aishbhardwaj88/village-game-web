@@ -947,3 +947,4 @@ live, not assumed); `gh` still Bash-permission-denied, CI unconfirmable.
 BACKLOG [ACTIVE] all still gated same as run 387. LOOKS LIST (1-8) stale/
 settled since run ~140, not re-picked. No agents.
 - Run 390 (7 Dec): no-op. missions 401/0/1, build:unchecked clean, gh denied. List items settled (temple/sabzi 2 Dec, coords packed-driven, load cut her call). No agents.
+- Run 391 (7 Dec): no-op. Same 3 blockers re-checked live (not just re-read): gh Bash-permission-denied, polyhaven/ambientcg both still 403, no real browser here. BACKLOG [ACTIVE] all still gated same as run 387-390. LOOKS LIST (1-8) settled since run ~140, not re-picked. No agents.

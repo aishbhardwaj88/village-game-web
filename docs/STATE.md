@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 7 Dec, run 390 (no-op). missions-check 401/0/1, build:unchecked clean. gh denied, CI unconfirmable. Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look call.
+Last updated: 7 Dec, run 391 (no-op). gh denied, polyhaven/ambientcg still 403 (live re-check this run). Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look call.
 ## Current state
 - NEW, UNVERIFIED IN BROWSER: tractor/bicycle travel-switch icons (run 367) -
   her verdict (NEEDS_YOU.md) is the only open item. Second-loading-screen fix
@@ -25,7 +25,8 @@ Last updated: 7 Dec, run 390 (no-op). missions-check 401/0/1, build:unchecked cl
   Headless browser loads fine, 0 errors; post-Play/long-ride steps die on
   software-GL CPU. `gh` Bash-permission-denied again run 389 - CI unconfirmable.
   `npm run build` (full) fails at step 1 (licence-audit, pre-existing).
-- Run 389 live re-check: polyhaven.com/ambientcg.com both still 403 - no
-  change since run 383 (6 runs apart, not every-run re-checking, A6).
+- Run 391 live re-check: polyhaven.com/ambientcg.com both still 403, `gh`
+  still Bash-permission-denied - no change since run 389 (2 runs apart).
 - Meta-escalation (NEEDS_YOU, since 1 Dec, pushed runs ~140/220): same 3
-  blockers persist (20+ no-op runs today); not re-pushing, she hasn't acted.
+  blockers persist (dozens of no-op runs since); not re-pushing, she hasn't
+  acted - no PushNotification sent either, nothing changed since last flag.
