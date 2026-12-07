@@ -253,11 +253,13 @@ export function createArmFrontage(scene) {
         cyl('metal', 0.22, 0.22, 0.6, 1.2, 0.3, 0.1, 0xb8bcbc, 0, 12);
         col(2.4, 0.7, 0.3, 0);
       },
-      gobar() { // rows of dung cakes drying on the ground wall plus a heap
-        for (let r = 0; r < 4; r++) for (let i = 0; i < 6 - (r > 1 ? 1 : 0); i++) {
-          const g = new THREE.CylinderGeometry(0.17, 0.17, 0.05, 10); place(prep(g), -0.9 + i * 0.36 + (r % 2) * 0.12, 0.3 + r * 0.06, 0.05, rand() * 3, 'concrete', pick([0x6a5a42, 0x7a6a50, 0x5e4e38]));
+      gobar() { // rows of dung cakes drying flat on the ground plus a heap
+        // 7 Dec (BUG_BASH 18): cakes lie FLAT on the ground (18 cm across, 3 cm thick, centre y = 1.5 cm), in neat rows, a second layer on some
+        for (let r = 0; r < 3; r++) for (let i = 0; i < 7 - (r % 2); i++) {
+          const cx = -0.62 + i * 0.21 + (r % 2) * 0.1, cz = 0.1 + r * 0.21, tn = pick([0x6a5a42, 0x7a6a50, 0x5e4e38]);
+          place(prep(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 9)), cx, 0.015, cz, rand() * 3, 'concrete', tn);
+          if ((i + r) % 3 === 0) place(prep(new THREE.CylinderGeometry(0.085, 0.085, 0.03, 9)), cx, 0.045, cz, rand() * 3, 'concrete', tn);
         }
-        box('wood', 2.0, 0.28, 0.06, 0, 0.14, -0.2, 0x6e5238); // plank backing
         blob('concrete', 0.38, 0.55, 1.1, 0.12, 0.5, 0, 0x3e3224);
         col(2.2, 0.8, 0.1, 0.1);
       },

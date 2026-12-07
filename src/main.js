@@ -125,6 +125,7 @@ import {
 } from './bazaar.js';
 import { createNPC } from './npc.js';
 import { createStaticPeople } from './staticPeople.js'; // 3 Dec: shopkeepers, vendors, customers and the old capsule crowds are baked static figures (12-18 draw calls at most, nearest 30 within 60 m)
+import { createGaushalaCattle } from './gaushalaCattle.js';
 import { createMonkeyNPC, createCattleHerd, createDogPack, ANIMAL_MESHES, DOG_FOOTPRINT_RADIUS } from './animals.js';
 import { createZoneManager } from './zoneManager.js';
 import { BUILDING_ROUTES } from './doorRouting.js';
@@ -2261,7 +2262,7 @@ async function main() {
     // dropped 2 Nov (old outline, empty ground since the map move): zoneManager.register('edge_wall_n0', { detail: true, x: -80, z: 21, buildRadius: 40, teardownRadius: 52, build: () => createBoundaryWall({ x: -80, z: 21 }, 'edge_wall_n0', [{ a: { x: -101, z: 21 }, b: { x: -58, z: 21 } }], [{ x: -88, z: 21, w: 3.5 }]) });
     // MAP.md: old haveli (east, quiet) and gaushala (village edge). No coordinates given; open ground picked.
     zoneManager.register('old_haveli', { visibleRadius: LANDMARK_VIS, ...pt('haveli'), buildRadius: 50, teardownRadius: 65, build: () => turnSiteGroup(createOldHaveli(pt('haveli')), ANCHORS.haveli.ry) });
-    zoneManager.register('gaushala', { ...pt('gaushala'), buildRadius: 40, teardownRadius: 52, build: () => turnSiteGroup(createGaushala(pt('gaushala')), ANCHORS.gaushala.ry) });
+    zoneManager.register('gaushala', { ...pt('gaushala'), buildRadius: 40, teardownRadius: 52, build: () => { const g = turnSiteGroup(createGaushala(pt('gaushala')), ANCHORS.gaushala.ry); const herd = createGaushalaCattle(pt('gaushala'), ANCHORS.gaushala.ry); const wrap = new THREE.Group(); wrap.name = 'gaushala_wrap'; wrap.add(g, herd.mesh); return { group: wrap, onFrame: herd.update }; } }); // 7 Dec (BUG_BASH 17): 12 cattle in the shed bays and yard (src/gaushalaCattle.js)
     // Neighbour's small orchard (MAP.md): 2 mango trees at the northern edge of the sugarcane belt.
     zoneManager.register('neighbour_orchard', { visibleRadius: 110, x: ANCHORS.cane.x - 1, z: ANCHORS.cane.z - 24, buildRadius: 60, teardownRadius: 75, build: () => { const g = buildTrees([
       { kind: 'mango', x: ANCHORS.cane.x - 9, z: ANCHORS.cane.z - 25, seed: 11, scale: 0.85 },

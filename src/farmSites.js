@@ -444,7 +444,7 @@ export function createTubewell(position) {
   group.add(mesh, water);
   group.position.set(position.x, 0, position.z);
   addHaystacks(group, hayPlacements(hay), 'tubewell_haystacks'); // Blender stacks (src/haystacks.js), same footprint as the colliders above
-  addGobar(group, [{ type: 'stack', x: -3.4, z: -6.2, ry: 0.4, s: 1, tint: 0xd8cfc0 }, { type: 'stack_b', x: -2.2, z: -7.1, ry: 2.1, s: 0.8, tint: 0xc8bfae }, { type: 'wall', x: -1.4, z: -0.45, ry: -Math.PI / 2, s: 1, tint: 0xd8cfc0 }, { type: 'wall_b', x: 0.35, z: -1.2, ry: Math.PI, s: 1, tint: 0xc8bfae }], 'tubewell_gobar'); // dung cakes drying beside the fodder
+  addGobar(group, [{ type: 'stack', x: -3.4, z: -6.2, ry: 0.4, s: 1, tint: 0xd8cfc0 }, { type: 'stack_b', x: -2.2, z: -7.1, ry: 2.1, s: 0.8, tint: 0xc8bfae }, { type: 'cakes', cols: 5, rows: 3, seed: 3, x: -1.4, y: 0, z: -0.45, ry: -Math.PI / 2, tint: 0xd8cfc0 }, { type: 'cakes', cols: 4, rows: 3, seed: 4, x: 0.35, y: 0, z: -1.2, ry: Math.PI, tint: 0xc8bfae }], 'tubewell_gobar'); // dung cakes drying beside the fodder
   return group;
 }
 
@@ -508,7 +508,7 @@ export function createDungCakeYard(position) {
   const stacks = [];
   for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
     const j = Math.sin(r * 7.1 + c * 3.3);
-    placements.push({ type: (r + c) % 2 ? 'wall' : 'wall_b', x: -10.5 + c * 5.2 + j * 0.5, z: -1.5 + r * 4.2 + Math.cos(c * 2.1 + r) * 0.4, ry: (r + c) % 2 ? Math.PI / 2 : 0, s: 0.9 + 0.15 * Math.abs(j), tint: [0xd8cfc0, 0xc8bfae, 0xcfc4b0][(r + c) % 3] });
+    placements.push({ type: 'cakes', cols: 6, rows: 4, seed: r * 5 + c + 1, x: -10.5 + c * 5.2 + j * 0.5, y: 0, z: -1.5 + r * 4.2 + Math.cos(c * 2.1 + r) * 0.4, ry: (r + c) % 2 ? Math.PI / 2 : 0, tint: [0xd8cfc0, 0xc8bfae, 0xcfc4b0][(r + c) % 3] }); // 7 Dec (BUG_BASH 18): flat cakes on the ground, not floating wall patches
   }
   for (let k = 0; k < 4; k++) {
     const x = -9 + k * 6, z = -7.2;

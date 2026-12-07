@@ -308,13 +308,15 @@ export function buildRideNook(site, name) {
     rects.push([cx, cz, 2.1, 1.15], [mx, mz, 0.6, 0.6]);
   } else if (site.kind === 'dung') {
     // a short brick wall, plaster capped, the cakes slapped on its road face to dry
-    const wl = 2.0 + 0.4 * rnd(v, 1), wh = 1.45 + 0.15 * rnd(v, 2), wz = -0.9, wy = jit(3, 0.08);
+    const wl = 3.2 + 0.4 * rnd(v, 1), wh = 1.6 + 0.15 * rnd(v, 2), wz = -0.9, wy = jit(3, 0.08);
     const bt = pick(BRICK, v, 4);
     P.box('brick', wl, wh, 0.23, 0, wh / 2, wz, bt, wy, 0, 0, 1.2);
     P.box('plaster', wl + 0.06, 0.07, 0.29, 0, wh + 0.035, wz, 0xc8bca8, wy, 0, 0, 0.5);
+    // 7 Dec (BUG_BASH 18): the wall is long enough for both patches (src/gobarLayout.js wallPatchFits); each patch sits on the wall's road face, moved along the turned wall
+    const onWall = (u, type, s, tint) => ({ type, x: u * Math.cos(wy) + 0.12 * Math.sin(wy), z: wz - u * Math.sin(wy) + 0.12 * Math.cos(wy), ry: wy, s, tint });
     loads.push(addGobar(local, [
-      { type: rnd(v, 5) < 0.5 ? 'wall' : 'wall_b', x: -0.15 * flip, z: wz + 0.12, ry: wy, s: 1.0, tint: pick(DUNG, v, 6) },
-      ...(wl > 2.2 ? [{ type: rnd(v, 7) < 0.5 ? 'wall' : 'wall_b', x: 0.75 * flip, z: wz + 0.12, ry: wy, s: 0.8, tint: pick(DUNG, v, 8) }] : []),
+      onWall(-0.65 * flip, rnd(v, 5) < 0.5 ? 'wall' : 'wall_b', 1.0, pick(DUNG, v, 6)),
+      onWall(0.85 * flip, rnd(v, 7) < 0.5 ? 'wall' : 'wall_b', 0.8, pick(DUNG, v, 8)),
       { type: rnd(v, 9) < 0.5 ? 'stack' : 'stack_b', x: (wl / 2 + 0.75) * flip, z: -0.5, ry: rnd(v, 10) * 6.28, s: 0.75 + 0.2 * rnd(v, 11), tint: pick(DUNG, v, 12) },
     ], `${name}_gobar`));
     // she crouches at the wall, her tasla (shallow iron pan) beside her

@@ -212,7 +212,7 @@ function makeRoamer(mesh, instances, { radius, speed, pauseMin, pauseMax, bodyR 
     if (dx0 * dx0 + dz0 * dz0 > ROAM_NEAR * ROAM_NEAR) return false;
     for (let i = 0; i < instances.length; i++) {
       const n = instances[i];
-      if (n.wait > 0) { n.wait -= dt; if (n.wait <= 0) { n.seed = (n.seed * 16807 + 11) % 2147483647; const a = (n.seed % 6283) / 1000, d = Math.sqrt((n.seed % 997) / 997) * radius; n.tx = n.hx + Math.cos(a) * d; n.tz = n.hz + Math.sin(a) * d; if (drawnRoadClearance(n.tx, n.tz) < ROAD_EMPTY_MARGIN + bodyR || drawnRoadClearance((n.tx + n.x) / 2, (n.tz + n.z) / 2) < ROAD_EMPTY_MARGIN + bodyR) { n.tx = n.hx; n.tz = n.hz; } /* 25 Nov: never roam onto a road */ } continue; }
+      if (n.wait > 0) { n.wait -= dt; if (n.wait <= 0) { n.seed = (n.seed * 16807 + 11) % 2147483647; const a = (n.seed % 6283) / 1000, d = Math.sqrt((n.seed % 997) / 997) * (n.rr ?? radius); n.tx = n.hx + Math.cos(a) * d; n.tz = n.hz + Math.sin(a) * d; if (drawnRoadClearance(n.tx, n.tz) < ROAD_EMPTY_MARGIN + bodyR || drawnRoadClearance((n.tx + n.x) / 2, (n.tz + n.z) / 2) < ROAD_EMPTY_MARGIN + bodyR) { n.tx = n.hx; n.tz = n.hz; } /* 25 Nov: never roam onto a road */ } continue; }
       const dx = n.tx - n.x, dz = n.tz - n.z, dist = Math.hypot(dx, dz);
       if (dist < 0.08) { n.seed = (n.seed * 16807 + 5) % 2147483647; n.wait = pauseMin + (n.seed % 1000) / 1000 * (pauseMax - pauseMin); continue; }
       let da = Math.atan2(dx, dz) - n.rotY; da = Math.atan2(Math.sin(da), Math.cos(da));
@@ -245,7 +245,7 @@ function realHerd(list, kind) {
     const scale = { x: sz, y: sz, z: sz * (0.96 + 0.08 * h2) };
     const tints = buf ? BUFFALO_TINTS : COW_TINTS;
     mesh.setColorAt(i, color.setHex(tints[Math.floor(h3 * tints.length) % tints.length]).multiplyScalar(0.88 + 0.24 * h2));
-    return { buf, x: p.x, y: p.y ?? 0, z: p.z, rotY: p.rotationY ?? 0, scale, t: i * 1.7 + (buf ? 3 : 0), rate: 0.35 + (i % 3) * 0.05 };
+    return { buf, rr: p.roam, x: p.x, y: p.y ?? 0, z: p.z, rotY: p.rotationY ?? 0, scale, t: i * 1.7 + (buf ? 3 : 0), rate: 0.35 + (i % 3) * 0.05 };
   });
   // Idle motion keeps all four hooves planted: a slow shift of the head side to side and the barrel breathing.
   function applyInstance(i, inst, graze) {
