@@ -10,6 +10,7 @@
  * hex = body paint for applyVehicleColour (src/vehicleVariants.js); auto_rickshaw, tuk_tuk, trailer_pack and thela_gadi are never recoloured.
  * Streams after Play (gateRadius 0): one site per cluster of nearby vehicles, one shared GLB request per file inside a site.
  */
+import { mergeSameMaterial } from './mergeStatic.js';
 import * as THREE from 'three';
 import { colliderBoxFromTransform } from './collision.js';
 import { registerPropSite } from './propGate.js';
@@ -101,6 +102,7 @@ function buildCluster(c, gltfs, group, groundAt) {
   c.list.forEach((v, vi) => {
     const g = gltfs[c.files.indexOf(v.file)];
     if (!g) return;
+    mergeSameMaterial(g.scene); // 7 Dec: same-material parts become one draw call, once per file, before the per-vehicle material clones (src/mergeStatic.js)
     const m = g.scene.clone(true); // one shared request per file, one copy per vehicle
     m.traverse((o) => { if (o.isMesh && o.material) o.material = Array.isArray(o.material) ? o.material.map((x) => x.clone()) : o.material.clone(); });
     m.updateMatrixWorld(true);

@@ -350,10 +350,11 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     const prev = models.get(file); models.set(file, { state: 'loading', tries: prev && prev.tries ? prev.tries : 0 });
     try {
       const { fetchModel, getGLTFLoader, assetUrl, exemptModelUrls } = await import('./loaders.js');
+      const { mergeSameMaterial } = await import('./mergeStatic.js');
       if (!buildVillagerFn) buildVillagerFn = (await import('./characters.js')).buildVillager;
       const url = assetUrl(`assets/vehicles_free/${file}.glb`); exemptModelUrls.add(url);
       const g = await getGLTFLoader().parseAsync(await fetchModel(url), url.slice(0, url.lastIndexOf('/') + 1));
-      const m = g.scene; m.updateMatrixWorld(true);
+      const m = mergeSameMaterial(g.scene); m.updateMatrixWorld(true); // 7 Dec: same-material parts = one draw call (src/mergeStatic.js)
       const box = new THREE.Box3().setFromObject(m, !!drivers), size = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
       const k = (drivers ? fitLen(file, KINDS[file].len) : KINDS[file].len) / Math.max(size.x, size.z); // 3 Dec: drawn at the VEHICLE_FIT size the drivers were fitted to
       const fix = new THREE.Group(); // model axis fix, then centred and scaled, feet on y = 0

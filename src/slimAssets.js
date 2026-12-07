@@ -23,6 +23,7 @@ import { mipBiasMaterial, mipBiasObject } from './characterLight.js';
 import { dipHeightRaw } from './dips.js';
 import { getPlantFocus } from './realPlants.js';
 import { getQuality } from './edition.js';
+import { mergeStrippedByAppearance } from './mergeStatic.js';
 import { chunkItems, chunkSphere, chunkDist2 } from './spatialChunks.js';
 
 /** Real-world sizes in metres: { h: height } or { l: longest horizontal side }. First match wins (substring of the manifest name). */
@@ -129,6 +130,7 @@ function loadModel(name, strip) {
     modelCache.set(name, loader.loadAsync(assetUrl(`assets/slim/${name}.glb`)).then((gltf) => {
       const mats = new Map();
       gltf.scene.traverse((o) => { if (o.isMesh) { const arr = Array.isArray(o.material) ? o.material : [o.material]; const out = arr.map((m) => { if (!mats.has(m)) mats.set(m, matteMaterial(m, strip)); return mats.get(m); }); o.material = Array.isArray(o.material) ? out : out[0]; } });
+      if (strip && !(gltf.animations && gltf.animations.length)) mergeStrippedByAppearance(gltf.scene); // 7 Dec: stripped = one flat colour per part, so one draw call per model (src/mergeStatic.js)
       if (/^animals_/.test(name)) mipBiasObject(gltf.scene);
       return gltf;
     }));
