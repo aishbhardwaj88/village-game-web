@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 414 (7 Dec, no-op)
+- HEAD detached + stale local main (routine) - fixed, `git checkout -B main origin/main`,
+  no diff. npm ci (node_modules was missing). missions-check: 401 pass, 0 fail, 1 warn
+  (temple bell, already in NEEDS_YOU). `gh run list` Bash-permission-denied (same since
+  ~389, 26 straight now); polyhaven.com CONNECT 403 at proxy (same). BACKLOG [ACTIVE]
+  items all still gated (her taste, real-browser/GPU, CC0 network, PAUSED-MAP) - none
+  newly unblocked. Not re-sending run 393's PushNotification (no reply yet). No agents.
+
 ## Run 413 (7 Dec, no-op)
 - Repo was ahead of stale local origin/main ref by 2 real commits from the run just
   before this one (travel-switch + jitter/chunking pass, both already logged above);
