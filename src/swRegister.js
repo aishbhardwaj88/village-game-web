@@ -29,12 +29,11 @@ export function initServiceWorkerSupport() {
   // 25 Nov: a deploy must reach returning visitors on the next load. sw.js is never read from the HTTP cache (updateViaCache none), is
   // re-checked on every load, and its bytes change with every build (MANIFEST). skipWaiting + clients.claim in sw.js make the new worker
   // take over at once; when it takes over a page that was already controlled by an older worker, reload ONCE so the page runs the new build.
-  const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController) return; // first install: nothing stale to replace
-    try { if (sessionStorage.getItem('dopahar_sw_reload')) return; sessionStorage.setItem('dopahar_sw_reload', '1'); } catch (e) { /* ignore */ }
-    location.reload();
-  });
+  // 7 Dec (her third "more than one loading screen"): NO reload on controllerchange any more. The page itself is network-first
+  // (sw.js pageFirst), so after a deploy this page already IS the new build; the old reload threw away a load in progress and showed
+  // the whole loading screen a second time on the first visit after every deploy. A genuinely stale page (network slower than 2.5 s)
+  // still runs its own build from the code cache, and a missing chunk still reloads once via vite:preloadError above.
+  navigator.serviceWorker.addEventListener('controllerchange', () => { (window.__loadMarks = window.__loadMarks || {}).swTakeover = performance.now(); });
   const reg = () => navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE, updateViaCache: 'none' }).then((r) => r.update().catch(() => {})).catch(() => {});
   if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg, { once: true });
   return true;

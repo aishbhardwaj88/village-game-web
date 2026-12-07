@@ -382,6 +382,12 @@ async function main() {
     if (renderOK || DBG_OFF.has('post')) return;
     try { const t = performance.now(); camRig.update(); composer.render(); renderer.info.reset(); _lm['warmRender_' + why] = Math.round(performance.now() - t); _lm['warmPrograms_' + why] = renderer.info.programs.length; } catch (e) { console.warn('[warm_render]', e); }
   };
+  let gateFinished = false; // 7 Dec: true once the whole loader is done; the Play press then draws the village at once
+  const warmAt = (p, why) => { // one real composer frame with the player and camera at p (restored after), so its shaders, shadows and uploads are done
+    const ox = player.position.x, oz = player.position.z;
+    try { player.position.set(p.x, player.position.y, p.z); if (zoneManager) { zoneManager.update(p.x, p.z, 0, null); syncPlaceBatches(); } warmRender(why); _lm['warmAt_' + why] = performance.now(); } catch (e) { console.warn('[warm_at]', e); }
+    player.position.set(ox, player.position.y, oz); try { camRig.update(); } catch (e) { /* ignore */ }
+  };
   setReadyGate(async () => {
     _lm.gateStart = performance.now();
     try {
@@ -406,9 +412,14 @@ async function main() {
     } catch (e) { console.error('gate', e); /* first render compiles instead */ }
     _lm.worldShellReady = performance.now(); await propGateDone(); reportStage('props'); /* props and vehicles around the spawn: downloaded, unpacked, uploaded, compiled (src/propGate.js) */
     if (zoneManager) zoneManager.clearGate();
-    lateMods().catch(() => {}); farRelease(); releaseDeferredMaps(); // normal/roughness/ao maps download from here, while the title is up (src/deferredMaps.js)
-    warmRender('gate'); deferredMapsReady().then(() => warmRender('maps')); // 7 Dec: see warmRender
-    _lm.gateEnd = performance.now();
+    farRelease(); releaseDeferredMaps(); // normal/roughness/ao maps download from here, still inside the ONE loading screen (src/deferredMaps.js)
+    // 7 Dec (her THIRD "more than one loading screen"): the loader now waits for EVERYTHING the first frames need, so the press has
+    // nothing left to do: late chunks, the deferred maps, the rider bake, and a real warm frame at the opening spawn AND the saved spot.
+    await Promise.all([lateMods().catch(() => {}), Promise.race([deferredMapsReady(), afterMs(120000)])]); _lm.mapsReady = performance.now(); reportStage('maps');
+    await preCompile().catch(() => {}); // maps change material defines (normalMap etc.): compile those programs now, not on the first frame
+    await downloadsIdle(); // the rider bake and anything the maps/compile pulled in
+    warmAt(gateSpawns[0], 'spawn'); if (gateSpawns[1]) warmAt(gateSpawns[1], 'saved');
+    gateFinished = true; _lm.gateEnd = performance.now();
   });
   setupLoadingScreen(); // before any texture/model/HDRI load below — see ui.js
   // D1: every model except the asset-slot buildings waits until the opening-view slots are in (released below at
@@ -1229,7 +1240,7 @@ async function main() {
   // reasoning as loadEnvironment above — a slow/missing model never blocks startup.
   // See src/assetSlots.js and docs/asset-slots.md.
   const assetSlots = createAssetSlotRegistry();
-  if (loadSavedGame()) playerCycle.attachRider(assetSlots, { x: OPENING_SPAWN.x, z: OPENING_SPAWN.z }, getCharacter()); // 3 Dec seated rider, never the capsule. 4 Dec: a returning player's chosen rider downloads with the start area; a new player picks first (setupStartOverlay onChoose), and only that rider is ever loaded
+  playerCycle.attachRider(assetSlots, { x: OPENING_SPAWN.x, z: OPENING_SPAWN.z }, getCharacter()); // 7 Dec: every player's rider (a new player's default) bakes inside the one loading screen, not behind the chooser. 3 Dec seated rider, never the capsule. 4 Dec: a returning player's chosen rider downloads with the start area; a new player picks first (setupStartOverlay onChoose), and only that rider is ever loaded
   { const sg = loadSavedGame(), pts = [{ x: OPENING_SPAWN.x, z: OPENING_SPAWN.z }]; if (sg && sg.player && Number.isFinite(sg.player.x) && Number.isFinite(sg.player.z)) pts.push({ x: sg.player.x, z: sg.player.z }); setPlantGate(pts, GATE_RADIUS, farGo); } // plant models with no copy inside the start area load after Play (src/realPlants.js)
   assetSlots.holdFar({ x: OPENING_SPAWN.x, z: OPENING_SPAWN.z, radius: GATE_RADIUS, open: farGo }); // zone builds must not pull far models before Play either
   {
@@ -2363,8 +2374,9 @@ if (!DBG_OFF.has('props3d')) {
       // renderOK only flips once that resolves, so the (still-visible) title screen absorbs the cost instead of a stall
       // right after it. No change to what builds or when — only when its shaders get compiled.
       const compileThenShow = () => { preCompile().catch(() => {}).then(() => { renderOK = true; _lm.lateHeldFrame = performance.now(); }); };
-      if (isLateDone() && deferredMapsDone()) compileThenShow(); else Promise.allSettled([lateDone(), deferredMapsReady()]).then(compileThenShow); // never a half-built village on screen, nor one still missing its normal/roughness maps (src/deferredMaps.js)
-      _lm.playPressed = performance.now(); postPressWarmUntil = _lm.playPressed + 60000; // D1: no 3D frame under the opaque title; its first-frame cost (textures/shaders already warmed) lands here
+      if (gateFinished) { renderOK = true; _lm.lateHeldFrame = performance.now(); preCompile().catch(() => {}); } // 7 Dec: the loader did all of it; the village draws this frame, no title kept up, no 'Starting'
+      else if (isLateDone() && deferredMapsDone()) compileThenShow(); else Promise.allSettled([lateDone(), deferredMapsReady()]).then(compileThenShow); // never a half-built village on screen, nor one still missing its normal/roughness maps (src/deferredMaps.js)
+      _lm.playPressed = performance.now(); holdGraceUntil = _lm.playPressed + 10000; postPressWarmUntil = _lm.playPressed + 60000; // D1: no 3D frame under the opaque title; its first-frame cost (textures/shaders already warmed) lands here
       startStreaming(scene, propPos, { x: player.position.x, z: player.position.z }, requestColliderRebuild); // props are already ready (the title gate waited for them); the ring takes over
       minimap.setActive(true);
       audio.start(); // must happen inside this gesture handler to unlock on iOS/Safari
@@ -3437,7 +3449,7 @@ if (!DBG_OFF.has('props3d')) {
   });
 
   let lastAgentPX = NaN, lastAgentPZ = NaN; // 5 Dec (L5): player velocity for agents.put
-  let _preFrame = 0, _settleN = 0; let zoneHold = false, zoneHoldAt = 0, zoneHoldCool = 0; // zone stream hold (26 Nov): shares the prop hold's notice
+  let holdGraceUntil = Infinity; let _preFrame = 0, _settleN = 0; let zoneHold = false, zoneHoldAt = 0, zoneHoldCool = 0; // zone stream hold (26 Nov): shares the prop hold's notice
   function tick(now) {
     requestAnimationFrame(tick);
     const _pt0 = performance.now();
@@ -3454,7 +3466,8 @@ if (!DBG_OFF.has('props3d')) {
       zoneManager.update(player.position.x, player.position.z, 0, camera); syncPlaceBatches();
       if (zoneManager.holes(player.position.x, player.position.z) === 0 || _pt0 - zoneHoldAt > 1200) { zoneHold = false; zoneHoldCool = _pt0 + 2000; }
     }
-    const _held = started && (streamHold() || zoneHold); // the player outran the prop stream or the zone stream: freeze like pause, with a notice, instead of showing holes
+    if (zoneHold && _pt0 < holdGraceUntil) zoneHold = false; // 7 Dec: never a frozen screen or notice in the first 10 s after the press (the loader built both spawns)
+    const _held = started && _pt0 >= holdGraceUntil && (streamHold() || zoneHold); // the player outran the prop stream or the zone stream: freeze like pause, with a notice, instead of showing holes
     window.__holdWhy = _held ? { prop: streamHold(), zone: zoneHold } : null; setStreamHoldNotice(_held); window.__streamHolding = _held; // the title screen (ui.js launch) waits on this so the player never sees bare sky
     if (started && (paused || _held)) {
       // Drain any input that landed while paused so it doesn't fire the instant the

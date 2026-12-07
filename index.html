@@ -168,7 +168,8 @@
       #start-overlay.hidden {
         display: none;
       }
-      #start-overlay.starting #continue-btn { display: none; }
+      /* 7 Dec: ONE loading screen. Play/Continue/New game appear only when everything is ready (src/ui.js), never as 'Loading...' */
+      #start-overlay:not(.ready) #play-btn, #start-overlay:not(.ready) #continue-btn { display: none !important; }
       #play-btn,
       #continue-btn {
         display: none;

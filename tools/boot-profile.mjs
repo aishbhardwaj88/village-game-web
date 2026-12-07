@@ -129,6 +129,11 @@ row('main() sync (generators, scene)', m.mainStart, m.mainSyncEnd);
 row('slots start -> near models in', m.slotsStart, m.nearLoaded);
 row('HDRI set (from nav)', 0, m.envSet);
 row('gate (env wait + compileAsync)', m.gateStart, m.gateEnd);
+row('  gate: maps landed (from gate start)', m.gateStart, m.mapsReady); // 7 Dec: the ONE loader also waits for maps, rider, warm frames
+row('  gate: warm frame at spawn', m.mapsReady, m.warmAt_spawn);
+row('  gate: warm frame at saved spot', m.warmAt_spawn, m.warmAt_saved);
+row('Play -> title hidden (must be ~0)', m.playPressed, m.titleHidden);
+console.log(`  ${'service worker takeover (no reload now)'.padEnd(34)} ${m.swTakeover != null ? 'yes at ' + m.swTakeover + ' ms' : 'no'}`);
 row('nav -> Play shown (Ready)', 0, m.readyFrame);
 row('Play -> first frame', m.playPressed, m.firstRender);
 row('  first frame render itself', m.firstRenderStart, m.firstRender);
