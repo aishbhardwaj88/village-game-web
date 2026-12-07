@@ -22,6 +22,7 @@ const BASES = {
   rider: { ref: 0.82, lipY: 0.892, hem: 0.0, head: { cx: 0.0, cz: -0.010, hw: 0.065, hz: 0.066, top: 1.0, base: 0.953 }, waistY: 0.52, waistRx: 0.112, waistRz: 0.090, shoulderX: 0.090 },
 };
 
+import { reserve } from './outfitUnique.js'; // 7 Dec (row 19): these fixed outfits are reserved, so no crowd person can wear the same clothes
 export const DRIVER_VARIANTS = [
   { id: 'auto1', label: 'AUTO DRIVER 1', kurta: '#a08a4c', pyjama: '#76683f', moustache: { color: '#17120e', size: 1.0 }, hair: { dark: 0.4 } },
   { id: 'auto2', label: 'AUTO DRIVER 2', kurta: '#8c9468', pyjama: '#6a6a4a', moustache: { color: '#241a14', size: 1.25 } },
@@ -29,12 +30,12 @@ export const DRIVER_VARIANTS = [
   { id: 'blue', label: 'BLUE KURTA DRIVER', kurta: '#43669d', gamchha: { color: '#b4261f' } },
   { id: 'tractor', label: 'TRACTOR DRIVER', kurta: '#7a3a36', moustache: { color: '#2e2925', size: 1.0 } }, // 2 Dec (b): grey hair tint read blotchy, dropped
   { id: 'tonga', label: 'TONGA DRIVER', kurta: '#8fae8c', gamchha: { color: '#2f5f9e' }, moustache: { color: '#1b140f', size: 0.95 } },
-  { id: 'elder', label: 'ELDER CART DRIVER', kurta: '#c9c2b0', moustache: { color: '#bdb8ae', size: 1.1 }, hair: { grey: 0.9 } },
+  { id: 'elder', label: 'ELDER CART DRIVER', kurta: '#a89c80', moustache: { color: '#bdb8ae', size: 1.1 }, hair: { grey: 0.9 } },
 ];
 // 2 Dec (f): the seated rider (owner: "change colour of his clothes and use him for bike, bicycle and autos"). h = his seated bbox height in metres (the slot scale)
 export const SEAT_VARIANTS = [
   { id: 'bike', label: 'BIKE RIDER', h: 1.28, shirt: '#8f3540', trousers: '#b5a27e', moustache: { color: '#17120e', size: 1.0 } },
-  { id: 'cycle', label: 'CYCLE RIDER', h: 1.28, shirt: '#e3d6b4', trousers: '#41536f' },
+  { id: 'cycle', label: 'CYCLE RIDER', h: 1.28, shirt: '#9fb4a0', trousers: '#41536f' },
   { id: 'auto', label: 'AUTO DRIVER', h: 1.30, file: 'autodriver', native: true },
   { id: 'tractor', label: 'TRACTOR DRIVER', h: 1.205, file: 'tractordriver', native: true }, // 2 Dec (l): owner: own seated TRACTOR DRIVER (tractordriver.glb, Tripo 03f9b032: olive kurta, off-white pyjama, grey stubble modelled): native colours, no recolour, no code moustache. h 1.205 = seated soles-to-head-top so seat-to-head = 0.87 (a ~1.70 m man) // 2 Dec (i): owner: own seated auto driver (autodriver.glb, khaki uniform + moustache modelled): native colours, no recolour, no code moustache. h 1.30 = seated soles-to-head-top of a ~1.70 m man
 ];
@@ -43,9 +44,13 @@ export const RIDER_VARIANTS = [
   { id: 'bike2', label: 'BIKE RIDER 2', shirt: '#6f9fd6', trousers: '#3b3e47' },
   { id: 'bike3', label: 'BIKE RIDER 3', shirt: '#8f3540', trousers: '#9b8b6b', moustache: { color: '#17120e', size: 1.0 } },
   { id: 'bike4', label: 'BIKE RIDER 4', shirt: '#6e7d48', hair: { grey: 0.5 }, moustache: { color: '#6a655d', size: 1.0 } },
-  { id: 'cycle', label: 'CYCLE RIDER', shirt: '#d9c58a', trousers: '#4a5a73' }, // 2 Dec: gamchha removed (it stuck out behind the shoulder like a cape on the leaning cyclist)
+  { id: 'cycle', label: 'CYCLE RIDER', shirt: '#c9a95e', trousers: '#4a5a73' }, // 2 Dec: gamchha removed (it stuck out behind the shoulder like a cape on the leaning cyclist)
 
 ];
+// 7 Dec (row 19): reserve every recoloured driver / rider outfit in the unique-clothes registry (native-coloured ones are heroes, see src/outfitUnique.js)
+for (const v of DRIVER_VARIANTS) reserve('driver:' + v.id, 'm55', v.kurta, v.pyjama || '#d6d0bc');
+for (const v of SEAT_VARIANTS) if (v.shirt) reserve('seat:' + v.id, 'm35', v.shirt, v.trousers || '#41536f');
+for (const v of RIDER_VARIANTS) reserve('rider:' + v.id, 'm35', v.shirt, v.trousers || '#41536f');
 
 // ---- shader patch ----------------------------------------------------------------------------------------------------------------------
 const VERT_DECL = 'attribute vec3 aTint;\nattribute vec4 aReg;\nvarying vec3 vTint;\nvarying vec4 vReg;';

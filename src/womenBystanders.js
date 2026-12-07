@@ -18,6 +18,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { applyCharLight, flatFaceLight } from './characterLight.js';
 import { ANCHORS } from './anchors.js';
+import { claimOutfit } from './outfitUnique.js'; // 7 Dec (row 19): no two people share clothes
 import * as crowd from './crowd.js'; // 3 Dec: people never overlap objects, vehicles or each other
 
 export const WOMAN_FILES = { w35: { file: 'bys_w35', h: 1.55 }, w50: { file: 'bys_w50', h: 1.52 } };
@@ -36,7 +37,7 @@ export function rng(seed) { let s = (seed * 9301 + 49297) % 233280 || 1; return 
 const pick = (r, a) => a[Math.floor(r() * a.length) % a.length];
 
 /** deterministic look for pool slot / review index i on base 'w35' | 'w50' */
-export function womanSpec(i, base) {
+function womanSpecRaw(i, base) {
   const r = rng(1000 + i * 37 + (base === 'w50' ? 500 : 0));
   r(); const saree = SAREE[(i * 3 + (base === 'w50' ? 5 : 0)) % SAREE.length], pr = r(); // 2 Dec: owner review, 3 of 8 came out orange-red
   return {
@@ -46,6 +47,12 @@ export function womanSpec(i, base) {
     bindi: { color: r() < 0.7 ? '#b0101a' : '#6a0f1e', size: 0.7 + r() * 0.6 },
     gajra: r() < 0.55, bangles: r() < 0.7 ? pick(r, BANGLE) : null, earrings: r() < 0.85, nosePin: r() < 0.45,
   };
+}
+
+/** 7 Dec (row 19): unique clothes (saree colour + blouse colour + print id), see src/outfitUnique.js. ns separates other systems that reuse the indices. */
+export function womanSpec(i, base, ns = '') {
+  const s = womanSpecRaw(i, base), c = claimOutfit(`${ns}woman:${base}:${i}`, base, { top: s.saree, bot: s.blouse, patT: s.pattern, pats: [0, 1, 2] });
+  s.saree = c.top; s.blouse = c.bot; s.pattern = c.patT; return s;
 }
 
 // ---- shader patch -------------------------------------------------------------------------------------------------------------------------

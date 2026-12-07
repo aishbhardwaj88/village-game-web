@@ -22,6 +22,7 @@ import * as crowd from './crowd.js'; // 3 Dec: people never overlap objects, veh
 import { rng, measure, wristInfo, colored, strip } from './womenBystanders.js';
 import { buildMoustache, buildGamchha } from './charVariants.js';
 import { ANCHORS } from './anchors.js';
+import { claimOutfit } from './outfitUnique.js'; // 7 Dec (row 19): no two people share clothes
 
 export const MAN_FILES = { m35: { file: 'bys_m35', h: 1.71, hem: 0.465, lipY: 0.880, topY: 0.8975, botY: 0.8905, cx: -0.003 }, m55: { file: 'bys_m55', h: 1.68, hem: 0.33, lipY: 0.876, topY: 0.8925, botY: 0.8860, cx: 0.0015 } };
 const FACE_CX = 0.006, SHOULDER_X = 0.09;
@@ -41,7 +42,7 @@ const PYJAMA = ['#dcd6c6', '#d6d0bc', '#cfc6b0', '#b8b0a0'];
 const MOUS_DARK = ['#17120e', '#241a14', '#1b140f'], MOUS_GREY = ['#8a857c', '#bdb8ae', '#3a3530'];
 
 /** deterministic look for pool slot / review index i on base 'm35' | 'm55' */
-export function manSpec(i, base) {
+function manSpecRaw(i, base) {
   const r = rng(5000 + i * 37 + (base === 'm55' ? 900 : 0)); r();
   const old = base === 'm55', s = { base };
   if (!old) { s.top = SHIRT[(i * 3) % SHIRT.length]; s.bottom = TROUSER[(i * 2) % TROUSER.length]; s.pattern = i % 3 === 1 ? 1 : 0; s.hair = { dark: 0.2 + r() * 0.5, grey: r() < 0.25 ? 0.25 : 0 }; }
@@ -50,6 +51,12 @@ export function manSpec(i, base) {
   s.gamchha = i % 3 === 0 ? { color: '#b4261f' } : null;
   s.watch = i % 2 === (old ? 0 : 1) || r() < 0.2;
   return s;
+}
+
+/** 7 Dec (row 19): unique clothes. Same colours / prints, stepped to a free signature by src/outfitUnique.js; ns separates other systems that reuse the same indices (parked owners). */
+export function manSpec(i, base, ns = '') {
+  const s = manSpecRaw(i, base), c = claimOutfit(`${ns}man:${base}:${i}`, base, { top: s.top, bot: s.bottom, patT: s.pattern, pats: [0, 1] });
+  s.top = c.top; s.bottom = c.bot; s.pattern = c.patT; return s;
 }
 
 // ---- shader patch (aWom = normalised rest y, upper-arm weight, z, x: added by measure()) ----------------------------------------------------

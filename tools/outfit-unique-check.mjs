@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+/**
+ * 7 Dec (art director, bug bash row 19): NO TWO PEOPLE ANYWHERE MAY WEAR THE SAME CLOTHES. Node only, no browser.
+ * Enumerates every person the game spawns, reads their FINAL clothing colours / prints from the live modules, re-derives each outfit signature independently of the registry
+ * (garment type + top colour bucket + bottom colour bucket + print id per half, src/outfitUnique.js sigOf) and FAILS if two signatures collide.
+ * Also fails when a crowd person (not a keeper) wears the same colour buckets as a named hero, or is within RGB distance 42 of a hero's top AND bottom (heroes: measured from the GLBs, approximate).
+ * People counted: (1) shop keepers / vendors / customers: src/kit/shopsPlace.js buildShops on the approved map, real seeds; (2) standing crowds (bazaarLife, gullyLife, lifeScenes, mainRoad*, armFrontage,
+ * chaurahaEdges), SIMULATED with the same addCapsuleList call and seed offsets as the scenes (they register at scene build, which needs a browser); (3) walkers: men / women / kids via manSpec,
+ * womanSpec, kidSpec for every real walker slot; (4) parked-vehicle owners (up to 60, the owner id space of src/parkedOwners.js); (5) the recoloured driver / rider variants of src/charVariants.js.
+ * ALLOWED EXCEPTION, the only one: SCHOOL CHILDREN in the shared school uniform (white shirt, navy / khaki / maroon) are exempt and counted separately. Everyone else must be unique.
+ * Registry order: first claim wins, uniqueness holds by construction for any spawn order; this tool re-verifies the final colours. Usage: node tools/outfit-unique-check.mjs [--list]
+ */
+import fs from 'node:fs';
+import './missions-node-env.mjs';
+globalThis.__DOPAHAR_LAYOUT = 'new';
+const U = (p) => new URL(p, import.meta.url);
+const map = JSON.parse(fs.readFileSync(U('../docs/layout/approved-map-2026-11-25.json')));
+const OU = await import('../src/outfitUnique.js');
+await import('../src/charVariants.js'); // reserves the driver / rider outfits
+const { buildShops } = await import('../src/kit/shopsPlace.js');
+const SP = await import('../src/staticPeople.js');
+const { manSpec, WALK_GROUPS: MG } = await import('../src/menBystanders.js');
+const { womanSpec, WALK_CFG: WC } = await import('../src/womenBystanders.js');
+const { kidSpec, WALK_GROUPS: KG } = await import('../src/kidsBystanders.js');
+const people = []; // { id, garment, top, bot, patT, patB, uniform, keeper, src }
+buildShops(map);
+const realN = SP.allSpots().length;
+let sx = 0;
+for (const [tag, seed0] of [['bazaarLife', 600], ['gullyLife', 800], ['lifeScenes', 700], ['mainRoadFrontage', 900], ['mainRoadLife', 1400], ['armFrontage', 1500], ['chaurahaEdges', 1600]]) {
+  const list = []; for (let i = 0; i < 40; i++) list.push({ x: 5000 + sx + i * 8, z: 5000, ry: 0, sy: i % 7 === 3 ? 0.7 : 1, sx: i % 9 === 4 ? 1.2 : 1 });
+  SP.addCapsuleList(tag, list, seed0); sx += 400;
+}
+const BK = SP.BASES.map((b) => b.key);
+SP.allSpots().forEach((s, i) => people.push({ id: 'static:' + i, garment: BK[s.base], top: s.look.top, bot: s.look.bot, patT: s.look.patT, patB: s.look.patB, uniform: s.outfitSig === 'uniform', keeper: !!s.role && s.outfit >= 0, src: i < realN ? 'shop' : 'crowd' }));
+{ let i = 0; for (const g of MG) for (const c of g.men) { const b = c === 'a' ? 'm35' : 'm55', sp = manSpec(i, b); people.push({ id: `man:${b}:${i}`, garment: b, top: sp.top, bot: sp.bottom, patT: sp.pattern, patB: 0, src: 'walker' }); i++; } }
+for (let i = 0; i < WC.count; i++) { const b = i % 2 ? 'w50' : 'w35', sp = womanSpec(i, b); people.push({ id: `woman:${b}:${i}`, garment: b, top: sp.saree, bot: sp.blouse, patT: sp.pattern, patB: 0, src: 'walker' }); }
+{ let i = 0; for (const g of KG) for (const c of g.kids) { const k = c === 'g' ? 'girl' : 'boy', sp = kidSpec(i, k); people.push({ id: `kid:${k}:${i}`, garment: k === 'girl' ? 'girl8' : 'boy10', top: sp.top, bot: sp.bottom, patT: sp.pattern, patB: 0, uniform: i % 3 === 0, src: 'walker' }); i++; } }
+const OB = ['m35', 'm55', 'm35', 'm55', 'm35', 'm55', 'w35', 'w50'];
+for (let n = 0; n < 60; n++) { const base = OB[(n * 5 + 3) % OB.length], v = n, i = 11 + v * 5 + (base.endsWith('55') || base === 'w50' ? 2 : 0), man = base.startsWith('m');
+  if (man) { const sp = manSpec(i, base, 'owner:'); people.push({ id: `owner:${n}`, garment: base, top: sp.top, bot: sp.bottom, patT: sp.pattern, patB: 0, src: 'owner' }); }
+  else { const sp = womanSpec(i, base, 'owner:'); people.push({ id: `owner:${n}`, garment: base, top: sp.saree, bot: sp.blouse, patT: sp.pattern, patB: 0, src: 'owner' }); } }
+for (const [id, c] of OU.claimed()) if (/^(driver|seat|rider):/.test(id)) people.push({ id, garment: c.garment, top: c.top, bot: c.bot, patT: c.patT, patB: c.patB, src: 'variant', fixed: true });
+// ---- verdict -----------------------------------------------------------------------------------------------------------------------------
+const by = new Map(), fails = []; let uni = 0;
+for (const p of people) {
+  if (p.uniform) { uni++; continue; } // the one allowed exception: shared school uniform
+  const sig = OU.sigOf(p.garment, p.top, p.bot, p.patT, p.patB); p.sig = sig;
+  if (by.has(sig)) fails.push(`COLLISION ${sig}: ${by.get(sig).id} (${by.get(sig).src}) == ${p.id} (${p.src})`); else by.set(sig, p);
+}
+const dist = (a, b) => { const f = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }, x = f(a), y = f(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
+let heroClash = 0;
+for (const p of people) {
+  if (p.uniform || p.fixed || p.keeper) continue;
+  for (const h of OU.heroes()) { if (h.g !== p.garment) continue; const same = OU.bucketOf(p.top) === OU.bucketOf(h.top) && OU.bucketOf(p.bot) === OU.bucketOf(h.bot), near = !h.sheet && dist(p.top, h.top) < 42 && dist(p.bot, h.bot) < 42;
+    if (same || near) { heroClash++; fails.push(`HERO CLASH ${p.id} (${p.src}) looks like ${h.n}`); } }
+}
+const bySrc = {}; for (const p of people) bySrc[p.src] = (bySrc[p.src] || 0) + 1;
+console.log(`people counted ${people.length}: ${JSON.stringify(bySrc)}; ${uni} school children in the shared uniform (the one allowed exception)`);
+console.log(`unique signatures ${by.size}; heroes reserved ${OU.heroes().length}; hero clashes ${heroClash}`);
+if (process.argv.includes('--list')) for (const p of people.slice(0, 40)) console.log(' ', p.id, p.sig || 'uniform');
+if (fails.length) { console.log('FAIL (' + fails.length + ')\n  ' + fails.slice(0, 40).join('\n  ')); process.exit(1); }
+console.log('PASS: zero collisions');

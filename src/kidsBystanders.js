@@ -11,6 +11,7 @@
  * Roaming: KIDS children in small groups (2-3) on the road shoulders near the school, the pond and the houses (ANCHORS), walking together with
  * short RUN bursts and idle stops. Same distance rules as the women (spawn 28-75 m, turn back inside 16 m, vanish inside 12 m / past 95 m).
  */
+import { claimOutfit } from './outfitUnique.js'; // 7 Dec (row 19): no two people share clothes
 import { nearRailway } from './kidSafety.js'; // 4 Dec: no kids within 40 m of the railway
 import { amplifyWalk, WALK_REF as WALK_REFS } from './walkClip.js'; // 4 Dec: longer strides, measured stance-foot speed per body type
 import { canSwap, notePop } from './canSwap.js';
@@ -40,7 +41,7 @@ const BAG = ['#1e3a7a', '#8c1c2b', '#c0262d', '#2b6b2b', '#3a3a40', '#2a6fb0'];
 const NAVY = '#24305a', MAROON = '#6a1a26', KHAKI = '#9a8a5a', WHITE = '#dcd6c6';
 
 /** deterministic look for slot / review index i, kind 'girl' | 'boy' */
-export function kidSpec(i, kind) {
+function kidSpecRaw(i, kind) {
   const r = rng(3000 + i * 41 + (kind === 'boy' ? 700 : 0)); r();
   const school = i % 3 === 0, bag = school ? r() < 0.8 : r() < 0.2, thread = r() < 0.45 ? (r() < 0.5 ? 'Left' : 'Right') : null;
   if (kind === 'girl') {
@@ -50,6 +51,14 @@ export function kidSpec(i, kind) {
   }
   return school ? { kind, top: WHITE, bottom: r() < 0.6 ? NAVY : KHAKI, band: WHITE, pattern: 0, ribbon: WHITE, hair: 0.2 + r() * 0.5, bag: bag ? BAG[(i + 2) % BAG.length] : null, thread }
     : { kind, top: SHIRT[(i * 3) % SHIRT.length], bottom: SHORTS[(i * 2) % SHORTS.length], band: WHITE, pattern: r() < 0.3 ? 1 : 0, ribbon: WHITE, hair: 0.2 + r() * 0.5, bag: bag ? BAG[(i + 2) % BAG.length] : null, thread };
+}
+
+/** 7 Dec (row 19): unique clothes for every child except those in the shared SCHOOL UNIFORM (the one allowed exception, pattern 3 girls / white shirt boys at school), see src/outfitUnique.js. */
+export function kidSpec(i, kind, ns = '') {
+  const s = kidSpecRaw(i, kind), id = `${ns}kid:${kind}:${i}`, g = kind === 'girl' ? 'girl8' : 'boy10';
+  const uniform = (i % 3 === 0); // kidSpecRaw: school = i % 3 === 0
+  const c = claimOutfit(id, g, { top: s.top, bot: s.bottom, patT: s.pattern, pats: kind === 'girl' ? [0, 1, 2] : [0, 1], uniform });
+  if (!uniform) { s.top = c.top; s.bottom = c.bot; s.pattern = c.patT; } return s;
 }
 
 // ---- shader patch (aWom = normalised rest y, upper-arm weight, z, x: added by measure()) ----------------------------------------------------

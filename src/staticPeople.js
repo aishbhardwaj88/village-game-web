@@ -20,6 +20,7 @@ import { workFor, workPatch } from './keeperWork.js'; // 7 Dec (Q8): shopkeeper 
 import { amplifyWalk } from './walkClip.js'; // 4 Dec: longer strides (thigh and knee swing x1.3) for the baked walk poses
 import { nearRailway } from './kidSafety.js'; // 4 Dec: no kids near the railway
 import { OUTFITS, OUTFIT_IDS, outfitFor, outfitIdOf } from './keeperOutfits.js';
+import { claimOutfit } from './outfitUnique.js'; // 7 Dec (row 19)
 import { lookFor, lookKey, COL } from './peopleOutfits.js'; // 5 Dec: a look (two cloth colours, contrast colour, print per half, skin shade) for EVERY static person
 import { ANCHORS } from './anchors.js'; // 3 Dec: keeper outfits from the 2D villager sheets (two cloth colours per trade, shader recolour, no extra draw calls)
 
@@ -81,9 +82,11 @@ export function addPeople(tag, list) {
     if ((s.base === BASE_IX.girl8 || s.base === BASE_IX.boy10) && nearRailway(s.x, s.z)) { s.base = hash(seed * 2.9 + 4) < 0.5 ? BASE_IX.w35 : BASE_IX.m35; s.s = 1; s.kidBlocked = true; } // 4 Dec: no children near the railway (src/kidSafety.js): the spot keeps an adult instead
     // 5 Dec: every person gets a look (colours + prints). Children within 45 m of the school wear the school uniform. A look equal to one of the last 4 people of the same scene is skipped to the next seed
     const sch = ANCHORS.school, school = !!sch && (BASES[s.base].key === 'girl8' || BASES[s.base].key === 'boy10') && Math.hypot(s.x - sch.x, s.z - sch.z) < 45;
-    let lk = lookFor(seed, BASES[s.base].key, { outfitId: of, school });
-    for (let tries = 0; tries < 6 && !of && !school; tries++) { const k = lookKey(lk); let same = false; for (let b = spots.length - 1, c = 0; b >= 0 && c < 4; b--) { if (spots[b].tag !== tag) continue; c++; if (spots[b].base === s.base && spots[b].lookKey === k) same = true; } if (!same) break; lk = lookFor(seed + 101 * (tries + 1), BASES[s.base].key, { outfitId: of, school }); }
-    s.look = lk; s.lookKey = lookKey(lk);
+    // 7 Dec (row 19): NO TWO PEOPLE WEAR THE SAME CLOTHES. The look is stepped to a free global signature (garment + colour buckets + print ids) by src/outfitUnique.js; school children in the shared uniform are the one exception
+    const lk = lookFor(seed, BASES[s.base].key, { outfitId: of, school }), gk = BASES[s.base].key;
+    const cl = claimOutfit('static:' + spots.length, gk, { top: lk.top, bot: lk.bot, patT: lk.patT, patB: lk.patB, pats: gk.startsWith('w') ? [0, 3, 4, 7] : gk === 'girl8' ? [0, 1, 3, 4, 7] : [0, 1, 2, 3, 7], patsB: gk.startsWith('m') || gk === 'boy10' ? [0, 2, 5, 6] : [0, 5, 7, 3], uniform: school, keeper: !!of });
+    if (!school) { lk.top = cl.top; lk.bot = cl.bot; lk.patT = cl.patT; lk.patB = cl.patB; }
+    s.look = lk; s.lookKey = school ? lookKey(lk) : cl.sig; s.outfitSig = cl.sig;
     s.work = workFor(s, p, seed); spots.push(s); out.push(s); // 7 Dec (Q8): standing keepers / vendors get a work loop (src/keeperWork.js)
   });
   if (!tags.has(tag)) tags.set(tag, 0);

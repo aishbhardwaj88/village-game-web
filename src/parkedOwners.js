@@ -59,8 +59,8 @@ function proto(base, v) {
   const k = base + v; if (protos[k]) return protos[k];
   const t = tpls[base]; if (!t) return null;
   const body = cloneSkinned(t.root), man = !!MAN_FILES[base], i = 11 + v * 5 + (base.endsWith('55') || base === 'w50' ? 2 : 0);
-  if (man) { const s = manSpec(i, base); s.moustache = null; s.gamchha = null; s.watch = false; applyMan(body, s, { cloneMaterial: true }); }
-  else { const s = womanSpec(i, base); s.bangles = null; applyWoman(body, s, { cloneMaterial: true }); }
+  if (man) { const s = manSpec(i, base, 'owner:'); s.moustache = null; s.gamchha = null; s.watch = false; applyMan(body, s, { cloneMaterial: true }); }
+  else { const s = womanSpec(i, base, 'owner:'); s.bangles = null; applyWoman(body, s, { cloneMaterial: true }); }
   return (protos[k] = { body, clips: t.clips });
 }
 
@@ -113,7 +113,7 @@ export function registerOwner(o) {
     id: o.id || `owner_${n}`, cx: o.x, cz: o.z, yaw: o.yaw, hl: o.halfL, hw: o.halfW, holder: o.holder || null, persistent: !!o.persistent, veh: o.player || null,
     key: n, spot: null, p: null, state: 'wait', cool: 0,
   };
-  rec.base = BASES[(n * 5 + 3) % BASES.length]; rec.variant = (n * 7 + 1) % VARIANTS;
+  rec.base = BASES[(n * 5 + 3) % BASES.length]; rec.variant = n; // 7 Dec (row 19): one look per owner, never shared (was n*7+1 mod 3)
   if (o.skip) rec.state = 'dead'; // a trailer: only its box counts (its tractor's owner stands beside the pair)
   list.push(rec); stats.vehicles = list.length; start();
   const w = typeof window !== 'undefined' ? window : null; if (w) w.__owners.list = list;
