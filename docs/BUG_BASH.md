@@ -10,8 +10,8 @@ Rule: she plays every few hours and sends bugs. Add each as a row, fix, tick onl
 | 5 | Random flower pots on roads/open ground | FIXED-UNSEEN | 98ae8fe |
 | 6 | Earthen pots faceted, use real 3D pots | FIXED-UNSEEN | 98ae8fe, potter yard stock still old |
 | 7 | Gas cylinders faceted, make realistic | FIXED-UNSEEN | 98ae8fe, gas godown stock still old |
-| 8 | Double signboards (old + new) in shops | IN PROGRESS | |
-| 9 | Horizontal line cutting through signboards | OPEN | |
+| 8 | Double signboards (old + new) in shops | FIXED-UNSEEN | 98e83ac, cbc70d3, tools/sign-dup-audit.mjs 214 to 0 |
+| 9 | Horizontal line cutting through signboards | FIXED-UNSEEN | cbc70d3 (cause not proven: new boards no longer receive shadows; baked bazaar parapets top out below the boards) |
 | 10 | Bicycle frozen (no fwd/back/side) in lanes | IN PROGRESS | |
 | 11 | Petrol pump empty: keep 2-3 vehicles filling | FIXED-UNSEEN | 82c80d6 |
 | 12 | Flowers randomly in open: only within 1 ft of buildings, realistic size | FIXED-UNSEEN | bbb04cd |
