@@ -511,3 +511,5 @@ PushNotification (nothing changed). No agents.
   taste, real-browser/GPU, CC0 network, or PAUSED-MAP) - none newly unblocked. Not
   re-sending run 393's PushNotification (nothing changed since). No code change, no
   agents.
+
+- Run 406 (7 Dec): no-op. missions-check 0 fail (401 pass, 1 warn). gh still denied, so CI unconfirmed. Temple/sabzi/moved places/load cut: unchanged, decided or her look call. No agents.
