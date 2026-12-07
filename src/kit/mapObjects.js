@@ -257,7 +257,7 @@ export async function buildMapObjects(scene, { map = null, camera = null } = {})
         const a = hash01(i, 11) * Math.PI * 2, d = 0.95 + Math.pow(hash01(i, 12), 0.8) * 3.4, x = p.x + Math.cos(a) * d, zz = p.z + Math.sin(a) * d;
         if (!ok(x, zz)) continue;
         const r = hash01(i, 13);
-        if (r < 0.55) flowers.push({ x, z: zz, scale: 0.8 + hash01(i, 14) * 0.7 });
+        if (r < 0.55) continue; // 7 Dec order: no loose flowers round the gate pillars (flowers only within 1 ft of a wall)
         else if (r < 0.9) tufts.push({ x, z: zz, scale: 0.8 + hash01(i, 15) * 0.8 });
         else shrubs.push({ x, z: zz, scale: 0.7 + hash01(i, 16) * 0.6 });
       }

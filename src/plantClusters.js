@@ -17,18 +17,18 @@ export const WALL_MIN = 0.12, WALL_MAX = 1.3, WALL_NEAR = 0.1; // m off a wall f
 // Species table: key = NATURE model key (src/natureModels.js), s = scale range, cols = [name, [r, g, b] multiplier] per-instance colour choices
 // (multiplied onto the model's own texture, see realPlants.js). Names are what the placement check counts as colour variety.
 export const SPEC = {
-  marigold: { k: 'zinnia_a', s: [0.55, 0.95], cols: [['orange', [1, 0.62, 0.2]], ['yellow', [1, 0.9, 0.25]], ['gold', [1, 0.5, 0.12]]] },
-  rose: { k: 'zinnia_b', s: [0.55, 0.95], cols: [['red', [1, 0.28, 0.3]], ['pink', [1, 0.55, 0.68]], ['magenta', [0.95, 0.3, 0.6]]] },
-  cosmos: { k: 'zinnia_d', s: [0.5, 0.9], cols: [['pink', [1, 0.62, 0.8]], ['white', [1, 1, 1]], ['blush', [1, 0.45, 0.62]]] },
+  marigold: { k: 'zinnia_a', s: [0.45, 0.8], cols: [['orange', [1, 0.62, 0.2]], ['yellow', [1, 0.9, 0.25]], ['gold', [1, 0.5, 0.12]]] },
+  rose: { k: 'zinnia_b', s: [0.45, 0.8], cols: [['red', [1, 0.28, 0.3]], ['pink', [1, 0.55, 0.68]], ['magenta', [0.95, 0.3, 0.6]]] },
+  cosmos: { k: 'zinnia_d', s: [0.45, 0.8], cols: [['pink', [1, 0.62, 0.8]], ['white', [1, 1, 1]], ['blush', [1, 0.45, 0.62]]] },
   balsam: { k: 'zinnia_d', s: [0.45, 0.8], cols: [['magenta', [1, 0.4, 0.75]], ['violet', [0.8, 0.45, 1]], ['red', [1, 0.4, 0.4]]] },
-  canna: { k: 'gazania', s: [0.9, 1.5], cols: [['red', [1, 0.35, 0.25]], ['orange', [1, 0.7, 0.3]], ['yellow', [1, 0.92, 0.45]]] },
+  canna: { k: 'gazania', s: [0.9, 1.4], cols: [['red', [1, 0.35, 0.25]], ['orange', [1, 0.7, 0.3]], ['yellow', [1, 0.92, 0.45]]] },
   gazania: { k: 'gazania', s: [0.8, 1.3], cols: [['orange', [1, 1, 1]], ['gold', [1, 0.9, 0.55]]] },
   zinniaw: { k: 'zinniaw', s: [0.6, 1.0], cols: [['white', [1, 1, 1]], ['cream', [1, 0.93, 0.7]], ['peach', [1, 0.75, 0.6]]] },
-  hibiscus: { k: 'hibiscus', s: [0.7, 1.15], cols: [['red', [1, 0.5, 0.5]], ['pink', [1, 0.72, 0.82]], ['orange', [1, 0.8, 0.5]]] },
-  oleander: { k: 'shrub_b', s: [0.9, 1.5], cols: [['pink', [1, 0.78, 0.88]], ['white', [1, 1, 1]], ['rose', [1, 0.65, 0.78]]] },
+  hibiscus: { k: 'hibiscus', s: [0.7, 1.0], cols: [['red', [1, 0.5, 0.5]], ['pink', [1, 0.72, 0.82]], ['orange', [1, 0.8, 0.5]]] },
+  oleander: { k: 'shrub_b', s: [0.9, 1.4], cols: [['pink', [1, 0.78, 0.88]], ['white', [1, 1, 1]], ['rose', [1, 0.65, 0.78]]] },
   celandine: { k: 'celandine', s: [0.8, 1.3], cols: [['yellow', [1, 1, 0.9]], ['gold', [1, 0.9, 0.6]]] },
   bougain: { k: 'snail_vine', s: [1.5, 2.6], cols: [['magenta', [1, 0.55, 0.95]], ['violet', [0.9, 0.6, 1]], ['red', [1, 0.5, 0.65]]] },
-  jasmine: { k: 'jasmine', s: [0.8, 1.2], cols: [['white', [1, 1, 1]], ['cream', [1, 0.96, 0.8]]] },
+  jasmine: { k: 'jasmine', s: [0.7, 1.1], cols: [['white', [1, 1, 1]], ['cream', [1, 0.96, 0.8]]] },
   shrub: { k: 'shrub', s: [0.9, 1.5], cols: [['green', [1, 1, 1]], ['deep', [0.82, 0.95, 0.8]], ['lime', [0.95, 1.05, 0.75]]] },
   tomato: { k: 'tomato', s: [0.6, 1.1], cols: [['green', [1, 1, 1]], ['deep', [0.85, 1, 0.85]]] },
   chilli: { k: 'jalapeno', s: [0.6, 1.0], cols: [['green', [1, 1, 1]], ['deep', [0.85, 1, 0.85]]] },
@@ -38,6 +38,9 @@ export const SPEC = {
   guava: { k: 'shrub_b', s: [2.2, 3.0], cols: [['guava', [0.85, 1.05, 0.7]]] }, // stand-in: tall shrub scan
   lemon: { k: 'shrub', s: [2.0, 2.8], cols: [['lemon', [0.92, 1.08, 0.7]]] }, // stand-in: shrub scan
 };
+/** Flowers and flowering creepers stand within this many metres of a wall (her 7 Dec order: 1 ft), and never taller than FLOWER_MAX_H (bedding 0.8 m, shrubs 1.2 m, creepers 2.0 m). */
+export const FLOWER_MAX_WALL = 0.3;
+export const isFlowerPlant = (key, extra = {}) => /^(zinnia|gazania|hibiscus|celandine|snail_vine|jasmine)/.test(key) || extra.sv === 'oleander';
 /** Pots (any key starting pot_) must stand within this many metres of a building or yard wall. */
 export const POT_MAX_WALL = 1.0;
 const POTS = ['pot_urn', 'pot_pothos', 'pot_one', 'pot_plain', 'pot_med', 'pot_a'];
@@ -128,6 +131,7 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
   let lastCol = null; // the colour just used, so two neighbours in a row never share one when the species has a choice
   const put = (key, x, z, r, lo, hi, extra = {}, roadMin = ROAD_MIN, gap = 0.3) => {
     if (curRing) { const d = ringDist(curRing, x, z); if (d < 0.1 || d > 1.5) return false; }
+    if (isFlowerPlant(key, extra) && wallDistAt(x, z) > FLOWER_MAX_WALL) return false; // 7 Dec order: every flower stands within 1 ft (0.3 m) of a wall, never in open ground; tools/flower-guard-check.mjs
     if (/^pot_/.test(key) && wallDistAt(x, z) > POT_MAX_WALL) return false; // 7 Dec order: a pot stands against a wall (centre within 1.0 m), never in open ground; tools/pot-guard-check.mjs
     if (nearGate(x, z) || !ok(x, z, roadMin) || near(x, z, gap) || nearAvoid(x, z) || !clearOfAll(x, z)) return false;
     remember(x, z);
@@ -148,7 +152,7 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
     return ok2;
   };
   const pickKind = (r, civic, faith) => {
-    const ks = KINDS.filter((k) => !(faith && k.id === 'kitchen')).map((k) => ({ ...k, w: k.w * (civic && k.id === 'kitchen' ? 0.3 : 1) * (civic && (k.id === 'bed' || k.id === 'rosebed' || k.id === 'marirow') ? 1.4 : 1) }));
+    const ks = KINDS.filter((k) => !(faith && k.id === 'kitchen')).map((k) => ({ ...k, w: k.w * (civic && k.id === 'kitchen' ? 0 : 1) * (civic && (k.id === 'bed' || k.id === 'rosebed' || k.id === 'marirow') ? 1.4 : 1) }));
     let t = 0; for (const k of ks) t += k.w; let u = r() * t; for (const k of ks) { u -= k.w; if (u <= 0) return k.id; } return 'bed';
   };
 

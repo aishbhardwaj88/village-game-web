@@ -8,7 +8,7 @@
  * road verges get a rare weed. Roads, lanes and paths are always empty: every spot must stand beyond the drawn road edge.
  */
 
-import { planBuildingPlants, ROAD_MIN } from './plantClusters.js';
+import { planBuildingPlants, ROAD_MIN, isFlowerPlant } from './plantClusters.js';
 export { ROAD_MIN };
 
 const hash01 = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -52,12 +52,13 @@ export const OTLA_Y = 0.4;
 export const TULSI_BASE_H = 0.34;
 export const POT_KEYS = ['pot_urn', 'pot_pothos', 'pot_one', 'pot_plain', 'pot_med', 'snail_vine'];
 
-/** Species mixes: key, weight, scale range [lo, hi]. Models reused: wheat = grass tuft, jalapeno/cabbage/radish = low weed, zinnias = flowers. */
+/** Species mixes: key, weight, scale range [lo, hi]. 8 Dec crop-guard order: NO crop model (wheat, cabbage, radish, jalapeno, tomato) is ever scattered here: scattered plants land on lawns, lanes and paved yards.
+ *  Crops live only in the map's field polygons (kit/landFields.js, placedPropsNew beds, field.js) and kitchen gardens (plantClusters.js). Weeds are Poly Haven grass and shrub scans, zinnias = flowers. */
 const SP = {
-  grass: { key: 'wheat', s: [0.3, 0.62] }, weedA: { key: 'jalapeno', s: [0.45, 0.8] }, rosette: { key: 'cabbage', s: [1.2, 2.2] },
-  rosetteB: { key: 'radish', s: [1.6, 2.8] }, zA: { key: 'zinnia_a', s: [0.4, 0.75] }, zB: { key: 'zinnia_b', s: [0.5, 0.95] }, zD: { key: 'zinnia_d', s: [0.45, 0.85] },
+  grass: { key: 'grass_pv', s: [0.5, 0.95] }, weedA: { key: 'shrub', s: [0.3, 0.55] }, rosette: { key: 'grass_pv', s: [0.7, 1.15] },
+  rosetteB: { key: 'shrub', s: [0.4, 0.7] }, zA: { key: 'zinnia_a', s: [0.4, 0.75] }, zB: { key: 'zinnia_b', s: [0.5, 0.95] }, zD: { key: 'zinnia_d', s: [0.45, 0.85] },
   reed: { key: 'cattail', s: [0.65, 1.15] }, vine: { key: 'snail_vine', s: [0.8, 1.4] },
-  tomato: { key: 'tomato', s: [0.45, 0.8] }, // 5 Dec variety: kitchen-garden tomato
+  tomato: { key: 'zinnia_a', s: [0.45, 0.8] }, // was a kitchen-garden tomato: now a flower, a tomato plant on a well apron is a crop on concrete
 };
 const MIX = {
   pond: [['reed', 3], ['grass', 3.5], ['weedA', 1.5], ['rosette', 1.5], ['zB', 0.7], ['zA', 0.5], ['vine', 0.5]],
@@ -203,6 +204,9 @@ export function planScatter(env) {
   // 5 Dec order: rule-based clusters beside every building and yard wall (src/plantClusters.js), 2.5 m off every road; tulsi pots capped at 5% of houses, 4 m apart
   const tulsiCap = Math.floor(env.houses.length * 0.05);
   planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor });
+  // 7 Dec order (art director): flowers only within 1 ft of a wall. Every loose flower / creeper from the open-ground mixes above (ponds, trees, wells, fields, wall edges) is dropped; the wall clusters carry them (wall-distance rule in plantClusters.js put)
+  for (const k of Object.keys(byKey)) if (isFlowerPlant(k)) byKey[k] = byKey[k].filter((q) => q.cl);
+  stats.species.marigold = sp2.marigold = 0; stats.species.rose = sp2.rose = 0;
   {
     const keepT = [];
     for (const it of (byKey.pot_pothos || [])) if (it.sp === 'tulsi') { if (keepT.length < tulsiCap && keepT.every((q) => Math.hypot(q.x - it.x, q.z - it.z) > 4)) keepT.push(it); else { it.sp = 'pot'; it.dy = 0; } }

@@ -30,6 +30,7 @@ export const NATURE = {
   // 5 Dec colour and quantity order: more species beside the buildings (all already shipped; per-instance colour via it.col, see plantClusters.js SPEC)
   hibiscus: { f: 'flowers_hibiscous_flower', dir: 'slim', h: 1.1, r: 16 }, zinniaw: { f: 'flowers_36_zinnias_white_gem', dir: 'slim', h: 0.55, r: 28 }, jasmine: { f: 'jasmine_climber', dir: 'props_new', h: 1.7, r: 28 },
   mango: { f: 'mango_tree', dir: 'props_new', h: 4.6, r: 70 }, shrub_b: { f: 'shrub_b', h: 0.8, r: 34 }, celandine: { f: 'celandine', h: 0.4, r: 26 }, pot_a: { f: 'pot_plant_a', dir: 'props_new', h: 0.5, r: 28 },
+  grass_pv: { f: 'grass_medium_02', dir: 'plants3d', h: 0.5, r: 30 }, // 8 Dec: the real grass tuft that replaced the wheat model in the village scatter
   // pond
   gazania: { f: 'flower_gazania', dir: 'plants3d', h: 0.4, r: 32 }, shrub: { f: 'shrub_01', dir: 'plants3d', h: 0.55, r: 36 }, // 5 Dec: the two Poly Haven (CC0) scans the game already ships
   cattail: { f: 'cattail_b', h: 1.3, r: 42 }, lotus: { f: 'lotus', h: 0.28, r: 42 }, lotus_leaf: { f: 'lotus_leaf', h: 0.02, r: 42 }, lily: { f: 'water_lily', h: 0.8, r: 42 },
@@ -47,6 +48,7 @@ export function addNature(group, key, items, opts = {}) {
   return addPlantInstances(group, `${m.dir || 'models_nature'}/${m.f}`, m.h, items, { tint: 0.12, seed: ++seedN, castShadow: false, radius: m.r, ...opts });
 }
 
+const FLOWERS_AT_WALL_ONLY = true; // 7 Dec order: the temple zinnia beds stood 1.3 m off the wall in open ground; flowers now come only from plantClusters.js (<= 0.3 m off a wall)
 const hash01 = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 
 /** Crop plants the map's field bands carry (landFields.js): label -> { key, step (grid, m), keep (0..1 share kept), jitter-yaw rows } */
@@ -263,7 +265,7 @@ export async function initNature(scene) {
       const p = T.templeXZ(P0.x + lx, P0.z + lz);
       if (V.inKeepOut(p.x, p.z) || M.drawnRoadClearance(p.x, p.z) < ROAD_MIN) return;
       const k = ['zinnia_a', 'zinnia_b', 'zinnia_d'][n % 3];
-      for (let q = 0; q < 2; q++) out[k].push({ x: p.x + (q - 0.5) * 0.5, z: p.z + (hash01(n, q) - 0.5) * 0.3, yaw: hash01(q, n) * 6.28 });
+      if (!FLOWERS_AT_WALL_ONLY) for (let q = 0; q < 2; q++) out[k].push({ x: p.x + (q - 0.5) * 0.5, z: p.z + (hash01(n, q) - 0.5) * 0.3, yaw: hash01(q, n) * 6.28 });
       // 7 Dec order: the 0.9 m-out temple pots stood 2 m from the wall in open ground; pots only against a wall (tools/pot-guard-check.mjs)
     });
     for (const k of Object.keys(out)) { addNature(root, k, out[k]); report.flowers += k === 'pot_urn' ? 0 : out[k].length; report.pots += k === 'pot_urn' ? out[k].length : 0; }

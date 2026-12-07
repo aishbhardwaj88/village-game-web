@@ -33,11 +33,7 @@ export const SLIM_ZONE_YARDS = [
     { x: 496.32, z: 115.52, yaw: 5.38, scale: 1.04 },
   ] },
   { key: "hibiscous_flower", zone: "yards", items: [
-    { x: 729.51, z: 124.66, yaw: 1.22, scale: 0.97 },
-    { x: 526.35, z: -110.2, yaw: 4.11, scale: 1.04 },
-    { x: 648.61, z: -25.69, yaw: 4.67, scale: 0.96 },
-    { x: 682.47, z: 39.77, yaw: 5.32, scale: 0.99 },
-  ] },
+    ] },
   { key: "straw_mat", zone: "yards", items: [
     { x: 678.48, z: 82.29, yaw: -2.94, scale: 1.05 },
     { x: 516.98, z: 48.28, yaw: 1.69, scale: 0.93 },
@@ -67,11 +63,7 @@ export const SLIM_ZONE_YARDS = [
     { x: 452.68, z: 118.38, yaw: 4.44, scale: 1.01 },
   ] },
   { key: "36_zinnias_white_gem", zone: "yards", items: [
-    { x: 674.84, z: 80.89, yaw: 3.67, scale: 0.96 },
-    { x: 754.54, z: -57.76, yaw: 5.55, scale: 0.99 },
-    { x: 545.5, z: -54.2, yaw: 0.23, scale: 0.93 },
-    { x: 447.68, z: 115.31, yaw: 3.53, scale: 1.07 },
-  ] },
+    ] },
   { key: "wooden_chair", zone: "yards", items: [
     { x: 504.2, z: -16.5, yaw: 3.54, scale: 1.05 },
     { x: 646.8, z: -24.42, yaw: 1.89, scale: 1 },
@@ -80,11 +72,7 @@ export const SLIM_ZONE_YARDS = [
     { x: 691.85, z: -74.7, yaw: 3.54, scale: 1.02 },
   ] },
   { key: "white_zinnia_angustifolia", zone: "yards", items: [
-    { x: 502.8, z: -18.2, yaw: 0.74, scale: 1.04 },
-    { x: 518.67, z: 44.76, yaw: 1.91, scale: 1.06 },
-    { x: 566.5, z: -107.4, yaw: 2.96, scale: 0.94 },
-    { x: 690.05, z: -76.4, yaw: 3.41, scale: 0.96 },
-  ] },
+    ] },
   { key: "trunk", zone: "yards", items: [
     { x: 531.05, z: -110.5, yaw: 3.14, scale: 0.93 },
     { x: 760.07, z: -57.55, yaw: 3.05, scale: 0.95 },

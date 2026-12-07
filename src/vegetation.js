@@ -344,7 +344,7 @@ export function buildGardenPlants(plants) {
   const group = new THREE.Group();
   group.name = 'flowering_plants';
   if (isNewLayout()) return group; // 5 Dec order: legacy gazania beds at old-layout verges are replaced by the rule-based clusters (src/plantClusters.js)
-  const beds = plants.filter((p) => p.kind === GARDEN_KIND.MARIGOLD && !inKeepOut(p.x, p.z));
+  const beds = plants.filter((p) => p.kind === GARDEN_KIND.MARIGOLD && p.wall === true && !inKeepOut(p.x, p.z)); // 7 Dec order: flowers only within 1 ft of a wall, so only callers that vouch `wall: true` draw
   addPlantInstances(group, 'flower_gazania', 0.4, beds.map((p) => ({ x: p.x, z: p.z, y: p.y ?? 0, scale: (p.scale ?? 1) * 1.15 })), { seed: 11, tint: 0.2, radius: 38 });
   return group;
 }
