@@ -1,4 +1,15 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 413 (7 Dec, no-op)
+- Repo was ahead of stale local origin/main ref by 2 real commits from the run just
+  before this one (travel-switch + jitter/chunking pass, both already logged above);
+  re-fetched and fast-forwarded, no conflict, nothing lost.
+- Checked BACKLOG [ACTIVE]/NEEDS_YOU/STATE for anything newly unblocked by that perf
+  pass (M7 flavour NPC needs draw-call headroom, can't measure it - perf-check-calls.mjs
+  needs a full build+browser, times out here, same container limit). Nothing else
+  found undone and ungated.
+- Live-checked the 2 cheap signals again: `gh run list` Bash-permission-denied (same
+  since ~389); polyhaven.com CONNECT 403 at proxy (same). LOOKS LIST 1-8 still settled
+  ~run 140, not re-picked. No code change, no agents.
 ## Run 409 (7 Dec, no-op)
 - Confirmed same 3 blockers live, not trusting the log blind: `gh run list` Bash-
   permission-denied (sandbox-level, not retryable); polyhaven.com/ambientcg.com both
