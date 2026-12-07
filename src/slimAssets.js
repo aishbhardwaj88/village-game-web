@@ -22,6 +22,8 @@ import { getGLTFLoader, assetUrl } from './loaders.js';
 import { mipBiasMaterial, mipBiasObject } from './characterLight.js';
 import { dipHeightRaw } from './dips.js';
 import { getPlantFocus } from './realPlants.js';
+import { getQuality } from './edition.js';
+import { chunkItems, chunkSphere, chunkDist2 } from './spatialChunks.js';
 
 /** Real-world sizes in metres: { h: height } or { l: longest horizontal side }. First match wins (substring of the manifest name). */
 export const SIZES = [
@@ -164,31 +166,45 @@ function buildStatic(e, gltf) {
   }));
   const cols = items.map((it, i) => { const [, r1, r2, r3] = rolls[i]; const t = 1 - tint * r2; return new THREE.Color(t, t * (0.97 + r3 * 0.05), t * 0.95 * (1 - 0.04 * r1)); });
   const group = new THREE.Group(); group.name = `slim_${name}`; rootGroup.add(group);
-  const make = (cast) => parts.map((p) => {
+  const chunks = chunkItems(items);
+  const big = tall && (k * (box.max.y - box.min.y) > 5 || (opts.length || 0) > 8);
+  const webHide = getQuality().slimHide; // 7 Dec jitter pass: web hides small decoration at 70 m (vehicles and big things keep their range: they would visibly pop)
+  const R = opts.radius ?? (VEHICLE_RE.test(name) ? M.hide : !big ? (webHide || M.hide) : M.bigHide);
+  // one InstancedMesh per chunk per part (static bounding sphere, so off-screen chunks are frustum culled); shadow casters get the same split
+  const make = (cast) => chunks.map((ch) => parts.map((p, pi) => {
     const mat = cast ? p.material.clone() : p.material;
     if (cast) { mat.colorWrite = false; mat.depthWrite = false; mat.onBeforeCompile = () => {}; mat.customProgramCacheKey = () => 'slimshadow'; }
-    const inst = new THREE.InstancedMesh(p.geometry, mat, items.length);
-    inst.castShadow = cast; inst.receiveShadow = !cast; inst.frustumCulled = false; inst.userData.mergedStatic = true; inst.name = `slim_${name}${cast ? '_shadow' : ''}`;
+    const inst = new THREE.InstancedMesh(p.geometry, mat, ch.idx.length);
+    inst.castShadow = cast; inst.receiveShadow = !cast; inst.userData.mergedStatic = true; inst.name = `slim_${name}${cast ? '_shadow' : ''}`;
+    inst.boundingSphere = chunkSphere(p.geometry, mats[pi], ch.idx);
+    inst.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(ch.idx.length * 3), 3); // up front: one shader variant per material
     inst.count = 0; inst.visible = false; group.add(inst); return inst;
-  });
+  }));
   const insts = make(false), shadows = tall ? make(true) : [];
-  const big = tall && (k * (box.max.y - box.min.y) > 5 || (opts.length || 0) > 8);
-  const R = opts.radius ?? (VEHICLE_RE.test(name) || !big ? M.hide : M.bigHide);
   const r2lim = R * R, r2mid = r2lim * 0.3, r2far = r2lim * 0.64, rs2 = M.shadow * M.shadow;
   const set = {
     name, count: 0, lastX: 1e9, lastZ: 1e9,
     refresh(fx, fz, force) {
       if (!force && Math.hypot(fx - this.lastX, fz - this.lastZ) < M.moveRefresh) return false;
       this.lastX = fx; this.lastZ = fz;
-      const near = [], sh = [];
-      for (let i = 0; i < items.length; i++) {
-        const d2 = (items[i].x - fx) ** 2 + (items[i].z - fz) ** 2;
-        if (d2 > r2lim) continue;
-        if (d2 > r2mid && rolls[i][3] >= (d2 > r2far ? 0.25 : 0.5)) continue;
-        near.push(i); if (tall && d2 <= rs2) sh.push(i);
-      }
-      const fill = (list, idx) => list.forEach((inst, pi) => { idx.forEach((i, slot) => { inst.setMatrixAt(slot, mats[pi][i]); inst.setColorAt(slot, cols[i]); }); inst.count = idx.length; inst.visible = idx.length > 0; inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true; });
-      fill(insts, near); fill(shadows, sh); this.count = near.length; return true;
+      let total = 0;
+      chunks.forEach((ch, ci) => {
+        const near = [], sh = [];
+        if (chunkDist2(ch, fx, fz) <= r2lim) {
+          for (const i of ch.idx) {
+            const d2 = (items[i].x - fx) ** 2 + (items[i].z - fz) ** 2;
+            if (d2 > r2lim) continue;
+            if (d2 > r2mid && rolls[i][3] >= (d2 > r2far ? 0.25 : 0.5)) continue;
+            near.push(i); if (tall && d2 <= rs2) sh.push(i);
+          }
+        }
+        total += near.length;
+        if (!near.length && !ch.shown) return; // untouched and already hidden
+        ch.shown = near.length > 0;
+        const fill = (list, idx) => list.forEach((inst, pi) => { idx.forEach((i, slot) => { inst.setMatrixAt(slot, mats[pi][i]); inst.setColorAt(slot, cols[i]); }); inst.count = idx.length; inst.visible = idx.length > 0; if (idx.length) { inst.instanceMatrix.needsUpdate = true; inst.instanceColor.needsUpdate = true; } });
+        fill(insts[ci], near); if (tall) fill(shadows[ci], sh);
+      });
+      this.count = total; return true;
     },
     dispose() { group.removeFromParent(); },
   };

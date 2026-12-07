@@ -6,6 +6,8 @@
  */
 import * as THREE from 'three';
 import { getGLTFLoader } from './loaders.js';
+import { getQuality } from './edition.js';
+import { chunkItems, chunkSphere, chunkDist2 } from './spatialChunks.js';
 
 const cache = new Map(); // file -> Promise<[{ geometry, material, matrix, height }]>
 function loadParts(file, height) {
@@ -57,6 +59,8 @@ export function setPlantFocus(x, z) {
  */
 export function addPlantInstances(group, file, height, items, { tint = 0.18, seed = 1, castShadow = false, radius = 45 } = {}) {
   if (!items.length) return group;
+  // 7 Dec jitter pass: the web preset draws the 40-50 m class (default 45, cattail, lotus, fence...) out to 30 m; the 55%/80% density thinning below is the soft edge
+  const capTo = getQuality().plantMidRadius; if (capTo && radius > 40 && radius <= 50) radius = capTo;
   const gate = plantGate;
   const needNow = !gate || cache.has(file) || items.some((it) => gate.points.some((p) => Math.hypot(it.x - p.x, it.z - p.z) <= gate.radius));
   (needNow ? loadParts(file, height) : gate.open.then(() => loadParts(file, height))).then((parts) => {
@@ -64,16 +68,7 @@ export function addPlantInstances(group, file, height, items, { tint = 0.18, see
     let s = seed * 9301 + 49297;
     const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
     const rolls = items.map(() => [rnd(), rnd(), rnd(), rnd()]);
-    const insts = parts.map((part) => {
-      const inst = new THREE.InstancedMesh(part.geometry, part.material, items.length);
-      inst.castShadow = castShadow;
-      inst.receiveShadow = true;
-      inst.name = `plant_${file}`;
-      inst.userData.mergedStatic = true;
-      inst.frustumCulled = false; // bounding sphere would go stale as the drawn subset changes; the set hides itself when empty
-      group.add(inst);
-      return inst;
-    });
+    const chunks = chunkItems(items);
     // per-item matrices and colours for each part, computed once
     const mats = parts.map((part) => items.map((it, i) => {
       const [r0, r1, r2, r3] = rolls[i];
@@ -84,28 +79,48 @@ export function addPlantInstances(group, file, height, items, { tint = 0.18, see
       return m4.compose(v.set(it.x, it.y ?? 0, it.z), q, sc).multiply(part.matrix).clone();
     }));
     const cols = items.map((it, i) => { const [, r1, r2, r3] = rolls[i]; const t = 1 - tint * r2; if (it.col) return new THREE.Color(t * it.col[0], t * it.col[1], t * it.col[2]); return new THREE.Color(t, t * (0.97 + r3 * 0.05), t * 0.95); }); // it.col = per-instance flower colour multiplier [r, g, b]
+    // one InstancedMesh per chunk per part, each with a static bounding sphere so off-screen chunks are frustum culled
+    chunks.forEach((ch) => {
+      ch.insts = parts.map((part, pi) => {
+        const inst = new THREE.InstancedMesh(part.geometry, part.material, ch.idx.length);
+        inst.castShadow = castShadow;
+        inst.receiveShadow = true;
+        inst.name = `plant_${file}`;
+        inst.userData.mergedStatic = true;
+        inst.boundingSphere = chunkSphere(part.geometry, mats[pi], ch.idx); // static: encloses every copy the chunk can show
+        inst.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(ch.idx.length * 3), 3); // made up front so every chunk shares one shader variant
+        inst.count = 0; inst.visible = false;
+        group.add(inst);
+        return inst;
+      });
+    });
     const r2lim = radius * radius, r2mid = r2lim * 0.3, r2far = r2lim * 0.64;
     let lastX = 1e9, lastZ = 1e9;
     const set = {
       refresh(force = false) {
-        if (!insts[0].parent) { sets.delete(set); return false; }
+        if (!chunks[0].insts[0].parent) { sets.delete(set); return false; }
         if (!force && Math.hypot(focusX - lastX, focusZ - lastZ) < 5) return false;
         lastX = focusX; lastZ = focusZ;
-        const near = [];
-        for (let i = 0; i < items.length; i++) {
-          const d2 = (items[i].x - focusX) ** 2 + (items[i].z - focusZ) ** 2;
-          // density LOD: past 55% of the radius only every other copy (a stable pick per item) is drawn, past 80% only one in four
-          if (d2 > r2lim) continue;
-          if (d2 > r2mid && rolls[i][3] >= (d2 > r2far ? 0.25 : 0.5)) continue;
-          near.push(i);
+        for (const ch of chunks) {
+          const near = [];
+          if (chunkDist2(ch, focusX, focusZ) <= r2lim) {
+            for (const i of ch.idx) {
+              const d2 = (items[i].x - focusX) ** 2 + (items[i].z - focusZ) ** 2;
+              // density LOD: past 55% of the radius only every other copy (a stable pick per item) is drawn, past 80% only one in four
+              if (d2 > r2lim) continue;
+              if (d2 > r2mid && rolls[i][3] >= (d2 > r2far ? 0.25 : 0.5)) continue;
+              near.push(i);
+            }
+          }
+          if (!near.length && !ch.shown) continue; // untouched and already hidden
+          ch.shown = near.length > 0;
+          ch.insts.forEach((inst, pi) => {
+            near.forEach((i, slot) => { inst.setMatrixAt(slot, mats[pi][i]); inst.setColorAt(slot, cols[i]); });
+            inst.count = near.length;
+            inst.visible = near.length > 0;
+            if (near.length) { inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true; }
+          });
         }
-        insts.forEach((inst, pi) => {
-          near.forEach((i, slot) => { inst.setMatrixAt(slot, mats[pi][i]); inst.setColorAt(slot, cols[i]); });
-          inst.count = near.length;
-          inst.visible = near.length > 0;
-          inst.instanceMatrix.needsUpdate = true;
-          if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-        });
         return true;
       },
     };

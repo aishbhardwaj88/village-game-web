@@ -118,6 +118,8 @@ const PRESETS = {
     shadowFar: 200,
     pixelRatioMax: 1.5, // 25 Nov: was 1.0. Measured live on a 2x screen (1320x1336 css): p50 frame 31.2 ms at 1.0 vs 32.4 ms at 1.5, p95 40.9 both; faces were blurry at 1.0
     pixelRatioUpMax: 1.5, // adaptive resolution may climb to this when frames are fast (src/dynamicRes.js)
+    plantMidRadius: 30, // 7 Dec jitter pass: plant/flower sets whose draw radius is 40-50 m (the default is 45) draw to 30 m here; full keeps 45 (src/realPlants.js)
+    slimHide: 70, // 7 Dec jitter pass: slim decoration hides past 70 m here (full 120 m; big things keep 200 m); density thinning past 55%/80% is the soft edge (src/slimAssets.js)
     zoneAlwaysExtra: 70, // 6 Dec lag cut: was 110
     zoneSightExtra: 230, // 6 Dec lag cut: was 300
     zoneVisExtra: 80, // 6 Dec lag cut: was 130
