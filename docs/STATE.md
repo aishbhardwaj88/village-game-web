@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 7 Dec, run 387 (no-op: HEAD was detached w/ stale remote-tracking
+Last updated: 7 Dec, run 388 (no-op, same as 387; missions-check 0 fail, build:unchecked ok, gh denied). Prev run 387 (no-op: HEAD was detached w/ stale remote-tracking
 main, forced-update on fetch - re-synced fetch+checkout -B to origin/main==
 1c9c1d2 same as run 386, clean tree, no new commits/reply from her; gh denied
 again, CI unconfirmable). Prev run 386 (no-op: missions-check 0 fail,
