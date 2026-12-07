@@ -513,3 +513,9 @@ PushNotification (nothing changed). No agents.
   agents.
 
 - Run 406 (7 Dec): no-op. missions-check 0 fail (401 pass, 1 warn). gh still denied, so CI unconfirmed. Temple/sabzi/moved places/load cut: unchanged, decided or her look call. No agents.
+- Run 407 (7 Dec): no-op, same 3 blockers, no re-audit. `gh auth status`/`gh run list`
+  Bash-permission-denied (same as every run since ~389); polyhaven.com/ambientcg.com
+  both CONNECT 403 at the proxy (same). BACKLOG [ACTIVE] items all still gated (her
+  taste, real-browser/GPU, CC0 network, or PAUSED-MAP) - none newly unblocked. Not
+  re-sending run 393's PushNotification (nothing changed since). No code change, no
+  agents.
