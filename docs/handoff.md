@@ -626,3 +626,5 @@ No code change, no agents.
 Checked mergeStatic.js (7 Dec draw-call pattern) for more targets: scooters.js/iceCreamCarts.js/jeep.js/parkedOwners.js/cartCargo.js load no GLBs of their own, they reuse the shared vehicle models villageVehicles.js/roamingTraffic.js already merge - no further low-risk target found, that avenue is exhausted.
 Per the project's own standing rule against repeat audits/monitoring loops: skipped re-checking gh/polyhaven/ambientcg/missions-check this run (unchanged 30+ straight checks, same since run 389) - will re-check once something plausibly changed, not on a fixed cadence.
 BACKLOG [ACTIVE] all still gated (her taste / real-browser-GPU / CC0 network / PAUSED-MAP) per runs 421-423, unchanged. No code change, no agents.
+
+Run 425: git log clean, missions-check 0 FAIL (401 pass, 1 warn), list items (temple/sabzi/moved places/load cut) already decided or her look call per STATE. No code change, no agents. deploy.yml manual-only so no Actions to confirm.
