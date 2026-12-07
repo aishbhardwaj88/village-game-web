@@ -209,10 +209,16 @@ export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart
     // 2 Dec (speed review): the title used to vanish at once and the screen stayed BLACK until the village's first frame (maps still
     // downloading, first upload). Now the title stays up, saying Loading, until main.js has drawn that first frame.
     // 2 Dec 2: the same wait covers the stream hold ("Loading the next part of the village", sky only): the title stays until the hold clears.
-    overlay.classList.add('starting'); showLoading();
+    // 7 Dec (her second "second loading screen"): no Loading screen after the press. The screen she pressed on stays exactly as it
+    // is (the chooser over the title for New game, the title for Continue), only the pressed button reads "Starting", and
+    // everything goes the instant the first village frame is drawn (main.js warms shaders, post passes and uploads behind the title).
+    overlay.classList.add('starting');
+    const pressed = isContinue ? continueBtn : playBtn, other = isContinue ? playBtn : continueBtn;
+    other.style.visibility = 'hidden'; if (isContinue) pressed.style.display = 'inline-flex';
+    pressed.classList.add('loading'); pressed.querySelector('.play-en').textContent = 'Starting...'; pressed.querySelector('.play-hi').textContent = 'शुरू हो रहा है...';
     const t0 = performance.now(), poll = () => {
-      const t = performance.now() - t0, ready = window.__firstFrameDrawn === true && t > 300 && !window.__streamHolding;
-      if (ready || t > 90000) overlay.classList.add('hidden'); else setTimeout(poll, 100);
+      const t = performance.now() - t0, ready = window.__firstFrameDrawn === true && !window.__streamHolding;
+      if (ready || t > 90000) { overlay.classList.add('hidden'); if (chooseEl) chooseEl.classList.remove('open'); (window.__loadMarks = window.__loadMarks || {}).titleHidden = performance.now(); } else requestAnimationFrame(poll);
     };
     poll();
     releaseSettling(); // see finish() in setupLoadingScreen: post-title work starts once the player is in
@@ -255,12 +261,14 @@ export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart
     const paint = () => { cards.forEach((c) => c.classList.toggle('selected', c.dataset.char === selC)); trav.forEach((c) => c.classList.toggle('selected', c.dataset.travel === selT)); };
     paint();
     chooseEl.classList.add('open');
+    pick(); // 7 Dec: the default rider bakes now, behind the chooser, not on Start (a player who taps no card used to bake it after the press)
     const offs = [];
     const on = (el, fn) => { el.addEventListener('click', fn); offs.push(() => el.removeEventListener('click', fn)); };
     const pick = () => { if (onPick) try { onPick(selC, selT); } catch (e) { console.warn('rider pre-bake failed', e); } }; // 6 Dec: the rider bake starts on the tap, not at Start
     cards.forEach((c) => on(c, () => { selC = c.dataset.char; paint(); pick(); }));
     trav.forEach((c) => on(c, () => { selT = c.dataset.travel; paint(); pick(); }));
-    on(go, () => { offs.forEach((f) => f()); chooseEl.classList.remove('open'); choosing = false; try { onChoose(selC, selT); } catch (e) { console.warn('character choice failed', e); } start(false); });
+    // 7 Dec: Start no longer closes the chooser; it stays up until the village's first frame (launch), so the title never comes back as a loading screen
+    on(go, () => { offs.forEach((f) => f()); choosing = false; go.querySelector('.card-en').textContent = 'Starting...'; go.querySelector('.card-hi').textContent = 'शुरू हो रहा है...'; try { onChoose(selC, selT); } catch (e) { console.warn('character choice failed', e); } start(false); });
   };
   const startContinue = () => start(true);
 

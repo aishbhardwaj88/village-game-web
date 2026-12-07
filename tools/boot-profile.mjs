@@ -39,7 +39,15 @@ const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
 await page.addInitScript(() => {
   window.__lt = [];
   new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__lt.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ entryTypes: ['longtask'] });
+  // 7 Dec (second loading screen): log what the player SEES after the press: title classes, the Play button's text, the stream-hold notice
+  window.__seen = []; const seen = (what) => { const l = window.__seen; if (!l.length || l[l.length - 1][1] !== what) l.push([Math.round(performance.now()), what]); };
+  const watch = () => { const ov = document.getElementById('start-overlay'), sh = document.getElementById('stream-hold'), ch = document.getElementById('choose-overlay'), pb = document.querySelector('#play-btn .play-en');
+    if (!ov || !sh || !pb) return void setTimeout(watch, 50);
+    const look = () => seen(`title[${ov.className}] btn[${pb.textContent}] chooser[${ch ? ch.className : '-'}] hold[${sh.classList.contains('visible') ? 'ON' : 'off'}]`);
+    const mo = new MutationObserver(look); [ov, sh, pb, ch].filter(Boolean).forEach((el) => mo.observe(el, { attributes: true, childList: true, subtree: true, characterData: true })); look(); };
+  document.addEventListener('DOMContentLoaded', watch);
 });
+if (process.env.CONT) await page.addInitScript(() => { try { localStorage.setItem('dopahar_save', JSON.stringify({ version: 2, questStep: 'intro', character: 'man', travel: 'bicycle' })); } catch (e) {} });
 if (process.env.PROFILE) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
 
 const t0 = Date.now();
@@ -47,9 +55,30 @@ await page.goto(BASE + (RIDE ? '?proof=1' : ''), { waitUntil: 'commit' });
 await page.waitForSelector('#start-overlay.ready', { timeout: 300000 });
 const readyWall = Date.now() - t0, mbReady = bytes / 1048576;
 const nReady = sizes.length;
-await page.evaluate(() => document.getElementById('play-btn').click());
-await page.waitForFunction(() => (window.__loadMarks || {}).villageReady, null, { timeout: Number(process.env.VWAIT || 180) * 1000, polling: 200 }).catch(() => {});
-await page.waitForTimeout(1500);
+// New game opens the rider/travel chooser; CHOOSE ms there (default 0, a real player spends seconds) then Start. CONT=1: Continue (no chooser).
+if (process.env.CONT) await page.evaluate(() => document.getElementById('continue-btn').click());
+else {
+  await page.evaluate(() => document.getElementById('play-btn').click());
+  if (process.env.TRAVEL) await page.evaluate((t) => document.querySelector(`.travel-card[data-travel="${t}"]`)?.click(), process.env.TRAVEL);
+  await page.waitForTimeout(Number(process.env.CHOOSE || 0));
+  await page.evaluate(() => document.getElementById('choose-go')?.click());
+}
+// polled (not waitForFunction) so a SwiftShader crash after the press still prints what was seen up to it
+let snap = null;
+const dumpSeen = (sn, pp) => { console.log('seen after press (ms from press):'); sn.filter(([t]) => t >= pp - 50).forEach(([t, w]) => console.log(`  +${String(t - pp).padStart(6)} ${w}`)); };
+try {
+  const until = Date.now() + Number(process.env.VWAIT || 180) * 1000; let readyAt = 0;
+  for (;;) {
+    snap = await page.evaluate(() => ({ m: { ...(window.__loadMarks || {}) }, s: window.__seen || [] }));
+    if (snap.m.villageReady && !readyAt) readyAt = Date.now();
+    if ((readyAt && Date.now() > readyAt + 1500) || Date.now() > until) break;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+} catch (e) {
+  console.log('PAGE CRASHED after the press:', String(e).split('\n')[0]);
+  if (snap) { console.log('marks at last poll', JSON.stringify(Object.fromEntries(Object.entries(snap.m).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v])))); dumpSeen(snap.s, snap.m.playPressed || 0); }
+  process.exit(2);
+}
 const marks = await page.evaluate(() => Object.fromEntries(Object.entries(window.__loadMarks || {}).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v) : v])));
 const lt = await page.evaluate(() => window.__lt);
 const fq = await page.evaluate(() => ({ ...window.__frameQueue.stats }));
@@ -146,5 +175,6 @@ if (RIDE) {
   console.log('sections of the worst logic frame', JSON.stringify(r.worstFrame));
   console.log('zone builds > 16 ms', JSON.stringify(r.over16));
 }
+dumpSeen(await page.evaluate(() => window.__seen || []), marks.playPressed || 0);
 console.log(`page errors: ${errors.length}${errors.length ? ' ' + errors.slice(0, 3).join(' | ') : ''}`);
 await browser.close(); stop(); process.exit(0);

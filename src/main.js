@@ -373,6 +373,14 @@ async function main() {
     try { men = createMenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[men]', e); }
     try { kids = createKidsBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[kids]', e); }
   }
+  // 7 Dec (the second loading screen, her second report): compileAsync only covers scene materials. The first REAL frame
+  // also compiled the post-processing passes and the shadow-depth programs and uploaded whatever had not been, all inside
+  // the first composer.render() after the press (~6.3 s compile + 1.8 s upload in SwiftShader). One real frame drawn under
+  // the opaque title does all of it before the press: at the gate end (programs) and again when the deferred maps land (their uploads).
+  const warmRender = (why) => {
+    if (renderOK || DBG_OFF.has('post')) return;
+    try { const t = performance.now(); camRig.update(); composer.render(); renderer.info.reset(); _lm['warmRender_' + why] = Math.round(performance.now() - t); _lm['warmPrograms_' + why] = renderer.info.programs.length; } catch (e) { console.warn('[warm_render]', e); }
+  };
   setReadyGate(async () => {
     _lm.gateStart = performance.now();
     try {
@@ -398,6 +406,7 @@ async function main() {
     _lm.worldShellReady = performance.now(); await propGateDone(); reportStage('props'); /* props and vehicles around the spawn: downloaded, unpacked, uploaded, compiled (src/propGate.js) */
     if (zoneManager) zoneManager.clearGate();
     lateMods().catch(() => {}); farRelease(); releaseDeferredMaps(); // normal/roughness/ao maps download from here, while the title is up (src/deferredMaps.js)
+    warmRender('gate'); deferredMapsReady().then(() => warmRender('maps')); // 7 Dec: see warmRender
     _lm.gateEnd = performance.now();
   });
   setupLoadingScreen(); // before any texture/model/HDRI load below — see ui.js
