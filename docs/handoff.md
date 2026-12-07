@@ -628,3 +628,13 @@ Per the project's own standing rule against repeat audits/monitoring loops: skip
 BACKLOG [ACTIVE] all still gated (her taste / real-browser-GPU / CC0 network / PAUSED-MAP) per runs 421-423, unchanged. No code change, no agents.
 
 Run 425: git log clean, missions-check 0 FAIL (401 pass, 1 warn), list items (temple/sabzi/moved places/load cut) already decided or her look call per STATE. No code change, no agents. deploy.yml manual-only so no Actions to confirm.
+## Run 426 (7 Dec): fixed BUG_BASH #1 for real (banana). tools/placed-props-new-check.mjs
+still required >=8 banana_plant/banana_tree rows and its --write path still generated
+banana clusters, despite her 8 Dec order to remove them everywhere; check now requires
+exactly 0, generator code removed. FAIL count 9 -> 8 (remaining 8 = pre-existing
+pot-quota items, NEEDS_YOU 8 Dec, left failing on purpose, not touched). Also noted: an
+earlier/parallel firing (360e552/9e87c3b/6d45793) landed vehicleEscape.js whole-village
+sweep work + BUG_BASH rows 10/21-25 with no handoff/STATE entry of its own - backfilled
+in STATE.md so it isn't lost. build:unchecked + 3 instant checks pass; licence-audit
+--check pre-existing fail only. gh still Bash-denied, not re-checked (unchanged 30+
+runs, A6). No agents (small, in-scope, no hard reasoning).
