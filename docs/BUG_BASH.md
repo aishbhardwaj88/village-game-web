@@ -1,0 +1,23 @@
+# Bug bash tracker (her list, started 8 Dec 2026). Publish deadline: 11 Dec.
+Rule: she plays every few hours and sends bugs. Add each as a row, fix, tick only with evidence (check output or her yes). Status: OPEN / FIXED-UNSEEN (code done, not yet checked by her) / DONE (she confirmed).
+
+| # | Bug | Status | Notes |
+|---|-----|--------|-------|
+| 1 | Disliked dark leafy block tree (banana) removed everywhere | FIXED-UNSEEN | 2a5cc91, 4869e61 |
+| 2 | Dogs 2x size | FIXED-UNSEEN | 2a5cc91 |
+| 3 | Posters half on wall, half in air | FIXED-UNSEEN | 26c97de, audit 736 to 0 |
+| 4 | Water tank far too small | FIXED-UNSEEN | 98ae8fe |
+| 5 | Random flower pots on roads/open ground | FIXED-UNSEEN | 98ae8fe |
+| 6 | Earthen pots faceted, use real 3D pots | FIXED-UNSEEN | 98ae8fe, potter yard stock still old |
+| 7 | Gas cylinders faceted, make realistic | FIXED-UNSEEN | 98ae8fe, gas godown stock still old |
+| 8 | Double signboards (old + new) in shops | IN PROGRESS | |
+| 9 | Horizontal line cutting through signboards | OPEN | |
+| 10 | Bicycle frozen (no fwd/back/side) in lanes | IN PROGRESS | |
+| 11 | Petrol pump empty: keep 2-3 vehicles filling | OPEN | |
+| 12 | Flowers randomly in open: only within 1 ft of buildings, realistic size | OPEN | |
+| 13 | Cabbage/crops on concrete (Dharmkata) | OPEN | |
+| 14 | Cabbage only in farm fields | OPEN | |
+| 15 | Scarecrow only at proper places (fields) | OPEN | |
+| 16 | Wheat far too big, make proportional | OPEN | |
+| 17 | Gaushala empty: add cattle inside | OPEN | |
+| 18 | Gobar (dung cakes) floating in air: on ground or stuck on walls | OPEN | |
