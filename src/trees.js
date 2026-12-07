@@ -466,7 +466,10 @@ export function isExtraTree(p) { return isNewLayout() && !p.keep && p.y == null 
 export function buildTrees(placements) {
   const group = new THREE.Group();
   group.name = 'trees';
-  for (const p of placements) {
+  for (let p of placements) {
+    // 8 Dec row 25 (BANYAN_ONLY): under the final map the only banyan / peepal trees are the ones in src/banyanSites.js (planted by
+    // src/kit/landTrees.js). A hand-placed peepal anywhere else is built as a neem of the same seed, so none stands in a field or road.
+    if (p.kind === 'peepal' && isNewLayout()) p = { ...p, kind: 'neem' };
     const builder = BUILDERS[p.kind];
     if (!builder) continue;
     if (isExtraTree(p)) continue; // not on the approved map

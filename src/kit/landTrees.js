@@ -6,6 +6,7 @@ import { BatchKit, orientedBoxes } from './landInstancing.js';
 import { labelKey, labelName, ringCentre, ringRadius, hash01, inRing, makeRoadIndex } from './landLayout.js';
 import SHADE_TREES from './landShadeTrees.json'; // S7 fixes: one neem / peepal per "under a tree" spot (planned by src/kit/landShadeTrees.js)
 import { yieldToMain } from './lateBuild.js';
+import { BANYAN_SITES, TRUNK_CLUSTER_R } from '../banyanSites.js'; // 8 Dec row 25: the only banyans in the village
 
 /**
  * Every tree of the approved map (?layout=new), ~585: mango (orchards), guava / jamun (orchard + village), eucalyptus rows
@@ -26,7 +27,7 @@ const KIND_OF = {
   new_tree: (h) => (h < 0.55 ? 'neem' : 'shisham'),
   new_greenbelt: (h) => (h < 0.5 ? 'shisham' : 'neem'),
   new_kilngreen: (h) => (h < 0.5 ? 'neem' : 'shisham'),
-  new_peepal: () => 'peepal',
+  // new_peepal (the map's one big tree object) is the chaupal banyan: planted from BANYAN_SITES below, at banyan size
 };
 // jamun = a mango-structured tree with darker, glossier foliage and a darker trunk
 const SPEC_OF = { mango: 'mango', guava: 'guava', jamun: 'mango', eucalyptus: 'eucalyptus', neem: 'neem', shisham: 'shisham', peepal: 'peepal' };
@@ -120,8 +121,10 @@ export async function build(map, { camera = null } = {}) {
 
   // S7 fixes: the map's "under a tree" spots (2 barbers, the carrom, 9 resting spots) draw no tree of their own; each gets one
   // shade tree, trunk on the sun side of the seat and clear of the seat, roads and buildings (rule: docs/s7/fixes.md).
-  for (const t of SHADE_TREES) trees.push({ kind: t.kind, x: t.x, z: t.z, d: t.d, h: t.h, seed: Math.floor(hash01(t.z, t.x) * VARIANTS), ry: hash01(t.x * 3.1, t.z) * Math.PI * 2, shade: true });
+  for (const t of SHADE_TREES) trees.push({ kind: t.kind === 'peepal' ? 'neem' : t.kind, x: t.x, z: t.z, d: t.d, h: t.h, seed: Math.floor(hash01(t.z, t.x) * VARIANTS), ry: hash01(t.x * 3.1, t.z) * Math.PI * 2, shade: true });
 
+  // 8 Dec row 25: banyans (the peepal species grown to banyan size) only at the approved sites, nowhere else (tools/banyan-check.mjs).
+  for (const b of BANYAN_SITES) trees.push({ kind: 'peepal', x: b.x, z: b.z, d: 0, h: 0, seed: b.seed, ry: hash01(b.x * 3.1, b.z) * Math.PI * 2, banyan: b.scale });
   // Orchards in rows: the map draws orchard trees mostly along the orchard edges (the east mango orchard has 12 trees on
   // 3,600 m2), so every orchard's empty middle is filled with rows of its own species at ~10.5 m, the spacing the map uses
   // where it is full, never within 8 m of a drawn tree or 4 m of a road.
@@ -175,17 +178,16 @@ export async function build(map, { camera = null } = {}) {
     const k = `${t.kind}|${t.seed}`, box = natural.get(k);
     const nat = box.getSize(new THREE.Vector3());
     const wide = Math.max(nat.x, nat.z);
-    let s = THREE.MathUtils.clamp(t.d / wide, 0.6, 2.2);
-    if (t.kind === 'peepal' && !t.shade) s = Math.max(s, 1.45); // the chaupal peepal is the biggest tree in the village: its crown spreads well past the chabutra
+    let s = t.banyan ?? THREE.MathUtils.clamp(t.d / wide, 0.6, 2.2); // banyan: fixed real-world scale (src/banyanSites.js), uniform so its proportions hold
     // the map's canopy height wins where the natural crown would be too short (eucalyptus rows): stretch up to 1.35x
-    const sy = THREE.MathUtils.clamp(t.h / nat.y, s * 0.9, s * 1.35);
+    const sy = t.banyan ? s : THREE.MathUtils.clamp(t.h / nat.y, s * 0.9, s * 1.35);
     const leafTint = new THREE.Color(LEAF_TINT[t.kind]).multiplyScalar(0.92 + 0.16 * hash01(t.x, 7));
     const colors = { leaf: leafTint.getHex(), imp: new THREE.Color(leafTint).multiplyScalar(t.kind === 'guava' || t.kind === 'shisham' ? 1.08 : 1).getHex(), bark: t.kind === 'jamun' ? 0xb8b0a8 : 0xffffff };
     const ids = [`${k}|near`, `${k}|mid`, `${k}|far`].map((dk, tier) => kit.add(dk, { x: t.x, z: t.z, ry: t.ry, s, colors, visible: tier === 2 }));
     // stretch y on every tier (BatchKit composes a uniform scale; patch the y scale into the stored instance)
     for (const id of ids) kit.instances[id].sy = sy;
     lod.push({ x: t.x, z: t.z, ids, tier: 2 });
-    const tr = TRUNK_R[t.kind] * s;
+    const tr = t.banyan ? TRUNK_CLUSTER_R : TRUNK_R[t.kind] * s; // banyan: 3 m wide trunk + aerial-root cluster
     colliders.push(...orientedBoxes(t.x, t.z, 0, tr * 2, tr * 2));
     const reach = (Math.max(nat.x, nat.z) / 2) * s * 0.8;
     CANOPIES.push({ x: t.x, z: t.z, y0: nat.y * sy * 0.45, y1: nat.y * sy * 1.05, r: reach, root: group });

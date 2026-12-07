@@ -135,7 +135,7 @@ export function planShadeTrees(map, { houses = [] } = {}) {
       }
     }
     if (!best) { out.push({ spot: sp, tree: null }); continue; }
-    const kind = best.minB > 5 && best.road > 5 ? 'peepal' : 'neem';
+    const kind = 'neem'; // 8 Dec row 25: no shade peepals, banyans live only in src/banyanSites.js
     const tree = { x: +best.x.toFixed(2), z: +best.z.toFixed(2), kind, d: SHADE[kind].d, h: SHADE[kind].h, for: sp.id };
     planted.push(tree);
     out.push({ spot: sp, tree, dist: best.dist, shadowMiss: best.shadowMiss, minBuilding: best.minB, road: best.road });
