@@ -33,3 +33,9 @@ export function wallPatchFits(type, s, u, wl, wh) {
   if (!w) return false;
   return Math.abs(u) + w.halfW * s <= wl / 2 - 0.02 && w.y1 * s <= wh - 0.05 && w.y0 * s >= 0.2;
 }
+
+/** Centres of every cake in one 'cakes' placement, in the group's local frame (the exact numbers src/gobar.js builds from; y = p.y + layer height). */
+export function cakePatchCells(p) {
+  const c = Math.cos(p.ry || 0), sn = Math.sin(p.ry || 0);
+  return cakeGrid(p.cols || 5, p.rows || 3, p.seed || 1).map((k) => ({ k, x: p.x + k.x * c + k.z * sn, y: (p.y || 0) + cakeY(k.layer), z: p.z - k.x * sn + k.z * c }));
+}

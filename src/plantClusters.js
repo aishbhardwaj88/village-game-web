@@ -188,10 +188,10 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
     } else if (kind === 'potrow') { // 3-5 pots in a line along the wall, one with a creeper
       const cnt = 3 + Math.floor(r() * 3);
       for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 0.95 + (r() - 0.5) * 0.15, off + 0.1 + r() * 0.1); if (put(POTS[Math.floor(r() * POTS.length)], x, z, r, 0.75, 1.15, { sp: 'pot' })) n++; }
-    } else if (kind === 'kitchen') { // a small kitchen garden at the side / back: tomato, chilli, cabbage rows with a marigold edge
+    } else if (kind === 'kitchen') { // a small kitchen garden at the side / back: tomato and chilli rows with a marigold edge (8 Dec, her order: cabbage ONLY in farm fields, never in a house garden)
       const cnt = 3 + Math.floor(r() * 3);
       for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 0.75 + (r() - 0.5) * 0.15, off + 0.05); if (drop('tomato', x, z, r, { sp: 'garden' })) n++; }
-      for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 0.6 + (r() - 0.5) * 0.15, off + 0.65 + r() * 0.1); if (drop(k % 2 ? 'chilli' : 'cabbage', x, z, r, { sp: 'garden' })) n++; }
+      for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 0.6 + (r() - 0.5) * 0.15, off + 0.65 + r() * 0.1); if (drop('chilli', x, z, r, { sp: 'garden' })) n++; }
       for (let k = 0; k < 4; k++) { const [x, z] = at((k - 2) * 0.55, off + 1.15); if (drop('marigold', x, z, r, { sp: 'bed' })) n++; }
     } else if (kind === 'shrub') { // a shrub / oleander row along the wall, canna and gazania in front of it
       const cnt = 3 + Math.floor(r() * 3);

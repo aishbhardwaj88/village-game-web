@@ -33,7 +33,7 @@ const bad = []; const tally = { scatter: 0, bed: 0, kitchen: 0, field: 0, band: 
 const check = (src, key, x, z, garden) => {
   tally[src]++;
   const inField = fields.some((f) => G.inRing(f.rg, x, z)), pv = G.onPaved(paved, x, z), rd = M.drawnRoadClearance(x, z);
-  const kitchen = garden && houseDist(x, z) < 4;
+  const kitchen = garden && houseDist(x, z) < 4 && !/cabbage/.test(key); // her order: cabbage only in farm fields, a kitchen garden may not host it
   if (!inField && !kitchen) bad.push({ src, key, x: +x.toFixed(1), z: +z.toFixed(1), why: 'not in a field or a house kitchen garden' });
   else if (pv) bad.push({ src, key, x: +x.toFixed(1), z: +z.toFixed(1), why: 'on paved site ' + pv });
   else if (rd < 0.3) bad.push({ src, key, x: +x.toFixed(1), z: +z.toFixed(1), why: 'on a road/lane' });
@@ -61,7 +61,9 @@ for (const p of sc) {
   else if (edge < 8 || hd < 15 || rd < 10) scOut.push({ x: p.x, z: p.z, why: `not mid-field (edge ${edge.toFixed(1)} m, house ${hd.toFixed(1)} m, road ${rd.toFixed(1)} m)` });
 }
 const cropN = Object.entries(byKey).filter(([k]) => G.CROP_KEYS.has(k)).map(([k, v]) => k + ' ' + v.length).join(', ') || 'none';
-console.log(`scattered crop models: ${cropN}`);
+const bySrc = {}; for (const [k, list] of Object.entries(byKey)) if (G.CROP_KEYS.has(k)) for (const p of list) { const s2 = p.sp === 'garden' ? 'kitchen garden (beside a house)' : 'scattered'; bySrc[s2] = bySrc[s2] || {}; bySrc[s2][k] = (bySrc[s2][k] || 0) + 1; }
+console.log(`scattered crop models (all counted below, byKey from natureScatter planScatter): ${cropN}`);
+for (const [s2, m] of Object.entries(bySrc)) console.log(`  ${s2}: ${Object.entries(m).map(([k, n]) => k + ' ' + n).join(', ')}`);
 console.log(`checked: ${tally.scatter} scatter, ${tally.kitchen} kitchen-garden, ${tally.bed} bed, ${tally.band} field-band grid points (${blocked} on paved, skipped by landFields.js); ${sc.length} scarecrows`);
 for (const b of bad.slice(0, 25)) console.log('FAIL crop', JSON.stringify(b));
 for (const s of scOut) console.log('FAIL scarecrow', JSON.stringify(s));

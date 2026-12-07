@@ -35,7 +35,7 @@ export function putDog(id, kind, d, r, owned) {
 }
 
 export const DOG = {
-  SCALE: 1.4,                   // the real dog scan (public/assets/animals/dog.glb, aspect H/L 0.549) is baked 0.9 m long by src/realAnimals.js, x 1.4: ~1.26 m nose to tail tip, head top ~0.69 m, shoulder ~0.54 m (browser Box3 check in the report)
+  SCALE: 1.4,                   // the real dog scan (public/assets/animals/dog.glb, aspect H/L 0.549) is baked 1.8 m long by src/realAnimals.js (doubled 7 Dec, was 0.9), x 1.4: ~2.5 m nose to tail tip, head top ~1.4 m (the cyclist chase dog; was 1.26 m)
   REAR: 0.52,                   // owner origin to the cycle's rear axle (src/playerCycle.js RZ)
   ALONG: -1.5, ALONG_MIN: -2.5, ALONG_MAX: -0.5, // metres along the heading from the rear wheel
   SIDE: 1.25, SIDE_MIN: 1.0, SIDE_MAX: 1.5,

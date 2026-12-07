@@ -8,6 +8,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { getGLTFLoader } from './loaders.js';
 import { swapShared } from './stagingYard.js';
+import { matkaGeometry } from './matkaGeo.js';
+import { getTiledMaterial } from './materials.js';
 
 /**
  * Turn a Map(material -> geometries) into merged meshes on `group`, or, when `sink` (another such Map) is given, hand the geometries over
@@ -31,7 +33,7 @@ export function flushMerged(group, byMat, name, cast, sink) {
 export const POT_TYPES = ['matka', 'ghada', 'surahi', 'kulhad'];
 // Variants b and c exist for every type; the ghada stays steel-only (variant a is the one the lane corners mean), so a row of pots never repeats one shape.
 const POT_VARIANTS = ['', '_b', '_c'];
-const POT_FILES = POT_TYPES.flatMap((t) => (t === 'ghada' ? [['ghada', '']] : POT_VARIANTS.map((v) => [t, v])));
+const POT_FILES = POT_TYPES.filter((t) => t !== 'matka' /* 8 Dec: real matka geometry, src/matkaGeo.js, no Blender file */).flatMap((t) => (t === 'ghada' ? [['ghada', '']] : POT_VARIANTS.map((v) => [t, v])));
 
 let modelsPromise = null;
 function loadPots() {
@@ -42,24 +44,16 @@ function loadPots() {
       gltf.scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
       swapShared(mesh);
       return [t + v, { geo: floatGeometry(mesh.geometry).applyMatrix4(mesh.matrixWorld), mat: mesh.material }];
-    }))).then(async (entries) => {
+    }))).then((entries) => {
       const models = Object.fromEntries(entries);
-      // 7 Dec order: every matka is the real downloaded model (public/assets/props_free/matka.glb, credited in docs/CREDITS.md), not the Blender sphere.
-      // Three per-instance shapes (squat / tall / round) from the one mesh and one material; base on y = 0, 0.5 m tall before the placement's own scale.
-      try {
-        const gltf = await getGLTFLoader().loadAsync('assets/props_free/matka.glb');
-        gltf.scene.updateWorldMatrix(true, true);
-        let mesh = null;
-        gltf.scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
-        const base = floatGeometry(mesh.geometry).applyMatrix4(mesh.matrixWorld);
-        base.computeBoundingBox();
-        const bb = base.boundingBox, k = 0.5 / (bb.max.y - bb.min.y);
-        base.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2).scale(k, k, k);
-        const shape = (sx, sy) => base.clone().scale(sx, sy, sx);
-        models.matka = { geo: shape(1, 1), mat: mesh.material };
-        models.matka_b = { geo: shape(0.9, 1.1), mat: mesh.material };
-        models.matka_c = { geo: shape(1.08, 0.92), mat: mesh.material };
-      } catch (err) { console.warn('real matka did not load, keeping the old pot', err); }
+      // 7 Dec order, switched 8 Dec to src/matkaGeo.js (same geometry as the other six kits: armFrontage, chaurahaEdges, mainRoadLife, shopItems, housesClutter, housesGeom):
+      // every matka is the real earthen pot, decoded synchronously (no second GLB load), library 'terracotta', white vertex colour so a placement's tint works.
+      // Three per-instance shapes (squat / tall / round), 0.5 m tall before the placement's own scale, base on y = 0.
+      const matMat = getTiledMaterial('terracotta', { vertexColors: true });
+      const shape = (sx, sy) => { const g = matkaGeometry(0.5 * sy); g.scale(sx, 1, sx); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); return g; };
+      models.matka = { geo: shape(1, 1), mat: matMat };
+      models.matka_b = { geo: shape(0.9, 1.1), mat: matMat };
+      models.matka_c = { geo: shape(1.08, 0.92), mat: matMat };
       return models;
     });
   }

@@ -9,7 +9,7 @@ import * as agents from './agents.js'; // 5 Dec: the dog reports to the shared r
 import { hopOffset } from './petFollow.js';
 import { createDogFollow } from './dogFollow.js';
 
-const DOG_H = 0.72, DOG_R = 0.4; /* 7 Dec: doubled (was 0.36 / 0.2) */ // the family Pomeranian keeps her 3 Dec design size (the pariah that chases the cyclist is the realistic 0.53 m one, src/dogRig.js)
+const DOG_H = 0.72, DOG_R = 0.4; /* 7 Dec: doubled (was 0.36 / 0.2) */ // the family Pomeranian (doubled 7 Dec); the pariah that chases the cyclist is the real scan, 1.8 m x DOG.SCALE 1.4 = 2.5 m (cyclistEvents.js), also doubled
 
 import { mipBiasMaterial, mipBiasObject } from './characterLight.js';
 export async function startPlayerPet({ scene, player, groundAt, resolveMove, personBoxes, isRiding = () => false }) {

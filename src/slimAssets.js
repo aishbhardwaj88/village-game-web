@@ -34,7 +34,7 @@ export const SIZES = [
   ['bicycle', { l: 1.75 }], ['bull_cart', { l: 3.4 }], ['bhelpuri', { h: 2.4 }], ['ice_cream_thela', { h: 2.0 }], ['fruit_cart', { h: 1.6 }], ['pani_puri', { h: 2.1 }], ['street_food', { h: 2.2 }], ['thela', { l: 2.4 }],
   // animals
   ['butterfly', { h: 0.06 }], ['sparrow', { h: 0.14 }], ['crow', { h: 0.45 }], ['parrot', { h: 0.3 }], ['squirrel', { h: 0.2 }], ['frog', { h: 0.08 }], ['goose', { h: 0.7 }], ['cat', { h: 0.3 }],
-  ['dog', { h: 0.55 }], ['monkey', { h: 0.55 }], ['farm_cow', { h: 1.35 }], ['zebu', { h: 1.5 }], ['bull', { h: 1.5 }], ['52cffc22', { h: 0.6 }],
+  ['dog', { h: 1.1 }], ['monkey', { h: 0.55 }], ['farm_cow', { h: 1.35 }], ['zebu', { h: 1.5 }], ['bull', { h: 1.5 }], ['52cffc22', { h: 0.6 }],
   // people (animated)
   ['girl', { h: 1.35 }], ['teen_boy', { h: 1.55 }], ['people_', { h: 1.65 }],
   // trees, crops, flowers

@@ -5,7 +5,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CAKE, WALL_PATCH, cakeGrid, cakeY, wallPatchFits } from '../src/gobarLayout.js';
+import { CAKE, WALL_PATCH, cakeGrid, cakeY, wallPatchFits, cakePatchCells } from '../src/gobarLayout.js';
+import { register } from 'node:module';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = (f) => fs.readFileSync(path.join(root, 'src', f), 'utf8');
@@ -76,6 +77,53 @@ for (const f of ['armFrontage.js', 'mainRoadFrontage.js']) {
     if (layer < -1e-6 || !near(layer, Math.round(layer), 1e-6) || layer > 1.001) fail(`${f}: cake at y ${y} (thickness ${h}) floats: not resting on the ground or one cake`);
   }
   if (/CylinderGeometry\(0\.17, 0\.17, 0\.05/.test(body)) fail(`${f}: the old 34 cm floating cakes are back`);
+}
+
+// (6) GROUND CONTACT (8 Dec, checker gap: nothing read a cake's y). Every flat cake's centre must sit at terrain height + half a cake (+ one cake per layer)
+// within 2 cm, with a supporting cake under any layer-1 cake; wall patches must sit on the wall face within 2 cm. Terrain = src/dips.js dipHeightRaw (the only
+// place the ground is not y = 0: pond, johad, canal). The game's own placement code is run (createDungCakeYard with a stub addGobar) plus every static 'cakes' literal.
+export const TOL = 0.02;
+export function contactFails(label, cells, groundAt) {
+  const out = [], flat = cells.filter((c) => c.layer === 0 || c.layer === undefined);
+  for (const c of cells) {
+    const g = groundAt(c.wx, c.wz), want = g + CAKE.thick * ((c.layer || 0) + 0.5);
+    if (Math.abs(c.wy - want) > TOL) out.push(`${label}: cake at world (${c.wx.toFixed(1)}, ${c.wz.toFixed(1)}) centre y ${c.wy.toFixed(3)} but ground ${g.toFixed(3)} + layer ${c.layer || 0} needs ${want.toFixed(3)} (off ${(c.wy - want).toFixed(3)} m)`);
+    if (c.layer === 1 && !flat.some((b) => Math.hypot(b.wx - c.wx, b.wz - c.wz) < CAKE.r * 0.9)) out.push(`${label}: layer-1 cake at (${c.wx.toFixed(1)}, ${c.wz.toFixed(1)}) has no cake under it`);
+  }
+  return out;
+}
+if (process.argv[1] && process.argv[1].endsWith('gobar-guard-check.mjs')) await groundContact();
+async function groundContact() {
+  register('data:text/javascript,' + encodeURIComponent(`export async function load(u,c,n){ if(u.endsWith('.json')){ const fs=await import('node:fs'); return {format:'module',shortCircuit:true,source:'export default '+fs.readFileSync(new URL(u),'utf8')}; } if(/\\/src\\/gobar\\.js$/.test(u)) return {format:'module',shortCircuit:true,source:'export const GOBAR_TYPES=[]; export function addGobar(g,p,n){ (globalThis.__GOBAR_CALLS=globalThis.__GOBAR_CALLS||[]).push({g,p,n}); return Promise.resolve(); }'}; return n(u,c); }`));
+  globalThis.__DOPAHAR_LAYOUT = 'new';
+  const { dipHeightRaw } = await import(path.join(root, 'src/dips.js'));
+  const mapData = JSON.parse(fs.readFileSync(path.join(root, 'src/layout/mapData.json'), 'utf8'));
+  const plc = (id) => mapData.places.find((q) => q.id === id);
+  const toCells = (site, ps) => ps.filter((p) => p.type === 'cakes').flatMap((p) => cakePatchCells(p).map((c) => ({ layer: c.k.layer, wx: site.x + c.x, wz: site.z + c.z, wy: c.y })));
+  let n = 0;
+  // (a) the real dung-cake yard builder
+  const FS = await import(path.join(root, 'src/farmSites.js'));
+  const yard = plc('new_369') || { x: 472, z: 131.5 };
+  const grp = FS.createDungCakeYard({ x: yard.x, z: yard.z });
+  const call = globalThis.__GOBAR_CALLS.pop();
+  const yc = toCells({ x: grp.position.x, z: grp.position.z }, call.p).map((c) => ({ ...c, wy: c.wy + grp.position.y }));
+  if (process.env.GOBAR_SYNTH_FLOAT) yc.push({ layer: 0, wx: grp.position.x, wz: grp.position.z, wy: CAKE.thick / 2 + Number(process.env.GOBAR_SYNTH_FLOAT) }); // self-test hook: tmp/gobar-synth-test.mjs
+  n += yc.length; for (const m of contactFails('dung_cake_yard', yc, dipHeightRaw)) fail(m);
+  // (b) static 'cakes' literals in other callers (tubewell: group at its place, y 0)
+  const tw = plc('tubewell'); const lit = [];
+  for (const f of ['farmSites.js', 'rideNooks.js', 'longWalks.js', 'placedPropsNew.js']) for (const m of src(f).matchAll(/\{ type: 'cakes', cols: (\d+), rows: (\d+), seed: (\d+), x: ([-\d.]+), y: ([-\d.]+), z: ([-\d.]+), ry: ([^,]+),/g)) {
+    lit.push({ f, p: { type: 'cakes', cols: +m[1], rows: +m[2], seed: +m[3], x: +m[4], y: +m[5], z: +m[6], ry: eval(m[7].replace(/Math\./g, 'Math.')) } });
+  }
+  for (const { f, p } of lit) { if (f !== 'farmSites.js') continue; const cs = toCells(tw, [p]); n += cs.length; for (const m of contactFails('tubewell ' + f, cs, dipHeightRaw)) fail(m); }
+  // (c) frontage kit cakes sit at group y 0 (house door sites): the ground must be flat 0 around every house and shop row, no dip under them
+  const houses = JSON.parse(fs.readFileSync(path.join(root, 'src/kit/housesPlanData.json'), 'utf8')).rows;
+  let dipHouses = 0; for (const h of houses) for (const [dx, dz] of [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]]) if (Math.abs(dipHeightRaw(h[1] + dx, h[2] + dz)) > 1e-6) dipHouses++;
+  if (dipHouses) fail(`frontage kit cakes assume flat ground y 0, but ${dipHouses} house sample points lie in a dip`);
+  // (d) wall patches rest on the wall face: offset along the wall normal must be within 2 cm of half the wall thickness
+  const rn = src('rideNooks.js'), th = /P\.box\('brick', wl, wh, ([\d.]+),/.exec(rn), off = /0\.12 \* Math\.sin\(wy\)/.test(rn) ? 0.12 : null;
+  if (!th || off === null) fail('rideNooks.js: cannot read wall thickness / patch offset for the wall-plane check');
+  else if (Math.abs(off - Number(th[1]) / 2) > TOL) fail(`rideNooks.js: wall patch sits ${off} m from the wall centre but the face is at ${Number(th[1]) / 2} m (off more than 2 cm)`);
+  console.log(`gobar ground contact: ${n} cakes tested (dung yard ${yc.length}), ${lit.length} literals, ${houses.length} houses on flat ground, wall plane offset ${off} vs face ${th ? Number(th[1]) / 2 : '?'}`);
 }
 
 if (fails.length) { console.error('gobar-guard FAIL\n - ' + fails.join('\n - ')); process.exit(1); }

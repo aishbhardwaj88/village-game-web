@@ -64,9 +64,9 @@ export const VILLAGE_VEHICLES = [
   { file: 'tata_ace', x: 515.2, z: -135.16, yaw: 4.7, length: 3.8 }, // near mandi road 2.63; 4 Dec: moved 4 m east, it stood inside the bus (src/busTrain.js, 499.3 to 510.8) and 2.4 m clear of the mini truck
   { file: 'eicher_truck', x: 475.18, z: -95.08, yaw: 0.009, length: 6.5 }, // near yard_petrol road 1.25
   // 8 Dec (bug bash 11): vehicles standing at the petrol pump islands (place yard_petrol, local frame via petrolTraffic.js PETROL; gap between islands x -2.3..2.3, clear of the x +-5.2 traffic lanes)
-  { file: 'tata_ace', x: 488.41, z: -115.08, yaw: 3.1276, length: 3.8 }, // filling at the east island dispenser
-  { file: 'auto_rickshaw', x: 485.71, z: -114.92, yaw: 3.1276, length: 2.6 }, // filling at the west island dispenser
-  { file: 'motorbike', x: 487.08, z: -112.9, yaw: 3.1276 + Math.PI, length: 2.1 }, // between them, facing the office
+  { file: 'tata_ace', x: 488.22, z: -115.88, yaw: 3.1276, length: 3.8 }, // filling at the east island dispenser (place-local x -1.1, z 8.6; 8 Dec: moved off the island curb, tools/vehicle-spots.mjs now checks the pump geometry)
+  { file: 'auto_rickshaw', x: 485.95, z: -114.22, yaw: 3.1276, length: 2.6 }, // filling at the west island dispenser (place-local x +1.15, z 6.9)
+  { file: 'motorbike', x: 487.06, z: -111.3, yaw: 3.1276 + Math.PI, length: 2.1 }, // between them at the islands' near end (place-local x 0, z 4.0), facing the office
   { file: 'scooty', x: 586.73, z: -8.69, yaw: 4.696, length: 1.8 }, // near teastall road 1.15
   { file: 'scooty', x: 547.7, z: 89.99, yaw: -1.436, length: 1.8 }, // near school road 0.77
   { file: 'rx100', x: 560.34, z: 68.37, yaw: 1.731, length: 2 }, // near post road 0.78

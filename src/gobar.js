@@ -8,7 +8,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { getGLTFLoader } from './loaders.js';
 import { swapShared } from './stagingYard.js';
 import { floatGeometry } from './pots.js';
-import { CAKE, cakeGrid, cakeY } from './gobarLayout.js';
+import { CAKE, cakePatchCells } from './gobarLayout.js';
 
 export const GOBAR_TYPES = ['wall', 'wall_b', 'stack', 'stack_b'];
 
@@ -39,12 +39,12 @@ export function addGobar(group, placements, name = 'gobar') {
     const cakeGeos = [];
     placements.forEach((p) => {
       if (p.type === 'cakes') { // a drying patch laid flat on the ground (src/gobarLayout.js): cols x rows cakes, y = p.y (the ground) + half a cake
-        const c = Math.cos(p.ry || 0), sn = Math.sin(p.ry || 0), tint = new THREE.Color(p.tint ?? 0xd8cfc0);
-        for (const k of cakeGrid(p.cols || 5, p.rows || 3, p.seed || 1)) {
+        const tint = new THREE.Color(p.tint ?? 0xd8cfc0);
+        for (const { k, x, y, z } of cakePatchCells(p)) {
           const g = new THREE.CylinderGeometry(k.r, k.r, CAKE.thick, 8);
           g.scale(k.sx, 1, 1 / k.sx);
           g.rotateY(k.ry);
-          g.translate(p.x + k.x * c + k.z * sn, (p.y || 0) + cakeY(k.layer), p.z - k.x * sn + k.z * c);
+          g.translate(x, y, z);
           const n = g.attributes.position.count, col = new Float32Array(n * 3);
           for (let m = 0; m < n; m++) { col[m * 3] = tint.r * k.shade; col[m * 3 + 1] = tint.g * k.shade; col[m * 3 + 2] = tint.b * k.shade; }
           g.setAttribute('color', new THREE.BufferAttribute(col, 3));

@@ -13,6 +13,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { getGLTFLoader } from '../loaders.js';
 import { swapShared } from '../stagingYard.js';
 import { floatGeometry } from '../pots.js';
+import { matkaGeometry } from '../matkaGeo.js'; // 8 Dec: the real earthen pot for the potter's yard stock (was Blender pot_matka_v2)
 import { createCattleHerd } from '../animals.js';
 import { roadEmptyPush } from '../mapRoads.js';
 const ROAD_EMPTY_REMOVE = true; // 25 Nov (her order): an object that cannot be moved clear of a road is removed; false puts it back
@@ -297,9 +298,14 @@ export async function buildMapObjects(scene, { map = null, camera = null } = {})
   const models = new ObjBatch('s7_mapobjects_models');
   let modelsGroup = null;
   try {
-    const potFiles = ['pot_matka_v2', 'pot_matka_v2_b', 'pot_matka_v2_c', 'pot_surahi_v2', 'pot_surahi_v2_b', 'pot_kulhad_v2'];
+    // 8 Dec: the three matka entries are the real earthen pot (src/matkaGeo.js, sync, no file load) in three shapes (squat / tall / round), library 'terracotta',
+    // base white so the per-instance fired / drying tint below shows; surahi and kulhad stay the Blender models. One extra BatchedMesh (terracotta), same instances.
+    const potFiles = ['pot_matka_real', 'pot_matka_real_b', 'pot_matka_real_c', 'pot_surahi_v2', 'pot_surahi_v2_b', 'pot_kulhad_v2'];
+    const MATKA_SHAPES = { pot_matka_real: [1, 0.64], pot_matka_real_b: [0.9, 0.72], pot_matka_real_c: [1.1, 0.6] }; // [width k, height m]
+    const terracotta = landMaterial('terracotta');
+    const realMatka = (f) => { const [w, h] = MATKA_SHAPES[f], g = matkaGeometry(h); g.scale(w, 1, w); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); return { geo: g, mat: terracotta }; };
     const msFiles = ['milestone_v2', 'milestone_v2_b', 'milestone_v2_c'];
-    const loaded = await Promise.all([...potFiles, ...msFiles].map((f) => loadModel(f).then((r) => [f, r])));
+    const loaded = await Promise.all([...potFiles, ...msFiles].map((f) => (MATKA_SHAPES[f] ? Promise.resolve(realMatka(f)) : loadModel(f)).then((r) => [f, r])));
     const matOf = new Map();
     for (const [f, r] of loaded) {
       models.design(f, () => ({ [r.mat.uuid]: r.geo })); matOf.set(r.mat.uuid, r.mat);

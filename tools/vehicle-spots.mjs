@@ -36,9 +36,18 @@ const polys = []; // obstacle polygons (world)
 const rect = (cx, cz, ry, lx0, lx1, lz0, lz1) => { const ux = [Math.cos(ry), -Math.sin(ry)], uz = [Math.sin(ry), Math.cos(ry)]; return [[lx0, lz0], [lx1, lz0], [lx1, lz1], [lx0, lz1]].map(([a, b]) => [cx + ux[0] * a + uz[0] * b, cz + ux[1] * a + uz[1] * b]); };
 for (const h of housePlan) polys.push({ n: `house#${h[0]}`, p: rect(h[1], h[2], h[3], -h[4] / 2, h[4] / 2, -h[5] / 2, h[5] / 2) });
 for (const [k, r] of Object.entries(shopRects)) polys.push({ n: k.split('@')[0], p: rect(r.cx, r.cz, r.ry, -r.w / 2, r.w / 2, -r.d / 2, r.d / 2) });
-const SKIP_OPEN = new Set(['field', 'khalihan', 'maidan', 'yard_volleyball', 'yard_akhada', 'gilli', 'yard_khel', 'yard_petrol']);
+const SKIP_OPEN = new Set(['field', 'khalihan', 'maidan', 'yard_volleyball', 'yard_akhada', 'gilli', 'yard_khel']); // 8 Dec: yard_petrol is NOT skipped any more (it was, to let 3 vehicles stand at the pumps); see PETROL_ALLOW below
 for (const pl of mapData.places) { const f = EXISTING_FOOTPRINTS[pl.id]; if (!f || SKIP_OPEN.has(pl.id)) continue; for (const b of f.boxes || [f.box]) polys.push({ n: pl.id, p: rect(pl.x, pl.z, pl.ry, b[0], b[1], b[2], b[3]) }); }
 for (const o of approved.objects) if (o.kind === 'solids' && (o.y1 ?? 1) > 0.5) for (const ring of o.rings) polys.push({ n: o.label.split('|')[0].trim(), p: ring });
+// Petrol pump (place yard_petrol, built by tools/blender/build_petrol_pump_v2.py, frame: +z = front, origin = map centre, slab x[-15,15] z[-6,14]).
+// ONLY these three named vehicles may stand inside the pump's whole-compound footprint box; they must stand on the slab, in the gap between the two islands
+// (islands x +-3 +- 0.7, z 4.8..10.8), clear of both islands, the four canopy columns (x +-8) and the sales office (x +-4, z -6..-1). Any other vehicle, or these
+// three moved, still fails against the whole yard_petrol footprint. Pump placed with the map: src/petrolTraffic.js PETROL = {487.0, -107.3, 3.1276}.
+export const PETROL = mapData.places.find((q) => q.id === 'yard_petrol');
+export const PETROL_ALLOW = [['tata_ace', 488.22, -115.88], ['auto_rickshaw', 485.95, -114.22], ['motorbike', 487.06, -111.3]];
+const petrolOk = (file, x, z) => PETROL_ALLOW.some((a) => a[0] === file && Math.abs(a[1] - x) < 0.005 && Math.abs(a[2] - z) < 0.005);
+export const toPetrolLocal = (x, z) => { const c = Math.cos(PETROL.ry), s = Math.sin(PETROL.ry), dx = x - PETROL.x, dz = z - PETROL.z; return [dx * c - dz * s, dx * s + dz * c]; };
+for (const [n, x0, x1, z0, z1] of [['pump_island_w', -3.7, -2.3, 4.8, 10.8], ['pump_island_e', 2.3, 3.7, 4.8, 10.8], ['pump_office', -4, 4, -6, -1], ...[-8, 8].flatMap((cx) => [4, 12].map((cz) => ['pump_column', cx - 0.3, cx + 0.3, cz - 0.3, cz + 0.3]))]) polys.push({ n, p: rect(PETROL.x, PETROL.z, PETROL.ry, x0, x1, z0, z1) });
 for (const o of polys) { o.x0 = Math.min(...o.p.map((q) => q[0])); o.x1 = Math.max(...o.p.map((q) => q[0])); o.z0 = Math.min(...o.p.map((q) => q[1])); o.z1 = Math.max(...o.p.map((q) => q[1])); }
 const inPoly = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 function distPoly(x, z, o) {
@@ -47,7 +56,7 @@ function distPoly(x, z, o) {
   for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1; const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)); best = Math.min(best, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t)); }
   return best;
 }
-function nearestBuilding(x, z, reach = 30) { let best = { d: 1e9, n: '-' }; for (const o of polys) { if (x < o.x0 - reach || x > o.x1 + reach || z < o.z0 - reach || z > o.z1 + reach) continue; const d = distPoly(x, z, o); if (d < best.d) best = { d, n: o.n }; } return best; }
+function nearestBuilding(x, z, reach = 30, skipName = null) { let best = { d: 1e9, n: '-' }; for (const o of polys) { if (skipName && o.n === skipName) continue; if (x < o.x0 - reach || x > o.x1 + reach || z < o.z0 - reach || z > o.z1 + reach) continue; const d = distPoly(x, z, o); if (d < best.d) best = { d, n: o.n }; } return best; }
 // footprint sample points of a vehicle at (x,z) with heading h (long axis (sin h, cos h))
 export function samples(file, x, z, h) {
   const [L, W] = DIM[file] || [2.5, 1.4], f = [Math.sin(h), Math.cos(h)], s = [Math.cos(h), -Math.sin(h)], pts = [];
@@ -56,8 +65,12 @@ export function samples(file, x, z, h) {
   return pts;
 }
 export function test(file, x, z, h) {
-  const pts = samples(file, x, z, h); let road = 1e9, rid = '', bd = 1e9, bn = '-';
-  for (const [px, pz] of pts) { const r = roadInfo(px, pz); if (r.clear < road) { road = r.clear; rid = r.seg.id; } const b = nearestBuilding(px, pz, 6); if (b.d < bd) { bd = b.d; bn = b.n; } }
+  const pts = samples(file, x, z, h); let road = 1e9, rid = '', bd = 1e9, bn = '-'; const allowed = petrolOk(file, x, z);
+  for (const [px, pz] of pts) {
+    const r = roadInfo(px, pz); if (r.clear < road) { road = r.clear; rid = r.seg.id; }
+    const b = nearestBuilding(px, pz, 6, allowed ? 'yard_petrol' : null); if (b.d < bd) { bd = b.d; bn = b.n; }
+    if (allowed) { const [lx, lz] = toPetrolLocal(px, pz); if (lx < -15 || lx > 15 || lz < -6 || lz > 14) { bd = -1; bn = `yard_petrol slab (vehicle point at local ${lx.toFixed(1)}, ${lz.toFixed(1)} is off the x[-15,15] z[-6,14] slab)`; } }
+  }
   return { road, rid, bd, bn };
 }
 
