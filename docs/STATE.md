@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 7 Dec, run 407 (no-op). gh still Bash-permission-denied; polyhaven/
+Last updated: 7 Dec, run 408 (no-op, missions-check 0 fail). gh still Bash-permission-denied; polyhaven/
 ambientcg still proxy-403. LOOKS LIST 1-8 settled ~run 140, not re-audited this run.
 Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look call.
 ## Current state

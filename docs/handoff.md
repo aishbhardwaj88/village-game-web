@@ -519,3 +519,7 @@ PushNotification (nothing changed). No agents.
   taste, real-browser/GPU, CC0 network, or PAUSED-MAP) - none newly unblocked. Not
   re-sending run 393's PushNotification (nothing changed since). No code change, no
   agents.
+
+## Run 408 (7 Dec, no-op)
+- missions-check: 401 pass, 0 fail, 1 warn (temple bell, already in NEEDS_YOU). gh still Bash-denied, CI unconfirmable.
+- Temple/sabzi front decided 2 Dec; no open hard-coded-coordinate or unsliced-land item in BACKLOG/NEEDS_YOU; load cut is her call. No code change, no agents.
