@@ -608,4 +608,16 @@ signage-atlas files) - not ours to fix (characters/vehicles/signage scope).
 BACKLOG [ACTIVE] all still gated (her taste, real-browser/GPU, CC0 network,
 PAUSED-MAP) or out-of-scope (M7 character). Not re-pushing run 393's
 PushNotification. No agents.
+## Run 422 (7 Dec): no-op, 31st straight on the top-level check, but see run 421's
+bazaar/ground-feel landing above - this loop is still producing real work, the
+"no-op" label is only about the stale 24 Nov LOOKS LIST / gated BACKLOG. Fresh
+container (npm ci). missions-check 401 pass/0 fail/1 warn (temple bell, open,
+unchanged); build:unchecked clean, pre-existing advisories only. Re-verified live:
+`gh run list` Bash-permission-denied (same since 389); polyhaven.com/ambientcg.com
+both CONNECT 403 at proxy (same). New fact: deploy.yml (4409f52, another session,
+her 8 Dec order) is now workflow_dispatch-only - auto-deploy on push is OFF, test
+locally. So "CI unconfirmed" is no longer a pending/gh-blocked state, there is
+simply no auto-CI to confirm anymore; stop phrasing it as pending. BACKLOG
+[ACTIVE] all still gated (her taste, real-browser/GPU, CC0 network, PAUSED-MAP).
+No code change, no agents.
 - 7 Dec Opus/medium (bazaar freeze + ground feel, hard collision reasoning): real-world repro tools/bazaar-stuck-sweep.mjs (2593 real colliders + heights captured from the built game by tools/bazaar-capture.mjs into tools/fixtures/bazaar-world.json, real zones/resolvers/guard, cycle + tractor + tractor+trolley, 1 m/2 m grid x 8 headings x dt 1/60-1/10, sustained-progress rule). Before: 11 frozen starts (quick grid; mostly dt 1/30; turning scales with speed and main.js zeroes speed on every blocked frame, so a tractor across a 4 m lane re-accelerates from 0 and turns ~0.05 rad/s), 43 cycle wall dips > 3 cm (glancing heading swing not re-resolved). After (67788 starts): 0 frozen; 14 dips > 3 cm left (tractor turning at 10-30 fps, a few cycle glancing), the tractor ones reproduce with --no-escape: open item, printed as WARN. Fix: src/vehicleEscape.js (held input + no progress 0.3 s -> bounded creeps: turn/slide/reverse/side with small re-centring, never deeper vs walls, zones, people, other vehicles; overlapping -> eased out), wired for tractor (+trolley pose) and cycle in main.js; cycle glancing swing capped 0.12 rad/frame, re-resolved, undone if still in a wall. Ground feel: src/groundFeel.js (tractor: surfaceRoughness at axles -> top speed x(1-0.3 rough), position-based pitch/roll/lift spring, breaker kick, camera micro-shake, engine load to audio.setVehicle) + navigator.vibrate on touch only, throttled, off when muted (tractor rough/breaker, cycle breaker/rough). Checks pass: sweep, hero-stuck-sim, player-vehicle-check/-hard-check, player-stuck-check, yield-sim 1-3, agents-writers, lane-wall, travel-switch, crowd-sim, build:unchecked; licence-audit pre-existing fail. Unverified on GPU / real phone. Agents: none.
