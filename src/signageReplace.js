@@ -55,12 +55,25 @@ function wipeTight(mesh, cx, cy, cz, ry, hw, hh) {
   for (let t = 0; t < nt; t++) { if (inside(I(t * 3)) && inside(I(t * 3 + 1)) && inside(I(t * 3 + 2))) { for (let k = 0; k < 3; k++) pos.setXYZ(I(t * 3 + k), 0, -500, 0); hit++; } }
   if (hit) { pos.needsUpdate = true; g.computeBoundingSphere(); } return hit;
 }
+// Centroid wipe (7 Dec): an old board can be WIDER than the new one (4.9 m navy map board behind a 2.9 m new board), so the all-three-vertices test of wipeTight leaves it standing. A triangle goes when its centroid is inside the box (0.5 m behind to 1 m in front of the row, hh around cy).
+function wipeCentroid(mesh, cx, cy, cz, ry, hw, hh) {
+  const g = mesh.geometry, pos = g.attributes.position; mesh.updateWorldMatrix(true, false);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nx = Math.sin(ry), nz = Math.cos(ry), rx = Math.cos(ry), rz = -Math.sin(ry);
+  const idx = g.index, nt = idx ? idx.count / 3 : pos.count / 3, I = (k) => (idx ? idx.getX(k) : k); let hit = 0;
+  for (let t = 0; t < nt; t++) {
+    const i0 = I(t * 3), i1 = I(t * 3 + 1), i2 = I(t * 3 + 2); if (pos.getY(i0) < -400) continue; // already wiped
+    a.fromBufferAttribute(pos, i0).applyMatrix4(mesh.matrixWorld); b.fromBufferAttribute(pos, i1).applyMatrix4(mesh.matrixWorld); c.fromBufferAttribute(pos, i2).applyMatrix4(mesh.matrixWorld);
+    const mx = (a.x + b.x + c.x) / 3, my = (a.y + b.y + c.y) / 3, mz = (a.z + b.z + c.z) / 3, dx = mx - cx, dz = mz - cz, al = dx * rx + dz * rz, ou = dx * nx + dz * nz;
+    if (Math.abs(al) < hw && ou > -0.5 && ou < 1.0 && Math.abs(my - cy) < hh) { pos.setXYZ(i0, 0, -500, 0); pos.setXYZ(i1, 0, -500, 0); pos.setXYZ(i2, 0, -500, 0); hit++; }
+  }
+  if (hit) { pos.needsUpdate = true; g.computeBoundingSphere(); } return hit;
+}
 const placedBoxes = []; const sweptAt = new WeakMap(); // every placed board (centre, yaw, size) + mesh -> boards count already swept
 // Duplicate sweep (7 Dec): wipe EVERY legacy sign triangle sitting inside any placed new board's box, whichever system built it and however late its zone streamed in. Returns triangles removed.
 function sweepLegacy(scene) {
   let hit = 0; scene.traverse((o) => {
     if (!isLegacySign(o) || sweptAt.get(o) === placedBoxes.length) return; sweptAt.set(o, placedBoxes.length);
-    for (const b of placedBoxes) hit += wipeTight(o, b.cx, b.cy, b.cz, b.ry, b.hw, b.hh);
+    for (const b of placedBoxes) hit += wipeCentroid(o, b.cx, b.cy, b.cz, b.ry, Math.max(b.hw, 2.6), b.hh + 0.2);
   }); return hit;
 }
 const tagHas = (o, id) => { const t = o.userData && o.userData.oldSignId; if (!t) return false; return (Array.isArray(t) ? t : String(t).split(',')).some((s) => String(s).trim() === id); };
@@ -130,7 +143,7 @@ async function run() {
     sign: pages.map((t) => new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.1, roughness: 0.9, metalness: 0 })),
     glow: pages.map((t) => new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.1, roughness: 0.9, emissive: new THREE.Color(0x2bd16b), emissiveMap: t, emissiveIntensity: 0.6 })),
   };
-  const add = (geos, mat, name) => { if (!geos.length) return; const me = new THREE.Mesh(mergeGeometries(geos), mat); me.name = name; me.receiveShadow = true; me.userData.noAutoCollider = true; g.add(me); };
+  const add = (geos, mat, name) => { if (!geos.length) return; const me = new THREE.Mesh(mergeGeometries(geos), mat); me.name = name; me.receiveShadow = false; /* 7 Dec: a roof-lip or wire shadow showed as a dark bar through the text */ me.userData.noAutoCollider = true; g.add(me); };
   const flush = (L, sfx) => { // one merged mesh per material per batch (main run = no suffix, fallback passes = _fbN)
     add(L.slabs, M.slab, 'signage_new_slabs' + sfx); add(L.frAlu, M.alu, 'signage_new_alu' + sfx); add(L.frWood, M.wood, 'signage_new_wood' + sfx);
     L.byPage.forEach((p, i) => { add(p.sign, M.sign[i], `signage_new_p${i}${sfx}`); add(p.glow, M.glow[i], `signage_new_glow${i}${sfx}`); });

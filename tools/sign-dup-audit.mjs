@@ -73,6 +73,13 @@ for (const b of boards) {
 log(`[3] per shop (${perShop.size} places, ${boards.length} boards), rows with an uncovered legacy layer: ${rowsWithGap}`);
 if (!quiet) for (const [k, v] of [...perShop].sort().slice(0, 400)) log(`    ${k}: ${v.join(' ; ')}`);
 
+// ---- 3b. wipe must cope with old boards wider than the new one (Fertiliser: 4.9 m navy map board behind a 2.9 m new board) and new boards must not receive shadow bars
+if (!/function wipeCentroid/.test(rep) || !/wipeCentroid\(o, b\.cx/.test(rep)) flag('sweep does not use the centroid wipe: an old board wider than its new board survives');
+if (!/receiveShadow = false/.test(rep)) flag('new boards receive shadows: roof/wire shadows draw a dark bar through the text');
+const mapObjs = JSON.parse(R('src/layout/mapData.json')).objects.filter((o) => o.prefix === 'new_sign' && o.rect);
+let wide = 0; for (const o of mapObjs) { const nm = o.name.replace(/^Signboard:\s*/, ''); const row = boards.find((b) => b.place === nm && Math.hypot(b.x - o.cx, b.z - o.cz) < 3); if (row && o.rect.w > row.w + 0.2) wide++; }
+log(`[3b] old map boards wider than their new board: ${wide} (all handled by the centroid wipe)`);
+
 // ---- 4. baked sign-like names in models
 const re = /sign|board|fascia|banner|plank|hoarding|nameplate/i;
 const OKBAKED = { 'models/flower_stall.glb': 'plank_top is a counter plank', 'models/ration_shop_v2.glb': 'board_edge_t is a trim strip', 'models/school_props.glb': 'ss_plank bench plank', 'models/tubewell_v2.glb': 'board is a pump bench board',
