@@ -504,3 +504,10 @@ PushNotification (nothing changed). No agents.
   unblocked. Not re-sending run 393's PushNotification (nothing changed since). No
   code change, no agents.
 - Run 404 (7 Dec): no-op. Fresh container (npm ci). missions-check 401 pass, 0 fail, 1 warn (temple bell, open). gh denied, CI unconfirmed. List items all settled; no code change, no agents.
+- Run 405 (7 Dec): no-op, same 3 blockers, no re-audit. Re-synced detached HEAD to
+  origin/main (c2fb119). Live-checked only the 2 cheap signals: `gh run list`
+  Bash-permission-denied (same as every run since ~389); polyhaven.com/ambientcg.com
+  both CONNECT 403 at the proxy (same). BACKLOG [ACTIVE] items all still gated (her
+  taste, real-browser/GPU, CC0 network, or PAUSED-MAP) - none newly unblocked. Not
+  re-sending run 393's PushNotification (nothing changed since). No code change, no
+  agents.

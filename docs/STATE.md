@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 7 Dec, run 403 (no-op). gh still Bash-permission-denied; polyhaven/
+Last updated: 7 Dec, run 405 (no-op). gh still Bash-permission-denied; polyhaven/
 ambientcg still proxy-403. LOOKS LIST 1-8 settled ~run 140, not re-audited this run.
 Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look call.
 ## Current state
@@ -27,13 +27,13 @@ Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look cal
   Headless browser loads fine, 0 errors; post-Play/long-ride steps die on
   software-GL CPU. `gh` Bash-permission-denied again run 398 - CI unconfirmable.
   `npm run build` (full) fails at step 1 (licence-audit, pre-existing).
-- Run 398/399 live re-check: polyhaven.com/ambientcg.com both unreachable (curl
+- Run 405 live re-check: polyhaven.com/ambientcg.com both unreachable (curl
   000, proxy-level CONNECT 403), `gh` still Bash-permission-denied - no change
-  since run 389/393/395/396.
+  since run 389/393/395/396/398/401/403/404.
 - Meta-escalation (NEEDS_YOU, since 1 Dec, pushed runs ~140/220): same 3
   blockers persist (~250+ no-op runs since run ~140). Run 393 sent her a real
   PushNotification asking her to flip the 2 Claude.ai Capabilities settings
   (network allowlist, GitHub access) or tell the loop to slow down. Still no
-  reply/commit/settings change from her as of run 398 - don't re-push the
+  reply/commit/settings change from her as of run 405 - don't re-push the
   notification again until that changes; re-checking live each run stays
   cheap and fine, repeating the notification itself is not.
