@@ -27,4 +27,4 @@ Rule: she plays every few hours and sends bugs. Add each as a row, fix, tick onl
 | 22 | Pole/pillar standing inside a water body (pond) | OPEN |  | NOT CHECKED | Agent working. |
 | 23 | Bike, tractor, gypsy, auto hidden inside crop fields | OPEN |  | NOT CHECKED | Agent working. |
 | 24 | Tractor stuck in the canal | OPEN |  | NOT CHECKED | Agent working. |
-| 25 | Banyan trees randomly placed and out of proportion | OPEN |  | NOT CHECKED | Agent working. |
+| 25 | Banyan trees randomly placed and out of proportion | FIXED-UNSEEN | f5374bd. Banyan = the peepal species grown to banyan size (scale 2.4-3.0 = 16-20 m tall, 26-32 m canopy, 3 m trunk cluster). Only 5 sites (cap 8), list in src/banyanSites.js: chaupal chabutra (542.36, 63.95, x2.7), temple tank side (662.7, -103.2, x2.5), clay-pit pond west bank (660.7, -207.4, x2.6), buffalo pond bank (730.2, 91.4, x2.5), east farm well (810.1, 98.8, x2.4). Shade-tree and hand-placed peepals now neem. Only the chaupal has a chabutra plinth (the map's); others are outside the core. | NOT CHECKED | node tools/banyan-check.mjs: 0 fails (site list, cap, scale band, buildings, roads, water, fields). Not seen in game. |
