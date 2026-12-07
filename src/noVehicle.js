@@ -84,3 +84,6 @@ export function vehicleBlockers(x, z, r, stepLimit) {
   }
   return out;
 }
+
+// dev/tools only: tools/village-capture.mjs reads the live zone list (incl. stair rects) so the node sweeps see what the game sees
+if (typeof window !== 'undefined') window.__noVehicleDump = () => ({ zones: [...allZones()], ramps: RAMPS });

@@ -46,9 +46,14 @@ export function zoneBoxes(x, z, r, stepLimit, out = []) {
   return out;
 }
 
+export const MAX_Y = 0.12;
 const inRamp = (x, z) => RAMPS.some((q) => x >= q.minX && x <= q.maxX && z >= q.minZ && z <= q.maxZ);
 export function riseBlocked(y0, y1, horiz, stepLimit, x, z) {
   const rise = y1 - y0;
+  // 7 Dec (art director: the cycle rode up stairs): stairs / ghat steps / plinth slopes are often modelled as a GENTLE height ramp (rise < run),
+  // which the 45 deg test below lets through. A vehicle may never climb above MAX_Y (the highest ground it may stand on outside a declared
+  // ramp = canal bridges) however gently it gets there; going level or down is always free, so a vehicle already up there is never trapped.
+  if (rise > 1e-4 && y1 > Math.max(MAX_Y, stepLimit) && !inRamp(x, z)) return true;
   return rise > stepLimit && rise > horiz && y1 > 0.05 && !inRamp(x, z);
 }
 

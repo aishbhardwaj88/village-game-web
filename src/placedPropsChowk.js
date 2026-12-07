@@ -48,7 +48,7 @@ export const SIZES = {
   power_box_01: { dir: P, len: 0.5, dim: 'long', fp: [0.34, 0.11] },
   utility_box_01: { dir: P, len: 1.1, dim: 'long', fp: [0.51, 0.42], solid: true },
   utility_box_02: { dir: P, len: 1.1, dim: 'long', fp: [0.9, 0.42], solid: true },
-  wooden_ladder: { dir: P, len: 2.2, dim: 'long', fp: [1.58, 0.82], solid: true },
+  wooden_ladder: { dir: P, len: 2.2, dim: 'long', fp: [1.58, 0.82], cfp: [1.0, 0.3], solid: true }, // cfp: a leaning ladder is thin, only its rails at the wall touch the ground (7 Dec: the full footprint box pinched lanes and froze the cycle)
   wooden_broom: { dir: P, len: 1.2, dim: 'long', fp: [0.41, 1.2], lie: 'x' },
   rusted_spade_01: { dir: P, len: 1.1, dim: 'long', fp: [0.17, 1.1], lie: 'x' },
   rusted_wheel_rim_01: { dir: P, len: 0.44, dim: 'long', fp: [0.43, 0.43], lie: 'x' },
@@ -170,7 +170,7 @@ function buildCluster(c, gltfs, group, groundAt) {
     holder.rotation.y = v.yaw;
     wrap.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); // 5 Dec (Q6): all cast; small ones get a contact blob from the distance manager (src/renderer.js)
     holder.updateMatrixWorld(true);
-    if (z.solid) holder.userData.colliderBoxes = [colliderBoxFromTransform(z.fp[0] * v.s, z.fp[1] * v.s, new THREE.Matrix4().makeRotationY(v.yaw).setPosition(v.x, 0, v.z))];
+    if (z.solid) holder.userData.colliderBoxes = [colliderBoxFromTransform((z.cfp || z.fp)[0] * v.s, (z.cfp || z.fp)[1] * v.s, new THREE.Matrix4().makeRotationY(v.yaw).setPosition(v.x, 0, v.z))];
     group.add(holder);
   });
 }

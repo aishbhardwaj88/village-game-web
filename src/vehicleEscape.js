@@ -37,17 +37,18 @@ export function escapeStuck(S, dt, thr, steer, clearFn, opts, riseFn = null) {
       const a = i * Math.PI / 8, x = S.x + Math.cos(a) * d, z = S.z + Math.sin(a) * d, c = clearFn(x, z, S.yaw);
       if (c > best + 1e-4 && !(riseFn && riseFn(S.x, S.z, x, z)) && !(wf && wf(x, z, S.yaw) < wFloor)) { best = c; bx = x - S.x; bz = z - S.z; }
     }
-    if (best > c0) { S.x += bx; S.z += bz; S.speed = 0; return true; }
-  }
+    if (best > c0) { S.x += bx; S.z += bz; S.speed = 0; e.fail = 0; return true; }
+    if (freeSpotStep(S, e, h, clearFn, riseFn, wf)) return true; // locally no direction gets better (pinched between two overlaps): head for the nearest free pose
+  } else e.fail = 0;
   const held = Math.abs(thr) > 0.1 || Math.abs(steer) > 0.1;
-  if (!held) { e.t = 0; e.on = false; e.px = S.x; e.pz = S.z; e.pyaw = S.yaw; return false; }
+  if (!held) { e.t = 0; e.on = false; e.fail = 0; e.px = S.x; e.pz = S.z; e.pyaw = S.yaw; return false; }
   e.t += dt;
   if (e.t >= STALL_T) {
     const moved = Math.hypot(S.x - e.px, S.z - e.pz) + Math.abs(Math.atan2(Math.sin(S.yaw - e.pyaw), Math.cos(S.yaw - e.pyaw))) * opts.len;
     e.on = moved < STALL_MOVE * (e.t / STALL_T); // stalled over this window: assist; moving freely again: hand back
     e.t = 0; e.px = S.x; e.pz = S.z; e.pyaw = S.yaw;
   }
-  if (!e.on) return false;
+  if (!e.on) { e.fail = 0; e.goal = null; return false; }
   const ts = thr > 0.1 ? 1 : thr < -0.1 ? -1 : 0, ss = steer > 0.1 ? 1 : steer < -0.1 ? -1 : 0;
   const step = opts.creep * h, turn = opts.turn * h, floor = Math.min(c0, 0) - 1e-6;
   budget = BUDGET; // bounded work per frame even when nothing fits
@@ -56,13 +57,41 @@ export function escapeStuck(S, dt, thr, steer, clearFn, opts, riseFn = null) {
     const fw = f * (ts || 1) * step, rt = -r * (ss || 1) * turn * (ts < 0 ? -1 : 1), yaw = S.yaw + rt, s = Math.sin(yaw), c = Math.cos(yaw);
     // forward (-sin, -cos); side = local x (cos, -sin)
     const dx = -s * fw + c * sd * step, dz = -c * fw - s * sd * step;
-    if (try1(S, dx, dz, yaw, floor, clearFn, riseFn)) return true;
+    if (try1(S, dx, dz, yaw, floor, clearFn, riseFn)) { e.fail = 0; return true; }
     if (f !== 0 && sd === 0) for (const [ax, az] of AX) { // the heading's world-axis parts: the slide along an axis-aligned wall
       const px = dx * ax, pz = dz * az;
-      if (Math.abs(px) + Math.abs(pz) > 1e-6 && try1(S, px, pz, yaw, floor, clearFn, riseFn)) return true;
+      if (Math.abs(px) + Math.abs(pz) > 1e-6 && try1(S, px, pz, yaw, floor, clearFn, riseFn)) { e.fail = 0; return true; }
     }
   }
+  // HARD GUARANTEE (7 Dec, cycle frozen again in a lane): every bounded creep failed while the player holds a key and the body has not moved
+  // for STALL_T: after FAIL_T more seconds of that, glide to the nearest pose that touches nothing. Never leaves her frozen.
+  e.fail = (e.fail || 0) + dt;
+  if (e.fail >= FAIL_T) return freeSpotStep(S, e, h, clearFn, riseFn, wf);
   return false;
+}
+
+// nearest collision-free pose (rings 0.15 .. 3 m x 16 directions, the current heading first, then the heading turned either way, then
+// 90 deg either way). Found once and kept as e.goal until reached, then the body glides to it at GLIDE m/s (a straight move: the goal itself
+// is free, a thin wall on the way is acceptable, standing frozen is not). Allocation-free except the goal triple stored on e.
+const FAIL_T = 0.15, GLIDE = 2.5, YAWS = [0, 0.4, -0.4, 1.2, -1.2, Math.PI / 2, -Math.PI / 2];
+function freeSpotStep(S, e, h, clearFn, riseFn, wf) {
+  if (!e.goal) {
+    outer: for (let r = 0.15; r <= 3.01; r += r < 1 ? 0.15 : 0.25) {
+      for (let k = 0; k < YAWS.length; k++) {
+        const yaw = S.yaw + YAWS[k];
+        for (let i = 0; i < 16; i++) {
+          const a = i * Math.PI / 8, x = S.x + Math.cos(a) * r, z = S.z + Math.sin(a) * r;
+          if (clearFn(x, z, yaw) < 0.005 || (wf && wf(x, z, yaw) < 0.005) || (riseFn && riseFn(S.x, S.z, x, z))) continue;
+          e.goal = { x, z, yaw }; break outer;
+        }
+      }
+    }
+    if (!e.goal) return false; // enclosed: nothing within 3 m is free, nothing to do
+  }
+  const g = e.goal, dx = g.x - S.x, dz = g.z - S.z, d = Math.hypot(dx, dz), m = GLIDE * h;
+  if (d <= m) { S.x = g.x; S.z = g.z; S.yaw = g.yaw; e.goal = null; e.fail = 0; e.t = 0; e.px = S.x; e.pz = S.z; e.pyaw = S.yaw; } else { S.x += dx / d * m; S.z += dz / d * m; S.yaw += Math.atan2(Math.sin(g.yaw - S.yaw), Math.cos(g.yaw - S.yaw)) * Math.min(1, m / d); }
+  S.speed = 0;
+  return true;
 }
 
 // bounded corrections tried round a candidate pose that touches something: a turn in a tight lane needs the body re-centred as it swings

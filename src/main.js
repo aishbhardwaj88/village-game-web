@@ -4324,7 +4324,7 @@ if (!DBG_OFF.has('props3d')) {
         return r;
       },
       setCycle: ({ x, z, heading = cycleHeading, speed = 0 } = {}) => { if (x !== undefined) player.position.set(x, groundHeightAt(x, z, 0), z); cycleHeading = heading; cycleSpeed = speed; cycleBar = 0; onCycle = true; },
-      cycleState: () => ({ x: player.position.x, z: player.position.z, heading: cycleHeading, speed: cycleSpeed, bar: cycleBar, yawRate: cycleYawRate, wallHits: cycleWallHits, lean: playerCycle.lean, camYaw: camRig.yaw }),
+      cycleState: () => ({ x: player.position.x, y: player.position.y, z: player.position.z, heading: cycleHeading, speed: cycleSpeed, bar: cycleBar, yawRate: cycleYawRate, wallHits: cycleWallHits, lean: playerCycle.lean, camYaw: camRig.yaw }),
       cycleHalfExtents: { halfW: CYCLE_HALF_W, halfL: CYCLE_HALF_L },
       roadLines: () => allRoadLines().map((l) => ({ id: l.id, w: l.w, kind: l.kind, pts: l.pts })),
       // tools/collision-test.js — what the collision test needs beyond the hooks above.
