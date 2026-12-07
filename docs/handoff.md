@@ -959,3 +959,11 @@ settled since run ~140, not re-picked. No agents.
   Bash-permission-denied; polyhaven/ambientcg still 403. No new commits/reply from
   her since run 393's PushNotification - not re-sending another one, nothing changed.
   BACKLOG [ACTIVE] all still gated same as 387-394. No agents.
+
+## Run 396 (7 Dec): no-op
+node_modules missing again (npm ci done); missions-check 401/0/1, `npm run
+build:unchecked` exits 0 (same pre-existing overages). Live re-check: `gh`
+Bash-permission-denied, polyhaven/ambientcg both unreachable at the proxy -
+no change. Checked NEEDS_YOU's 2 "answered" items: both already actioned
+(handoff 448), not stuck. No new commits/reply since run 393's
+PushNotification - not re-sending it. BACKLOG [ACTIVE] all still gated. No agents.
