@@ -42,33 +42,33 @@ export const SLIM_ZONE_MAIN = [
     { x: 784, z: -130.6, yaw: -0.006, scale: 0.987 },
   ], opts: {} },
   { key: 'tuk_tuk', zone: 'main_road', items: [
-    { x: 622, z: -132.4, yaw: -1.592, scale: 0.984 },
+    { x: 637.0, z: -131.4, yaw: -1.585, scale: 0.984 },
     { x: 627.5, z: -132.3, yaw: -1.541, scale: 1.005 },
-    { x: 447, z: -134.9, yaw: -1.599, scale: 0.994 },
-    { x: 905, z: -111.9, yaw: 1.54, scale: 1.003 },
+    { x: 468.0, z: -133.9, yaw: 1.557, scale: 0.994 },
+    { x: 917.0, z: -112.4, yaw: 1.557, scale: 1.003 },
   ], opts: {} },
   { key: 'vespa_scooty', zone: 'main_road', items: [
     { x: 633, z: -131.9, yaw: -1.562, scale: 1.03 },
   ], opts: {} },
   { key: 'eicher_truck', zone: 'main_road', items: [
-    { x: 748, z: -131.4, yaw: 3.083, scale: 0.982 },
+    { x: 716.0, z: -130.9, yaw: 0.0, scale: 0.982 },
   ], opts: {} },
   { key: 'asian_mini_truck', zone: 'main_road', items: [
-    { x: 758, z: -130.9, yaw: -1.579, scale: 1.001 },
+    { x: 773.0, z: -114.4, yaw: 1.557, scale: 1.001 },
   ], opts: {} },
   { key: 'tata_ace', zone: 'main_road', items: [
-    { x: 740, z: -131.1, yaw: 3.119, scale: 0.975 },
-    { x: 440, z: -135.4, yaw: 3.118, scale: 0.983 },
+    { x: 710.0, z: -130.6, yaw: 0.0, scale: 0.975 },
+    { x: 443.0, z: -118.4, yaw: 0.0, scale: 0.983 },
   ], opts: {} },
   { key: 'willy_jeep', zone: 'main_road', items: [
-    { x: 850, z: -112.7, yaw: 1.597, scale: 0.964 },
+    { x: 807.0, z: -113.7, yaw: 1.557, scale: 0.964 },
   ], opts: {} },
   { key: 'yamaha_rx100', zone: 'main_road', items: [
-    { x: 858.5, z: -113, yaw: 1.543, scale: 0.988 },
-    { x: 862.5, z: -112.9, yaw: 1.573, scale: 1.034 },
+    { x: 802.5, z: -93.5, yaw: 1.557, scale: 0.988 },
+    { x: 803.5, z: -113.9, yaw: 1.557, scale: 1.034 },
   ], opts: {} },
   { key: 'rusty_motorbike', zone: 'main_road', items: [
-    { x: 868, z: -112.8, yaw: -0.013, scale: 0.973 },
-    { x: 898, z: -112.3, yaw: -0.003, scale: 0.979 },
+    { x: 921.0, z: -111.8, yaw: 0.0, scale: 0.973 },
+    { x: 924.0, z: -111.8, yaw: 0.0, scale: 0.979 },
   ], opts: {} },
 ];

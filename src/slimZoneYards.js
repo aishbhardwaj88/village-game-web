@@ -228,10 +228,10 @@ export const SLIM_ZONE_YARDS = [
     { x: 582.02, z: -178.97, yaw: 4.72, scale: 1.01 },
   ] },
   { key: "vehicles_tractors_tractor", zone: "fields", items: [
-    { x: 573.34, z: -148.03, yaw: 1.57, scale: 1 },
+    { x: 563.34, z: -133.03, yaw: 1.557, scale: 1 },
   ] },
   { key: "autosan_d46", zone: "fields", items: [
-    { x: 580, z: -160, yaw: 0, scale: 1 },
+    { x: 614.0, z: -158.5, yaw: 1.557, scale: 1 },
   ] },
   { key: "water_tanker", zone: "fields", items: [
     { x: 640, z: -162, yaw: 0, scale: 1 },
@@ -240,7 +240,7 @@ export const SLIM_ZONE_YARDS = [
     { x: 655, z: -150, yaw: 0, scale: 1 },
   ] },
   { key: "free_indian_bull_cart", zone: "fields", items: [
-    { x: 599.53, z: -166.71, yaw: 0, scale: 1 },
+    { x: 615.53, z: -165.71, yaw: 1.557, scale: 1 },
   ] },
   { key: "tractor_tire", zone: "fields", items: [
     { x: 566, z: -165, yaw: 0, scale: 1 },

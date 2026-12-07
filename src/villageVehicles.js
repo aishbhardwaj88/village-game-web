@@ -28,7 +28,7 @@ export const VILLAGE_VEHICLES = [
   { file: 'old_tractor', x: 564.7, z: 207.7, yaw: -0.072, hex: 0x1f3a6e, length: 3.2 }, // Field gate, main road edge
   { file: 'old_tractor', x: 280, z: -95.3, yaw: -0.106, hex: 0x2d5a34, length: 3.2 }, // west haystack, farm loop edge
   { file: 'trailer_pack', x: 280.39, z: -98.98, yaw: -0.106, length: 3.4 }, // behind tractor
-  { file: 'old_tractor', x: 826.6, z: 90, yaw: 0, hex: 0xc2561a, length: 3.2 }, // east canal bank road edge
+  { file: 'old_tractor', x: 836.1, z: 90, yaw: 0, hex: 0xc2561a, length: 3.2 }, // east canal bank track edge (8 Dec bug bash 24: was at x 826.6, in the canal water)
   { file: 'old_tractor', x: 676.1, z: -311.9, yaw: -1.571, hex: 0xb3261e, length: 3.2 }, // Clay pit pond, farm loop edge
   { file: 'old_tractor', x: 289.3, z: 30.4, yaw: 0.099, hex: 0x1f3a6e, length: 3.2 }, // sugarcane edge, farm loop
   { file: 'auto_rickshaw', x: 534.33, z: -113.5, yaw: 4.696, length: 2.6 }, // new_tempo road 2.57

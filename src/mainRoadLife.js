@@ -13,6 +13,7 @@ import { mergeGroupByMaterial } from './mergeUtils.js';
 import { buildTractorGroup } from './vehicles.js';
 import { addStaticShadows } from './vehicleContactShadow.js'; // 4 Dec: every vehicle has a contact shadow
 import { settlingReleased, lazyDue } from './standOn.js';
+import { hiddenReason } from './hiddenSpotGate.js';
 
 /**
  * Something worth seeing every ~8 s of cycling along the whole main road (docs/VILLAGE_VOCABULARY.md sections 3, 4, 5, 8).
@@ -260,6 +261,7 @@ export function createMainRoadLife(scene) {
             const off = road.hw + spec.r + extra;
             const x = f.x + f.nx * side * off, z = f.z + f.nz * side * off;
             if (!siteOk(x, z, spec.r, taken)) continue;
+            if (spec.k === 'tractor' && hiddenReason(x, z, Math.atan2(f.dx, f.dz), 3.4, 2.2)) continue; // 8 Dec bug bash 23/24: a verge tractor never stands in a crop field or in water (src/hiddenSpotGate.js)
             const yaw = Math.atan2(-f.nx * side, -f.nz * side) + (spec.k === 'tractor' ? 0 : 0); // local +z faces the road
             taken.push({ x, z, r: spec.r });
             info.placed.push({ type: spec.k, station: +(s0 + ds - road.sc).toFixed(0), x: +x.toFixed(1), z: +z.toFixed(1) });

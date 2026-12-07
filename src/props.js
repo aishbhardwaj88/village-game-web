@@ -10,6 +10,8 @@ import { batchPlaceModelWhenRooted } from './placeBatch.js';
 import { dipHeightRaw } from './dips.js';
 import { drawnRoadClearance } from './mapRoads.js';
 import { isNewLayout } from './layout/layout.js';
+import { waterAt } from './waterZones.js';
+const LAMP_WATER_PAD = 0.5; // metres of dry bank a lamp pole keeps from open water
 import { LAMP_MAX_SAG, LAMP_SECOND_CORE_DY } from './wireGeom.js';
 
 // 25 Nov, her order (ROADS MUST BE EMPTY). A street lamp pole stands at least LAMP_ROAD_CLEAR beyond the DRAWN edge of every map road
@@ -375,8 +377,19 @@ export function createStreetLamps(segments, { everyMetres = 22, type = 'rcc', cl
           if (LAMP_ROAD_REMOVE) continue; // removed 25 Nov: stood on road, her order
         }
       }
-      const x = from.x + ux * tt + nx * off * side;
-      const z = from.z + uz * tt + nz * off * side;
+      let x = from.x + ux * tt + nx * off * side;
+      let z = from.z + uz * tt + nz * off * side;
+      if (waterAt(x, z, LAMP_WATER_PAD)) { // 8 Dec bug bash 22: a pole never stands in a pond, johad, canal or tank. Slide to the nearest dry bank spot (0.5 m clear), else drop the lamp.
+        let best = null;
+        for (let sh = -8; sh <= 8 + 1e-9; sh += 0.5) for (let ex = 0; ex <= 4 + 1e-9; ex += 0.5) {
+          const cost = Math.hypot(sh, ex);
+          if (best && cost >= best.cost) continue;
+          const px = from.x + ux * (tt + sh) + nx * (off + ex) * side, pz = from.z + uz * (tt + sh) + nz * (off + ex) * side;
+          if (!waterAt(px, pz, LAMP_WATER_PAD) && (!clear || clear(px, pz) >= LAMP_ROAD_CLEAR)) best = { cost, px, pz };
+        }
+        if (!best) continue;
+        x = best.px; z = best.pz;
+      }
       const rotY = Math.atan2(-nx * side, -nz * side);
       const lean = new THREE.Euler((r(2) - 0.5) * 0.05, rotY, (r(3) - 0.5) * 0.05, 'YXZ');
       const sc = type === 'solar' ? 0.96 + r(5) * 0.1 : 0.96 + r(5) * 0.1;
