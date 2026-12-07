@@ -9,7 +9,7 @@ import * as agents from './agents.js'; // 5 Dec: the dog reports to the shared r
 import { hopOffset } from './petFollow.js';
 import { createDogFollow } from './dogFollow.js';
 
-const DOG_H = 0.36, DOG_R = 0.2; // the family Pomeranian keeps her 3 Dec design size (the pariah that chases the cyclist is the realistic 0.53 m one, src/dogRig.js)
+const DOG_H = 0.72, DOG_R = 0.4; /* 7 Dec: doubled (was 0.36 / 0.2) */ // the family Pomeranian keeps her 3 Dec design size (the pariah that chases the cyclist is the realistic 0.53 m one, src/dogRig.js)
 
 import { mipBiasMaterial, mipBiasObject } from './characterLight.js';
 export async function startPlayerPet({ scene, player, groundAt, resolveMove, personBoxes, isRiding = () => false }) {
@@ -29,7 +29,7 @@ export async function startPlayerPet({ scene, player, groundAt, resolveMove, per
   const back = new THREE.Vector3(0, 0, -2).applyAxisAngle(new THREE.Vector3(0, 1, 0), player.rotation.y);
   pivot.position.copy(player.position).add(back); pivot.position.y = groundAt(pivot.position.x, pivot.position.z, player.position.y);
   scene.add(pivot);
-  const follower = createDogFollow({ pos: pivot.position, yaw: player.rotation.y + Math.PI, rear: 0, strideScale: 0.5, move: (p, dx, dz) => resolveMove(p, dx, dz, DOG_R, personBoxes(pivot)) });
+  const follower = createDogFollow({ pos: pivot.position, yaw: player.rotation.y + Math.PI, rear: 0, strideScale: 1, scale: 2, move: (p, dx, dz) => resolveMove(p, dx, dz, DOG_R, personBoxes(pivot)) });
   const owner = { x: 0, z: 0, hx: Math.sin(player.rotation.y), hz: Math.cos(player.rotation.y), speed: 0 };
   let t = 0, ppx = player.position.x, ppz = player.position.z, ospd = 0;
   const clipLen = walk && walk.getClip ? walk.getClip().duration : 1;
@@ -48,7 +48,7 @@ export async function startPlayerPet({ scene, player, groundAt, resolveMove, per
       follower.step(dt, owner);
       pivot.rotation.y = follower.yaw;
       const sn = Math.min(1, follower.speed / 5);
-      pivot.position.y = groundAt(pivot.position.x, pivot.position.z, pivot.position.y) + hopOffset(t, sn) * (follower.gait === 'idle' ? 0.25 : 1);
+      pivot.position.y = groundAt(pivot.position.x, pivot.position.z, pivot.position.y) + hopOffset(t, sn) * 2 * (follower.gait === 'idle' ? 0.25 : 1);
       { const vx2 = Math.sin(follower.yaw) * follower.speed, vz2 = Math.cos(follower.yaw) * follower.speed, still = follower.speed < 0.05; agents.put('pet', 'pet', pivot.position.x, pivot.position.z, 0.35, still ? 0 : vx2, still ? 0 : vz2, still); }
       if (walk) { walk.timeScale = follower.gait === 'idle' ? 0.0 : follower.rate * clipLen; if (follower.gait === 'idle') walk.time = 0; }
       model.scale.y = s * (1 + 0.025 * follower.pant * Math.sin(t * 20)); // panting breath once stopped

@@ -18,7 +18,7 @@ import { planScatter, envFromWorld, ROAD_MIN, housePotLocal, houseYardPotLocal, 
 /** key -> { f: file in models_nature, h: real height in metres of an unscaled copy, r: draw radius in metres }. */
 export const NATURE = {
   // trees (h = real tree height)
-  acacia: { f: 'acacia_a', h: 6.5, r: 80 }, bamboo: { f: 'bamboo', h: 6, r: 70 }, banana: { f: 'banana', h: 3.6, r: 60 },
+  acacia: { f: 'acacia_a', h: 6.5, r: 80 }, bamboo: { f: 'bamboo', h: 6, r: 70 },
   coconut: { f: 'coconut_palm', h: 11, r: 90 }, date: { f: 'date_palm', h: 9, r: 90 },
   // crops
   wheat: { f: 'wheat', h: 0.75, r: 30 }, maize: { f: 'maize', h: 2.2, r: 38 }, corn: { f: 'corn', h: 1.9, r: 38 }, tomato: { f: 'tomato', h: 0.95, r: 26 },
@@ -161,7 +161,7 @@ export async function initNature(scene) {
   // ---- roadside and farm trees: walk the map's roads, a tree every 28..55 m on alternating sides, well off the carriageway
   {
     const picks = { highway: ['acacia', 'acacia', 'date', 'coconut', 'bamboo'], road: ['acacia', 'date', 'acacia', 'bamboo', 'coconut'], lane: ['acacia', 'bamboo', 'date'], track: ['bamboo', 'acacia', 'date', 'bamboo'] };
-    const out = { acacia: [], bamboo: [], date: [], coconut: [], banana: [] };
+    const out = { acacia: [], bamboo: [], date: [], coconut: [] };
     const placed = [];
     const far = (x, z) => placed.every((p) => (p[0] - x) ** 2 + (p[1] - z) ** 2 > 81);
     let id = 0;
@@ -180,16 +180,6 @@ export async function initNature(scene) {
           out[kind].push({ x, z, scale: 0.85 + hash01(z, x) * 0.4, yaw: hash01(x * 3, z) * 6.28 });
         }
         carry = 0;
-      }
-    }
-    // banana clumps (3-4 plants) beside the village water and farm yards
-    for (const id2 of ['pond', 'johad', 'tubewell', 'gaushala']) {
-      const A0 = A.pt(id2); let done = 0;
-      for (let k = 0; k < 120 && !done; k++) {
-        const a = hash01(k, id2.length) * 6.28, d = 11 + hash01(k, 9) * 20, cx = A0.x + Math.cos(a) * d, cz = A0.z + Math.sin(a) * d;
-        if (!free(cx, cz, 3.2)) continue;
-        for (let n = 0; n < 4; n++) out.banana.push({ x: cx + (hash01(n, k) - 0.5) * 3.2, z: cz + (hash01(k, n + 4) - 0.5) * 3.2, scale: 0.8 + hash01(n, k + 2) * 0.5, yaw: hash01(n, k) * 6.28 });
-        done = 1;
       }
     }
     for (const k of Object.keys(out)) { addNature(root, k, out[k]); report.trees[k] = out[k].length; report.at[k] = out[k].slice(0, 3).map((p) => [Math.round(p.x), Math.round(p.z)]); }

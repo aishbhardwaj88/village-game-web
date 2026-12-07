@@ -17,7 +17,7 @@ export const REAL_ANIMALS = {
   cow: { file: 'animals/cow', largestOnly: true, yaw: 0, len: 2.0 },
   buffalo: { file: 'animals/buffalo', yaw: 0, len: 2.35 },
   goat: { file: 'models_nature/goat', yaw: 0, len: 1.0 },
-  dog: { file: 'animals/dog', yaw: 0, len: 0.9 },
+  dog: { file: 'animals/dog', yaw: 0, len: 1.8 } /* 7 Dec: doubled (was 0.9) */,
   monkey: { file: 'animals/monkey', yaw: 0, height: 0.55 },
 };
 

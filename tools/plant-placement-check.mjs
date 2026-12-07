@@ -105,7 +105,7 @@ if (bigCount && bigClusters / bigCount < 3) fails.push(`big civic buildings aver
 if (bigCount && (Object.keys(perBig).length < bigCount || bigMin < 2)) fails.push(`a big civic building has fewer than 2 clusters (min ${bigMin}, with clusters ${Object.keys(perBig).length}/${bigCount})`);
 const trees = stats.trees || [], treeKinds = new Set(trees.map((t) => t.kind));
 if (trees.length < houses.length * 0.2) fails.push(`yard trees ${trees.length} < 20% of houses (${Math.ceil(houses.length * 0.2)})`);
-if (treeKinds.size < 5) fails.push(`only ${treeKinds.size} yard-tree kinds (need 5+: neem, mango, guava, lemon, papaya, banana)`);
+if (treeKinds.size < 4) fails.push(`only ${treeKinds.size} yard-tree kinds (need 4+: neem, mango, guava, lemon)`);
 const SV = (p) => p.sv || p.k;
 const svCount = {}; for (const p of cluster) svCount[SV(p)] = (svCount[SV(p)] || 0) + 1;
 const creepers = (svCount.bougain || 0) + (svCount.jasmine || 0), kitchen = (svCount.tomato || 0) + (svCount.chilli || 0) + (svCount.cabbage || 0);

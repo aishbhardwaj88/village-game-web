@@ -33,8 +33,6 @@ export const SPEC = {
   tomato: { k: 'tomato', s: [0.6, 1.1], cols: [['green', [1, 1, 1]], ['deep', [0.85, 1, 0.85]]] },
   chilli: { k: 'jalapeno', s: [0.6, 1.0], cols: [['green', [1, 1, 1]], ['deep', [0.85, 1, 0.85]]] },
   cabbage: { k: 'cabbage', s: [1.4, 2.4], cols: [['green', [1, 1, 1]], ['blue', [0.85, 0.95, 1]]] },
-  banana: { k: 'banana', s: [0.45, 0.8], cols: [['green', [1, 1, 1]], ['young', [0.92, 1.05, 0.8]]] },
-  papaya: { k: 'banana', s: [0.4, 0.6], cols: [['papaya', [0.95, 1.06, 0.78]]] }, // stand-in: young banana model, taller-stemmed look not available
   neem: { k: 'mango', s: [0.6, 0.95], cols: [['neem', [0.78, 0.92, 0.72]], ['neem', [0.7, 0.88, 0.66]]] }, // stand-in: mango tree model darkened
   mango: { k: 'mango', s: [0.55, 0.9], cols: [['mango', [1, 1, 1]], ['mango', [0.95, 1.04, 0.92]]] },
   guava: { k: 'shrub_b', s: [2.2, 3.0], cols: [['guava', [0.85, 1.05, 0.7]]] }, // stand-in: tall shrub scan
@@ -44,7 +42,7 @@ const POTS = ['pot_urn', 'pot_pothos', 'pot_one', 'pot_plain', 'pot_med', 'pot_a
 const BEDS = ['marigold', 'rose', 'cosmos', 'balsam', 'canna', 'zinniaw', 'celandine', 'gazania'];
 const KINDS = [
   { id: 'bed', w: 2.4 }, { id: 'marirow', w: 0.8 }, { id: 'rosebed', w: 0.8 }, { id: 'hibiscus', w: 2.2 }, { id: 'planter', w: 2.0 }, { id: 'potrow', w: 1.4 },
-  { id: 'kitchen', w: 1.8 }, { id: 'shrub', w: 1.0 }, { id: 'banana', w: 0.6 }, { id: 'creeper', w: 1.5 },
+  { id: 'kitchen', w: 1.8 }, { id: 'shrub', w: 1.0 }, { id: 'creeper', w: 1.5 },
 ];
 
 const hash01 = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -147,7 +145,7 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
     return ok2;
   };
   const pickKind = (r, civic, faith) => {
-    const ks = KINDS.filter((k) => !(faith && (k.id === 'kitchen' || k.id === 'banana'))).map((k) => ({ ...k, w: k.w * (civic && k.id === 'kitchen' ? 0.3 : 1) * (civic && (k.id === 'bed' || k.id === 'rosebed' || k.id === 'marirow') ? 1.4 : 1) }));
+    const ks = KINDS.filter((k) => !(faith && k.id === 'kitchen')).map((k) => ({ ...k, w: k.w * (civic && k.id === 'kitchen' ? 0.3 : 1) * (civic && (k.id === 'bed' || k.id === 'rosebed' || k.id === 'marirow') ? 1.4 : 1) }));
     let t = 0; for (const k of ks) t += k.w; let u = r() * t; for (const k of ks) { u -= k.w; if (u <= 0) return k.id; } return 'bed';
   };
 
@@ -190,10 +188,6 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
       const cnt = 3 + Math.floor(r() * 3);
       for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 1.0 + (r() - 0.5) * 0.25, off + 0.15 + r() * 0.2); if (drop(r() < 0.5 ? 'shrub' : 'oleander', x, z, r, { sp: 'shrub' })) n++; }
       for (let k = 0; k < 4; k++) { const [x, z] = at((r() - 0.5) * cnt, off + 0.75 + r() * 0.2); if (drop(r() < 0.5 ? 'canna' : 'gazania', x, z, r, { sp: 'bed' })) n++; }
-    } else if (kind === 'banana') { // a banana clump (sometimes with a young papaya) at the yard corner, 1.0-1.3 m off the wall
-      const cnt = 2 + Math.floor(r() * 2), o = off + 0.08 + r() * 0.1;
-      for (let k = 0; k < cnt; k++) { const [x, z] = at(k * 1.25 - 0.6 + (r() - 0.5) * 0.3, o + (k % 2) * 0.35); if (drop(k === 1 && r() < 0.5 ? 'papaya' : 'banana', x, z, r, { sp: 'banana' })) n++; }
-      { const [x, z] = at(0.2, o + 0.55); if (drop('cosmos', x, z, r, { sp: 'bed' })) n++; }
     } else { // a creeper against the wall (bougainvillea magenta or jasmine white) with flowers at its foot
       const cnt = 2 + Math.floor(r() * 3);
       for (let k = 0; k < cnt; k++) { const [x, z] = at((k - cnt / 2) * 0.8, 0.14 + r() * 0.06); if (drop(r() < 0.65 ? 'bougain' : 'jasmine', x, z, r, { sp: 'creeper' })) n++; }
@@ -217,7 +211,7 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
     // a yard tree at a house corner for about 1 in 4 houses (neem, mango, guava, lemon, papaya, banana), where space exists; never at a faith building
     if (b.kind === 'house' && hash01(bi, 9) < 0.4) {
       const corners = order.filter((s) => s.corner);
-      const kinds = ['neem', 'mango', 'neem', 'guava', 'lemon', 'papaya', 'banana', 'mango'];
+      const kinds = ['neem', 'mango', 'neem', 'guava', 'lemon', 'mango'];
       const tk = kinds[Math.floor(hash01(bi, 10) * kinds.length)];
       for (const s of [...corners, ...order].slice(0, 40)) {
         const o = 1.0 + r() * 0.45, x = s.x + s.nx * o, z = s.z + s.nz * o;

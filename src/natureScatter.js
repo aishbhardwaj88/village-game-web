@@ -57,15 +57,15 @@ const SP = {
   grass: { key: 'wheat', s: [0.3, 0.62] }, weedA: { key: 'jalapeno', s: [0.45, 0.8] }, rosette: { key: 'cabbage', s: [1.2, 2.2] },
   rosetteB: { key: 'radish', s: [1.6, 2.8] }, zA: { key: 'zinnia_a', s: [0.4, 0.75] }, zB: { key: 'zinnia_b', s: [0.5, 0.95] }, zD: { key: 'zinnia_d', s: [0.45, 0.85] },
   reed: { key: 'cattail', s: [0.65, 1.15] }, vine: { key: 'snail_vine', s: [0.8, 1.4] },
-  tomato: { key: 'tomato', s: [0.45, 0.8] }, banana: { key: 'banana', s: [0.28, 0.5] }, // 5 Dec variety: kitchen-garden tomato and a young courtyard banana
+  tomato: { key: 'tomato', s: [0.45, 0.8] }, // 5 Dec variety: kitchen-garden tomato
 };
 const MIX = {
   pond: [['reed', 3], ['grass', 3.5], ['weedA', 1.5], ['rosette', 1.5], ['zB', 0.7], ['zA', 0.5], ['vine', 0.5]],
   tree: [['grass', 4], ['weedA', 2], ['rosette', 2], ['rosetteB', 1], ['zD', 0.5]],
-  well: [['grass', 3], ['rosette', 2], ['weedA', 2], ['zA', 1], ['zB', 1], ['vine', 1], ['tomato', 0.6], ['banana', 0.3]],
+  well: [['grass', 3], ['rosette', 2], ['weedA', 2], ['zA', 1], ['zB', 1], ['vine', 1], ['tomato', 0.6]],
   wall: [['grass', 4], ['weedA', 2.5], ['rosette', 2], ['rosetteB', 1], ['zD', 0.4]],
   house: [['grass', 4], ['weedA', 2], ['rosette', 2], ['rosetteB', 1.5], ['zA', 0.4]],
-  houseW: [['zA', 1.2], ['zB', 1], ['zD', 1], ['vine', 1.6], ['weedA', 1.4], ['rosette', 1.2], ['grass', 1.6], ['tomato', 1.3], ['banana', 0.4]], // wall-base garden: flowers and a creeper among the weeds
+  houseW: [['zA', 1.2], ['zB', 1], ['zD', 1], ['vine', 1.6], ['weedA', 1.4], ['rosette', 1.2], ['grass', 1.6], ['tomato', 1.3]], // wall-base garden: flowers and a creeper among the weeds
   field: [['grass', 5], ['weedA', 2], ['rosette', 1.5], ['zD', 0.5], ['reed', 0.5]],
   verge: [['grass', 5], ['weedA', 2], ['rosette', 1.5]],
 };
@@ -209,7 +209,7 @@ export function planScatter(env) {
     stats.tulsiSites = keepT.map((t) => ({ x: t.x, z: t.z, yaw: t.yaw, scale: t.scale }));
     const cnt = (k, f) => (byKey[k] || []).filter(f).length;
     sp2.tulsi = keepT.length; sp2.marigold += cnt('zinnia_a', (q) => q.sv === 'marigold'); sp2.rose += cnt('zinnia_b', (q) => q.sv === 'rose');
-    stats.species = { ...sp2, ...Object.fromEntries(['zinnia_d', 'gazania', 'shrub', 'banana', 'snail_vine', 'tomato', 'pot_urn', 'pot_one', 'pot_plain', 'pot_med'].map((k) => [k + '_cl', cnt(k, (q) => q.cl)])) };
+    stats.species = { ...sp2, ...Object.fromEntries(['zinnia_d', 'gazania', 'shrub', 'snail_vine', 'tomato', 'pot_urn', 'pot_one', 'pot_plain', 'pot_med'].map((k) => [k + '_cl', cnt(k, (q) => q.cl)])) };
     stats.houseCornerHouses = [...stats.clusterBuildings].filter((bi) => bi < env.houses.length).length;
   }
   stats.counts = Object.fromEntries(Object.entries(byKey).map(([k, v]) => [k, v.length]));

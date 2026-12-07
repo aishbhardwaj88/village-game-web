@@ -45,7 +45,7 @@ export const HERDER_FOOTPRINT_RADIUS = 0.3; // matches the herder figure's body 
  * (0.9 m long), goatherd 0.35 (as the crowd's people). Velocity comes from the body's own movement since the last put; standing / lying / grazing = static.
  * Ids are cached on the object, so nothing is allocated per frame. Entries not put for 2 frames go stale by themselves (src/agents.js).
  */
-export const RE_RADII = { cow: 0.9, goat: 0.45, dog: 0.45, herder: 0.35 };
+export const RE_RADII = { cow: 0.9, goat: 0.45, dog: 0.9, herder: 0.35 };
 function reportBody(o, aid, kind, r, dt, forceStatic) {
   let vx = 0, vz = 0;
   if (o.rx !== undefined && dt > 0) { vx = (o.x - o.rx) / dt; vz = (o.z - o.rz) / dt; const sp = Math.hypot(vx, vz); if (sp > 6) { vx = vx / sp * 6; vz = vz / sp * 6; } }

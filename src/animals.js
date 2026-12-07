@@ -193,7 +193,7 @@ export const ANIMAL_MESHES = [];
 const COW_FOOTPRINT_RADIUS = 0.9;
 // Exported so any other moving-dog routine (e.g. src/cyclistEvents.js's follow/home dog) uses the
 // same footprint as the real dog_pack instances instead of inventing its own radius.
-export const DOG_FOOTPRINT_RADIUS = 0.4;
+export const DOG_FOOTPRINT_RADIUS = 0.8; // 7 Dec: dogs doubled in size (was 0.4)
 
 
 // Slow roaming (visual only; the static collider box stays at the animal's home, so the roam radius is kept small).
@@ -301,9 +301,9 @@ export function createCattleHerd(placements) {
 
 /** A pack of stationary street dogs: the real dog scan, one InstancedMesh, slow roam and idle sway within 30 m. Returns `{ mesh, update(dt) }`. */
 export function createDogPack(placements) {
-  placements = roadEmptyPlacements(placements, 0.42, 0.2, 'dog');
+  placements = roadEmptyPlacements(placements, 0.84, 0.4, 'dog');
   const mesh = realAnimalMesh('dog', placements.length, { name: 'dog_pack', tintBlend: 0.5 });
-  mesh.userData.colliderBoxes = placements.map((p) => animalColliderBox(p.x, p.z, p.rotationY ?? 0, 0.42, 0.2));
+  mesh.userData.colliderBoxes = placements.map((p) => animalColliderBox(p.x, p.z, p.rotationY ?? 0, 0.84, 0.4));
   ANIMAL_MESHES.push({ mesh, placements, radius: DOG_FOOTPRINT_RADIUS });
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -329,7 +329,7 @@ export function createDogPack(placements) {
     instances.forEach((inst, i) => { applyInstance(i, inst, 0); const dy = settleDy(scene, mesh, i); if (Math.abs(dy) < 1.2) inst.y += dy; applyInstance(i, inst, 0); });
   });
   initAgentIds(instances, 'dog');
-  const roam = makeRoamer(mesh, instances, { radius: 3, speed: 0.7, pauseMin: 4, pauseMax: 11, bodyR: 0.45 });
+  const roam = makeRoamer(mesh, instances, { radius: 3, speed: 0.7, pauseMin: 4, pauseMax: 11, bodyR: 0.9 });
   function update(dt) {
     const near = roam(dt);
     for (let i = 0; i < instances.length; i++) {

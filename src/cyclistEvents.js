@@ -129,7 +129,7 @@ export function createCyclistEvents(scene, { getPlayer, isOnCycle }) {
       dogMesh.setColorAt(0, _c.setHex(0xb08a5c));
       dogMesh.frustumCulled = false;
       group.add(dogMesh); batchLiveMesh(dogMesh);
-      follower = createDogFollow({ pos: dog, yaw: dog.yaw, rear: DOG.REAR, move: (p, dx, dz) => resolveMove(p, dx, dz, DOG_FOOTPRINT_RADIUS) });
+      follower = createDogFollow({ pos: dog, yaw: dog.yaw, rear: DOG.REAR, scale: 2, move: (p, dx, dz) => resolveMove(p, dx, dz, DOG_FOOTPRINT_RADIUS) });
     }
   }
 
@@ -181,14 +181,14 @@ export function createCyclistEvents(scene, { getPlayer, isOnCycle }) {
       if (follower.goTo(dt, dog.hx, dog.hz, 3.5)) { dog.state = 'sleep'; dog.passes = 0; dog.near = false; follower.speed = 0; follower.sit = 0; follower.pant = 0; }
       dog.yaw = follower.yaw;
     }
-    putDog('dog:chase', 'animal', follower, 0.4, dog.state === 'follow'); // r 0.4: the real body is ~0.5 m wide x 1.1 m long; the hero's guard skips it while it follows, every other vehicle yields
+    putDog('dog:chase', 'animal', follower, 0.8, dog.state === 'follow'); // r 0.4: the real body is ~0.5 m wide x 1.1 m long; the hero's guard skips it while it follows, every other vehicle yields
     info.dogState = dog.state; info.dog = dog; info.follower = follower;
     if (dog.state === 'sleep') Object.assign(pose, { bob: 0, pitch: 0, roll: 0, sit: 0, pantAmp: 0 });
     else dogPose(follower, elapsed, pose);
     // the scan is one rigid mesh: the gait shows as body bob, pitch rock and lean (leg articulation needs a skinned dog; not done)
     const S = DOG.SCALE, lie = dog.state === 'sleep' ? 0.62 : 1, sit = pose.sit || 0;
     _e.set(pose.pitch * 1.0 - 0.5 * sit, dog.yaw, pose.roll || 0); _q.setFromEuler(_e);
-    _p.set(dog.x, (pose.bob || 0) * 2.2 * S - 0.1 * sit * S, dog.z);
+    _p.set(dog.x, (pose.bob || 0) * 2.2 * S * 2 - 0.1 * sit * S * 2, dog.z);
     _s.set(S, S * (lie + 0.025 * (pose.pantAmp || 0)), S);
     dogMesh.setMatrixAt(0, _m.compose(_p, _q, _s));
     dogMesh.instanceMatrix.needsUpdate = true;
