@@ -1,9 +1,11 @@
 # State - rewritten every run, max 40 lines
-Last updated: 6 Dec, run 386 (no-op: missions-check 0 fail, temple/sabzi fronts + load 4.63 MB already settled per BACKLOG; gh denied). Prev run 385 (no-op: HEAD==origin/main, clean tree, no new
-commits/reply from her since run 384; BACKLOG [ACTIVE] re-scanned, all still
-gated; gh/CC0-network not re-checked, checked fresh run 383, A6). Runs 368-384
-all no-op (same 3 blockers). Last real code change run 367 (ended a ~66-run
-no-op streak): tractor/bicycle travel-switch icon (her 6 Dec order) -
+Last updated: 7 Dec, run 387 (no-op: HEAD was detached w/ stale remote-tracking
+main, forced-update on fetch - re-synced fetch+checkout -B to origin/main==
+1c9c1d2 same as run 386, clean tree, no new commits/reply from her; gh denied
+again, CI unconfirmable). Prev run 386 (no-op: missions-check 0 fail,
+temple/sabzi fronts + load 4.63 MB already settled per BACKLOG; gh denied).
+Runs 368-387 all no-op (same 3 blockers). Last real code change run 367 (ended
+a ~66-run no-op streak): tractor/bicycle travel-switch icon (her 6 Dec order) -
 src/travelZone.js (tractorZoneAt via laneGraph's rigLaneOk, node-verified
 against the known 52/82 rig-ok-lane count) + main.js icon swap logic.
 build:unchecked clean; licence/dup/material-clone/visibility pre-existing-only.
@@ -33,7 +35,7 @@ Real-browser feel/usability still owed. LAST_FULL_PASS=3362c4f still.
 - Fresh/not fresh varies by firing (node_modules missing -> npm ci; HEAD
   detached + stale local main -> fetch+checkout -B) - routine, not a finding.
   Headless browser loads fine, 0 errors; post-Play/long-ride steps die on
-  software-GL CPU. `gh` Bash-permission-denied again run 385 - CI unconfirmable.
+  software-GL CPU. `gh` Bash-permission-denied again run 387 - CI unconfirmable.
   `npm run build` (full) fails at step 1 (licence-audit, pre-existing).
 - Run 383 fresh network check: polyhaven.com/ambientcg.com both still 403 -
   no change since. Not re-checked run 385 (A6).

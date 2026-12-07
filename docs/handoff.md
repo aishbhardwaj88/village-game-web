@@ -928,3 +928,12 @@ stale/settled since run ~140, not re-picked. Meta-escalation (NEEDS_YOU, since
 
 ## Run 386 (6 Dec)
 - No-op. missions-check: 401 PASS, 0 FAIL, 1 WARN. Stale list items (temple/sabzi fronts, load size) already settled 2/4 Dec. gh denied, CI unconfirmed. No agents.
+
+## Run 387 (7 Dec): no-op
+HEAD was detached (stale remote-tracking main, forced-update on fetch) -
+re-synced via fetch+checkout -B, landed at origin/main==1c9c1d2 (run 386),
+clean tree, no new commits/reply from her. gh denied again (same Bash-perm
+block), CI unconfirmable. BACKLOG [ACTIVE] all still gated (her taste call,
+real-browser container limit, CC0-network 403, PAUSED-MAP, or missions/load
+-lane cross-scope). Scheduled prompt's LOOKS LIST (1-8) stale/settled since
+run ~140, not re-picked. No agents.
