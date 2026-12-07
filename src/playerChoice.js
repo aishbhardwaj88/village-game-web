@@ -12,11 +12,14 @@ export const normaliseCharacter = (c) => (c === 'girl' ? 'girl' : DEFAULT_CHARAC
 /** the baked-rider key (src/vehicleDrivers.js SPEC) for a character: only this one is ever loaded */
 export const riderKeyFor = (c) => (normaliseCharacter(c) === 'girl' ? 'seat_pcycle_w' : 'seat_pcycle');
 
-/** 5 Dec: how the player travels, chosen with the character on the title screen. 'motorbike' is saved and shown but rides the cycle until the bike rider is wired. */
+/** How the player travels, chosen with the character on the title screen (6 Dec, her order: bicycle, tractor, walk). Bicycle = the village interiors; tractor = the outskirts
+ *  with broad roads, reached by the tractor icon (src/travelSwitch.js), so choosing it still starts on the bicycle inside the village; walk starts on foot. */
 export const TRAVELS = [
-  { id: 'walk', en: 'Walk', hi: 'पैदल' },
   { id: 'bicycle', en: 'Bicycle', hi: 'साइकिल' },
-  { id: 'motorbike', en: 'Motorbike', hi: 'मोटरसाइकिल' },
+  { id: 'tractor', en: 'Tractor', hi: 'ट्रैक्टर' },
+  { id: 'walk', en: 'Walk', hi: 'पैदल' },
 ];
+/** the old third card (5 Dec). Its saves still load (they ride the cycle); the card is no longer offered. */
+export const LEGACY_TRAVELS = [{ id: 'motorbike', en: 'Motorbike', hi: 'मोटरसाइकिल' }];
 export const DEFAULT_TRAVEL = 'bicycle';
-export const normaliseTravel = (t) => (t === 'walk' || t === 'motorbike' ? t : DEFAULT_TRAVEL);
+export const normaliseTravel = (t) => (t === 'walk' || t === 'tractor' ? t : DEFAULT_TRAVEL);

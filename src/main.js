@@ -7,7 +7,7 @@ import { createRoamingTraffic } from './roamingTraffic.js';
 import { createWomenBystanders } from './womenBystanders.js';
 import * as crowdMod from './crowd.js'; // 3 Dec: crowd registry + avoidance
 import * as agents from './agents.js'; // 5 Dec (L5): the player reports to the shared registry so traffic yields to its true size
-import { zoneBoxes, riseBlocked, SOFT, HARD, collectObstacles, brakeCap, limitSpeed, hardLimitInfo, keepOut } from './playerVehicleGuard.js'; // 5 Dec (L5): player vehicles vs raised ground + soft people
+import { zoneBoxes, riseBlocked, SOFT, HARD, collectObstacles, brakeCap, limitSpeed, hardLimitInfo, keepOut, overlapDepth } from './playerVehicleGuard.js'; // 5 Dec (L5): player vehicles vs raised ground + soft people
 import { STEP_LIMIT } from './noVehicle.js';
 import { createKidsBystanders } from './kidsBystanders.js';
 import { createMenBystanders } from './menBystanders.js'; // 3 Dec: men bystanders walking far from the player // 3 Dec: child bystanders in small groups near the school, pond and houses // 2 Dec: women bystanders roaming far from the player // 26 Nov: autos, bikes, bicycles roam the roads
@@ -57,7 +57,8 @@ import { buildTrees } from './trees.js';
 import { BAAGH_POSITION, MANGO_TREE_PLACEMENTS, MANGO_KNOCK_POSITIONS } from './baagh.js';
 import { buildDust } from './dust.js';
 import { spawnVehicles, buildBikeGroup, updateWheel, TROLLEY_HALF_WIDTH, TROLLEY_HALF_LENGTH } from './vehicles.js';
-import { tractorZoneAt } from './travelZone.js'; // 6 Dec order: tractor/bicycle travel-switch icon, zone rules from rigLaneOk
+import { tractorZoneAt, rigLaneHeading } from './travelZone.js'; // 6 Dec order: tractor/bicycle quick switch, zone rules from rigLaneOk
+import { createTravelSwitch, findSpot, alignHeading } from './travelSwitch.js';
 import { WALKABLE_RECTS } from './walkable.js';
 import { pt, localPt, ANCHORS, OLD_SHIFT } from './anchors.js';
 import { turnSiteGroup, applyTurn } from './turn.js';
@@ -233,7 +234,7 @@ import { Dialogue } from './dialogue.js';
 import { createQuestState, QUEST_STEPS, OBJECTIVE_TEXT } from './quest.js';
 import { createWaypointGlow, updateWaypoint } from './waypoint.js';
 import { applyQuality, loadSavedQuality, saveQuality, loadSavedVolume, saveVolume } from './quality.js';
-import { loadSavedGame, saveGame, getCharacter, setCharacter, getTravel, setTravel, setPositionProvider, savedSpawn } from './save.js';
+import { loadSavedGame, saveGame, getCharacter, setCharacter, getTravel, setTravel, setPositionProvider, savedSpawn, setVehicleProvider, savedVehicle } from './save.js';
 import { startPlayerPet } from './playerPet.js'; // 5 Dec: the family dog follows the player (lazy, after Play)
 import { initLayoutWiring } from './layout/layout-wiring-entry.js'; import { isNewLayout } from './layout/layout.js'; // S7 WIRING (layout): the approved map behind ?layout=new, docs/s7/layout.md
 import { setupPauseMenu } from './pause.js';
@@ -2327,18 +2328,22 @@ if (!DBG_OFF.has('props3d')) {
     if (!ov || ov.classList.contains('ready')) go();
     else { const mo = new MutationObserver(() => { if (ov.classList.contains('ready')) { mo.disconnect(); go(); } }); mo.observe(ov, { attributes: true, attributeFilter: ['class'] }); }
   }
-  let started = false, playerPet = null;
+  let started = false, playerPet = null, pickBake = 0;
   setupStartOverlay({
     isTouch: touch,
     hasSave: !!savedGame,
     character: getCharacter(),
     travel: getTravel(),
-    onChoose: (id, trav) => { setCharacter(id); setTravel(trav); if (getTravel() === 'walk') onCycle = false; else { onCycle = true; playerCycle.attachRider(assetSlots, null, getCharacter()); } }, // 5 Dec: walk starts on foot (no rider download; C mounts later and bakes it then); motorbike is saved but rides the cycle for now
+    onPick: (id, trav) => { if (trav === 'walk') return; clearTimeout(pickBake); pickBake = setTimeout(() => { try { playerCycle.attachRider(assetSlots, null, id); } catch (e) { /* the bake is retried at Start */ } }, 350); }, // 6 Dec: the rider bake starts the moment a character card is tapped (not at Start); 350 ms after the LAST tap, so flipping between the two cards never bakes both; walkers skip it (C bakes it later)
+    onChoose: (id, trav) => { clearTimeout(pickBake); setCharacter(id); setTravel(trav); if (getTravel() === 'walk') onCycle = false; else { onCycle = true; playerCycle.attachRider(assetSlots, null, getCharacter()); } }, // 5 Dec: walk starts on foot (no rider download; C mounts later and bakes it then). 6 Dec: bicycle and tractor both start on the bicycle (the tractor is reached by its icon on a broad road); idempotent when onPick already baked this rider
     storyDone: !!(savedGame && (savedGame.roam?.storyDone || savedGame.questStep === 'all_complete' || savedGame.questStep === 'free_roam')),
     onStart: (isContinue) => {
       started = true;
       if (isContinue && contSpawn) { player.position.set(contSpawn.x, 0, contSpawn.z); if (contSpawn.yaw !== null) camRig.yaw = contSpawn.yaw; } // 5 Dec: Continue restores the saved spot and facing, never the opening point
-      if (isContinue && getTravel() === 'walk' && !new URLSearchParams(window.location.search).get('play')) onCycle = false;
+      { const sv = isContinue ? savedVehicle(savedGame) : null, playQ = new URLSearchParams(window.location.search).get('play'); // 6 Dec: Continue restores the vehicle she was riding (older saves: the chosen travel)
+        if (isContinue && !playQ && (sv === 'walk' || (sv === null && getTravel() === 'walk'))) onCycle = false;
+        if (sv === 'tractor') setTimeout(() => restoreSavedVehicle('tractor', player.position.x, player.position.z, contSpawn && contSpawn.yaw !== null ? contSpawn.yaw : undefined), 1500); // after the first frames, so colliders and the crowd are in place; refused (bicycle) when it would not fit
+      }
       setTimeout(() => { startPlayerPet({ scene, player, groundAt: (x, z, y) => Math.max(groundHeightAt(x, z, y), moverSurfaceAt(scene, x, z, y || 0, 0.25)), resolveMove, personBoxes: (self) => otherVehicleBoxes(null).concat(crowdMod.personBoxes(self, self.position.x, self.position.z)) , isRiding: () => onCycle }).then((p) => { playerPet = p; }).catch((e) => console.warn('[player_pet]', e)); }, 2500); // lazy: after Play, after the first frames
       makePostPlaySystems(); // 6 Dec: normally already built behind the title (setReadyGate), so Continue does not wait for their downloads; this is the fallback
       // D2 (6 Dec, second-loading-screen fix): the builders just above (posters, roaming traffic, bystanders) add new
@@ -2514,7 +2519,8 @@ if (!DBG_OFF.has('props3d')) {
     // silently overwrite a real save with NOT_STARTED on every page load.
     if (started) saveGame({ questStep: quest.step, quality: currentQuality, roam: roamSnapshot() });
   }
-  setPositionProvider(() => { const o = mountedVehicle ? mountedVehicle.group.position : player.position; return { x: o.x, z: o.z, yaw: camRig.yaw }; });
+  setVehicleProvider(() => (mountedVehicle ? (mountedVehicle.preset.kind === 'tractor' ? 'tractor' : 'bicycle') : onCycle ? 'bicycle' : 'walk'));
+  setPositionProvider(() => { const o = mountedVehicle ? mountedVehicle.group.position : player.position; return { x: o.x, z: o.z, yaw: mountedVehicle && mountedVehicle.preset.kind === 'tractor' ? mountedVehicle.group.rotation.y : camRig.yaw }; }); // 6 Dec: a tractor ride saves the tractor's own heading
   setInterval(() => { if (started) saveGame({ questStep: quest.step, quality: currentQuality, roam: roamSnapshot() }); }, 15000); // 5 Dec: position is kept fresh between quest changes
   window.addEventListener('pagehide', () => { if (started) saveGame({ questStep: quest.step, quality: currentQuality, roam: roamSnapshot() }); });
   updateObjective();
@@ -3317,32 +3323,87 @@ if (!DBG_OFF.has('props3d')) {
     });
   }
 
-  // Tractor/bicycle travel-switch icons (her 6 Dec order) — an icon-based quick swap,
-  // in addition to the existing walk-up-and-E mount: the tractor icon teleports the
-  // one tractor already in the world to the player and mounts it (leaving its trolley
-  // where it stood, same as any other detach — reattach later with F, same as ever);
-  // the bicycle icon just dismounts, same as E, and makes sure the player's own cycle
-  // (not bare feet) is what they land on. Zone test: src/travelZone.js (rigLaneOk).
+  // Tractor <-> bicycle quick switch (her 6 Dec order; decision logic in src/travelSwitch.js, zone maths in src/travelZone.js).
+  // A tractor icon shows on the right while riding the cycle in a tractor zone (rig-legal road outside the village core); a bicycle
+  // icon shows while on the tractor in the village or on a road the rig may not use. A tap swaps the ridden vehicle in place, same
+  // spot, same heading, but ONLY where the new body fits: walls, no-vehicle zones, people, animals and other vehicles are tested with
+  // the same guard the driven tractor uses (collision.js, playerVehicleGuard.js, agents registry); otherwise a toast says why.
   const tractorSwitchBtn = document.getElementById('tractor-switch-btn');
   const bikeSwitchBtn = document.getElementById('bike-switch-btn');
-  const canSwitchTravel = () => started && !paused && !pauseMenu.isOpen() && !dialogue.isOpen && !sitting && !lying;
-  const switchToTractor = () => {
-    if (!tractorVehicle || mountedVehicle || !canSwitchTravel() || insideBuilding()) return;
-    if (tractorVehicle.trolley) looseTrolley = tractorVehicle.detachTrolley();
-    const yaw = onCycle ? cycleHeading : camRig.yaw; // face the way the player was already heading
-    tractorVehicle.group.position.set(player.position.x, 0, player.position.z); // vehicles are ground-based (see spawnVehicles) — never inherit the player's y (stairs/roof)
-    tractorVehicle.group.rotation.y = yaw;
-    tractorVehicle.speed = 0;
+  const travelSwitch = createTravelSwitch();
+  const canSwitchTravel = () => started && !paused && !pauseMenu.isOpen() && !dialogue.isOpen && !sitting && !lying && !endingSceneActive && !insideBuilding();
+  const switchObstBuf = [];
+  const clearOfPeople = (px, pz, yaw, hw, hl) => overlapDepth(px, pz, yaw, hw, hl, collectObstacles(px, pz, 12, roaming ? roaming.active : null, switchObstBuf), 0.6) <= 0; // 0.6 m of clear air around people, animals, other vehicles
+  const fitsTractorAt = (px, pz, yaw) => {
+    const tp = tractorVehicle.preset, hw = tp.body.w / 2 + 0.15, hl = tp.body.d / 2 + 0.15;
+    if (px < -GROUND_HALF_EXTENT + 3 || px > GROUND_HALF_X - 3 || Math.abs(pz) > GROUND_HALF_Z - 3) return false;
+    if (Math.abs(groundHeightAt(px, pz, 0)) > 0.08) return false; // level ground only: never a kerb, a step or a pond bank
+    const boxes = otherVehicleBoxes(tractorVehicle).concat(zoneBoxes(px, pz, Math.hypot(hw, hl), STEP_LIMIT.tractor));
+    if (tractorVehicle.trolley) boxes.push(orientedFootprintBox(tractorVehicle.trolley.group.position.x, tractorVehicle.trolley.group.position.z, tractorVehicle.trolley.group.rotation.y, TROLLEY_HALF_WIDTH, TROLLEY_HALF_LENGTH)); // it is left behind where it stands
+    const q = { x: px, z: pz };
+    if (orientedBoxOverlapsAnyBox(q, yaw, hw, hl, boxes) || orientedBoxOverlapsAnyBox(q, yaw, hw, hl, STATIC_COLLIDERS)) return false;
+    resolveOrientedCollisions(q, yaw, hw, hl, boxes);
+    if (Math.hypot(q.x - px, q.z - pz) > 0.02) return false; // the wall resolver had to move it: it does not fit
+    return clearOfPeople(px, pz, yaw, tp.body.w / 2, tp.body.d / 2);
+  };
+  const fitsCycleAt = (px, pz, yaw) => {
+    if (px < -GROUND_HALF_EXTENT + 2 || px > GROUND_HALF_X - 2 || Math.abs(pz) > GROUND_HALF_Z - 2) return false;
+    const boxes = otherVehicleBoxes(null).concat(zoneBoxes(px, pz, CYCLE_HALF_L, STEP_LIMIT.cycle)), q = { x: px, z: pz };
+    if (orientedBoxOverlapsAnyBox(q, yaw, CYCLE_HALF_W, CYCLE_HALF_L, boxes) || orientedBoxOverlapsAnyBox(q, yaw, CYCLE_HALF_W, CYCLE_HALF_L, STATIC_COLLIDERS)) return false;
+    return clearOfPeople(px, pz, yaw, CYCLE_HALF_W, CYCLE_HALF_L);
+  };
+  const travelMode = () => (mountedVehicle ? (mountedVehicle.preset.kind === 'tractor' ? 'tractor' : 'other') : onCycle ? 'bike' : 'foot');
+  const travelSpeed = () => (mountedVehicle ? mountedVehicle.speed || 0 : cycleSpeed);
+  const refuse = (en, hi) => freeRoam.toast(en, hi, 2500);
+  // tractor forward is (-sin ry, -cos ry); the cycle's is (sin h, cos h): ry = h + PI keeps the heading
+  const placeTractor = (x, z, yawHint) => {
+    if (!tractorVehicle || mountedVehicle || !canSwitchTravel() || !travelSwitch.canSwitch(travelSpeed())) return false;
+    const lane = rigLaneHeading(x, z, 12), ry = yawHint;
+    const yaws = [ry]; if (lane !== null) yaws.push(alignHeading(lane, ry - Math.PI) + Math.PI);
+    const spot = findSpot(fitsTractorAt, x, z, yaws);
+    if (!spot) return false;
+    if (tractorVehicle.trolley) looseTrolley = tractorVehicle.detachTrolley(); // the trolley stays where it stood: F re-hitches it, same as ever
+    tractorVehicle.group.position.set(spot.x, groundHeightAt(spot.x, spot.z, 0), spot.z);
+    tractorVehicle.group.rotation.y = spot.yaw;
+    tractorVehicle.speed = 0; tractorVehicle.pendingDx = 0; tractorVehicle.pendingDz = 0;
+    player.position.set(spot.x, player.position.y, spot.z);
     mount(tractorVehicle);
-    freeRoam.toast('On the tractor. Press E to get off.', 'ट्रैक्टर पर हो। उतरने के लिए E दबाओ।', 3000);
+    camRig.yaw = spot.yaw;
+    travelSwitch.switched();
+    return true;
+  };
+  const switchToTractor = () => {
+    if (!tractorVehicle || mountedVehicle || !onCycle || !canSwitchTravel()) return;
+    if (!travelSwitch.canSwitch(travelSpeed())) { refuse('Slow down to switch to the tractor.', 'ट्रैक्टर पर जाने के लिए धीमे हो जाओ।'); return; }
+    if (!placeTractor(player.position.x, player.position.z, cycleHeading + Math.PI)) refuse('No room for the tractor here. Ride on a little.', 'यहाँ ट्रैक्टर के लिए जगह नहीं। थोड़ा आगे चलो।');
+    else freeRoam.toast('On the tractor. Press E to get off.', 'ट्रैक्टर पर हो। उतरने के लिए E दबाओ।', 3000);
   };
   const switchToBike = () => {
-    if (!mountedVehicle || mountedVehicle.preset.kind !== 'tractor' || !canSwitchTravel()) return;
+    const v = mountedVehicle;
+    if (!v || v.preset.kind !== 'tractor' || !canSwitchTravel()) return;
+    if (!travelSwitch.canSwitch(travelSpeed())) { refuse('Slow down to switch to the bicycle.', 'साइकिल पर जाने के लिए धीमे हो जाओ।'); return; }
+    const ry = v.group.rotation.y, h = ry + Math.PI, gx = v.group.position.x, gz = v.group.position.z;
+    const fx = -Math.sin(ry), fz = -Math.cos(ry), rx = -fz, rz = fx, side = v.preset.body.w / 2 + 1.0, endL = v.preset.body.d / 2 + 1.4;
+    let spot = null; // beside the tractor, then in front of it, then behind: the first place the cycle fits
+    for (const [a, l] of [[0, side], [0, -side], [endL, 0], [-endL, 0], [0, side + 1.2], [0, -side - 1.2]]) { const px = gx + fx * a + rx * l, pz = gz + fz * a + rz * l; if (fitsCycleAt(px, pz, h)) { spot = { x: px, z: pz }; break; } }
+    if (!spot) { refuse('No room to get off here. Drive on a little.', 'यहाँ उतरने की जगह नहीं। थोड़ा आगे चलो।'); return; }
     dismount();
-    if (!onCycle) toggleCycle(true);
+    player.position.set(spot.x, groundHeightAt(spot.x, spot.z, 0), spot.z);
+    if (!onCycle) toggleCycle(true); else playerCycle.attachRider(assetSlots, null, getCharacter());
+    cycleHeading = h; cycleSpeed = 0; cycleBar = 0; cycleLookedAtRest = true; camRig.yaw = ry;
+    travelSwitch.switched();
+    freeRoam.toast('On the bicycle.', 'साइकिल पर हो।', 2500);
   };
-  if (tractorSwitchBtn) tractorSwitchBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); switchToTractor(); });
-  if (bikeSwitchBtn) bikeSwitchBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); switchToBike(); });
+  const onSwitchTap = (fn) => (e) => { e.preventDefault(); fn(); };
+  if (tractorSwitchBtn) tractorSwitchBtn.addEventListener('pointerdown', onSwitchTap(switchToTractor));
+  if (bikeSwitchBtn) bikeSwitchBtn.addEventListener('pointerdown', onSwitchTap(switchToBike));
+  // Continue: a saved tractor ride is restored only where the tractor is allowed AND fits; otherwise she is back on the bicycle (never in a wall)
+  const restoreSavedVehicle = (v, x, z, yaw) => {
+    if (v === 'tractor' && tractorVehicle && Number.isFinite(x) && Number.isFinite(z)) {
+      travelSwitch.reset();
+      if (tractorZoneAt(x, z)) { const ry = Number.isFinite(yaw) ? yaw : cycleHeading + Math.PI; if (placeTractor(x, z, ry)) return; }
+    }
+  };
   // C4: B rings the handlebar bell while riding. Capture phase + stopImmediatePropagation so villageSounds.js's own
   // B-key ding (its listener, not ours) does not ring on top of it; on foot B still reaches that one.
   window.addEventListener('keydown', (e) => {
@@ -3365,7 +3426,6 @@ if (!DBG_OFF.has('props3d')) {
     }
   });
 
-  let travelZoneTimer = 0, travelZoneIsTractor = false; // 6 Dec travel-switch icon: tractorZoneAt() scans a few thousand lane sample points, so it's polled a few times a second, not every frame
   let lastAgentPX = NaN, lastAgentPZ = NaN; // 5 Dec (L5): player velocity for agents.put
   let _preFrame = 0; let zoneHold = false, zoneHoldAt = 0, zoneHoldCool = 0; // zone stream hold (26 Nov): shares the prop hold's notice
   function tick(now) {
@@ -3400,17 +3460,12 @@ if (!DBG_OFF.has('props3d')) {
       const interactPressed = input.consumeInteract();
       const attachPressed = input.consumeAttach();
 
-      // Tractor/bicycle travel-switch zone poll (6 Dec order) — a few times a second,
-      // not every frame (tractorZoneAt scans a few thousand lane sample points).
-      travelZoneTimer -= dt;
-      if (travelZoneTimer <= 0) {
-        travelZoneTimer = 0.3;
+      { // tractor <-> bicycle icons (src/travelSwitch.js): which one is on offer follows the zone with hysteresis, a dwell and a cooldown
         const tp = mountedVehicle ? mountedVehicle.group.position : player.position;
-        travelZoneIsTractor = tractorZoneAt(tp.x, tp.z);
+        const offer = canSwitchTravel() ? travelSwitch.update(dt, tp.x, tp.z, travelMode()) : (travelSwitch.update(dt, tp.x, tp.z, 'foot'), null);
+        tractorSwitchBtn?.classList.toggle('visible', offer === 'tractor' && !!tractorVehicle);
+        bikeSwitchBtn?.classList.toggle('visible', offer === 'bike');
       }
-      const onTractor = mountedVehicle && mountedVehicle.preset.kind === 'tractor';
-      tractorSwitchBtn?.classList.toggle('visible', !!tractorVehicle && !mountedVehicle && travelZoneIsTractor && canSwitchTravel() && !insideBuilding());
-      bikeSwitchBtn?.classList.toggle('visible', !!onTractor && !travelZoneIsTractor && canSwitchTravel());
 
       // NPC life (item 8) — runs regardless of dialogue/mount/sit state, same as the
       // ambient world around the player. MAA_POSITION is the same Vector3 object the

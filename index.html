@@ -217,6 +217,7 @@
         #choose-overlay .choose-card .card-en { font-size: 1.05rem; }
         #choose-overlay .choose-card .card-hi { font-size: 0.78rem; }
         #choose-overlay .travel-card { padding: 6px 12px; }
+        #choose-overlay .travel-card svg { width: auto; height: 24px; }
         #choose-overlay #choose-go { padding: 6px 24px; }
       }
       #play-btn:active,
@@ -749,16 +750,18 @@
       #cycle-btn-touch:active { transform: scale(0.94); }
 
       /* --- Tractor/bicycle travel-switch icons (her 6 Dec order): shown only when the
-         zone the player is standing in makes the OTHER travel mode available — a
+         zone the player is standing in makes the OTHER travel mode available (src/travelSwitch.js) — a
          tractor icon on a tractor-legal road while riding the cycle or walking, a
          bicycle icon while riding the tractor back into the village. Same shape as
          #cycle-btn-touch, but gated by zone (src/travelZone.js), not by device, and
          live on desktop too (tap/click both work; this is in addition to the
          existing walk-up-and-E mount, not a replacement for it). */
+      .travel-card svg { width: 64px; height: 40px; color: #f2d9b0; }
+      #tractor-switch-btn svg, #bike-switch-btn svg { width: 30px; height: 19px; }
       #tractor-switch-btn,
       #bike-switch-btn {
-        width: 44px;
-        height: 44px;
+        width: 52px; /* a thumb-sized target on touch */
+        height: 52px;
         border-radius: 50%;
         background: rgba(20, 14, 10, 0.55);
         border: 1.5px solid rgba(255, 255, 255, 0.28);
@@ -1268,8 +1271,8 @@
         <button id="mute-btn" type="button" aria-label="Sound on, tap to mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/><path class="cross" d="M16 9l6 6M22 9l-6 6"/></svg></button>
         <button id="pause-btn-touch" type="button" aria-label="Pause">&#10073;&#10073;</button>
         <button id="cycle-btn-touch" type="button" aria-label="Get off or on the cycle">&#128690;</button>
-        <button id="tractor-switch-btn" type="button" aria-label="Switch to tractor">&#128668;</button>
-        <button id="bike-switch-btn" type="button" aria-label="Switch to bicycle">&#128690;</button>
+        <button id="tractor-switch-btn" type="button" aria-label="Switch to tractor, ट्रैक्टर"><svg viewBox="0 0 64 40" aria-hidden="true"><circle cx="15" cy="29" r="10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="52" cy="32" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M25 29V10h14l5 9h12v13M28 10V4h6v6M2 8h3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button id="bike-switch-btn" type="button" aria-label="Switch to bicycle, साइकिल"><svg viewBox="0 0 64 40" aria-hidden="true"><circle cx="13" cy="28" r="9" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="51" cy="28" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M13 28l10-16h16l12 16M23 12l10 16M20 8h8M36 8h8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div id="minimap-wrap" role="button" aria-label="Open map"><canvas id="minimap-canvas"></canvas></div>
         <div id="attach-hint">
           <div id="attach-key-badge">F</div>
@@ -1464,9 +1467,9 @@
         <p class="choose-en choose-sub">How do you travel?</p>
         <p class="choose-hi">कैसे चलोगे?</p>
         <div id="travel-cards">
-          <button class="travel-card" type="button" data-travel="walk"><span class="card-en">Walk</span><span class="card-hi">पैदल</span></button>
-          <button class="travel-card" type="button" data-travel="bicycle"><span class="card-en">Bicycle</span><span class="card-hi">साइकिल</span></button>
-          <button class="travel-card" type="button" data-travel="motorbike"><span class="card-en">Motorbike</span><span class="card-hi">मोटरसाइकिल</span></button>
+          <button class="travel-card" type="button" data-travel="bicycle"><svg viewBox="0 0 64 40" aria-hidden="true"><circle cx="13" cy="28" r="9" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="51" cy="28" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M13 28l10-16h16l12 16M23 12l10 16M20 8h8M36 8h8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="card-en">Bicycle</span><span class="card-hi">साइकिल</span></button>
+          <button class="travel-card" type="button" data-travel="tractor"><svg viewBox="0 0 64 40" aria-hidden="true"><circle cx="15" cy="29" r="10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="52" cy="32" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M25 29V10h14l5 9h12v13M28 10V4h6v6M2 8h3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="card-en">Tractor</span><span class="card-hi">ट्रैक्टर</span></button>
+          <button class="travel-card" type="button" data-travel="walk"><svg viewBox="0 0 64 40" aria-hidden="true"><circle cx="32" cy="6" r="4.5" fill="currentColor"/><path d="M32 12v14M32 16l-8 8M32 16l8 8M32 26l-7 12M32 26l7 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="card-en">Walk</span><span class="card-hi">पैदल</span></button>
         </div>
         <button id="choose-go" class="choose-card" type="button"><span class="card-en">Start</span><span class="card-hi">शुरू करें</span></button>
       </div>

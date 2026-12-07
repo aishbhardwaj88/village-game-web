@@ -64,12 +64,19 @@ export function savedSpawn(saved) {
   return { x: p.x, z: p.z, yaw: Number.isFinite(saved.yaw) ? saved.yaw : null };
 }
 
+/** 6 Dec (her order): the vehicle she is riding RIGHT NOW ('walk' | 'bicycle' | 'tractor'), saved beside the chosen travel so Continue restores it. main.js provides it. */
+let vehicleProvider = null;
+export function setVehicleProvider(fn) { vehicleProvider = fn; }
+export const normaliseVehicle = (v) => (v === 'tractor' || v === 'walk' || v === 'bicycle' ? v : null);
+export function savedVehicle(sg) { try { const g = sg || loadSavedGame(); return g ? normaliseVehicle(g.vehicle) : null; } catch (e) { return null; } }
+
 /** `roam` = { storyDone, pocket, discovered, jobsDone } (free-roam state, docs/MISSIONS_PLAN.md) — optional so older callers/saves keep working.
  * `player` = optional { x, z }; only ever restored through safeSpawn(). */
 export function saveGame({ questStep, quality, roam, player, character, yaw }) {
   try {
     if (!player && positionProvider) { const p = positionProvider(); if (p) { player = p; if (yaw === undefined) yaw = p.yaw; } } // 5 Dec: every save carries where she stands, whoever calls it
     const data = { version: SAVE_VERSION, layout: layoutMode(), questStep, quality, roam, character: normaliseCharacter(character || chosen), travel: getTravel(), savedAt: Date.now() };
+    if (vehicleProvider) { const v = normaliseVehicle(vehicleProvider()); if (v) data.vehicle = v; }
     if (player && Number.isFinite(player.x) && Number.isFinite(player.z)) data.player = { x: +player.x.toFixed(2), z: +player.z.toFixed(2) };
     if (Number.isFinite(yaw) && data.player) data.yaw = +yaw.toFixed(3);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));

@@ -164,7 +164,7 @@ export function setupLoadingScreen() {
  * Web Audio AudioContext (iOS/Safari requires this inside a user gesture) should
  * create/resume it there, not after an await.
  */
-export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart, character = 'man', travel = 'bicycle', onChoose = null }) {
+export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart, character = 'man', travel = 'bicycle', onChoose = null, onPick = null }) {
   const overlay = document.getElementById('start-overlay');
   const touchControls = document.getElementById('touch-controls');
   const playBtn = document.getElementById('play-btn');
@@ -257,8 +257,9 @@ export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart
     chooseEl.classList.add('open');
     const offs = [];
     const on = (el, fn) => { el.addEventListener('click', fn); offs.push(() => el.removeEventListener('click', fn)); };
-    cards.forEach((c) => on(c, () => { selC = c.dataset.char; paint(); }));
-    trav.forEach((c) => on(c, () => { selT = c.dataset.travel; paint(); }));
+    const pick = () => { if (onPick) try { onPick(selC, selT); } catch (e) { console.warn('rider pre-bake failed', e); } }; // 6 Dec: the rider bake starts on the tap, not at Start
+    cards.forEach((c) => on(c, () => { selC = c.dataset.char; paint(); pick(); }));
+    trav.forEach((c) => on(c, () => { selT = c.dataset.travel; paint(); pick(); }));
     on(go, () => { offs.forEach((f) => f()); chooseEl.classList.remove('open'); choosing = false; try { onChoose(selC, selT); } catch (e) { console.warn('character choice failed', e); } start(false); });
   };
   const startContinue = () => start(true);
