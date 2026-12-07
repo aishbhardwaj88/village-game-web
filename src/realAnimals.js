@@ -91,13 +91,46 @@ export function emptyMeshGeometry() {
   return g;
 }
 
+const _gc = new THREE.Vector3();
+/** Exact, never-stale frustum-culling sphere for a roaming herd. three reads `mesh.boundingSphere` on every cull test (main and shadow pass); this accessor
+ *  rebuilds it from the current instance matrices each read (a few dozen matrices, microseconds). A hidden (zero-scale) instance is ignored; an instance
+ *  parked far away just widens the sphere, so it can only draw MORE, never less, than before. Geometry swaps (empty -> real model) are picked up live. */
+function liveInstanceSphere(mesh) {
+  const sph = new THREE.Sphere();
+  Object.defineProperty(mesh, 'boundingSphere', {
+    configurable: true,
+    get() {
+      const a = mesh.instanceMatrix.array, n = Math.min(mesh.count, a.length / 16);
+      const g = mesh.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+      const gs = g.boundingSphere, gr = gs.radius;
+      let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity, rMax = 0, any = false;
+      for (let i = 0; i < n; i++) {
+        const k = i * 16;
+        const s = Math.sqrt(Math.max(a[k] * a[k] + a[k + 1] * a[k + 1] + a[k + 2] * a[k + 2], a[k + 4] * a[k + 4] + a[k + 5] * a[k + 5] + a[k + 6] * a[k + 6], a[k + 8] * a[k + 8] + a[k + 9] * a[k + 9] + a[k + 10] * a[k + 10]));
+        if (s < 1e-6) continue;
+        any = true;
+        const cx = a[k] * gs.center.x + a[k + 4] * gs.center.y + a[k + 8] * gs.center.z + a[k + 12];
+        const cy = a[k + 1] * gs.center.x + a[k + 5] * gs.center.y + a[k + 9] * gs.center.z + a[k + 13];
+        const cz = a[k + 2] * gs.center.x + a[k + 6] * gs.center.y + a[k + 10] * gs.center.z + a[k + 14];
+        if (cx < minX) minX = cx; if (cx > maxX) maxX = cx; if (cy < minY) minY = cy; if (cy > maxY) maxY = cy; if (cz < minZ) minZ = cz; if (cz > maxZ) maxZ = cz;
+        if (s * gr > rMax) rMax = s * gr;
+      }
+      if (!any) return sph.set(_gc.set(0, -1e5, 0), 0); // nothing visible: culled
+      sph.center.set((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2);
+      sph.radius = Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) / 2 + rMax;
+      return sph;
+    },
+    set() {}, // InstancedMesh.computeBoundingSphere() assigns here; the live getter replaces it
+  });
+}
+
 /** An InstancedMesh of `count` real animals of `kind`. Fill matrices / colours as usual; the real geometry and its textured material swap in on arrival.
  *  `tintBlend` 0..1 pulls the per-animal tint towards white so a scan keeps its own colours (default 0.6). `onReady(mesh, model)` runs after the swap. */
 export function realAnimalMesh(kind, count, { name = `animal_${kind}`, tintBlend = 0.6, onReady = null } = {}) {
   const mesh = new THREE.InstancedMesh(emptyMeshGeometry(), new THREE.MeshStandardMaterial({ color: 0x888070 }), Math.max(1, count));
   mesh.count = count;
   mesh.name = name;
-  mesh.frustumCulled = false; // animals roam; one bounding sphere would go stale
+  liveInstanceSphere(mesh); // animals roam: culled by a sphere rebuilt from the live instance matrices on every read (never stale), so a herd off screen is not drawn
   mesh.userData.realAnimal = kind;
   loadRealAnimal(kind).then((model) => {
     if (!model) { mesh.visible = false; return; }

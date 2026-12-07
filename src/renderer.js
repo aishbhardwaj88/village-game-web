@@ -141,23 +141,39 @@ export function createShadowDistanceManager({ scene, sun, player, radius = SHADO
   const blobEntries = Array.from({ length: BLOB_SLOTS }, () => ({ x: 0, z: -9999, radiusX: 0, radiusZ: 0 }));
   const stats = { casters: 0, castingNow: 0, tinySkipped: 0, characters: 0, blobs: 0, lastTickMs: 0 };
 
-  function scan() {
-    scene.traverse((o) => {
-      if (known.has(o)) return;
-      if (o.isSkinnedMesh) {
-        known.add(o);
-        const root = o.parent || o;
-        if (!chars.has(root)) chars.set(root, []);
-        chars.get(root).push(o);
-        if (o.userData.wantsShadow === undefined) o.userData.wantsShadow = o.castShadow;
-        casters.push({ o, char: true });
-      } else if ((o.isMesh || o.isInstancedMesh) && (o.castShadow || o.userData.wantsShadow)) {
-        known.add(o);
-        if (o.userData.wantsShadow === undefined) o.userData.wantsShadow = o.castShadow;
-        casters.push({ o, char: false });
-      }
-    });
+  function visit(o) {
+    if (known.has(o)) return;
+    if (o.isSkinnedMesh) {
+      known.add(o);
+      const root = o.parent || o;
+      if (!chars.has(root)) chars.set(root, []);
+      chars.get(root).push(o);
+      if (o.userData.wantsShadow === undefined) o.userData.wantsShadow = o.castShadow;
+      casters.push({ o, char: true });
+    } else if ((o.isMesh || o.isInstancedMesh) && (o.castShadow || o.userData.wantsShadow)) {
+      known.add(o);
+      if (o.userData.wantsShadow === undefined) o.userData.wantsShadow = o.castShadow;
+      casters.push({ o, char: false });
+    }
   }
+  // Time-sliced scene walk (7 Dec, jitter): the old scene.traverse ran whole every 2 s and was one long frame. The same visit now runs
+  // SCAN_NODES_PER_FRAME nodes per frame on an explicit stack; the walk finishes over a few frames and the 2 s clock restarts from its end.
+  // Which objects become casters is unchanged (same predicate, same objects); a node added mid-walk is caught by the next walk.
+  const SCAN_NODES_PER_FRAME = 1500;
+  let scanStack = null;
+  function scanSlice(budget) { // returns true when the walk is finished
+    if (!scanStack) scanStack = [scene];
+    let n = 0;
+    while (scanStack.length && n < budget) {
+      const o = scanStack.pop(); n++;
+      visit(o);
+      const ch = o.children;
+      for (let i = ch.length - 1; i >= 0; i--) scanStack.push(ch[i]);
+    }
+    if (scanStack.length) return false;
+    scanStack = null; return true;
+  }
+  function scan() { while (!scanSlice(Infinity)); } // forced / first scan: the whole walk at once, exactly the old behaviour
 
   const FAR_BLOB_M = 170, TINY_BLOB_M = 32;
   function farBlob(o, px, pz) { // static footprint of a big mesh (axis aligned world box, ellipse at 0.85 of it)
@@ -174,11 +190,18 @@ export function createShadowDistanceManager({ scene, sun, player, radius = SHADO
     } else { o.getWorldPosition(_v); const d = Math.hypot(_v.x - px, _v.z - pz); if (d <= TINY_BLOB_M && _v.y < 0.6) fpCand.push({ d, x: _v.x, z: _v.z, rx: r, rz: r }); }
   }
 
-  function tick() {
+  // Time-sliced distance test (7 Dec, jitter): the old tick tested every cached caster in one frame every 500 ms (measured about 7 ms warm per
+  // 18,000 casters in tmp/shadow-bench.mjs). It now walks the list newest-to-oldest TICK_PER_FRAME casters per frame from the player position
+  // taken when the pass began, then does the blob pass in one go. Each caster still gets exactly the same test; a pass just takes a few frames.
+  const TICK_PER_FRAME = 700;
+  let tickI = -1, tickPx = 0, tickPz = 0, tickCasting = 0, tickTiny = 0, tickAccMs = 0;
+  function tickSlice(budget) { // returns true when the pass (including the blob update) finished
     const t0 = performance.now();
-    const px = player.position.x, pz = player.position.z;
-    let casting = 0, tiny = 0; fpCand.length = 0;
-    for (let i = casters.length - 1; i >= 0; i--) {
+    if (tickI < 0) { tickI = casters.length - 1; tickPx = player.position.x; tickPz = player.position.z; tickCasting = 0; tickTiny = 0; tickAccMs = 0; fpCand.length = 0; }
+    const px = tickPx, pz = tickPz;
+    let casting = tickCasting, tiny = tickTiny, done = 0;
+    for (; tickI >= 0 && done < budget; tickI--, done++) {
+      const i = tickI;
       const c = casters[i], o = c.o;
       if (!o.parent) { casters.splice(i, 1); known.delete(o); continue; } // torn down with its zone
       if (!o.userData.wantsShadow) { if (o.castShadow) o.castShadow = false; continue; }
@@ -201,6 +224,9 @@ export function createShadowDistanceManager({ scene, sun, player, radius = SHADO
       if (near) casting++;
       else if (!c.char && !o.isBatchedMesh && !o.isInstancedMesh && o.geometry && casterSize(o) >= 2.5 && shownInScene(o)) farBlob(o, px, pz); // a building past the shadow radius: footprint blob
     }
+    tickCasting = casting; tickTiny = tiny;
+    tickAccMs += performance.now() - t0;
+    if (tickI >= 0) return false;
     // blobs for characters between charRadius and BLOB_MAX_DISTANCE that are actually shown
     let n = 0;
     for (const [root, meshes] of chars) {
@@ -218,8 +244,10 @@ export function createShadowDistanceManager({ scene, sun, player, radius = SHADO
     for (let i = 0; i < FP_SLOTS; i++) { const e = fpEntries[i], q = fpCand[i]; if (q) { e.x = q.x; e.z = q.z; e.radiusX = q.rx; e.radiusZ = q.rz; } else { e.x = 0; e.z = -9999; e.radiusX = 0; e.radiusZ = 0; } }
     fpBlobs.update(fpEntries); stats.footprintBlobs = Math.min(FP_SLOTS, fpCand.length);
     stats.casters = casters.length; stats.castingNow = casting; stats.tinySkipped = tiny; stats.characters = chars.size; stats.blobs = n;
-    stats.lastTickMs = +(performance.now() - t0).toFixed(2);
+    stats.lastTickMs = +tickAccMs.toFixed(2);
+    return true;
   }
+  function tick() { while (!tickSlice(Infinity)); } // forced: whole pass at once
 
   function restoreAll() {
     for (const c of casters) if (c.o.userData.wantsShadow) c.o.castShadow = true;
@@ -233,11 +261,13 @@ export function createShadowDistanceManager({ scene, sun, player, radius = SHADO
   function update(force = false) {
     if (!enabled) return;
     const on = !!(sun && sun.castShadow);
-    if (!on) { if (wasOn) { restoreAll(); wasOn = false; } return; }
+    if (!on) { if (wasOn) { restoreAll(); wasOn = false; tickI = -1; scanStack = null; } return; }
     wasOn = true;
     const now = performance.now();
-    if (force || now - lastScan > RESCAN_MS) { lastScan = now; scan(); }
-    if (force || now - lastTick > TICK_MS) { lastTick = now; tick(); }
+    if (force) { scanStack = null; scan(); lastScan = performance.now(); }
+    else if (scanStack || now - lastScan > RESCAN_MS) { if (scanSlice(lastScan === -Infinity ? Infinity : SCAN_NODES_PER_FRAME)) lastScan = performance.now(); } // first scan whole (so the first tick sees every caster), later ones sliced
+    if (force) { tickI = -1; tick(); lastTick = performance.now(); }
+    else if (tickI >= 0 || now - lastTick > TICK_MS) { if (tickSlice(lastTick === -Infinity ? Infinity : TICK_PER_FRAME)) lastTick = performance.now(); }
   }
 
   const sentinel = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: 0, colorWrite: false, depthWrite: false, depthTest: false }));

@@ -570,3 +570,4 @@ list` Bash-permission-denied (same since 389); polyhaven.com CONNECT 403 at prox
 (same). All BACKLOG [ACTIVE] items still gated (her taste, real-browser/GPU, CC0
 network, or PAUSED-MAP) - none newly unblocked. Not re-sending run 393's
 PushNotification (nothing changed). No code change, no agents.
+- 7 Dec Sonnet/medium (jitter pass, build work not hard reasoning): shadow manager scan (scene walk) and tick (distance test) now time-sliced over frames (src/renderer.js; first pass still whole; same caster set, measured worst update 12.4 ms to 1.3 ms on 39k nodes/18k casters); real animal InstancedMeshes now frustum-culled by an exact live sphere from their instance matrices (src/realAnimals.js, replaces frustumCulled=false; roamAnimals unchanged in view). Unverified on a real GPU. animal-model-check fails only on another agent's untracked src/dogRig.js. No agents.
