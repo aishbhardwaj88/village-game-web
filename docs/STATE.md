@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 7 Dec, run 391 (no-op). gh denied, polyhaven/ambientcg still 403 (live re-check this run). Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look call.
+Last updated: 7 Dec, run 392 (no-op). gh denied, missions 401/0/1. Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look call.
 ## Current state
 - NEW, UNVERIFIED IN BROWSER: tractor/bicycle travel-switch icons (run 367) -
   her verdict (NEEDS_YOU.md) is the only open item. Second-loading-screen fix
