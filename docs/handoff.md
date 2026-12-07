@@ -937,3 +937,12 @@ block), CI unconfirmable. BACKLOG [ACTIVE] all still gated (her taste call,
 real-browser container limit, CC0-network 403, PAUSED-MAP, or missions/load
 -lane cross-scope). Scheduled prompt's LOOKS LIST (1-8) stale/settled since
 run ~140, not re-picked. No agents.
+
+## Run 389 (7 Dec): no-op
+HEAD detached again on checkout (same recurring quirk) - fetch+checkout -B
+origin/main, landed at 898fa17 (run 388), clean tree, no new commits/reply.
+Re-checked (not just re-read) the 2 non-gh blockers directly this run:
+polyhaven.com and ambientcg.com both still 403 at the agent proxy (confirmed
+live, not assumed); `gh` still Bash-permission-denied, CI unconfirmable.
+BACKLOG [ACTIVE] all still gated same as run 387. LOOKS LIST (1-8) stale/
+settled since run ~140, not re-picked. No agents.
