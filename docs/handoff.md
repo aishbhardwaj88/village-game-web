@@ -486,3 +486,4 @@ polyhaven.com still proxy-403 (CC0 sourcing blocked) - same as run 389/393/395/3
 LOOKS LIST settled since run ~140, not re-audited. BACKLOG [ACTIVE] all still gated
 (real-browser/real-GPU, CC0 network, or her taste call). Not re-sending run 393's
 PushNotification (nothing changed). No agents.
+- Run 400 (7 Dec): no-op. List items settled (temple/sabzi 2 Dec, coords packed-driven, load cut her look call). gh denied, CI unconfirmable; node_modules missing so missions-check not rerun (401/0/1 last run). No agents.
