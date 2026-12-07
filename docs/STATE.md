@@ -5,6 +5,7 @@ Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look cal
 deploy.yml is workflow_dispatch only (her 8 Dec order) - no auto-CI to confirm
 anymore, don't phrase as pending.
 ## Current state
+- Run 428 (7 Dec): no game work open. missions-check 401 PASS/0 FAIL/1 WARN; temple/sabzi/moved places/load already settled (NEEDS_YOU 121-122, BACKLOG line 3). Tier 0, nothing built.
 - Run 427: docs-only. Re-checked BUG_BASH row 21's open residue ("29 live climbs
   near canal bridge ramps, unchecked") against current code: src/playerVehicleGuard.js
   riseBlocked()'s MAX_Y=0.12 invariant (added 5-7 Dec, after the 29-climb number was
