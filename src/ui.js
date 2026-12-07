@@ -261,10 +261,10 @@ export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart
     const paint = () => { cards.forEach((c) => c.classList.toggle('selected', c.dataset.char === selC)); trav.forEach((c) => c.classList.toggle('selected', c.dataset.travel === selT)); };
     paint();
     chooseEl.classList.add('open');
-    pick(); // 7 Dec: the default rider bakes now, behind the chooser, not on Start (a player who taps no card used to bake it after the press)
     const offs = [];
     const on = (el, fn) => { el.addEventListener('click', fn); offs.push(() => el.removeEventListener('click', fn)); };
     const pick = () => { if (onPick) try { onPick(selC, selT); } catch (e) { console.warn('rider pre-bake failed', e); } }; // 6 Dec: the rider bake starts on the tap, not at Start
+    pick(); // 7 Dec: the default rider bakes now, behind the chooser, not on Start (a player who taps no card used to bake it after the press)
     cards.forEach((c) => on(c, () => { selC = c.dataset.char; paint(); pick(); }));
     trav.forEach((c) => on(c, () => { selT = c.dataset.travel; paint(); pick(); }));
     // 7 Dec: Start no longer closes the chooser; it stays up until the village's first frame (launch), so the title never comes back as a loading screen
