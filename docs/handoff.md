@@ -967,3 +967,6 @@ Bash-permission-denied, polyhaven/ambientcg both unreachable at the proxy -
 no change. Checked NEEDS_YOU's 2 "answered" items: both already actioned
 (handoff 448), not stuck. No new commits/reply since run 393's
 PushNotification - not re-sending it. BACKLOG [ACTIVE] all still gated. No agents.
+
+## Run 397 (7 Dec)
+No-op. Missions 401/0/1, 0 fail. gh denied, CI unconfirmable. List items (temple/sabzi/moved places/load cut) already decided or her look call per STATE. No agents.

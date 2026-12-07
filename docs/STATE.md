@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 7 Dec, run 396 (no-op). node_modules missing again this run (npm
+Last updated: 7 Dec, run 397 (no-op). npm ci done. gh denied, missions 401/0/1 (0 fail).
 ci done, verified clean after). gh denied, missions 401/0/1, build:unchecked
 exit 0 (same pre-existing overages). Temple/sabzi decided 2 Dec; moved places
 packed-driven; load cut is her look call.
