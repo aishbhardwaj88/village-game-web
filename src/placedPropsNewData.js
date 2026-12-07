@@ -112,15 +112,6 @@ export const PROPS = [
   { f: 'snail_vine_climber', x: 456.67, z: 63.77, yaw: -3.095, k: 0.94, host: 'house#315' },
   { f: 'jasmine_climber', x: 440.24, z: 47.26, yaw: -1.546, k: 1, host: 'house#305' },
   { f: 'snail_vine_climber', x: 433.12, z: -41.18, yaw: -1.571, k: 0.97, host: 'house#271' },
-  { f: 'banana_tree', x: 614.96, z: -97.06, yaw: 0.04, k: 0.93 },
-  { f: 'banana_tree', x: 617.67, z: -97.93, yaw: 2.626, k: 1.07 },
-  { f: 'banana_tree', x: 616.95, z: -95.11, yaw: 4, k: 1 },
-  { f: 'banana_tree', x: 721.13, z: 75.64, yaw: 5.931, k: 0.94 },
-  { f: 'banana_tree', x: 724.02, z: 76.92, yaw: 2.727, k: 1.01 },
-  { f: 'banana_tree', x: 723.28, z: 73.91, yaw: 2.546, k: 0.96 },
-  { f: 'banana_tree', x: 680.9, z: -67.06, yaw: 4.601, k: 1 },
-  { f: 'banana_tree', x: 684.86, z: -68.45, yaw: 2.458, k: 0.95 },
-  { f: 'banana_tree', x: 683.93, z: -65.72, yaw: 1.375, k: 0.99 },
 ];
 export const BEDS = [
   { f: 'cabbage', cx: 617.76, cz: -139.83, yaw: 0, w: 4.2, d: 2.8, step: 0.7, seed: 100, reg: 'c10' },

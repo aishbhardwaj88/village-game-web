@@ -127,7 +127,7 @@ export function abadiGardenPlants() {
       const lx = along + ((i * 7 + j * 3) % 5) * 0.12;
       put(lx, kind === 4 ? 3.45 : 3.8, kind, scale); // creepers hug the wall, pots sit by the step
     });
-    if (i % 2 === 0) put(L / 2 + 1.6, 2.2, 1, 0.9); // banana clump just beyond the row end
+    // banana clump removed 8 Dec (her order: disliked tree, nowhere)
   });
   return out;
 }
