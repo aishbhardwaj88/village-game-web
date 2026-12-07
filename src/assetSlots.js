@@ -1,3 +1,4 @@
+import { capShopAlbedo, BAZAAR_MAX_LUM } from './shopAlbedoCap.js';
 import * as THREE from 'three';
 import { getGLTFLoader } from './loaders.js';
 import { applyWallBaseGrime } from './materials.js';
@@ -305,6 +306,7 @@ export function createAssetSlotRegistry() {
           if (!mat || Array.isArray(mat)) return;
           if (!unified.has(mat.name)) unified.set(mat.name, mat);
           const shared = unified.get(mat.name);
+          if (zoneName === 'blender_bazaar' && /^hb_(main|props)$/.test(mat.name)) capShopAlbedo(shared, 0, BAZAAR_MAX_LUM, true); // 7 Dec: baked bazaar packets/sacks/cloth/boxes never read pure white (cream cap, WeakSet-guarded)
           const g = o.geometry.clone();
           // dequantize (KHR_mesh_quantization int16/int8 normalized attributes) to plain float32 before baking the transform
           for (const attrName of Object.keys(g.attributes)) {

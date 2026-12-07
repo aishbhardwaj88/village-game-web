@@ -587,3 +587,4 @@ change, no agents.
 - 7 Dec Sonnet/medium (full-chain verification, no hard reasoning): found + fixed TDZ in 97db1dd (src/ui.js startNew called pick() before its const, throwing 'Cannot access pick before initialization' on every New game press); moved the call after the definition. npm run build stops at licence-audit (21 files, pre-existing, same at e1eef3d^); browser steps crash in this container (A7). No agents.
 
 ## Run 418 (7 Dec): no-op. missions-check 402 tests: 401 pass 0 fail 1 warn (temple bell, open); build:unchecked ok; 3 of 4 instant checks ok, licence-audit --check fails (pre-existing). gh Bash-denied, CI unconfirmable. Temple/sabzi decided 2 Dec; other list items gated. No agents.
+- 7 Dec bazaar whites: baked bazaar_row hb_main/hb_props now cream-capped (#e8e0d0, warm bias) via capShopAlbedo in assetSlots mergeSlotModels; agents: none (Sonnet, low, small shared-shader change).
