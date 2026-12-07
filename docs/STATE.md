@@ -1,5 +1,7 @@
 # State - rewritten every run, max 40 lines
-Last updated: 7 Dec, run 400 (no-op). gh denied - no change.
+Last updated: 7 Dec, run 401 (no-op). gh denied - no change. Spot-checked LOOKS
+LIST 1-8 against code this run (haystack roughness, cycle constants, wall mix
+variants) - confirmed real, not just claimed.
 Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look call.
 ## Current state
 - NEW, UNVERIFIED IN BROWSER: tractor/bicycle travel-switch icons (run 367) -

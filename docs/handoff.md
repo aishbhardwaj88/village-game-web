@@ -487,3 +487,10 @@ LOOKS LIST settled since run ~140, not re-audited. BACKLOG [ACTIVE] all still ga
 (real-browser/real-GPU, CC0 network, or her taste call). Not re-sending run 393's
 PushNotification (nothing changed). No agents.
 - Run 400 (7 Dec): no-op. List items settled (temple/sabzi 2 Dec, coords packed-driven, load cut her look call). gh denied, CI unconfirmable; node_modules missing so missions-check not rerun (401/0/1 last run). No agents.
+- Run 401 (7 Dec): no-op. Fresh container (npm ci done; HEAD detached on checkout,
+  re-synced to origin/main==70ca69d). Re-verified live: `gh auth status`
+  Bash-permission-denied; polyhaven.com CONNECT-tunnel 403 - same as runs 387-400.
+  missions-check 401/0/1, no regression. BACKLOG [ACTIVE] all still gated (her
+  taste call, real-browser/GPU limit, CC0 network, or PAUSED-MAP). Spot-checked
+  LOOKS LIST 1-8 against code (haystack roughness=1, cycle accel/sprint, wall
+  variety mix) - genuinely implemented, not just claimed; not re-picking. No agents.
