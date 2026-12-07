@@ -532,3 +532,4 @@ PushNotification (nothing changed). No agents.
 ## Run 408 (7 Dec, no-op)
 - missions-check: 401 pass, 0 fail, 1 warn (temple bell, already in NEEDS_YOU). gh still Bash-denied, CI unconfirmable.
 - Temple/sabzi front decided 2 Dec; no open hard-coded-coordinate or unsliced-land item in BACKLOG/NEEDS_YOU; load cut is her call. No code change, no agents.
+- Run 410 (7 Dec): no-op. missions-check 401 pass, 0 fail, 1 warn (temple bell, open). gh Bash-denied, CI unconfirmed. List items unchanged (decided 2 Dec / her look call). No agents.
