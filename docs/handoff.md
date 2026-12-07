@@ -533,3 +533,9 @@ PushNotification (nothing changed). No agents.
 - missions-check: 401 pass, 0 fail, 1 warn (temple bell, already in NEEDS_YOU). gh still Bash-denied, CI unconfirmable.
 - Temple/sabzi front decided 2 Dec; no open hard-coded-coordinate or unsliced-land item in BACKLOG/NEEDS_YOU; load cut is her call. No code change, no agents.
 - Run 410 (7 Dec): no-op. missions-check 401 pass, 0 fail, 1 warn (temple bell, open). gh Bash-denied, CI unconfirmed. List items unchanged (decided 2 Dec / her look call). No agents.
+- Run 411 (7 Dec): no-op. Fixed detached HEAD (git checkout -B main origin/main,
+  no diff, routine). missions-check: 401 pass, 0 fail, 1 warn (temple bell, open,
+  already in NEEDS_YOU). `gh run list` Bash-permission-denied (same since ~389);
+  polyhaven.com/ambientcg.com both CONNECT 403 at proxy (same). BACKLOG [ACTIVE]
+  items all still gated (her taste, real-browser/GPU, CC0 network, PAUSED-MAP) -
+  none newly unblocked. Not re-sending run 393's PushNotification. No agents.
