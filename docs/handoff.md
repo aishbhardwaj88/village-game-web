@@ -479,3 +479,10 @@ had grown to 972 lines with 3-4 Dec entries still at the top; archived 74 entrie
 471+500 after) and date-grep (0 "(3 Dec)"/"(4 Dec)" markers left in handoff.md, 0
 "(5/6/7 Dec)" markers in the archived chunk) - pure move, no content altered. No
 code touched, no agents.
+
+## Run 399 (7 Dec)
+No-op. Confirmed no change: gh still Bash-permission-denied (CI unconfirmable),
+polyhaven.com still proxy-403 (CC0 sourcing blocked) - same as run 389/393/395/396/398.
+LOOKS LIST settled since run ~140, not re-audited. BACKLOG [ACTIVE] all still gated
+(real-browser/real-GPU, CC0 network, or her taste call). Not re-sending run 393's
+PushNotification (nothing changed). No agents.

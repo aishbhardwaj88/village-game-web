@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 7 Dec, run 398 (no-op). gh denied, polyhaven/ambientcg 403 - no change.
+Last updated: 7 Dec, run 399 (no-op). gh denied, polyhaven/ambientcg 403 - no change.
 Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look call.
 ## Current state
 - NEW, UNVERIFIED IN BROWSER: tractor/bicycle travel-switch icons (run 367) -
@@ -26,7 +26,7 @@ Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look cal
   Headless browser loads fine, 0 errors; post-Play/long-ride steps die on
   software-GL CPU. `gh` Bash-permission-denied again run 398 - CI unconfirmable.
   `npm run build` (full) fails at step 1 (licence-audit, pre-existing).
-- Run 398 live re-check: polyhaven.com/ambientcg.com both unreachable (curl
+- Run 398/399 live re-check: polyhaven.com/ambientcg.com both unreachable (curl
   000, proxy-level CONNECT 403), `gh` still Bash-permission-denied - no change
   since run 389/393/395/396.
 - Meta-escalation (NEEDS_YOU, since 1 Dec, pushed runs ~140/220): same 3
