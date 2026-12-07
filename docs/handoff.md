@@ -1,4 +1,14 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 427 (7 Dec): docs-only, no code change. Scheduled-task LOOKS LIST (1-8, 24 Nov)
+still stale/settled; checked every BACKLOG [ACTIVE] item fresh (not from memory) - all
+still gated (her taste, real-browser/GPU, CC0 network reconfirmed 403, PAUSED-MAP).
+Closed one real open question instead: BUG_BASH row 21's residue ("29 live climbs
+remain near canal bridge ramps, unchecked") re-tested against the CURRENT
+src/playerVehicleGuard.js (its 5-7 Dec MAX_Y=0.12 rewrite, not in place when that
+29-climb number was measured) using tmp/pulia-climb-check.mjs (one-off, calls the
+real riseBlocked()/RAMPS): 10/10 simulated approaches to the old canal.js pulia now
+stop before the deck, 0 climb - the earlier bug reads as already fixed as a side
+effect of the later rewrite. gh still Bash-denied. No agents.
 ## Run 419 (7 Dec): no-op, 29th straight since ~389. Re-synced detached HEAD (routine,
 no diff, origin/main==4a5ddaa). Scheduled-task prompt's LOOKS LIST (1-8) is stale (24
 Nov) and already settled since run ~140 - not re-picked/re-audited per STATE.md. Checked
