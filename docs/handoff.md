@@ -539,3 +539,5 @@ PushNotification (nothing changed). No agents.
   polyhaven.com/ambientcg.com both CONNECT 403 at proxy (same). BACKLOG [ACTIVE]
   items all still gated (her taste, real-browser/GPU, CC0 network, PAUSED-MAP) -
   none newly unblocked. Not re-sending run 393's PushNotification. No agents.
+
+## Run 412 (7 Dec): no-op. gh still Bash-denied, CI unconfirmable. List items (temple, sabzi, moved places, load cut, land slices) already decided or gated per STATE.md. No agents.
