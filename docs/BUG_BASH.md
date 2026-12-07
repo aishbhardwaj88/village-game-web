@@ -15,10 +15,10 @@ Rule: she plays every few hours and sends bugs. Add each as a row, fix, tick onl
 | 10 | Bicycle frozen (no fwd/back/side) in lanes | IN PROGRESS | |
 | 11 | Petrol pump empty: keep 2-3 vehicles filling | FIXED-UNSEEN | 82c80d6 |
 | 12 | Flowers randomly in open: only within 1 ft of buildings, realistic size | FIXED-UNSEEN | bbb04cd |
-| 13 | Cabbage/crops on concrete (Dharmkata) | OPEN | |
-| 14 | Cabbage only in farm fields | OPEN | |
-| 15 | Scarecrow only at proper places (fields) | OPEN | |
-| 16 | Wheat far too big, make proportional | OPEN | |
+| 13 | Cabbage/crops on concrete (Dharmkata) | FIXED-UNSEEN | ecb6839, tools/crop-guard-check.mjs |
+| 14 | Cabbage only in farm fields | FIXED-UNSEEN | ecb6839, tools/crop-guard-check.mjs |
+| 15 | Scarecrow only at proper places (fields) | FIXED-UNSEEN | ecb6839, tools/crop-guard-check.mjs |
+| 16 | Wheat far too big, make proportional | FIXED-UNSEEN | ecb6839, tools/crop-guard-check.mjs |
 | 17 | Gaushala empty: add cattle inside | FIXED-UNSEEN | b915212, 12 animals, tools/gaushala-cattle-check.mjs |
 | 18 | Gobar (dung cakes) floating in air: on ground or stuck on walls | FIXED-UNSEEN | b915212, tools/gobar-guard-check.mjs |
 | 19 | No two people share the same clothes (vary colour, texture or print) | OPEN | |
