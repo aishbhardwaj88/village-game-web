@@ -946,3 +946,4 @@ polyhaven.com and ambientcg.com both still 403 at the agent proxy (confirmed
 live, not assumed); `gh` still Bash-permission-denied, CI unconfirmable.
 BACKLOG [ACTIVE] all still gated same as run 387. LOOKS LIST (1-8) stale/
 settled since run ~140, not re-picked. No agents.
+- Run 390 (7 Dec): no-op. missions 401/0/1, build:unchecked clean, gh denied. List items settled (temple/sabzi 2 Dec, coords packed-driven, load cut her call). No agents.

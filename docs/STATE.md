@@ -1,16 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 7 Dec, run 389 (no-op, same as 388/387). HEAD detached on
-checkout again (routine quirk) - resynced to origin/main==898fa17 (run 388),
-clean tree, no new commits/reply from her. Directly re-checked (not assumed)
-the 2 non-gh blockers this run: polyhaven.com and ambientcg.com both still
-403 at the agent proxy. `gh auth status`/`gh api` both still Bash-permission-
-denied - CI unconfirmable, same as every run since ~109. Runs 368-389 all
-no-op (same 3 blockers: gh denied, CC0-network 403, no real-GPU browser in
-this container). Last real code change still run 367 (6 Dec): tractor/
-bicycle travel-switch icon - src/travelZone.js + main.js icon swap.
-build:unchecked clean; licence/dup/material-clone/visibility pre-existing-
-only. Full `npm run build` still can't reach vite/world-validator (pre-
-existing). LAST_FULL_PASS=3362c4f still.
+Last updated: 7 Dec, run 390 (no-op). missions-check 401/0/1, build:unchecked clean. gh denied, CI unconfirmable. Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look call.
 ## Current state
 - NEW, UNVERIFIED IN BROWSER: tractor/bicycle travel-switch icons (run 367) -
   her verdict (NEEDS_YOU.md) is the only open item. Second-loading-screen fix
