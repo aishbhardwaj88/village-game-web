@@ -1,3 +1,4 @@
+import { buzz } from './groundFeel.js';
 import * as THREE from 'three';
 import { batchLiveMesh } from './placeBatch.js';
 import { DOG_FOOTPRINT_RADIUS } from './animals.js';
@@ -151,7 +152,7 @@ export function createCyclistEvents(scene, { getPlayer, isOnCycle }) {
         const along = rx * s.dx + rz * s.dz, lat = rx * s.nx + rz * s.nz;
         if (Math.abs(lat) < s.hw && Math.abs(along) < 4) {
           if (s.prev !== null && Math.sign(s.prev) !== Math.sign(along) && Math.abs(along) < 1.5) {
-            jolt = { t: 0, amp: 0.1 }; info.jolts++;
+            jolt = { t: 0, amp: 0.1 }; info.jolts++; buzz(25); // 7 Dec: short phone buzz over the breaker (src/groundFeel.js: touch only, not when muted)
           }
           s.prev = along;
         } else s.prev = null;

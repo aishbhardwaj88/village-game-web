@@ -56,7 +56,9 @@ import { buildVegetation, lanesideClusters, buildGardenPlants, GARDEN_KIND } fro
 import { buildTrees } from './trees.js';
 import { BAAGH_POSITION, MANGO_TREE_PLACEMENTS, MANGO_KNOCK_POSITIONS } from './baagh.js';
 import { buildDust } from './dust.js';
-import { spawnVehicles, buildBikeGroup, updateWheel, TROLLEY_HALF_WIDTH, TROLLEY_HALF_LENGTH } from './vehicles.js';
+import { spawnVehicles, buildBikeGroup, updateWheel, TROLLEY_HALF_WIDTH, TROLLEY_HALF_LENGTH, TRACTOR_HITCH_Z, TROLLEY_HITCH_LOCAL_Z } from './vehicles.js';
+import { createGroundFeel } from './groundFeel.js';
+import { escapeStuck, trolleyPoseFor } from './vehicleEscape.js'; // 7 Dec: never-stuck assist (tools/bazaar-stuck-sweep.mjs)
 import { syncTractorDriver } from './tractorDriver.js'; // 7 Dec: the seated driver on the player's tractor
 import { tractorZoneAt, rigLaneHeading } from './travelZone.js'; // 6 Dec order: tractor/bicycle quick switch, zone rules from rigLaneOk
 import { createTravelSwitch, findSpot, alignHeading } from './travelSwitch.js';
@@ -91,7 +93,7 @@ import {
   TEMPLE_LANE_ARRIVE,
   TEMPLE_LANE_WIDTH,
 } from './temple.js';
-import { vehicleFootprintBox, vehicleSolidBoxes, orientedFootprintBox, orientedBoxClearance, orientedBoxWorstClearance, initStaticColliders, requestColliderRebuild, setStaticColliders, AUTO_BODY_RADIUS, lastCarves, colliderStats, minSignedDistanceToColliders, STATIC_COLLIDERS, orientedBoxOverlapsAnyBox, resolveOrientedCollisions } from './collision.js';
+import { vehicleFootprintBox, vehicleSolidBoxes, orientedFootprintBox, orientedBoxClearance, orientedBoxWorstClearance, initStaticColliders, requestColliderRebuild, setStaticColliders, AUTO_BODY_RADIUS, lastCarves, colliderStats, minSignedDistanceToColliders, STATIC_COLLIDERS, orientedBoxOverlapsAnyBox, resolveOrientedCollisions, staticBoxesNear } from './collision.js';
 import {
   buildBazaarRow,
   buildBazaarCountersAndShutters,
@@ -2919,6 +2921,27 @@ if (!DBG_OFF.has('props3d')) {
   const hardObstBuf = [];
   function hardKeepOut(pos, yaw, hw, hl, obst, wallBoxes, bx, bz) { return keepOut(pos, yaw, hw, hl, obst, (q) => resolveOrientedCollisions(q, yaw, hw, hl, wallBoxes), bx, bz); }
 
+  // 7 Dec: never-stuck assist (src/vehicleEscape.js). escClear = worst clearance of the body (and the towed trolley) at a trial pose against
+  // the real walls, raised zones + other vehicles (escBx) and people / animals (escObst); set per call, functions made once (no per-frame closures).
+  const escS = { x: 0, z: 0, yaw: 0, speed: 0, esc: null }, escCyc = { x: 0, z: 0, yaw: 0, speed: 0, esc: null }, escTp = { x: 0, z: 0, yaw: 0 };
+  let escHw = 0, escHl = 0, escBx = null, escObst = null, escTrolley = null, escLimit = 0;
+  function escClear(x, z, yaw) {
+    let w = Math.min(orientedBoxWorstClearance(x, z, yaw, escHw, escHl, staticBoxesNear(x, z, escHl + 1)), orientedBoxWorstClearance(x, z, yaw, escHw, escHl, escBx), -overlapDepth(x, z, yaw, escHw, escHl, escObst, 0));
+    if (escTrolley) {
+      const t = trolleyPoseFor(x, z, yaw, escTrolley.yaw, TRACTOR_HITCH_Z, TROLLEY_HITCH_LOCAL_Z, escTp);
+      w = Math.min(w, orientedBoxWorstClearance(t.x, t.z, t.yaw, TROLLEY_HALF_WIDTH, TROLLEY_HALF_LENGTH, staticBoxesNear(t.x, t.z, TROLLEY_HALF_LENGTH + 1)), orientedBoxWorstClearance(t.x, t.z, t.yaw, TROLLEY_HALF_WIDTH, TROLLEY_HALF_LENGTH, escBx), -overlapDepth(t.x, t.z, t.yaw, TROLLEY_HALF_WIDTH, TROLLEY_HALF_LENGTH, escObst, 0));
+    }
+    return w;
+  }
+  const escRise = (x0, z0, x1, z1) => riseBlocked(groundHeightAt(x0, z0, 0), groundHeightAt(x1, z1, 0), Math.hypot(x1 - x0, z1 - z0), escLimit, x1, z1);
+  function escWalls(x, z, yaw) { // walls only: an escape may never trade an otla overlap for a corner in a wall
+    let w = orientedBoxWorstClearance(x, z, yaw, escHw, escHl, staticBoxesNear(x, z, escHl + 1));
+    if (escTrolley) { const t = trolleyPoseFor(x, z, yaw, escTrolley.yaw, TRACTOR_HITCH_Z, TROLLEY_HITCH_LOCAL_Z, escTp); w = Math.min(w, orientedBoxWorstClearance(t.x, t.z, t.yaw, TROLLEY_HALF_WIDTH, TROLLEY_HALF_LENGTH, staticBoxesNear(t.x, t.z, TROLLEY_HALF_LENGTH + 1))); }
+    return w;
+  }
+  const ESC_TRACTOR = { creep: 0.8, turn: 0.45, len: 1.75, wallsFn: escWalls }, ESC_CYCLE = { creep: 0.8, turn: 1.0, len: 0.9, wallsFn: escWalls };
+  const tractorFeel = createGroundFeel({ amp: 0.03, wheelbase: 2.2, track: 1.6 }); // 7 Dec: src/groundFeel.js
+
   // The ONE cycle step (docs/PARALLEL.md C, 10 Nov): the per-frame loop and tools/cycle-course.mjs (window.__dopahar.stepCycle)
   // both call this. pedal: W/stick forward (+1) .. S/stick back (-1); steer: D/stick right = +1. Never stuck: A/D turn the cycle
   // at a standstill, S at a standstill walks it backwards, a head-on wall bounces it back a little, a glancing wall slides it along.
@@ -3020,10 +3043,20 @@ if (!DBG_OFF.has('props3d')) {
           cycleSpeed -= cycleSpeed * (1 - along) * 1.5 * dt;
           if (cycleSpeed > 0 && mx * mx + mz * mz > 1e-8) {
             const slide = Math.atan2(mx, mz);
-            cycleHeading += Math.atan2(Math.sin(slide - cycleHeading), Math.cos(slide - cycleHeading)) * (1 - Math.exp(-8 * dt));
+            // 7 Dec: the swing is capped per frame and re-resolved, and undone if it would still leave a corner in a wall (it dipped 3.5-7 cm
+            // at 10-15 fps: tools/bazaar-stuck-sweep.mjs)
+            const h0 = cycleHeading, sx0 = player.position.x, sz0 = player.position.z;
+            cycleHeading += THREE.MathUtils.clamp(Math.atan2(Math.sin(slide - cycleHeading), Math.cos(slide - cycleHeading)) * (1 - Math.exp(-8 * dt)), -0.12, 0.12);
+            resolveOrientedCollisions(player.position, cycleHeading, CYCLE_HALF_W, CYCLE_HALF_L, boxes);
+            if (orientedBoxWorstClearance(player.position.x, player.position.z, cycleHeading, CYCLE_HALF_W, CYCLE_HALF_L, staticBoxesNear(player.position.x, player.position.z, 2)) < -0.01) { cycleHeading = h0; player.position.x = sx0; player.position.z = sz0; }
           }
         }
       }
+    }
+    { // 7 Dec: never stuck. Held input + no progress -> bounded creeps (turn / slide / reverse) that never go deeper; overlapping -> eased out
+      escHw = CYCLE_HALF_W; escHl = CYCLE_HALF_L; escBx = boxes; escObst = hardObst; escTrolley = null; escLimit = STEP_LIMIT.cycle;
+      escCyc.x = player.position.x; escCyc.z = player.position.z; escCyc.yaw = cycleHeading + Math.PI; // the helper's forward is (-sin, -cos)
+      if (escapeStuck(escCyc, dt, pedal, steerIn, escClear, ESC_CYCLE, escRise)) { player.position.x = escCyc.x; player.position.z = escCyc.z; cycleHeading = escCyc.yaw - Math.PI; cycleSpeed = 0; r.escape = true; }
     }
     player.position.y = groundHeightAt(player.position.x, player.position.z, player.position.y);
     r.x = player.position.x; r.z = player.position.z; r.speed = cycleSpeed; r.heading = cycleHeading; r.bar = cycleBar; r.yawRate = cycleYawRate;
@@ -3578,6 +3611,10 @@ if (!DBG_OFF.has('props3d')) {
         // again after that point would throw. Every read in this branch uses
         // `vehicle`, never `mountedVehicle`, until the final dismount() call.
         const vehicle = mountedVehicle;
+        if (vehicle.preset.kind === 'tractor') { // 7 Dec: ground feel (src/groundFeel.js): surface speed, body pitch / roll / lift, breaker kick, buzz
+          tractorFeel.update(dt, vehicle.group.position.x, vehicle.group.position.z, vehicle.group.rotation.y, vehicle.speed, performance.now() / 1000);
+          vehicle.feel = tractorFeel; vehicle.surfaceScale = tractorFeel.speedScale;
+        }
         vehicle.update(dt, input); // proposes vehicle.pendingDx/pendingDz — does not move it (see vehicles.js)
         const p = vehicle.preset;
         // Playtest bug 5: a vehicle blocked by a wall kept its internal `speed`
@@ -3663,7 +3700,7 @@ if (!DBG_OFF.has('props3d')) {
             vehicle.bodyPivot.rotation.z = 0;
           }
         }
-        audio.setVehicle(vehicle.preset.kind, vehicle.speed / vehicle.preset.maxSpeed);
+        audio.setVehicle(vehicle.preset.kind, vehicle.speed / vehicle.preset.maxSpeed, p.kind === 'tractor' ? tractorFeel.rough * Math.min(1, Math.abs(input.moveZ)) : 0); // 7 Dec: engine labours on rough ground
 
         // Structural fix (playtest, item 2) — the towed trolley's own position:
         // computed and resolved AFTER the tractor above, so it always rigidly
@@ -3695,6 +3732,15 @@ if (!DBG_OFF.has('props3d')) {
             vehicle.speed = 0;
           }
           trolley.finishMoveStep(dt, trolleyPrevX, trolleyPrevZ);
+        }
+        if (p.kind === 'tractor') { // 7 Dec: never stuck (src/vehicleEscape.js, proved on the real bazaar by tools/bazaar-stuck-sweep.mjs)
+          const tw = vehicle.trolley && vehicle.trolley.attached ? vehicle.trolley : null;
+          escHw = p.body.w / 2; escHl = p.body.d / 2; escBx = drivenBx; escObst = hObst; escTrolley = tw; escLimit = STEP_LIMIT.tractor;
+          escS.x = vehicle.group.position.x; escS.z = vehicle.group.position.z; escS.yaw = vehicle.group.rotation.y;
+          if (escapeStuck(escS, dt, -input.moveZ, input.moveX, escClear, ESC_TRACTOR, escRise)) {
+            vehicle.group.position.x = escS.x; vehicle.group.position.z = escS.z; vehicle.group.rotation.y = escS.yaw; vehicle.speed = 0;
+            if (tw) { trolleyPoseFor(escS.x, escS.z, escS.yaw, tw.yaw, TRACTOR_HITCH_Z, TROLLEY_HITCH_LOCAL_Z, escTp); tw.group.position.x = escTp.x; tw.group.position.z = escTp.z; tw.yaw = escTp.yaw; tw.group.rotation.y = escTp.yaw; }
+          }
         }
 
         // Trolley attach/detach (bugfix 2/4) — entirely separate from mount/dismount
@@ -3808,6 +3854,7 @@ if (!DBG_OFF.has('props3d')) {
       pAdd('midPlayer', performance.now() - _qm);
       { const _q = performance.now(); camRig.update(); pAdd('camRig', performance.now() - _q); }
       if (!Object.prototype.hasOwnProperty.call(camRig, 'update')) playerCycle.applyCamera(camera, onCycle && !mountedVehicle && !sitting && !lying, THREE.MathUtils.clamp((camRig._effectiveDistance - camRig.distance + 1) / 0.8, 0, 1)); // C4 sway/lag + look-ahead; the sideways slide fades out when a wall has pulled the camera in, so it never pushes it into the wall; skipped while a screenshot has frozen the rig
+      if (mountedVehicle && mountedVehicle.preset.kind === 'tractor' && !Object.prototype.hasOwnProperty.call(camRig, 'update')) { camera.position.y += tractorFeel.shakeY; camera.translateX(tractorFeel.shakeX); } // 7 Dec: ground shake, 0 at rest
       { const _q = performance.now(); audio.update(dt); pAdd('audio', performance.now() - _q); }
       const _qd = performance.now();
       dust.update(dt, now / 1000);

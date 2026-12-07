@@ -544,6 +544,7 @@ const TRACTOR_TOW_OFFSET_REST = T.hitchZ - TR.hitchLocalZ; // trolley->tractor r
 // hitchTargetPosition() and src/collision.js's colliderBoxFromTransform() use.
 export const TROLLEY_HALF_WIDTH = TR.bedW / 2;
 export const TROLLEY_HALF_LENGTH = TR.bedLen / 2;
+export const TRACTOR_HITCH_Z = T.hitchZ, TROLLEY_HITCH_LOCAL_Z = TR.hitchLocalZ; // src/vehicleEscape.js trolleyPoseFor (7 Dec)
 
 export class Trolley {
   constructor(position, rotationY = 0) {
@@ -1044,7 +1045,7 @@ export class Vehicle {
     const throttle = -input.moveZ;
     const steer = input.moveX;
 
-    const targetSpeed = throttle * (throttle < 0 && p.reverseMax ? p.reverseMax : p.maxSpeed);
+    const targetSpeed = throttle * (throttle < 0 && p.reverseMax ? p.reverseMax : p.maxSpeed) * (this.surfaceScale ?? 1); // 7 Dec: src/groundFeel.js, slower in mud / field
     const speedingUp = Math.abs(targetSpeed) > Math.abs(this.speed) && Math.sign(targetSpeed || 1) === Math.sign(this.speed || targetSpeed || 1);
     const rate = speedingUp ? p.accel : p.brakeDecel;
     const prevSpeed = this.speed;
@@ -1080,9 +1081,15 @@ export class Vehicle {
       // in turns; rocks slowly on bumps (item 4 — "weight, not wobble": damped, and
       // the rock amplitude itself fades in/out with speed rather than being constant).
       const pitchTarget = THREE.MathUtils.clamp(-accelSigned * 0.05, -0.05, 0.05);
-      this.bodyPivot.rotation.x = THREE.MathUtils.damp(this.bodyPivot.rotation.x, pitchTarget + Math.sin(this._time * 5.3) * 0.012 * speedFactor, 5, dt);
+      // 7 Dec: the ground under the wheels (src/groundFeel.js, set by main.js as this.feel) replaces the old time-based rock: smooth on
+      // tarmac, pitching and rolling on kharanja, ruts and field, a kick over a speed breaker. Without it (NPC use) the old rock stays.
+      // The ground offset is taken out before damping and put back after, so it never drifts into the throttle / turn pose.
+      const f = this.feel, gp = f ? f.pitch : Math.sin(this._time * 5.3) * 0.012 * speedFactor, gr = f ? f.roll : Math.sin(this._time * 6.1) * 0.018 * speedFactor;
+      this.bodyPivot.rotation.x = THREE.MathUtils.damp(this.bodyPivot.rotation.x - (this._feelP || 0), pitchTarget, 5, dt) + gp;
       const rollTarget = steer * speedFactor * 0.05; // rolls OUTWARD: away from the turn direction
-      this.bodyPivot.rotation.z = THREE.MathUtils.damp(this.bodyPivot.rotation.z, rollTarget + Math.sin(this._time * 6.1) * 0.018 * speedFactor, 4.5, dt);
+      this.bodyPivot.rotation.z = THREE.MathUtils.damp(this.bodyPivot.rotation.z - (this._feelR || 0), rollTarget, 4.5, dt) + gr;
+      this._feelP = gp; this._feelR = gr;
+      if (f) this.bodyPivot.position.y = Math.max(0, f.lift); // never drawn below the ground
 
       for (const w of this.rearWheels) updateWheel(w, { linearSpeed: this.speed, radius: T.rearWheelDia / 2, dt });
       for (const w of this.frontWheels) updateWheel(w, { linearSpeed: this.speed, radius: T.frontWheelDia / 2, dt, steerAngle });

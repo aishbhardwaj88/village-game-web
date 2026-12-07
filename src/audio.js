@@ -352,8 +352,9 @@ export class AudioEngine {
     this._placeGain.gain.setTargetAtTime(profile ? profile[1] * Math.sqrt(c) : 0, t, 0.8);
   }
 
-  setVehicle(kind, speedRatio) {
+  setVehicle(kind, speedRatio, load = 0) { // load 0..1 (7 Dec, src/groundFeel.js): rough ground under throttle, the engine labours
     this.vehicleKind = kind;
+    this.vehicleLoad = load;
     this._vehicleStamp = this.ctx ? this.ctx.currentTime : 0;
     this.vehicleSpeedRatio = kind ? Math.abs(speedRatio) : 0;
     if (!kind && this._creakGain) this._creakGain.gain.value = 0;
@@ -414,7 +415,7 @@ export class AudioEngine {
       this._enginePhase += rate * dt;
       if (this._enginePhase >= 1) {
         this._enginePhase -= 1;
-        this._playChug(t, this.vehicleSpeedRatio);
+        this._playChug(t, Math.min(1, this.vehicleSpeedRatio + 0.35 * (this.vehicleLoad || 0)));
       }
     } else if (this.vehicleKind === 'bike') {
       const rate = 3.5 + this.vehicleSpeedRatio * 6;

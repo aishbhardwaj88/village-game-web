@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { getGLTFLoader } from './loaders.js';
 import { createVehicleDrivers } from './vehicleDrivers.js';
 import { vehicleSurfaceY, SHADOW_LIFT } from './vehicleContactShadow.js';
-import { surfaceRoughness } from './cycleRoughness.js'; // 4 Dec: the cycle feels the surface
+import { surfaceRoughness } from './cycleRoughness.js';
+import { buzz } from './groundFeel.js'; // 7 Dec: phone buzz on rough ground
+let buzzAt = 0; // 4 Dec: the cycle feels the surface
 
 // The bicycle under the player (3 Nov: the player starts mounted). player_cycle_v2.glb has
 // its front toward +Z, origin between the wheels on the ground. One model, one child of the
@@ -321,6 +323,7 @@ export function createPlayerCycle(playerGroup) {
       rough = opts.rough ?? (onCycle ? surfaceRoughness(px, pz) : 0);
       roughS += (rough - roughS) * Math.min(1, dt * 3); // eased, so crossing a road edge does not snap
       const rv = roughS > 0.12 ? (roughS - 0.12) / 0.88 : 0; // smooth surfaces stay completely still
+      if (rv > 0.7 && speed > 3) { const tn = performance.now(); if (tn - buzzAt > 1100) { buzzAt = tn; buzz(10); } } // 7 Dec: a faint buzz on really rough ground (touch only, src/groundFeel.js)
       if (rv > 0 && speed > 1) {
         roughT -= dt;
         if (roughT <= 0) {
