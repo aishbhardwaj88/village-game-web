@@ -47,7 +47,8 @@ await page.addInitScript(() => {
     const mo = new MutationObserver(look); [ov, sh, pb, ch].filter(Boolean).forEach((el) => mo.observe(el, { attributes: true, childList: true, subtree: true, characterData: true })); look(); };
   document.addEventListener('DOMContentLoaded', watch);
 });
-if (process.env.CONT) await page.addInitScript(() => { try { localStorage.setItem('dopahar_save', JSON.stringify({ version: 2, questStep: 'intro', character: 'man', travel: 'bicycle' })); } catch (e) {} });
+// CONTPOS=x,z[,vehicle] (7 Dec): a real save with a position in the new layout, far from the opening spawn (the bare CONT save has no layout, so its position is dropped)
+if (process.env.CONT) await page.addInitScript((cp) => { try { const s = { version: 2, questStep: 'intro', character: 'man', travel: 'bicycle' }; if (cp) { const [x, z, v] = cp.split(','); Object.assign(s, { layout: 'new', player: { x: +x, z: +z }, yaw: 0.5 }); if (v) s.vehicle = v; } localStorage.setItem('dopahar_save', JSON.stringify(s)); } catch (e) {} }, process.env.CONTPOS || '');
 if (process.env.PROFILE) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
 
 const t0 = Date.now();

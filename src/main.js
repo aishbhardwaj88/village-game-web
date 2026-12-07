@@ -3437,7 +3437,7 @@ if (!DBG_OFF.has('props3d')) {
   });
 
   let lastAgentPX = NaN, lastAgentPZ = NaN; // 5 Dec (L5): player velocity for agents.put
-  let _preFrame = 0; let zoneHold = false, zoneHoldAt = 0, zoneHoldCool = 0; // zone stream hold (26 Nov): shares the prop hold's notice
+  let _preFrame = 0, _settleN = 0; let zoneHold = false, zoneHoldAt = 0, zoneHoldCool = 0; // zone stream hold (26 Nov): shares the prop hold's notice
   function tick(now) {
     requestAnimationFrame(tick);
     const _pt0 = performance.now();
@@ -3895,6 +3895,10 @@ if (!DBG_OFF.has('props3d')) {
       if (_pt1 >= postPressCompileAt) { postPressCompileAt = _pt1 + 800; preCompile(); }
     }
     if (renderOK) { if (!_lm.firstRender) _lm.firstRenderStart = _pt1; (DBG_OFF.has('post') ? renderer.render(scene, camera) : composer.render()); if (!_lm.firstRender) { _lm.firstRender = performance.now(); window.__firstFrameDrawn = true; _lm.programs = renderer.info.programs.length; _lm.textures = renderer.info.memory.textures; _lm.geometries = renderer.info.memory.geometries; _lm.calls = renderer.info.render.calls; } }
+    // 7 Dec (Continue still showed a loading screen): the title used to drop on the first frame, then the zone/prop hold could start a frame
+    // later ('Loading the next part of the village' over a frozen view), most of all on Continue at a saved spot far from the opening point.
+    // The title (ui.js launch) now waits for this: first frame drawn, no hold, no unbuilt zone at the player, for 6 frames in a row (8 s cap after the first frame).
+    if (started && renderOK && !window.__startSettled && window.__firstFrameDrawn) { const _pp = propPos(); const ok = !_held && !zoneHold && !streamHold() && (!zoneManager || zoneManager.holes(_pp.x, _pp.z) === 0); _settleN = ok ? _settleN + 1 : 0; if (_settleN >= 6 || (!_held && performance.now() - _lm.firstRender > 8000)) { window.__startSettled = true; _lm.startSettled = performance.now(); } }
     // L1 (10 Nov): "Village in X.X s" on the F overlay = Play press to the first frame drawn after the opening view is fully
     // built: deferred assembly done, no zone near the player waiting or half-built, no queued job, no group waiting to batch.
     // settledAll also waits for every in-flight download (far models keep streaming, so it lands later).

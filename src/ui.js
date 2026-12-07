@@ -217,7 +217,7 @@ export function setupStartOverlay({ isTouch, hasSave, storyDone = false, onStart
     other.style.visibility = 'hidden'; if (isContinue) pressed.style.display = 'inline-flex';
     pressed.classList.add('loading'); pressed.querySelector('.play-en').textContent = 'Starting...'; pressed.querySelector('.play-hi').textContent = 'शुरू हो रहा है...';
     const t0 = performance.now(), poll = () => {
-      const t = performance.now() - t0, ready = window.__firstFrameDrawn === true && !window.__streamHolding;
+      const t = performance.now() - t0, ready = window.__startSettled === true && !window.__streamHolding; // 7 Dec: main.js sets __startSettled after the first frame AND a few frames with no hold and no unbuilt zone at the player, so no 'Loading the next part' notice right after the title
       if (ready || t > 90000) { overlay.classList.add('hidden'); if (chooseEl) chooseEl.classList.remove('open'); (window.__loadMarks = window.__loadMarks || {}).titleHidden = performance.now(); } else requestAnimationFrame(poll);
     };
     poll();
