@@ -9,6 +9,7 @@
  */
 
 import { planBuildingPlants, ROAD_MIN, isFlowerPlant } from './plantClusters.js';
+import { plantOnPaved } from './plantSurface.js';
 export { ROAD_MIN };
 
 const hash01 = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -117,6 +118,7 @@ export function makeOk(env) {
     if (env.roadClear(x, z) < roadMin) return false;
     if (!env.canalOk(x) || env.keepOut(x, z)) return false;
     for (const p of env.ponds) if (Math.hypot(x - p.x, z - p.z) < p.r0 + 0.3) return false;
+    if (plantOnPaved(x, z)) return false; // 8 Dec row 20: never on concrete, paving, platforms, yards, forecourts (src/plantSurface.js)
     if (hit(env.noGo, x, z) || hit(env.builds, x, z)) return false;
     for (const h of env.houses) {
       const dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz > 100) continue;

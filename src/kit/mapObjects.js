@@ -8,6 +8,7 @@ import { buildDesign } from './mapObjectsKit.js';
 import { buildGroundAndWater } from './mapObjectsGround.js';
 import { makeSignTexture, signQuad, signMaterial, SIGN_RECTS } from './mapObjectsSigns.js';
 import { addPlantInstances } from '../realPlants.js';
+import { plantSoilFilter } from '../plantSurface.js'; // 8 Dec row 20: no plant on paving
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { getGLTFLoader } from '../loaders.js';
 import { swapShared } from '../stagingYard.js';
@@ -262,8 +263,8 @@ export async function buildMapObjects(scene, { map = null, camera = null } = {})
         else shrubs.push({ x, z: zz, scale: 0.7 + hash01(i, 16) * 0.6 });
       }
       addPlantInstances(pg, 'flower_gazania', 0.35, flowers, { seed: 5, tint: 0.2, radius: 90 });
-      addPlantInstances(pg, 'grass_medium_02', 0.5, tufts, { seed: 6, tint: 0.1, radius: 90 });
-      addPlantInstances(pg, 'shrub_01', 0.6, shrubs, { seed: 7, tint: 0.12, radius: 90 });
+      addPlantInstances(pg, 'grass_medium_02', 0.5, plantSoilFilter(tufts), { seed: 6, tint: 0.1, radius: 90 });
+      addPlantInstances(pg, 'shrub_01', 0.6, plantSoilFilter(shrubs), { seed: 7, tint: 0.12, radius: 90 });
       group.add(pg); layers.gatePlants = pg;
     }
   }
