@@ -1,5 +1,7 @@
 # State - rewritten every run, max 40 lines
-Last updated: 7 Dec, run 394 (no-op). gh denied, missions 401/0/1. Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look call.
+Last updated: 7 Dec, run 395 (no-op). node_modules was actually missing this run
+(npm ci done, verified clean after). gh denied, missions 401/0/1. Temple/sabzi
+decided 2 Dec; moved places packed-driven; load cut is her look call.
 ## Current state
 - NEW, UNVERIFIED IN BROWSER: tractor/bicycle travel-switch icons (run 367) -
   her verdict (NEEDS_YOU.md) is the only open item. Second-loading-screen fix
@@ -25,11 +27,13 @@ Last updated: 7 Dec, run 394 (no-op). gh denied, missions 401/0/1. Temple/sabzi 
   Headless browser loads fine, 0 errors; post-Play/long-ride steps die on
   software-GL CPU. `gh` Bash-permission-denied again run 389 - CI unconfirmable.
   `npm run build` (full) fails at step 1 (licence-audit, pre-existing).
-- Run 393 live re-check: polyhaven.com/ambientcg.com both still 403, `gh`
-  still Bash-permission-denied - no change since run 389.
+- Run 395 live re-check: polyhaven.com/ambientcg.com both still 403, `gh`
+  still Bash-permission-denied - no change since run 389/393.
 - Meta-escalation (NEEDS_YOU, since 1 Dec, pushed runs ~140/220): same 3
-  blockers persist (~250 no-op runs since run ~140). Run 393 sent her a real
+  blockers persist (~250+ no-op runs since run ~140). Run 393 sent her a real
   PushNotification (first ever for this) asking her to flip the 2 Claude.ai
   Capabilities settings (network allowlist, GitHub access) or tell the loop
-  to slow down. Don't re-push again next run - wait for her reply or a
-  settings change to actually show up (gh/network working).
+  to slow down. Still no reply/commit from her as of run 395 - don't re-push
+  again until her reply or a settings change actually shows up (gh/network
+  working); re-checking live each run is cheap and fine, repeating the
+  notification itself is not.

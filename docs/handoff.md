@@ -951,3 +951,11 @@ settled since run ~140, not re-picked. No agents.
 - Run 392 (7 Dec): no-op. missions 401/0/1. List items settled (temple/sabzi 2 Dec, coords packed-driven, load cut her call). gh denied, CI unconfirmed. No agents.
 - Run 393 (7 Dec): no-op. Re-verified fresh (not just re-read): `gh run list` Bash-permission-denied; polyhaven.com and ambientcg.com both 403 (CONNECT tunnel failed) at the agent proxy; missions-check 401/0/1 (same WARN, intentional temple bell). BACKLOG [ACTIVE] all still gated/paused/cross-scope, NEEDS_YOU.md is 60+ open items all needing her call, none unblocked for this session. Sent her one PushNotification this run (none sent since the meta-escalation was first written ~1 Dec) flagging ~250+ consecutive no-op hourly runs and asking her to fix the 2 settings or slow the schedule. No agents.
 - Run 394 (7 Dec): no-op. missions-check 401/0/1; temple/sabzi/moved places/load cut already decided or her call (STATE.md); gh still denied, CI unconfirmable. No agents.
+- Run 395 (7 Dec): no-op (but node_modules was actually missing this time, not just
+  the usual quirk - my first check misread an empty-pipe exit code; caught it when
+  missions-check threw ERR_MODULE_NOT_FOUND on 'three'). `npm ci` done, re-verified
+  clean: missions-check 401/0/1, `npm run build:unchecked` exits 0 (budget overages
+  are the same pre-existing 195MB/characters-parked ones, nothing new). gh still
+  Bash-permission-denied; polyhaven/ambientcg still 403. No new commits/reply from
+  her since run 393's PushNotification - not re-sending another one, nothing changed.
+  BACKLOG [ACTIVE] all still gated same as 387-394. No agents.
