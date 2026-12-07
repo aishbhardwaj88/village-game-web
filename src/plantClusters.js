@@ -38,6 +38,8 @@ export const SPEC = {
   guava: { k: 'shrub_b', s: [2.2, 3.0], cols: [['guava', [0.85, 1.05, 0.7]]] }, // stand-in: tall shrub scan
   lemon: { k: 'shrub', s: [2.0, 2.8], cols: [['lemon', [0.92, 1.08, 0.7]]] }, // stand-in: shrub scan
 };
+/** Pots (any key starting pot_) must stand within this many metres of a building or yard wall. */
+export const POT_MAX_WALL = 1.0;
 const POTS = ['pot_urn', 'pot_pothos', 'pot_one', 'pot_plain', 'pot_med', 'pot_a'];
 const BEDS = ['marigold', 'rose', 'cosmos', 'balsam', 'canna', 'zinniaw', 'celandine', 'gazania'];
 const KINDS = [
@@ -126,6 +128,7 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
   let lastCol = null; // the colour just used, so two neighbours in a row never share one when the species has a choice
   const put = (key, x, z, r, lo, hi, extra = {}, roadMin = ROAD_MIN, gap = 0.3) => {
     if (curRing) { const d = ringDist(curRing, x, z); if (d < 0.1 || d > 1.5) return false; }
+    if (/^pot_/.test(key) && wallDistAt(x, z) > POT_MAX_WALL) return false; // 7 Dec order: a pot stands against a wall (centre within 1.0 m), never in open ground; tools/pot-guard-check.mjs
     if (nearGate(x, z) || !ok(x, z, roadMin) || near(x, z, gap) || nearAvoid(x, z) || !clearOfAll(x, z)) return false;
     remember(x, z);
     if (extra.sp !== 'tree') curMin = Math.min(curMin, wallDistAt(x, z));

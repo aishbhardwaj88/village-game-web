@@ -22,7 +22,7 @@ export const SIZES = {
   well_a: { dir: F, len: 1.8, dim: 'l', fp: [1.8, 1.1], solid: true }, // village well, parapet ~0.8 m
   well_c: { dir: F, len: 1.7, dim: 'l', fp: [1.7, 1.6], solid: true }, // old well with a pulley frame, ~2.1 m tall
   handpump: { dir: F, len: 1.1, dim: 'h', fp: [1.4, 1.6], solid: true },
-  water_tank: { dir: F, len: 1.2, dim: 'l', fp: [1.15, 1.2], solid: true },
+  water_tank: { dir: F, len: 7.0, dim: 'h', fp: [3.0, 3.0], solid: true }, // 7 m overhead tank on its tower, tank ~3 m wide (was 1.2 m, read as a toy)
   gate: { dir: F, len: 1.25, dim: 'h', fp: [0.4, 1.05], solid: true },
   trunk: { dir: F, len: 0.75, dim: 'l', fp: [0.41, 0.75] },
   radio: { dir: F, len: 0.36, dim: 'l', fp: [0.36, 0.15] },
@@ -109,7 +109,7 @@ export const PLACED = [
   { file: 'bucket', x: 575.65, z: 58.29, yaw: 6.186, s: 1.02 },
   { file: 'well_c', x: 558.15, z: -148.07, yaw: 5.615, s: 1.03 },
   { file: 'well_c', x: 681.07, z: 145.2, yaw: 5.147, s: 1.06 },
-  { file: 'water_tank', x: 657.45, z: -48.64, yaw: 5.634, s: 1.01 },
+  { file: 'water_tank', x: 685.45, z: -68.64, yaw: 5.634, s: 1.01 },
   { file: 'trunk', x: 658.31, z: 34.01, yaw: 1.397, s: 0.96 },
   { file: 'trunk', x: 646.59, z: 3.1, yaw: 3.34, s: 0.93 },
   { file: 'gate', x: 627.41, z: 147.68, yaw: 5.237, s: 1.01 },

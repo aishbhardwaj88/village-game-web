@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { realAnimalMesh } from './realAnimals.js';
 import { getTiledMaterial } from './materials.js';
+import { matkaGeometry } from './matkaGeo.js'; // 7 Dec: the real downloaded matka model (props_free/matka.glb), not a faceted cylinder
 import { mapRoadLines, allRoadLines } from './mapRoads.js';
 import { CHAURAHA } from './mapPlan.js';
 import { colliderBoxFromTransform, STATIC_COLLIDERS, staticBoxesNear, circleHitsAnyBox, requestColliderRebuild } from './collision.js';
@@ -128,6 +129,7 @@ export function createMainRoadLife(scene) {
       by.get(set).push(g);
     };
     const prep = (g) => { g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); g.computeVertexNormals(); metreUV(g); return g; };
+    const matka = (x, y, z, h, tint, ry = 0) => place(matkaGeometry(h).toNonIndexed(), x, y, z, ry, 'terracotta', tint); // smooth real matka, base on y; ry varies the lean-free yaw
     const box = (set, w, h, d, lx, ly, lz, tint, ry = 0) => place(prep(new THREE.BoxGeometry(w, h, d)), lx, ly, lz, ry, set, tint);
     const cyl = (set, rt, rb, h, lx, ly, lz, tint, rz = 0, seg = 8, alongZ = false) => { const g = new THREE.CylinderGeometry(rt, rb, h, seg); if (rz) { if (alongZ) g.rotateX(rz); else g.rotateZ(rz); } place(prep(g), lx, ly, lz, 0, set, tint); };
     const wl = (x, y, z) => _v.set(x, y, z).applyMatrix4(frame).clone();
@@ -173,7 +175,7 @@ export function createMainRoadLife(scene) {
         for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box('wood', 0.04, 0.28, 0.04, 1.25 + sx * 0.16, 0.14, 0.2 + sz * 0.16, 0x7a5a3c);
         box('metal', 0.22, 0.2, 0.16, 1.25, 0.42, 0.2, 0x8c8c86); box('metal', 0.07, 0.1, 0.07, 1.15, 0.37, 0.28, 0xc4c8c8);
         // a matka on a three-legged stand in the shade
-        cyl('terracotta', 0.2, 0.15, 0.4, -1.4, 0.7, -0.3, 0xb87858, 0, 10);
+        matka(-1.4, 0.5, -0.3, 0.42, 0xb87858, 0.7);
         for (const a of [0, 2.1, 4.2]) box('wood', 0.04, 0.5, 0.04, -1.4 + Math.cos(a) * 0.2, 0.25, -0.3 + Math.sin(a) * 0.2, 0x7a5a3c);
         const n = 2 + Math.floor(rand() * 2);
         for (let i = 0; i < n; i++) person(-0.6 + i * 0.6 + (rand() - 0.5) * 0.1, (i % 2 ? 0.05 : -0.05), (rand() - 0.5) * 1.2 + (i % 2 ? Math.PI : 0), true, pick(MEN), H + 0.03);

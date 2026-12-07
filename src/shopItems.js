@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { matkaGeometry } from './matkaGeo.js'; // 7 Dec: the real downloaded matka model replaces the 7-sided lathe
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { capShopAlbedo } from './shopAlbedoCap.js'; // 4 Dec: shop interior stock can never read lighter than #d8d2c2
 
@@ -302,7 +303,11 @@ function bagItem(o) { const v = o.v ?? 0, h = new THREE.TorusGeometry(0.09, 0.00
 const bindiCard = () => pbox(0.07, 0.1, 0.006, m_(MINI.bindi), { front: FULL, back: FULL, side: [0, 0, 0.05, 0.05], top: [0, 0, 0.05, 0.05], bottom: [0, 0, 0.05, 0.05] }, 0, 0.05, 0);
 function glasses(o) { const v = o.v ?? 0, p = []; for (const sx of [-1, 1]) p.push(cylP(0.022, 0.022, 0.006, 8, sx * 0.03, 0.05, 0, m_(MINI.specs), Q(v), [Math.PI / 2, 0, 0])); p.push(box(0.016, 0.006, 0.005, 0, 0.055, 0, m_(MINI.specs), Q(v))); for (const sx of [-1, 1]) p.push(box(0.004, 0.004, 0.1, sx * 0.055, 0.055, -0.05, m_(MINI.specs), Q(v))); return join(p); }
 const oilTin = () => join([pbox(0.2, 0.28, 0.14, m_(MINI.oilTin), { front: FULL, back: FULL, side: [0, 0, 0.15, 1], top: [0, 0, 0.15, 0.15], bottom: [0, 0, 0.15, 0.15] }, 0, 0.14, 0), box(0.05, 0.02, 0.02, 0, 0.29, 0, m_(MINI.steel), Q(1)), box(0.03, 0.04, 0.03, 0.04, 0.3, 0, m_(MINI.steel), Q(1))]);
-const matka = () => lathe([[0, 0], [0.04, 0], [0.09, 0.05], [0.1, 0.11], [0.08, 0.18], [0.045, 0.21], [0.05, 0.23], [0, 0.23]], 7, m_(MINI.matka), FULL);
+const matka = () => { // real earthen pot, 0.23 m: uv = (angle round the pot, height up it) so the clay gradient and rings of the atlas cell wrap like the old lathe
+  const g = matkaGeometry(0.23), p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, Math.atan2(p.getZ(i), p.getX(i)) / (Math.PI * 2) + 0.5, p.getY(i) / 0.23);
+  return part(g, m_(MINI.matka), FULL);
+};
 const handCart = () => join([box(0.5, 0.02, 0.3, 0, 0.14, 0, m_(MINI.cart), Q(0)), cylP(0.12, 0.12, 0.02, 8, 0.2, 0.12, 0.16, m_(MINI.cart), Q(1), [Math.PI / 2, 0, 0]), cylP(0.12, 0.12, 0.02, 8, 0.2, 0.12, -0.16, m_(MINI.cart), Q(1), [Math.PI / 2, 0, 0])]);
 const lamp = () => lathe([[0, 0], [0.04, 0], [0.04, 0.01], [0.015, 0.03], [0.015, 0.12], [0.03, 0.14], [0.05, 0.21], [0.03, 0.21], [0.01, 0.15], [0, 0.15]], 7, m_(MINI.lamp), Q(0));
 

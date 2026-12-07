@@ -9,12 +9,12 @@ import * as THREE from 'three';
 import { getGLTFLoader } from './loaders.js';
 import { STATIC_COLLIDERS, circleHitsAnyBox } from './collision.js';
 
-// file, real-world height (m), weight in the pick table
+// file, real-world height (m), weight in the pick table. 7 Dec order: NO potted plants in this furniture pool (they stood in open ground); pots only come from PLANT_MODELS at wall-side sites.
 const MODELS = [
   ['wooden_stool_01', 0.42, 3], ['painted_wooden_stool', 0.4, 2], ['wooden_bucket_01', 0.3, 3], ['wooden_bucket_02', 0.28, 2],
-  ['wicker_basket_01', 0.34, 2], ['wicker_basket_02', 0.3, 2], ['potted_plant_02', 0.9, 4], ['brass_pot_01', 0.3, 2],
-  ['potted_plant_04', 0.85, 2], ['metal_jug', 0.28, 2], ['wooden_crate_01', 0.38, 2], ['wooden_crate_02', 0.34, 2],
-  ['old_tyre', 0.22, 1], ['potted_plant_02', 1.0, 2], ['plastic_monobloc_chair_01', 0.82, 2], ['painted_wooden_bench', 0.5, 1],
+  ['wicker_basket_01', 0.34, 2], ['wicker_basket_02', 0.3, 2], ['brass_pot_01', 0.3, 2],
+  ['metal_jug', 0.28, 2], ['wooden_crate_01', 0.38, 2], ['wooden_crate_02', 0.34, 2],
+  ['old_tyre', 0.22, 1], ['plastic_monobloc_chair_01', 0.82, 2], ['painted_wooden_bench', 0.5, 1],
   // 24 Nov playtest note (item 5, "street life ... tables, chairs ... existing props ... placed too rarely"): already-shrunk,
   // already-credited (docs/CREDITS.md) CC0 props not yet wired into the doorstep scatter - small_wooden_table_01 was flagged
   // there as "Not found in the game code (maybe unused)"; round_wooden_table_01/painted_wooden_chair_01 are already used in

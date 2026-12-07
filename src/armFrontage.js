@@ -4,6 +4,7 @@ import { signPageMaterial } from './signAtlasHub.js';
 import { batchLiveMesh } from './placeBatch.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { getTiledMaterial } from './materials.js';
+import { matkaGeometry } from './matkaGeo.js'; // 7 Dec: the real downloaded matka model (props_free/matka.glb), not a faceted cylinder
 import { allRoadLines } from './mapRoads.js';
 import { CHAURAHA } from './mapPlan.js';
 import { isNewLayout } from './layout/layout.js'; // S7 layout
@@ -172,6 +173,7 @@ export function createArmFrontage(scene) {
     const cyl = (set, rt, rb, h, x, y, z, tint, rz = 0, seg = 8) => { const g = new THREE.CylinderGeometry(rt, rb, h, seg); if (rz) g.rotateZ(rz); place(prep(g), x, y, z, 0, set, tint); };
     const ring = (set, r, tube, x, y, z, ry, tint) => place(prep(new THREE.TorusGeometry(r, tube, 5, 16)), x, y, z, ry, set, tint);
     const blob = (set, r, sy, x, y, z, ry, tint) => { const g = new THREE.IcosahedronGeometry(r, 1); g.scale(1, sy, 1); place(prep(g), x, y, z, ry, set, tint); };
+    const matka = (x, y, z, h, tint, ry = 0) => place(matkaGeometry(h).toNonIndexed(), x, y, z, ry, 'terracotta', tint); // smooth real matka, base on y; ry varies the lean-free yaw
     const wl = (x, y, z) => _v.set(x, y, z).applyMatrix4(frame).clone();
     const person = (lx_, lz_, face, seated, tint, lift = 0, kid = false) => {
       const w = wl(lx_, 0, lz_);
@@ -230,7 +232,7 @@ export function createArmFrontage(scene) {
         for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box('wood', 0.07, H, 0.07, sx * (L / 2 - 0.04), H / 2, sz * (Wd / 2 - 0.04), 0x7a5a3c);
         for (const s of [-1, 1]) { box('wood', L, 0.06, 0.06, 0, H, s * (Wd / 2 - 0.04), 0x8a6a48); box('wood', 0.06, 0.06, Wd, s * (L / 2 - 0.04), H, 0, 0x8a6a48); }
         box('jute', L - 0.14, 0.025, Wd - 0.14, 0, H + 0.005, 0, pick([0xc4a878, 0xb89868, 0xc8b088]));
-        cyl('terracotta', 0.2, 0.15, 0.4, -1.4, 0.7, -0.3, 0xb87858, 0, 10);
+        matka(-1.4, 0.5, -0.3, 0.42, 0xb87858, 0.7);
         for (const a of [0, 2.1, 4.2]) box('wood', 0.04, 0.5, 0.04, -1.4 + Math.cos(a) * 0.2, 0.25, -0.3 + Math.sin(a) * 0.2, 0x7a5a3c);
         const n = 1 + Math.floor(rand() * 3);
         for (let i = 0; i < n; i++) person(-0.5 + i * 0.6, (i % 2 ? 0.05 : -0.05), (rand() - 0.5) * 1.2 + (i % 2 ? Math.PI : 0), true, pick(MEN), H + 0.03);
@@ -241,13 +243,13 @@ export function createArmFrontage(scene) {
         box('metal', 1.0, 0.03, 0.03, 0, 0.55, 0, pick([0x8a2a1a, 0x2a3a5a, 0x2a2a28])); box('metal', 0.03, 0.4, 0.03, -0.1, 0.62, 0, 0x2a2a28);
         box('wood', 0.2, 0.05, 0.1, -0.15, 0.85, 0, 0x2a2a28); box('metal', 0.4, 0.03, 0.03, 0.5, 0.82, 0, 0x6a6a64);
         box('metal', 0.5, 0.03, 0.2, -0.55, 0.62, 0, 0x6a6a64); // carrier
-        cyl('terracotta', 0.2, 0.15, 0.4, 1.1, 0.2, 0.3, 0xb87858, 0, 10);
+        matka(1.1, 0, 0.3, 0.42, 0xb87858, 2.1);
         col(1.6, 0.4, 0, 0);
       },
       pots() { // stacked matkas and a steel water drum on a plank
         box('wood', 1.6, 0.08, 0.5, 0, 0.04, 0, 0x6e5238);
-        for (let i = 0; i < 3; i++) cyl('terracotta', 0.2, 0.15, 0.4, -0.5 + i * 0.5, 0.3, 0, pick([0xb87858, 0xa86a4a, 0xc08460]), 0, 10);
-        cyl('terracotta', 0.18, 0.13, 0.36, -0.25, 0.68, 0, 0xb87858, 0, 10); cyl('terracotta', 0.18, 0.13, 0.36, 0.25, 0.68, 0, 0xa86a4a, 0, 10);
+        for (let i = 0; i < 3; i++) matka(-0.5 + i * 0.5, 0.08, 0, 0.4 + (i % 2) * 0.04, pick([0xb87858, 0xa86a4a, 0xc08460]), i * 2.1);
+        matka(-0.25, 0.48, 0, 0.36, 0xb87858, 1.3); matka(0.25, 0.48, 0, 0.34, 0xa86a4a, 4.0);
         cyl('metal', 0.22, 0.22, 0.6, 1.2, 0.3, 0.1, 0xb8bcbc, 0, 12);
         col(2.4, 0.7, 0.3, 0);
       },

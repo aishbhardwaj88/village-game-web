@@ -264,7 +264,7 @@ export async function initNature(scene) {
       if (V.inKeepOut(p.x, p.z) || M.drawnRoadClearance(p.x, p.z) < ROAD_MIN) return;
       const k = ['zinnia_a', 'zinnia_b', 'zinnia_d'][n % 3];
       for (let q = 0; q < 2; q++) out[k].push({ x: p.x + (q - 0.5) * 0.5, z: p.z + (hash01(n, q) - 0.5) * 0.3, yaw: hash01(q, n) * 6.28 });
-      if (n % 3 === 0) out.pot_urn.push({ x: p.x + 0.9, z: p.z, yaw: 0 });
+      // 7 Dec order: the 0.9 m-out temple pots stood 2 m from the wall in open ground; pots only against a wall (tools/pot-guard-check.mjs)
     });
     for (const k of Object.keys(out)) { addNature(root, k, out[k]); report.flowers += k === 'pot_urn' ? 0 : out[k].length; report.pots += k === 'pot_urn' ? out[k].length : 0; }
   }

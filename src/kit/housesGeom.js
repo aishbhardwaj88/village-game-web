@@ -79,6 +79,52 @@ export class GB {
       if (up > 0) this.quad(c, P(k), P(k + 1), P(k + 2), o); else this.quad(c, P(k + 2), P(k + 1), P(k), o);
     }
   }
+  /**
+   * SMOOTH lathe (shared vertices, per-vertex normals from the profile slope): round things (a gas cylinder, a pot) that must not read as facets.
+   * profile [[r, y], ...] bottom to top; o.colFn(y) -> [r,g,b] multiplies the colour up the height (paint wear, scuffs). UV = (arc length, y) in metres.
+   */
+  slathe(cx, cz, profile, seg, o = {}) {
+    const n = profile.length, base = this.pos.length / 3, cell = o.cell ?? CELL.plaster, rep = o.rep ?? CELL_REPEAT[cell];
+    const bc = typeof o.col === 'number' ? [o.col, o.col, o.col] : o.col || [1, 1, 1];
+    // 2D profile normal per point: perpendicular of the averaged neighbour tangents (outward = +r side)
+    const pn = profile.map((q, j) => {
+      const a = profile[Math.max(0, j - 1)], b = profile[Math.min(n - 1, j + 1)];
+      let tr = b[0] - a[0], ty = b[1] - a[1]; const l = Math.hypot(tr, ty) || 1; tr /= l; ty /= l;
+      return [ty, -tr]; // (nr, ny)
+    });
+    for (let k = 0; k <= seg; k++) {
+      const a = (k / seg) * Math.PI * 2, sa = Math.sin(a), ca = Math.cos(a);
+      for (let j = 0; j < n; j++) {
+        const [r, y] = profile[j], [nr, ny] = pn[j];
+        const p = this._p([cx + sa * r, y, cz + ca * r]), nn = this._n([sa * nr, ny, ca * nr]);
+        const w = o.colFn ? o.colFn(y, k) : [1, 1, 1];
+        this.pos.push(p[0], p[1], p[2]); this.nor.push(nn[0], nn[1], nn[2]);
+        this.uv.push(a * 0.2 * rep, y * rep); this.col.push(bc[0] * w[0], bc[1] * w[1], bc[2] * w[2]); this.cp.push(cell, o.paint || 0);
+      }
+    }
+    for (let k = 0; k < seg; k++) for (let j = 0; j + 1 < n; j++) {
+      const a = base + k * n + j, b = base + (k + 1) * n + j;
+      if (profile[j][0] < 1e-4 && profile[j + 1][0] < 1e-4) continue;
+      this.idx.push(a, b, b + 1, a, b + 1, a + 1);
+    }
+  }
+  /**
+   * Add an existing smooth indexed BufferGeometry (position, normal, uv) in the house frame: the real downloaded earthen pot (src/matkaGeo.js).
+   * `place` = [x, y, z, yaw, sx, sy]; uv from the model's own seamless map, scaled so the atlas cell repeats about every 0.8 m.
+   */
+  mesh(geo, place, o = {}) {
+    const [px, py, pz, yaw = 0, sx = 1, sy = 1] = place, base = this.pos.length / 3, cell = o.cell ?? CELL.plaster, rep = o.rep ?? CELL_REPEAT[cell];
+    const col = typeof o.col === 'number' ? [o.col, o.col, o.col] : o.col || [1, 1, 1];
+    const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, c = Math.cos(yaw), s = Math.sin(yaw);
+    for (let i = 0; i < P.count; i++) {
+      const x = P.getX(i) * sx, y = P.getY(i) * sy, z = P.getZ(i) * sx;
+      const p = this._p([px + x * c + z * s, py + y, pz - x * s + z * c]);
+      const nx = N.getX(i), ny = N.getY(i), nz = N.getZ(i), n = this._n([nx * c + nz * s, ny, -nx * s + nz * c]);
+      this.pos.push(p[0], p[1], p[2]); this.nor.push(n[0], n[1], n[2]);
+      this.uv.push(U.getX(i) * 1.3 * rep, U.getY(i) * 1.3 * rep); this.col.push(col[0], col[1], col[2]); this.cp.push(cell, o.paint || 0);
+    }
+    const I = geo.index; for (let i = 0; i < I.count; i++) this.idx.push(base + I.getX(i));
+  }
   /** A thin bar between two points (square section `t`), for grilles, railings, bicycle tubes. */
   bar(a, b, t, o) {
     const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d);

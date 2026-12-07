@@ -42,7 +42,26 @@ function loadPots() {
       gltf.scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
       swapShared(mesh);
       return [t + v, { geo: floatGeometry(mesh.geometry).applyMatrix4(mesh.matrixWorld), mat: mesh.material }];
-    }))).then((entries) => Object.fromEntries(entries));
+    }))).then(async (entries) => {
+      const models = Object.fromEntries(entries);
+      // 7 Dec order: every matka is the real downloaded model (public/assets/props_free/matka.glb, credited in docs/CREDITS.md), not the Blender sphere.
+      // Three per-instance shapes (squat / tall / round) from the one mesh and one material; base on y = 0, 0.5 m tall before the placement's own scale.
+      try {
+        const gltf = await getGLTFLoader().loadAsync('assets/props_free/matka.glb');
+        gltf.scene.updateWorldMatrix(true, true);
+        let mesh = null;
+        gltf.scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
+        const base = floatGeometry(mesh.geometry).applyMatrix4(mesh.matrixWorld);
+        base.computeBoundingBox();
+        const bb = base.boundingBox, k = 0.5 / (bb.max.y - bb.min.y);
+        base.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2).scale(k, k, k);
+        const shape = (sx, sy) => base.clone().scale(sx, sy, sx);
+        models.matka = { geo: shape(1, 1), mat: mesh.material };
+        models.matka_b = { geo: shape(0.9, 1.1), mat: mesh.material };
+        models.matka_c = { geo: shape(1.08, 0.92), mat: mesh.material };
+      } catch (err) { console.warn('real matka did not load, keeping the old pot', err); }
+      return models;
+    });
   }
   return modelsPromise;
 }

@@ -22,7 +22,7 @@ export const FREE_PROPS = [
   { file: 'grind_stone', dim: 'l', size: 1.0, solid: true }, { file: 'wheelbarrow', dim: 'l', size: 1.4, solid: true },
   { file: 'charpai_a', dim: 'l', size: 1.9, solid: true }, { file: 'charpai_b', dim: 'l', size: 1.9, solid: true },
   { file: 'gate', dim: 'l', size: 1.6, solid: true }, { file: 'well_a', dim: 'h', size: 1.1, solid: true },
-  { file: 'well_c', dim: 'h', size: 1.1, solid: true }, { file: 'water_tank', dim: 'h', size: 4.0, solid: true },
+  { file: 'well_c', dim: 'h', size: 1.1, solid: true }, { file: 'water_tank', dim: 'h', size: 7.0, solid: true },
 ];
 const GROUPS = [8, 8, 8];
 

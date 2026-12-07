@@ -13,6 +13,7 @@ import { ensureUv2 } from './materials.js';
 import { oldHouseMaterial } from './stagingYard.js';
 import { createWideSignAtlas, mapFrontFaceToRow } from './signboards.js';
 import { buildTinRoofPanel } from './kit/materialsGeo.js'; // S7 WIRING (textures-wiring)
+import { matkaGeometry } from './matkaGeo.js'; // 7 Dec: the real downloaded matka model (props_free/matka.glb), not a box
 
 /**
  * Edge life round the chauraha (docs/SPATIAL_SENSE.md section 1: "the square is ringed by fronts, never filled").
@@ -183,6 +184,14 @@ export function createChaurahaEdges(scene) {
     g.applyMatrix4(_l.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), _one).premultiply(frame));
     add('metal', new THREE.Mesh(g, getTiledMaterial('metal', { repeatX: 1, repeatY: 1, roughness: 1, vertexColors: true })));
   }
+  /** A real earthen pot (matka model) in frame-local metres: base at y, height h, yaw ry, shared 'terracotta' library material. */
+  function matka(x, y, z, h, tint, ry = 0) {
+    const g = matkaGeometry(h).toNonIndexed();
+    const uv = g.attributes.uv; g.setAttribute('uv2', new THREE.BufferAttribute(uv.array.slice(), 2));
+    bakeFlatTintColors(g, tint, 0.8);
+    g.applyMatrix4(_l.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), _one).premultiply(frame));
+    add('terracotta', new THREE.Mesh(g, getTiledMaterial('terracotta', { repeatX: 1, repeatY: 1, roughness: 0.9, vertexColors: true })));
+  }
   /** A person at frame-local (x,z) facing local yaw `face`; seated people are squashed shorter. */
   function person(x, z, face, seated, tint, lift = 0) {
     const v = new THREE.Vector3(x, 0, z).applyMatrix4(frame);
@@ -330,10 +339,10 @@ export function createChaurahaEdges(scene) {
       let k; do { k = pick(props); } while (used.has(k)); used.add(k);
       const side = i % 2 ? 1 : -1;
       const px = side * (w / 2 - 0.5 + t(-0.15, 0.1)), pz = d / 2 + 1.0 + t(0, 0.3);
-      if (k === 'pots') { box('terracotta', 0.34, 0.3, 0.34, px, 0 + 0.15, pz, t(0, 3), 0xc08060, 0.5); box('terracotta', 0.3, 0.26, 0.3, px, 0 + 0.43, pz, t(0, 3), 0xb87858, 0.5); }
+      if (k === 'pots') { matka(px - 0.14, 0, pz, 0.34, 0xc08060, t(0, 3)); matka(px + 0.16, 0, pz + 0.05, 0.31, 0xb87858, t(0, 3)); matka(px + 0.01, 0.3, pz + 0.02, 0.28, 0xa86a4a, t(0, 3)); }
       else if (k === 'sack') box('jute', 0.5, 0.75, 0.32, px, 0 + 0.37, pz, t(-0.3, 0.3), pick(sackCols), 0.5);
       else if (k === 'wood') for (let j = 0; j < 6; j++) box('wood', 0.8, 0.09, 0.09, px, 0 + 0.05 + (j >> 1) * 0.09, pz - 0 + (j % 2) * 0 + (j >> 1) * 0.03, t(-0.1, 0.1), 0x8a6a48, 0.4);
-      else if (k === 'matka') { box('wood', 0.5, 0.05, 0.5, px, 0 + 0.55, pz, 0, 0x7a5a3c); for (const [a, c2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box('wood', 0.05, 0.55, 0.05, px + a * 0.22, 0 + 0.27, pz + c2 * 0.22, 0, 0x7a5a3c); box('terracotta', 0.4, 0.4, 0.4, px, 0 + 0.78, pz, 0, 0xb87858, 0.5); }
+      else if (k === 'matka') { box('wood', 0.5, 0.05, 0.5, px, 0 + 0.55, pz, 0, 0x7a5a3c); for (const [a, c2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box('wood', 0.05, 0.55, 0.05, px + a * 0.22, 0 + 0.27, pz + c2 * 0.22, 0, 0x7a5a3c); matka(px, 0.575, pz, 0.42, 0xb87858, t(0, 3)); }
       else box('wood', 0.06, 1.8, 1.0, px, 0 + 0.9, pz, t(-0.05, 0.05), 0x8a6a48, 0.8, 0, 0.18); // charpai standing on its side against the wall
     }
     if (rand() < 0.7) person(t(-1.2, 1.2), d / 2 + 1.8, Math.PI + t(-0.5, 0.5), false, null); // a neighbour standing in the lane
