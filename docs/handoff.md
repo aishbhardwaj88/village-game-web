@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 419 (7 Dec): no-op, 29th straight since ~389. Re-synced detached HEAD (routine,
+no diff, origin/main==4a5ddaa). Scheduled-task prompt's LOOKS LIST (1-8) is stale (24
+Nov) and already settled since run ~140 - not re-picked/re-audited per STATE.md. Checked
+BACKLOG [ACTIVE]: all still gated (her taste, real-browser/GPU container limit, CC0
+network, or PAUSED-MAP); M7 flavour NPC is a character, out of scope per this run's own
+rules regardless of draw-call headroom. Re-tested the 2 cheap blockers: `gh run list`
+Bash-permission-denied (same since 389); polyhaven.com/ambientcg.com CONNECT 403 at
+proxy (same). Not re-sending run 393's PushNotification (nothing changed). No agents.
 ## Run 414 (7 Dec, no-op)
 - HEAD detached + stale local main (routine) - fixed, `git checkout -B main origin/main`,
   no diff. npm ci (node_modules was missing). missions-check: 401 pass, 0 fail, 1 warn
