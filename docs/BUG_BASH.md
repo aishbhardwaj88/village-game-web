@@ -14,7 +14,7 @@ Rule: she plays every few hours and sends bugs. Add each as a row, fix, tick onl
 | 9 | Horizontal line cutting through signboards | OPEN | |
 | 10 | Bicycle frozen (no fwd/back/side) in lanes | IN PROGRESS | |
 | 11 | Petrol pump empty: keep 2-3 vehicles filling | FIXED-UNSEEN | 82c80d6 |
-| 12 | Flowers randomly in open: only within 1 ft of buildings, realistic size | OPEN | |
+| 12 | Flowers randomly in open: only within 1 ft of buildings, realistic size | FIXED-UNSEEN | bbb04cd |
 | 13 | Cabbage/crops on concrete (Dharmkata) | OPEN | |
 | 14 | Cabbage only in farm fields | OPEN | |
 | 15 | Scarecrow only at proper places (fields) | OPEN | |
