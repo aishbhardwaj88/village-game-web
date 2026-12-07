@@ -66,7 +66,7 @@ function spinPart(part, sign) {
  * Scales and orients the glTF in the vehicle's own frame. Returns { holder, wheels } (wheels: spinning parts, if the wheel mesh
  * was found). `centre`: 'box' centres the bounding box on x/z, 'origin' keeps the file's own origin (the trailer's bed centre).
  */
-function prepare(gltf, { file, axis, length, scale, yaw, centre, wheelName, wheelAxis, spinSign }) {
+function prepare(gltf, { file, axis, length, scale, yaw, centre, wheelName, wheelAxis, spinSign, wheelParts }) {
   const holder = new THREE.Group();
   const body = new THREE.Group();
   const model = gltf.scene;
@@ -93,7 +93,16 @@ function prepare(gltf, { file, axis, length, scale, yaw, centre, wheelName, whee
       for (const p of parts) { const s = spinPart(p, spinSign); holder.add(s); wheels.push(s); }
     }
   }
-  return { holder, wheels, scale: k };
+  const partWheels = {}; // 7 Dec: wheelParts = [{ key, name, axis }]: several wheel meshes (each a left+right pair split by `axis`), returned per key
+  if (wheelParts) for (const wp of wheelParts) {
+    let wm = null;
+    model.traverse((o) => { if (o.isMesh && wp.name.test(o.name)) wm = o; });
+    if (!wm) continue;
+    const parts = splitByAxis(wm, wp.axis);
+    wm.parent.remove(wm);
+    partWheels[wp.key] = parts.map((p) => { const s = spinPart(p, spinSign); holder.add(s); return s; });
+  }
+  return { holder, wheels, partWheels, scale: k };
 }
 
 function hideAll(list) { for (const o of list) if (o) o.visible = false; }
@@ -123,14 +132,22 @@ function addGroundShadow(group, len, wid) {
   const set = createVehicleShadowSet(1, 'vehicle_contact_shadow'); set.place(0, 0, 0, 0, 0, len, wid); group.add(set.mesh);
 }
 
-export function registerVehicleModels({ tractor, trolley, bike }) {
+export function registerVehicleModels({ tractor, trolley, bike, tractorWheelR }) {
   register({
     name: 'veh_tractor', file: 'old_tractor', size: 3.2, center: { x: tractor.group.position.x, z: tractor.group.position.z },
-    spec: { axis: 'z', length: 3.2, yaw: Math.PI, centre: 'box' }, // file's nose is +Z, the game's is -Z
-    attach: ({ holder }) => {
+    // 7 Dec (art director: wheels did not turn): the file's frontTire / backTire meshes each hold the left+right pair; split by x, each tyre spins about its own centre
+    // (angular speed = speed / its own radius via spinScale) and the front pair steers through the same steer pivot updateWheel() sets.
+    spec: { axis: 'z', length: 3.2, yaw: Math.PI, centre: 'box', spinSign: 1, wheelParts: [{ key: 'front', name: /^frontTire/, axis: 0 }, { key: 'rear', name: /^backTire/, axis: 0 }] }, // file's nose is +Z, the game's is -Z
+    attach: ({ holder, partWheels }) => {
       hideAll([...tractor.bodyPivot.children, ...tractor.rearWheels, ...tractor.frontWheels]);
       tractor.bodyPivot.add(holder);
       addGroundShadow(tractor.group, 3.2, 2.2);
+      for (const key of ['front', 'rear']) {
+        const ws = partWheels[key]; if (!ws || ws.length !== 2) continue;
+        for (const w of ws) w.userData.spinScale = tractorWheelR[key] / w.userData.radius;
+        (key === 'front' ? tractor.frontWheels : tractor.rearWheels).splice(0, 2, ...ws);
+      }
+      tractor.modelReady = true; // main.js seats the driver only on the streamed model (the code-built stand-in has no seat of this shape)
     },
   });
   register({

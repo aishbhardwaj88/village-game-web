@@ -57,6 +57,7 @@ import { buildTrees } from './trees.js';
 import { BAAGH_POSITION, MANGO_TREE_PLACEMENTS, MANGO_KNOCK_POSITIONS } from './baagh.js';
 import { buildDust } from './dust.js';
 import { spawnVehicles, buildBikeGroup, updateWheel, TROLLEY_HALF_WIDTH, TROLLEY_HALF_LENGTH } from './vehicles.js';
+import { syncTractorDriver } from './tractorDriver.js'; // 7 Dec: the seated driver on the player's tractor
 import { tractorZoneAt, rigLaneHeading } from './travelZone.js'; // 6 Dec order: tractor/bicycle quick switch, zone rules from rigLaneOk
 import { createTravelSwitch, findSpot, alignHeading } from './travelSwitch.js';
 import { WALKABLE_RECTS } from './walkable.js';
@@ -3469,6 +3470,7 @@ if (!DBG_OFF.has('props3d')) {
       const interactPressed = input.consumeInteract();
       const attachPressed = input.consumeAttach();
 
+      syncTractorDriver(tractorVehicle, mountedVehicle === tractorVehicle, roaming);
       { // tractor <-> bicycle icons (src/travelSwitch.js): which one is on offer follows the zone with hysteresis, a dwell and a cooldown
         const tp = mountedVehicle ? mountedVehicle.group.position : player.position;
         const offer = canSwitchTravel() ? travelSwitch.update(dt, tp.x, tp.z, travelMode()) : (travelSwitch.update(dt, tp.x, tp.z, 'foot'), null);

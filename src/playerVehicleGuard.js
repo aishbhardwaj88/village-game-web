@@ -112,14 +112,21 @@ function extents(o, hx, hz) {
 /** speed from which a constant HARD.DECEL stop ends exactly `gap` short, corrected for one 60 Hz frame of travel so the discrete curve never overshoots */
 const A_DT = HARD.DECEL / 60;
 export const capFor = (gap) => Math.sqrt(A_DT * A_DT + 2 * HARD.DECEL * Math.max(0, gap)) - A_DT;
-const hres = { cap: Infinity, gap: Infinity, id: null, near: false };
+const hres = { cap: Infinity, gap: Infinity, id: null, near: false }, contact = { nx: 0, nz: 0, pen: 0 };
 /** Speed cap along the travel direction (hx, hz unit). `nose` = reference point to the leading end (m), `halfW` body half width.
  *  Returns { cap, gap, id, near } (shared object). cap = sqrt(2 DECEL gap) for a body in the path, >= SLOW for one merely close beside. */
 export function brakeCap(x, z, hx, hz, nose, halfW, obst) {
   hres.cap = Infinity; hres.gap = Infinity; hres.id = null; hres.near = false;
+  const bodyYaw = Math.atan2(hx, hz);
   for (const o of obst) {
     const dx = o.x - x, dz = o.z - z, a = dx * hx + dz * hz, sd = Math.abs(dx * hz - dz * hx), [ea, el] = extents(o, hx, hz);
     if (a + ea <= 0) continue; // wholly behind the reference point
+    // 7 Dec (art director: stuck beside vehicles, could not reverse or steer away, bicycle and tractor): a body that is already TOUCHING or inside the
+    // gap of an obstacle gave gap < 0 -> cap 0 for EVERY heading whose strip it overlapped, so forward AND reverse both froze (nothing could move
+    // the vehicle out, and pushOut only runs on motion). Motion that does not drive INTO the contact (heading . contact normal < 0.15: away from it,
+    // or sliding along its face) is never capped by it: keepOut slides the body clear, and only a heading into the contact stops.
+    const cp = o.box ? boxBox(x, z, bodyYaw, halfW, nose, o.x, o.z, o.yaw, o.hw, o.hl, contact) : boxCircle(x, z, bodyYaw, halfW, nose, o.x, o.z, o.r, contact);
+    if (cp.pen > -HARD.GAP && hx * cp.nx + hz * cp.nz < 0.15) continue;
     const lat = sd - halfW - el; // clear width between the paths (negative: in the path)
     if (lat >= HARD.SIDE) continue;
     // Q1 (7 Dec, hero stuck): a body ALONGSIDE (its near end not ahead of the nose) and not overlapping sideways can never be hit by going

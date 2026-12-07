@@ -918,8 +918,9 @@ export const VEHICLE_PRESETS = {
     kind: 'tractor',
     label: 'Tractor',
     body: { w: T.width, h: 2.6, d: T.length },
-    maxSpeed: 3.2,
-    accel: 2.2,
+    reverseMax: 2.5, // reversing a trolley stays slow
+    maxSpeed: 6, // 7 Dec (art director: far too slow at 3.2): a believable game tractor, ~22 km/h; eases up (accel is the damp rate, 1/s: ~1.7 s to 90%)
+    accel: 1.4,
     brakeDecel: 3,
     turnRate: 0.55,
     cameraDistance: 8,
@@ -1043,7 +1044,7 @@ export class Vehicle {
     const throttle = -input.moveZ;
     const steer = input.moveX;
 
-    const targetSpeed = throttle * p.maxSpeed;
+    const targetSpeed = throttle * (throttle < 0 && p.reverseMax ? p.reverseMax : p.maxSpeed);
     const speedingUp = Math.abs(targetSpeed) > Math.abs(this.speed) && Math.sign(targetSpeed || 1) === Math.sign(this.speed || targetSpeed || 1);
     const rate = speedingUp ? p.accel : p.brakeDecel;
     const prevSpeed = this.speed;
@@ -1250,6 +1251,6 @@ export function spawnVehicles(scene) {
   vehicles.push(cart);
 
   registerPlayerVehicles(vehicles); // src/parkedOwners.js: someone stands beside each while it is parked
-  registerVehicleModels({ tractor, trolley, bike }); // real models stream in after Play (src/vehicleModels.js)
+  registerVehicleModels({ tractor, trolley, bike, tractorWheelR: { rear: T.rearWheelDia / 2, front: T.frontWheelDia / 2 } }); // real models stream in after Play (src/vehicleModels.js)
   return vehicles;
 }

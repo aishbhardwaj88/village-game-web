@@ -483,5 +483,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     tr.vehicles.length = 0; // for the pedestrian task: oriented footprints of every roaming vehicle (heading: forward = (sin, cos))
     for (const v of active) tr.vehicles.push({ pos: { x: v.cv.x, z: v.cv.z }, heading: v.cv.yaw, halfLen: v.cv.hl, halfWid: v.cv.hw, speed: v.cv.speed, file: v.file, driver: !!(v.rider && v.rider.parent), passengers: v.pax ? v.pax.length : 0 });
   }
-  return { update, active };
+  /** 7 Dec: a fitted driver for the PLAYER's own drivable tractor (same bake as the roaming one, vehicle frame, nose +z); null until baked */
+  const makeDriver = (file) => (drivers && drivers.ready(file) ? drivers.make(file, 0) : null);
+  return { update, active, makeDriver };
 }

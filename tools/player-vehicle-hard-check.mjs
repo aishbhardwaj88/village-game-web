@@ -25,8 +25,8 @@ const fail = (key, m) => { fails++; if (!failMsgs.has(key)) failMsgs.set(key, []
 const BODIES = {
   cycle: { hw: 0.3, hl: 0.9, R: 14, speeds: [3, 6.9, 8.9], reverse: 1.4, accel: 2.2 },
   bike: { hw: 0.35, hl: 1.0, R: 16, speeds: [3, 6, 8.5], reverse: 2, accel: 9 },
-  tractor: { hw: 0.95, hl: 1.75, R: 16, speeds: [1, 2, 3.2], reverse: 1.6, accel: 2.2 },
-  'tractor+trolley': { hw: 0.95, hl: 1.75, R: 16, speeds: [1, 2, 3.2], reverse: 1.6, accel: 2.2, trolley: { hw: 1.0, hl: 1.75, off: 3.9 } },
+  tractor: { hw: 0.95, hl: 1.75, R: 16, speeds: [2, 4, 6], reverse: 2.5, accel: 1.4 },
+  'tractor+trolley': { hw: 0.95, hl: 1.75, R: 16, speeds: [2, 4, 6], reverse: 2.5, accel: 1.4, trolley: { hw: 1.0, hl: 1.75, off: 3.9 } },
   cart: { hw: 1.25, hl: 3.55, R: 16, speeds: [0.6, 1.2, 1.8], reverse: 0.9, accel: 1.1 },
 };
 // agent classes (registry radius as the writers put it) and other vehicles (true boxes)
