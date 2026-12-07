@@ -494,3 +494,12 @@ PushNotification (nothing changed). No agents.
   taste call, real-browser/GPU limit, CC0 network, or PAUSED-MAP). Spot-checked
   LOOKS LIST 1-8 against code (haystack roughness=1, cycle accel/sprint, wall
   variety mix) - genuinely implemented, not just claimed; not re-picking. No agents.
+- Run 403 (7 Dec): no-op, same 3 blockers, no re-audit. Re-synced detached HEAD to
+  origin/main (10af6b6). Live-checked only the 2 cheap signals: `gh run list`
+  Bash-permission-denied (same as every run since ~389); polyhaven.com/ambientcg.com
+  both CONNECT 403 at the proxy (same). Scheduled task's own prompt is the stale 24
+  Nov LOOKS LIST - STATE.md says that list settled ~run 140 and is reconfirmed
+  dozens of times since; did not re-pick or re-build it. BACKLOG [ACTIVE] items all
+  still gated (her taste, real-browser/GPU, CC0 network, or PAUSED-MAP) - none newly
+  unblocked. Not re-sending run 393's PushNotification (nothing changed since). No
+  code change, no agents.

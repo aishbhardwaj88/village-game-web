@@ -1,7 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 7 Dec, run 402 (no-op). missions-check 401 pass 0 fail; gh still denied.
-LIST 1-8 against code this run (haystack roughness, cycle constants, wall mix
-variants) - confirmed real, not just claimed.
+Last updated: 7 Dec, run 403 (no-op). gh still Bash-permission-denied; polyhaven/
+ambientcg still proxy-403. LOOKS LIST 1-8 settled ~run 140, not re-audited this run.
 Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look call.
 ## Current state
 - NEW, UNVERIFIED IN BROWSER: tractor/bicycle travel-switch icons (run 367) -
