@@ -503,3 +503,4 @@ PushNotification (nothing changed). No agents.
   still gated (her taste, real-browser/GPU, CC0 network, or PAUSED-MAP) - none newly
   unblocked. Not re-sending run 393's PushNotification (nothing changed since). No
   code change, no agents.
+- Run 404 (7 Dec): no-op. Fresh container (npm ci). missions-check 401 pass, 0 fail, 1 warn (temple bell, open). gh denied, CI unconfirmed. List items all settled; no code change, no agents.
