@@ -1,4 +1,13 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 409 (7 Dec, no-op)
+- Confirmed same 3 blockers live, not trusting the log blind: `gh run list` Bash-
+  permission-denied (sandbox-level, not retryable); polyhaven.com/ambientcg.com both
+  CONNECT 403 at the proxy (Capabilities network allowlist). Same as every run since
+  ~389, 21st straight no-op.
+- BACKLOG [ACTIVE] all still gated (her taste, real-browser/GPU, CC0 network, or
+  PAUSED-MAP); LOOKS LIST 1-8 (this scheduled task's own stale prompt) settled ~run
+  140, not re-picked or re-audited (A6). Not re-sending run 393's PushNotification -
+  nothing changed since. No code change, no agents.
 ## Run 366 (6 Dec)
 Second-loading-screen fix (continuing run 362's Opus profile, real code work, not
 stale-list): onStart's posters/traffic/bystanders add materials synchronously; the
