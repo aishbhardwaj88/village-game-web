@@ -23,3 +23,8 @@ Rule: she plays every few hours and sends bugs. Add each as a row, fix, tick onl
 | 18 | Gobar (dung cakes) floating in air: on ground or stuck on walls | FIXED-UNSEEN | b915212, tools/gobar-guard-check.mjs |
 | 19 | No two people share the same clothes (vary colour, texture or print) | FIXED-UNSEEN | 320549b |
 | 20 | Flowers and plants growing on concrete (never allowed) | FIXED-UNSEEN | 00688b7: src/plantSurface.js gate (ground-zone floors + paved rings), tools/plant-surface-check.mjs = 0 fails (was 50 + 32 gate samples) |
+| 21 | Bicycle can ride up stairs (must not) | OPEN | |
+| 22 | Pole/pillar standing inside a water body (pond) | OPEN | |
+| 23 | Bike, tractor, gypsy, auto hidden inside crop fields | OPEN | |
+| 24 | Tractor stuck in the canal | OPEN | |
+| 25 | Banyan trees randomly placed and out of proportion | OPEN | |
