@@ -1,8 +1,8 @@
 name: Deploy to GitHub Pages
 
+# 8 Dec: automatic deploy on push is OFF (her order: no GitHub Actions on every push; test locally).
+# Run by hand only: GitHub > Actions > Deploy to GitHub Pages > Run workflow.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
