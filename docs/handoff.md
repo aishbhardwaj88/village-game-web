@@ -616,3 +616,11 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   still open (handPumps.js/mapObjects unchecked). No outfit-file edits (row 55 "agent
   working"). gh denied, CC0 unchecked (A6). No agents.
 - Run 459 (8 Dec): no-op. Stored list settled (temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her calls). HEAD==origin/main 16a74d2. missions 401/0/1, build:unchecked, dup, material-clone, visibility pass. gh denied, CI unconfirmable. No agents.
+
+## Session 8 Dec 2026 (evening) handoff
+- State: all decorative plants, flowers and pots are PARKED (HOUSE_PLANTS=false, DECOR_PLANTS=false in src/decorPlants.js) by her order 10:10 PM. Bring back only when she says; planner src/housePlants.js, gate src/decorRegistry.js (admit), real platform geometry (DESIGN_GEOM in src/kit/housesKit.js), checks tools/decor-audit.mjs, house-plants-check.mjs, platform-plant-check.mjs, platform-pot-check.mjs, no-decor-plants-check.mjs (asserts parked).
+- Live (deployed) build verified: window.__decor admitted 0 pots 0 plants. Live testing works in the in-app browser: open the deployed page with ?proof=1, click Continue, then window.__dopahar.teleportPlayer(x,z); call window.__dopahar.unfreezeCamera() after frameObject. Teleport screenshots work; keys do not move the bike.
+- Live finding row 60: pond wallow buffalo (src/animalsExtra.js, ~(496,18)) never move; row 38 not fully fixed.
+- Open: row 9 signs, row 10 bicycle freeze (not reproduced), row 31 doubles (sign-visibility-check crashes in sandbox), row 36 dark trees (her call), row 39 Hindi line (her call), 3 bare-house pairs, hero load budget, regression-check crashes in sandbox chrome.
+- Agents this session: Opus high (platform plant cause, once), Fable medium x2 (placement method, pot audit; she ordered both), Sonnet medium x4 (livestock legs, outfit row 55, house planner, decor gate), Sonnet low x1 (node check batch, stopped at 15 min). Fable conditions were NOT met; used only because she explicitly ordered it.
+- She wants credit savings: no Fable/Opus unless she orders; one agent at a time; deploy once per batch.
