@@ -27,8 +27,10 @@ export const plantSoilFilter = (items) => items.filter((p) => !plantOnPaved(p.x,
 /** 9 Dec: like plantOnPaved but with a 0.15 m margin (a plant 3 mm inside the soil side of a forecourt edge still drew its leaves and pot over the slab: zinnia at 559.52, 11.5 in the live audit). */
 export function plantNearPaved(x, z, m = 0.15) { return plantOnPaved(x, z) || plantOnPaved(x + m, z) || plantOnPaved(x - m, z) || plantOnPaved(x, z + m) || plantOnPaved(x, z - m); }
 /** Ground pots (matka, cooking pot, urn, planter) stand within 0.15 m of a wall (or inside a shed) or are dropped: never loose on open ground (9 Dec rows 40/41). */
-export const GROUND_POT_KEY = /matka|cooking_pot|urn|planter/i;
+export const GROUND_POT_KEY = /matka|cooking_pot|urn|planter|handi/i;
 export const groundPotOk = (x, z) => plantWallDist(x, z) <= PLANT_WALL_MAX;
+/** 9 Dec row 44: a pot of radius r (default 0.22 m) stands with its OUTER EDGE at most 0.10 m off a wall (centre <= r + 0.10; the centre-based 0.15 m gate above is stricter for slim pots). */
+export const potWallOk = (x, z, r = 0.22) => plantWallDist(x, z) <= r + 0.10 + 1e-6;
 export const groundPotFilter = (items) => items.filter((p) => groundPotOk(p.x, p.z));
 /** Slim model keys that are living plants (pots, planters excluded: a pot on a platform is allowed). */
 export const PLANT_KEY = /hibisc|zinnia|flower|plant|bush|shrub|marigold|(^|_)rose(_|$)|tulsi|grass|hedge|creeper|vine|jasmine|bougainv/i;

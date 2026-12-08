@@ -15,6 +15,7 @@
 import * as THREE from 'three';
 import { colliderBoxFromTransform } from './collision.js';
 import { registerPropSite } from './propGate.js';
+import { potWallOk, plantWallOk } from './plantSurface.js';
 import { PROP_SIZES } from './propModelsData.js';
 
 const F = 'assets/props_free/', P = 'assets/props_ph/';
@@ -121,7 +122,10 @@ export const PLACED = [
 const CLUSTER_M = 60; // rows within this distance of a cluster's first row share one propGate site
 function clusters() {
   const out = [];
-  for (const v of PLACED) {
+  // 9 Dec row 44: planter boxes stand with the outer edge against a wall (box half depth 0.21), their periwinkle only inside a kept box; else dropped
+  const boxes = PLACED.filter((q) => q.file === 'planter_box_01' && potWallOk(q.x, q.z, 0.21));
+  const keep = (q) => (q.file === 'planter_box_01' ? boxes.includes(q) : q.file === 'periwinkle_plant' ? boxes.some((b) => Math.hypot(b.x - q.x, b.z - q.z) < 1.0) : true);
+  for (const v of PLACED.filter(keep)) {
     let c = out.find((k) => Math.hypot(k.x0 - v.x, k.z0 - v.z) < CLUSTER_M);
     if (!c) { c = { x0: v.x, z0: v.z, list: [] }; out.push(c); }
     c.list.push(v);
@@ -174,3 +178,4 @@ function buildCluster(c, gltfs, group, groundAt) {
     group.add(holder);
   });
 }
+export const _clusters = clusters; // 9 Dec row 44: read by tools/wall-only-check.mjs

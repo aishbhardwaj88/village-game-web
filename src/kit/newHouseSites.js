@@ -32,7 +32,7 @@ export function plantSitesFor(NEW_HOUSES, roads) {
     const n = r(0) < 0.2 ? 0 : r(0) < 0.7 ? 1 : 2;
     // flank the door: one pot at each side of the opening, 0.35 m out from the jamb, on the ground at the step edge
     // (0.3 m beyond the step, so 0.5-1.2 m off the wall face and never in open grass)
-    const lz = h.fz + Math.min(1.0, Math.max(0.5, h.stepD + 0.3)); // 7 Dec: capped at 1.0 m off the wall face (pot rule, tools/pot-guard-check.mjs)
+    const lz = h.fz + 0.285; // 9 Dec row 44: pot (radius ~0.22 m) outer edge 0.065 m off the wall face, never out on the ground (was up to 1.0 m) // 7 Dec: capped at 1.0 m off the wall face (pot rule, tools/pot-guard-check.mjs)
     const sides = r(2) < 0.5 ? [h.dx0 - 0.3, h.dx1 + 0.3] : [h.dx1 + 0.3, h.dx0 - 0.3];
     for (let k = 0; k < n; k++) {
       const p = frontPoint(h, sides[k], lz);

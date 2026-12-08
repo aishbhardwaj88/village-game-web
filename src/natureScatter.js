@@ -9,7 +9,8 @@
  */
 
 import { planBuildingPlants, ROAD_MIN, isFlowerPlant } from './plantClusters.js';
-import { plantNearPaved } from './plantSurface.js';
+import { planWallGreenery } from './wallGreenery.js'; // 8 Dec order: more wall-hugging greenery
+import { plantNearPaved, potWallOk } from './plantSurface.js';
 import { pavedPolys, pavedGround } from './cropGuard.js';
 import { EXISTING_FOOTPRINTS } from './layout/footprints.js';
 export { ROAD_MIN };
@@ -210,6 +211,7 @@ export function planScatter(env) {
   // 5 Dec order: rule-based clusters beside every building and yard wall (src/plantClusters.js), 2.5 m off every road; tulsi pots capped at 5% of houses, 4 m apart
   const tulsiCap = Math.floor(env.houses.length * 0.05);
   planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor });
+  planWallGreenery({ env, ok, byKey, stats, inRing, rngFor }); // 8 Dec: extra flowering clusters and door pots hugging every wall (src/wallGreenery.js)
   // 7 Dec order (art director): flowers only within 1 ft of a wall. Every loose flower / creeper from the open-ground mixes above (ponds, trees, wells, fields, wall edges) is dropped; the wall clusters carry them (wall-distance rule in plantClusters.js put)
   for (const k of Object.keys(byKey)) if (isFlowerPlant(k)) byKey[k] = byKey[k].filter((q) => q.cl);
   stats.species.marigold = sp2.marigold = 0; stats.species.rose = sp2.rose = 0;
@@ -235,6 +237,7 @@ export function planScatter(env) {
 export const SCATTER_WALL_EXEMPT = /tree|^neem|^peepal|^mango|^banyan|^cattail$|^pot_/i;
 export function gateScatterPlants(byKey, wallOk, roadClear, laneMin = 1.5) {
   for (const k of Object.keys(byKey)) {
+    if (/^pot_/i.test(k)) { byKey[k] = byKey[k].filter((p) => potWallOk(p.x, p.z) && roadClear(p.x, p.z) >= 0.3); continue; } // 9 Dec row 44: scattered pots (cluster planters too) stand with the outer edge <= 0.10 m off a wall, never loose
     if (SCATTER_WALL_EXEMPT.test(k)) continue;
     byKey[k] = byKey[k].filter((p) => p.cl != null || p.sp === 'tree' || (wallOk(p.x, p.z) && roadClear(p.x, p.z) >= laneMin));
   }

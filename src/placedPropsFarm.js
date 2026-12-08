@@ -12,6 +12,7 @@
  */
 import * as THREE from 'three';
 import { registerPropSite } from './propGate.js';
+import { potWallOk } from './plantSurface.js';
 
 const SIZE = {
   charpai_a: ['props_free', 1.9, 0.95], charpai_b: ['props_free', 1.9, 0.95], matka: ['props_free', 0.45, 0.25], milk_can: ['props_free', 0.6, 0.3],
@@ -111,7 +112,7 @@ const CLUSTER_M = 45; // props within this distance of a cluster's first member 
 
 function clusters() {
   const out = [];
-  for (const v of FARM_PROPS) {
+  for (const v of FARM_PROPS.filter((q) => q.file !== 'matka' || potWallOk(q.x, q.z))) { // 9 Dec row 44: a loose matka stands against a wall or is dropped
     let c = out.find((k) => Math.hypot(k.x0 - v.x, k.z0 - v.z) < CLUSTER_M);
     if (!c) { c = { x0: v.x, z0: v.z, list: [] }; out.push(c); }
     c.list.push(v);
@@ -156,3 +157,4 @@ function buildCluster(c, gltfs, group, groundAt) {
     group.add(holder);
   });
 }
+export const _clusters = clusters; // 9 Dec row 44: read by tools/wall-only-check.mjs

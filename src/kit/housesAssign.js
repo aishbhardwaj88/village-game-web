@@ -85,7 +85,7 @@ export function clutterFor(e, info) {
       items.push({ kind, x, y: 0, z: info.zf + info.otlaDepth + 0.3, yaw: r(9) < 0.5 ? 0 : Math.PI });
     } else {
       const x = sp[0] + 0.35 + r(5 + k) * Math.max(0, len - 0.7);
-      items.push({ kind, x, y, z: zw + 0.32, yaw: (r(6 + k) - 0.5) * 0.6 }); sp[0] = x + 0.5;
+      items.push({ kind, x, y, z: zw + (kind === 'matka' ? 0.24 : 0.32), yaw: (r(6 + k) - 0.5) * 0.6 }); sp[0] = x + 0.5;
     }
     spans.sort((p, q) => (q[1] - q[0]) - (p[1] - p[0]));
   }
