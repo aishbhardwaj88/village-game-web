@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 8 Dec, run 441 (no-op, fresh container -> npm ci; missions-check
+Last updated: 8 Dec, run 442 (no-op, npm ci; missions-check 401/0/1 + build:unchecked clean). gh still Bash-denied, CC0 sites proxy-403 (unchanged, A6). LOOKS LIST 1-8 settled ~run 140. Temple/sabzi decided 2 Dec; moved places
 401/0/1 and build:unchecked clean, both match prior runs - no regression). gh still
 Bash-denied, polyhaven/ambientcg still proxy-403 (not re-checked, unchanged 30+ runs,
 A6). LOOKS LIST 1-8 settled ~run 140. Temple/sabzi decided 2 Dec; moved places
