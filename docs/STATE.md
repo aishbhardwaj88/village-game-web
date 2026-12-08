@@ -1,49 +1,47 @@
 # State - rewritten every run, max 40 lines
-Latest firing (8 Dec, head-of-eng list): no code change. Temple/sabzi already decided 2 Dec; load size (10.7 MB) already her call in NEEDS_YOU; mandi/mela/khalihan/paani_tanki/bhatta follow the map via layout.js (default new); railway.js BED_X 392 and the wedding hall have no map coordinate, left alone. GitHub Actions status not readable here (gh is auto-mode denied). No node_modules, so no build run.
-Last updated: 9 Dec, scheduled run. HEAD will be the new commit (real code change this
-run, see below). Checks all green (licence-audit's pre-existing 21-file FAIL excepted).
+Latest firing (9 Dec, scheduled): no code change, real re-check (not a repeat audit).
+Fresh container this run (node_modules missing -> npm ci). HEAD arrived detached with
+a stale local main; `git status` showed clean, no local commits, so reset via
+`git checkout -B main origin/main` to b11f346 (==origin/main, no push needed for that).
+Last updated: 9 Dec, scheduled run. HEAD after this run's docs commit = new hash.
+Checks all green (licence-audit's pre-existing 21-file FAIL excepted).
 LAST_FULL_PASS=dd8024f
-## This run (real code change)
-- Container ran clean this firing (no page-crash on sign-visibility-check, unlike most
-  prior runs) - used the window to clear row 9's remaining unchecked cells.
-- Verified clean (0 fail): cell 12,-3 (SH-004 push, previously unverified), 15,1, 16,0,
-  11,1, 14,-2.
-- Cell 9,-1: found a real new overlap, PB-yard_dairy-dairy sign 8/60 rays covered
-  0.12-0.15 m by the dairy yard's own wall (hb_main). Fixed: src/signageReplace.js
-  PUSH['PB-yard_dairy-dairy']=0.25 (same mechanism as the existing SH-004/SH-053
-  fixes). Re-verified 0 fail.
-- Cell 8,-3: found new_sign#115 (railway station post board) 36/60 rays covered
-  0.1-0.38 m by the station building's own wall. NOT fixed - this is a map-coordinate
-  post sign vs a zone-built wall, i.e. position/overlap work under CLAUDE.md 5a-MAP
-  (map is being uprooted). Logged in BUG_BASH row 9 and here, left alone per standing
-  order ("note an overlap, never fix it").
-- Row 9 is now PARTIAL with exactly one known real overlap left (the parked railway
-  one above); every other cell in its list has been checked at least once.
-- Tier 1 re-verified on the new HEAD: build:unchecked exit 0 (same advisories),
-  dup-models/material-clone/place-visibility-check/missions-check (401/0/1) all pass.
+## This run
+- Fresh read of BUG_BASH.md/BACKLOG.md/NEEDS_YOU.md: nothing newly unblocked.
+- LOOKS LIST 1-8 (this firing's stored prompt, her 24 Nov notes) spot-checked, not
+  just trusted: item 6 cycle physics (CYCLE_TOP_SPEED 25 km/h, CYCLE_SPRINT_SPEED
+  32 km/h, push/roll accel ~1.9s to cruise) is well past the stale 24 Nov ask
+  (cruise 20, sprint 27) - confirms later real feedback superseded it, "settled" is
+  not stale. Row 38/60 (pond wallow buffalo motion) confirmed already fixed and
+  live-verified (commit 87f5919, BUG_BASH row 60) - not a live gap.
+- BUG_BASH: only #9 (one parked map-position overlap under 5a-MAP), #10 (bicycle
+  freeze, no repro), #39 (Hindi line, needs her answer) still open - all unchanged,
+  all genuinely gated (not actionable without her or the map landing).
+- BACKLOG [ACTIVE]: re-checked fresh, all still gated (her taste call, real-
+  browser/GPU container limit, CC0 sites 403, PAUSED-MAP). Nothing newly unblocked.
+- Tier 1 re-verified on HEAD: build:unchecked, dup-models, material-clone,
+  place-visibility-check, missions-check (401/0/1) all exit 0; licence-audit same
+  pre-existing FAIL (21 unowned files, vehicles_baked/characters/signage scope,
+  not ours per CLAUDE.md "other workers own these").
 ## Current state
 - LOOKS LIST 1-8 still all settled or correctly parked (unchanged this run).
-- BUG_BASH: #10 bicycle freeze (no repro) and #39 Hindi line (her answer owed) still
-  open and gated; #9 now down to the one parked railway overlap above.
+- BUG_BASH: #9 (1 parked railway-post overlap), #10 (no repro), #39 (her answer
+  owed) still open and gated; everything else FIXED/DONE.
 - BACKLOG [ACTIVE]: all still gated (her taste, real-browser/GPU limit, CC0 403,
   PAUSED-MAP) - re-checked fresh, nothing newly unblocked.
 ## Next items
-1. If the container stays cooperative next run, do a full sign-visibility-check pass
-   across every cell (not just the previously-crashing ones) - this run only had
-   budget for the 6 that were unchecked, not a full re-sweep.
-2. Re-check BUG_BASH/BACKLOG/NEEDS_YOU fresh each run - another worker or her
+1. Re-check BUG_BASH/BACKLOG/NEEDS_YOU fresh each run - another worker or her
    message may unblock something.
-3. Row 66 (wallPosterLayout guarantee-pass fallback) still needs a live/browser count
-   confirmation, not yet available.
+2. Row 66 (wallPosterLayout guarantee-pass fallback) still needs a live/browser
+   count confirmation, not yet available in this container.
+3. If the container runs a real browser cleanly on a future firing, use the window
+   for a live-verify item (row 66, or BUG_BASH rows still marked FIXED-UNSEEN with
+   no render), not another static sign-visibility sweep (row 9 is fully covered).
 ## Known about this container
-- Fresh/not fresh varies by firing (node_modules missing -> npm ci, needed this run:
-  no, present this run).
-- sign-visibility-check.mjs page-crash rate varies a lot by firing - this run had 0
-  crashes across 9 cells tried, most prior runs crashed on the same cells. Don't
-  assume a crash means "permanently broken" - just retry on a future firing.
+- Fresh/not fresh varies by firing (node_modules missing this run -> npm ci).
 - HEAD can arrive detached with a stale local main - fix with git checkout -B
-  main origin/main after confirming no local commits/changes.
+  main origin/main after confirming no local commits/changes (git status first).
 - tools/check-dup-models + place-visibility-check are .js; check-material-clone
   is .mjs - wrong extension gives a misleading MODULE_NOT_FOUND.
 - gh is Bash-denied by auto-mode (static); CC0 sites (polyhaven/ambientcg) still
-  proxy 403 as of recent checks.
+  proxy 403 as of recent checks (not re-tested this run, no reason to per A6).

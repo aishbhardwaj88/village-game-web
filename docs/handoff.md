@@ -1,4 +1,13 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run (9 Dec, scheduled): no-op, real re-check not a repeat audit. Fresh container
+(npm ci, node_modules missing); HEAD arrived detached with a stale local main -
+checked `git status` first (clean, no local work), then `git checkout -B main
+origin/main` to b11f346 (==origin/main). Fresh read of BUG_BASH/BACKLOG/NEEDS_YOU:
+only #9 (1 parked map-overlap), #10 (no repro), #39 (her call) open, nothing newly
+unblocked; spot-checked LOOKS LIST item 6 (cycle) and row 38/60 (wallow buffalo) in
+code - both already past the stale ask, confirms STATE's "settled" holds. Tier 1 on
+HEAD: build:unchecked/dup-models/material-clone/place-visibility/missions (401/0/1)
+all exit 0; licence-audit same pre-existing FAIL (21 unowned files). gh Bash-denied.
 ## Run 458 (8 Dec): two items. (1) Row 57 follow-up, code: src/housePlants.js
 relaxed last-resort cluster (same hard gates, capped 3 plants) for houses
 whose strict pass found none. Bare pairs 16 -> 1, coverage 80.4% -> 98.5%,
