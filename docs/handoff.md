@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 434 (8 Dec): no-op. Fresh container (npm ci, vite missing before that). Verified
+her 8 Dec her-list (9 items: banana tree/dog 2x/posters/water tower/pots/earthen
+pots/gas cylinder/signage wipe/cycle-stuck) is all committed by prior agent runs
+(dd8eef3/046202d/8d93d2e/056db90/d6c1132/360e552/8da8561) - the NEEDS_YOU line is
+awaiting her verdict, not undone work. Scheduled-task LOOKS LIST (1-8) still
+settled per STATE, not re-picked. missions-check 401/0/1 (temple bell, unchanged);
+build:unchecked clean, same pre-existing advisories. BACKLOG [ACTIVE] still all
+gated. Same HEAD as 433 before this commit. No code change, no agents.
 ## Run 431 (8 Dec): no-op. Fresh container (npm ci), fixed detached HEAD (routine,
 no diff, origin/main==HEAD already). missions-check 401 pass/0 fail/1 warn (temple
 bell, open, unchanged); build:unchecked clean, same pre-existing advisories
