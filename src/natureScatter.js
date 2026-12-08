@@ -9,7 +9,7 @@
  */
 
 import { planBuildingPlants, ROAD_MIN, isFlowerPlant } from './plantClusters.js';
-import { plantOnPaved } from './plantSurface.js';
+import { plantNearPaved } from './plantSurface.js';
 import { pavedPolys, pavedGround } from './cropGuard.js';
 import { EXISTING_FOOTPRINTS } from './layout/footprints.js';
 export { ROAD_MIN };
@@ -121,7 +121,7 @@ export function makeOk(env) {
   return (x, z, roadMin = ROAD_MIN) => { // 5 Dec order: every village plant stands 2.5 m beyond the drawn road / lane edge
     if (env.roadClear(x, z) < roadMin) return false;
     if (!env.canalOk(x) || env.keepOut(x, z)) return false;
-    if (plantOnPaved(x, z)) return false; // 8 Dec row 20: never on concrete, paving, platforms, yards, forecourts (src/plantSurface.js)
+    if (plantNearPaved(x, z)) return false; // 8 Dec row 20: never on concrete, paving, platforms, yards, forecourts (src/plantSurface.js)
     for (const p of env.ponds) if (Math.hypot(x - p.x, z - p.z) < p.r0 + 0.3) return false;
     if (hit(env.noGo, x, z) || hit(env.builds, x, z)) return false;
     for (const h of env.houses) {
