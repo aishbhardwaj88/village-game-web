@@ -69,6 +69,7 @@ export function createAmbientAnimals(group, scene, spec) {
       }
     },
   };
+  if (typeof window !== 'undefined') window.__ambientAnimals = api; // tools/live-tree-audit.mjs steps the shipped update() with a fixed dt
   const tick = (now) => { requestAnimationFrame(tick); const dt = (now - last) / 1000; last = now; if (dt <= 0 || performance.now() - seenAt > 250) return; api.update(dt, cam.x, cam.z); };
   requestAnimationFrame(tick);
   return api;

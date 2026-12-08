@@ -79,6 +79,7 @@ export function addPlantInstances(group, file, height, items, { tint = 0.18, see
       return m4.compose(v.set(it.x, it.y ?? 0, it.z), q, sc).multiply(part.matrix).clone();
     }));
     const cols = items.map((it, i) => { const [, r1, r2, r3] = rolls[i]; const t = 1 - tint * r2; if (it.col) return new THREE.Color(t * it.col[0], t * it.col[1], t * it.col[2]); return new THREE.Color(t, t * (0.97 + r3 * 0.05), t * 0.95); }); // it.col = per-instance flower colour multiplier [r, g, b]
+    if (typeof window !== 'undefined' && window.__plantAudit) window.__plantAudit.push({ file, group, parts, mats, items }); // live-plant-audit hook: the very matrices this set draws (tools/live-plant-audit.mjs)
     // one InstancedMesh per chunk per part, each with a static bounding sphere so off-screen chunks are frustum culled
     chunks.forEach((ch) => {
       ch.insts = parts.map((part, pi) => {
@@ -86,6 +87,7 @@ export function addPlantInstances(group, file, height, items, { tint = 0.18, see
         inst.castShadow = castShadow;
         inst.receiveShadow = true;
         inst.name = `plant_${file}`;
+        inst.userData.source = `src/realPlants.js addPlantInstances ${file}`; // tools/live-tree-audit.mjs traces every plant / tree back to its model file
         inst.userData.mergedStatic = true;
         inst.boundingSphere = chunkSphere(part.geometry, mats[pi], ch.idx); // static: encloses every copy the chunk can show
         inst.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(ch.idx.length * 3), 3); // made up front so every chunk shares one shader variant

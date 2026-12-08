@@ -175,6 +175,7 @@ export async function build(map, { camera = null } = {}) {
   const lod = [];
   const group = new THREE.Group();
   group.name = 's7_trees';
+  group.userData.source = 'src/kit/landTrees.js procedural trees (src/trees.js treeParts)'; // tools/live-tree-audit.mjs
   let sliceT = performance.now(); // 26 Nov: ~560 trees placed in one task; yield to the main thread every ~8 ms
   for (const t of trees) {
     if (performance.now() - sliceT > 8) { await yieldToMain(); sliceT = performance.now(); }
