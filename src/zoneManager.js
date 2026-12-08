@@ -159,11 +159,7 @@ export function createZoneManager(scene) {
   /** Call once per frame with the player's x/z and (optionally) the camera. */
   const buildStats = { worstMs: 0, worstName: '', over16: [], count: 0 };
   if (typeof window !== 'undefined') window.__zoneBuildStats = buildStats;
-  const zoneTimes = {}; // dev: worst build ms per zone (window.__zoneTimes)
-  if (typeof window !== 'undefined') window.__zoneTimes = zoneTimes;
-  const lastCost = new Map(); // zone name -> worst measured monolithic build ms, used to defer a heavy build to a frame with budget left
   function finishBuild(zone, built, playerX, playerZ, ms) {
-    if (!(zoneTimes[zone.name] >= ms)) zoneTimes[zone.name] = Math.round(ms * 100) / 100;
     buildStats.count++; avgBuildMs = avgBuildMs * 0.8 + Math.min(200, ms) * 0.2;
     if (playing && Math.hypot(zone.x - playerX, zone.z - playerZ) <= zone.visibleRadius && frustum.intersectsSphere(sphere.set(new THREE.Vector3(zone.x, 2, zone.z), Math.max(zone.buildRadius * 0.3, 8)))) { pop.latePop++; pop.lastName = zone.name; }
     if (ms > buildStats.worstMs) { buildStats.worstMs = ms; buildStats.worstName = zone.name; }
@@ -197,11 +193,10 @@ export function createZoneManager(scene) {
     }
     const heading = Math.hypot(travelX, travelZ);
     // request distance = appear distance + speed x (time to build the queue): the faster the player and the longer the queue, the earlier
-    const leadM = Math.min(260, spd * (5 + unbuilt * avgBuildMs / 1000));
+    const leadM = Math.min(220, spd * (4 + unbuilt * avgBuildMs / 1000));
 
     const wanted = [];
     let changed = false;
-    let tornDown = 0; // teardown (geometry dispose + scene walk) is limited to one zone a frame so it never stacks with builds
     for (const zone of zones.values()) {
       const dx = zone.x - playerX, dz = zone.z - playerZ;
       const d = Math.hypot(dx, dz);
@@ -222,8 +217,7 @@ export function createZoneManager(scene) {
           const ahead = heading > 0.3 ? (dx * travelX + dz * travelZ) / (d || 1) : 0;
           wanted.push([zone.forceBuild || d <= zone.buildRadius + 30 ? d - 1000 : d - 150 * Math.max(0, ahead), zone]);
         }
-      } else if (!keepAll && tornDown < 1 && d > Math.max(zone.teardownRadius, zone.buildRadius + SIGHT_EXTRA + 30, TEARDOWN_EXTRA)) {
-        tornDown++;
+      } else if (!keepAll && d > Math.max(zone.teardownRadius, zone.buildRadius + SIGHT_EXTRA + 30, TEARDOWN_EXTRA)) {
         scene.remove(zone.group);
         disposeObject(zone.group);
         zone.group = null;
@@ -243,19 +237,15 @@ export function createZoneManager(scene) {
       wanted.sort((a, b) => a[0] - b[0]);
       const budget = gate ? 20 : frameBudget(); // behind the title the whole frame is ours
       const t0 = performance.now();
-      let didWork = false;
       for (const [, zone] of wanted) {
         unbuilt--;
         // A build may be a generator function's iterator (each `yield` a point where it can pause): it is stepped inside the frame
         // budget and finishes on later frames, so one big zone no longer lands as one long task (9 Nov playtest S1).
         if (!zone.job) {
-          // a monolithic build known to cost more than the budget left this frame waits for the next frame (always at least one build a frame)
-          if (didWork && !zone.forceBuild && (lastCost.get(zone.name) || 0) > budget - (performance.now() - t0)) { unbuilt++; break; }
-          didWork = true;
           const b0 = performance.now();
           const r = zone.build();
           if (r && typeof r.next === 'function' && typeof r[Symbol.iterator] === 'function' && !r.isObject3D) zone.job = r;
-          else { const bm = performance.now() - b0; lastCost.set(zone.name, Math.max(lastCost.get(zone.name) || 0, bm)); finishBuild(zone, r, playerX, playerZ, bm); changed = true; if (performance.now() - t0 > budget) break; continue; }
+          else { finishBuild(zone, r, playerX, playerZ, performance.now() - b0); changed = true; if (performance.now() - t0 > budget) break; continue; }
         }
         for (;;) {
           const s0 = performance.now();
