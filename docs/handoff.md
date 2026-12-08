@@ -700,3 +700,10 @@ change, no agents.
   BACKLOG [ACTIVE] all still gated (her taste, real-browser/GPU, CC0 network,
   PAUSED-MAP) per run 437's full re-read, nothing newly unblocked. No code change, no
   agents.
+## Run 441 (8 Dec): no-op. Fresh container (npm ci). missions-check 401/0/1, build:
+unchecked clean - both match prior runs, no regression. Checked whether the two 8-Dec
+"decide yourself?" quota asks (pot quota, plant-floor) were safe to leave for her:
+placed-props-new-check.mjs confirmed non-blocking (exit 0 at FAIL 8, unchanged since
+run 426), so it's not a stuck gate - correctly parked, left as-is (same-day, full
+context already given, no new info). gh still Bash-denied, CC0 network not re-checked
+(unchanged 30+ runs, A6). BACKLOG [ACTIVE] all still gated. No code change, no agents.
