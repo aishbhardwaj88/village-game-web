@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 8 Dec, run 468. HEAD dd8024f (no code change this run, re-check only).
+Last updated: 8 Dec 21:45 UTC, scheduled run. HEAD f9697f2, no code change (temple/sabzi fronts decided 2 Dec; moved-place coords in farmSites/furniture are anchor-relative; load already 6.4 MB per BUG_BASH 67).
 Checks all green (licence-audit's pre-existing 21-file FAIL excepted, unrelated).
 LAST_FULL_PASS=dd8024f
 ## This run
