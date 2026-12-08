@@ -37,7 +37,7 @@ export function plantSitesFor(NEW_HOUSES, roads) {
     for (let k = 0; k < Math.min(n, sides.length); k++) {
       const p = frontPoint(h, sides[k], lz);
       if (roads && roads.clearance(p.x, p.z) < PLANTER_MIN_ROAD) continue; // road rule: never within 1 m (0.6 m + the pot's 0.3 m radius, rounded up) of a road band
-      out.push({ ...p, yaw: h.ry + (r(7 + k) - 0.5) * 0.6, pick: i * 13 + k * 7 });
+      out.push({ ...p, y: (h.y || 0) + (h.otlaY || 0), yaw: h.ry + (r(7 + k) - 0.5) * 0.6, pick: i * 13 + k * 7 }); // 8 Dec 8:30 PM: the pot stands ON the platform (y = ground + platform height); at y 0 it was buried and only the foliage showed, 'plants growing out of concrete'
     }
   });
   return out;

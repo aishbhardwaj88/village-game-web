@@ -211,7 +211,7 @@ export function createNewMapHouses(scene, { loadMap, groundAt = () => 0, onBuilt
     for (const e of entries) {
       const c = Math.cos(e.ry), s = Math.sin(e.ry);
       const dx = (e.info.door.x0 + e.info.door.x1) / 2, dz = e.cd / 2 + 0.6;
-      NEW_HOUSES.push({ x: e.x, z: e.z, ry: e.ry, w: e.w, d: e.d, design: e.design, door: { x: e.x + dx * c + dz * s, z: e.z - dx * s + dz * c }, fz: (e.info.zf ?? e.cd / 2) * (e.sz || 1), dx0: e.info.door.x0 * (e.sx || 1), dx1: e.info.door.x1 * (e.sx || 1), stepD: (e.info.otlaDepth || 0) * (e.sz || 1), noStrip: !!e.info.noStrip, roofY: e.y + e.info.roofY, flat: e.info.tanks.length > 0 });
+      NEW_HOUSES.push({ x: e.x, z: e.z, ry: e.ry, w: e.w, d: e.d, design: e.design, door: { x: e.x + dx * c + dz * s, z: e.z - dx * s + dz * c }, fz: (e.info.zf ?? e.cd / 2) * (e.sz || 1), dx0: e.info.door.x0 * (e.sx || 1), dx1: e.info.door.x1 * (e.sx || 1), stepD: (e.info.otlaDepth || 0) * (e.sz || 1), noStrip: !!e.info.noStrip, y: e.y, otlaY: e.info.otlaY || 0, roofY: e.y + e.info.roofY, flat: e.info.tanks.length > 0 });
       for (const [tx, ty, tz] of e.info.tanks) NEW_HOUSE_TANK_TOPS.push({ x: e.x + tx * c + tz * s, z: e.z - tx * s + tz * c, y: e.y + ty, rad: 0.5, yaw: e.ry });
     }
     Object.assign(report, built.stats, { dropped: [...drop], mapOverlaps: overlapped.length, worstGroundStep: +worstStep.toFixed(3), designs: entries.reduce((m, e) => ((m[e.design] = (m[e.design] || 0) + 1), m), {}) });

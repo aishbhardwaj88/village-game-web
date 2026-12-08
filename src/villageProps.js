@@ -91,7 +91,7 @@ export function createPropCell(cell, models = MODELS) {
           e.set(((s.pick % 5) - 2) * 0.012, s.yaw, ((s.pick % 7) - 3) * 0.012);
           q.setFromEuler(e);
           sc.set(k, k * (0.96 + (s.pick % 4) * 0.02), k);
-          m4.compose(v.set(s.x, 0, s.z), q, sc).multiply(part.matrix);
+          m4.compose(v.set(s.x, s.y || 0, s.z), q, sc).multiply(part.matrix);
           inst.setMatrixAt(i, m4);
           const t = 0.8 + (((s.pick * 17) % 100) / 100) * 0.2;
           inst.setColorAt(i, col.setRGB(t, t * (0.96 + (s.pick % 3) * 0.02), t * 0.94));
