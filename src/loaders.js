@@ -10,7 +10,11 @@ let sharedLoader = null;
  * texture is parsed, which happens after Play, so nothing here touches the title screen. Needs the renderer once, to
  * ask which GPU formats it takes (BC7 / ASTC / ETC2, else RGBA8 as a fallback, so every browser works). */
 let ktx2 = null;
+let loaderRenderer = null;
+/** 9 Dec: the renderer, for src/charPrewarm.js (texture pre-upload before a character shows) */
+export function getLoaderRenderer() { return loaderRenderer; }
 export function setLoaderRenderer(renderer) {
+  loaderRenderer = renderer;
   // No .ktx2 / KHR_texture_basisu asset ships today (checked 25 Nov), so KTX2Loader is a separate chunk fetched 10 s after boot,
   // never on the boot path. A model that needs it before then would fail to parse; add the first KTX2 asset only together
   // with an eager import here.

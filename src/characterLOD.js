@@ -23,6 +23,7 @@
  *
  * `?charlod=0` turns the tiers off (for before/after measurements). window.__charLOD exposes counts for tests.
  */
+import { setCharPrewarmCamera } from './charPrewarm.js';
 import { notePop } from './canSwap.js';
 import * as THREE from 'three';
 import { getQuality, getQualityPreset } from './edition.js';
@@ -213,6 +214,7 @@ function loadNearest(assetSlots, radius) {
 export function initCharacterLOD({ camera, assetSlots, quality }) {
   if (installed) return;
   installed = true;
+  setCharPrewarmCamera(camera); // 9 Dec: for the pre-upload / shader compile before a character shows (src/charPrewarm.js)
   const charsOn = unparked(); // evaluated once
   const preset = (quality && getQualityPreset(quality)) || getQuality();
   applyQuality(preset);

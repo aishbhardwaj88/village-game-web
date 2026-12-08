@@ -4,6 +4,7 @@ import { getGLTFLoader } from './loaders.js';
 import { applyWallBaseGrime } from './materials.js';
 import { batchPlaceModel } from './placeBatch.js';
 import { useOldHouseMasonry } from './stagingYard.js';
+import { prewarmCharacter } from './charPrewarm.js';
 import { attachCharacterAnim } from './characterAnim.js';
 import { applyCharLight, flatFaceLight } from './characterLight.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -227,6 +228,8 @@ export function createAssetSlotRegistry() {
     });
 
     if (rigged) flatFaceLight(source, file); // 2 Dec: unshaded face on the 12 new characters (src/characterLight.js)
+    // 9 Dec: upload the skin(s) one per frame and compile the shaders BEFORE the model joins the scene, so its first draw does not hitch
+    if (rigged) { let sc = slot.placements[0].container; while (sc && sc.parent) sc = sc.parent; await prewarmCharacter(source, sc && sc.isScene ? sc : null); }
     for (let i = 0; i < slot.placements.length; i++) {
       const p = slot.placements[i];
       const instance = i === 0 ? source : source.clone(true);
