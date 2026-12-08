@@ -190,7 +190,7 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
     let quota;
     if (wt) quota = 0; // placed by the thief pass: 25 in total
     else if (painted) quota = SLOGANS.has(id) ? 12 : Math.round(R(8, 12)); // 4 Dec (her "more posters" order): about 1500-2000 in all, every design still >= 3 times
-    else quota = id === 'sWantedThief' ? 14 : Math.round(R(30, 42)); // 5 Dec: was 38-52; the coverage pass spreads the rest evenly (per-design cap 52 stays)
+    else quota = id === 'sWantedThief' ? 14 : Math.round(R(24, 34)); // 9 Dec: was 30-42; frees room under the 52 per-design cap so the visible-cluster pass below can give every building 2 // 5 Dec: was 38-52; the coverage pass spreads the rest evenly (per-design cap 52 stays)
     info[id] = { c, painted, neon, film, wt, quota };
   }
   const count = {}; ids.forEach((id) => (count[id] = 0));
@@ -413,14 +413,14 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
   for (const wl of walls) (wallsOf.get(wl.bi) || wallsOf.set(wl.bi, []).get(wl.bi)).push(wl);
   const coveredBox = new Set(out.map((p) => p.bi));
   const covPool = ids.filter((id) => !info[id].painted && !info[id].wt);
-  const addCover = (wl, maxW = 9) => {
+  const addCover = (wl, maxW = 9, cap = 50) => {
     if (wl.themed) return false;
     const H = wl.b.h ?? WALL_H, segs = freeSegs(wl, 0.12);
     if (!segs.length) return false;
     let best = null, bestScore = 1e9;
     for (let k = 0; k < 10; k++) {
       const id = covPool[Math.floor(rng() * covPool.length)], c = info[id].c;
-      if (wl.ids.has(id) || count[id] >= 50 || c.w > maxW || 1.0 + c.h * 1.05 > H - TOP_CLEAR) continue;
+      if (wl.ids.has(id) || count[id] >= cap || c.w > maxW || 1.0 + c.h * 1.05 > H - TOP_CLEAR) continue;
       if (!segs.some((q) => q.t1 - q.t0 >= c.w * 1.08 + 0.25)) continue;
       const sc = count[id] / Math.max(1, info[id].quota) + rng() * 0.15;
       if (sc < bestScore) { bestScore = sc; best = id; }
@@ -467,6 +467,20 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
       if (got) { given++; extra += got; }
     }
     stats.multiBoxes = given; stats.multiExtra = extra;
+  }
+  { // 9 Dec, her order ("houses with no posters at all"): 216 houses carried ONE poster, often on a side wall the road cannot see. Every building now shows a small
+    // hand-pasted cluster of at least 2 on its most visible wall (road-facing first, then the widest); buildings already at 2+ are left alone.
+    const have = new Map(); for (const p of out) have.set(p.bi, (have.get(p.bi) || 0) + 1);
+    const onRoad = new Map(); for (const p of out) if (p.roadFacing) onRoad.set(p.bi, (onRoad.get(p.bi) || 0) + 1);
+    let boxesUp = 0, added = 0;
+    for (const [bi, list0] of wallsOf) {
+      const list = list0.slice().sort((a, b) => (b.roadFacing ? 1 : 0) - (a.roadFacing ? 1 : 0) || b.usable - a.usable);
+      const hasRoadWall = list.some((wl) => wl.roadFacing);
+      let n = hasRoadWall ? (onRoad.get(bi) || 0) : (have.get(bi) || 0), got = 0;
+      for (const pass of [0, 1]) for (const wl of list) { if (n >= 2) break; if (pass === 0 && hasRoadWall && !wl.roadFacing) continue; for (let t = 0; t < 8 && n < 2; t++) if (addCover(wl, 1.6, 52)) { n++; got++; } } // the per-design cap is 52 (poster-visibility-check); quotas above were lowered to leave room // pass 1: a road wall too short for 2 -> the next most visible wall
+      if (got) { boxesUp++; added += got; }
+    }
+    stats.clusterBoxes = boxesUp; stats.clusterAdded = added;
   }
 
   // ---- emit (placements already built in `out`) ----
