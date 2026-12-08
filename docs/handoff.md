@@ -686,3 +686,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   (build:unchecked, dup-models, material-clone, place-visibility-check, missions
   401/0/1) all green on the new HEAD. gh Bash-denied, CC0 sites unchecked this run
   (A6, no reason to re-test). No agents (small single-area fix, didn't warrant one).
+- Run 8 Dec late (scheduled): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load 6.4 MB pre-Play (row 67), land layers her call. missions 401/0/1, build:unchecked + 3 checks ok (licence-audit pre-existing fail). gh denied, CI unconfirmable. No agents.
