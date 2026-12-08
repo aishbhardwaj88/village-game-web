@@ -7,6 +7,10 @@ import { mapSignAt, OLD_SIGNS } from './kit/mapSigns.js';
 import MAPDATA from './layout/mapData.json' with { type: 'json' };
 const BASE = '/village-game-web/assets/signage-atlas/';
 const COMPASS = { N: Math.PI, S: 0, E: Math.PI / 2, W: -Math.PI / 2 };
+// 8 Dec (bug bash 9, tools/sign-visibility-check.mjs): per-board fixes. Y: board centre height (the juice stall's board sits below the Footwear board's zone, not inside it);
+// PUSH: metres the board stands proud of the old face (the bus shelter's roof lip crossed it); BZ-unit* boards are 8 % narrower so neighbours in the angled bazaar row do not overlap.
+const Y_FIX = { 'SH-053': 1.3 }, PUSH = { 'SH-004': 0.35 }, boardScale = (id) => (/^BZ-unit/.test(id) ? 0.92 : 1);
+const DROP_EXTRA = new Set(['BZ-unit7_x2_side-board-right']); // unit 7's right side board hangs into unit 6's board zone: one board face per shop
 const KEEP_OLD = new Set([]); // 2 Dec 2: SH-130/131/132 were redone without the dry-fruit photo, so nothing is kept any more
 // Boards with no old board to replace: mounted flush on a free facade at the row position once the player is near enough for that area to exist.
 const MOUNT = new Set(['PB-N03', 'PB-N04']); // her 2 Dec call: general-store boards keep the old board until the dry-fruit photo is replaced
@@ -161,7 +165,7 @@ async function run() {
     box(FW, H, 0.14, -W / 2 - FW / 2, 0, -0.03, fl); box(FW, H, 0.14, W / 2 + FW / 2, 0, -0.03, fl);
     quad(L, m.id, PW, PH, at(c0, 0.02));
     for (const e of m.extras) {
-      const key = e.file.replace('signs/', '').replace('.webp', ''), k = e.kind, w = e.width_m, h = e.height_m, glow = !!e.emissive;
+      const key = e.file.replace('signs/', '').replace('.webp', ''), k = e.kind; if (DROP_EXTRA.has(key) && !OLD_SIGNS) continue; const w = e.width_m, h = e.height_m, glow = !!e.emissive;
       if (k.startsWith('side-board')) {
         const s = k.endsWith('left') ? -1 : 1; const p = c0.clone().addScaledVector(rt, s * (PW / 2 + 0.15 + w / 2)); p.y += PH / 2 - h / 2;
         const sl2 = new THREE.BoxGeometry(w, h, 0.05); sl2.applyMatrix4(at(p, 0.025)); L.slabs.push(sl2); quad(L, key, w, h, at(p, 0.06));
@@ -180,7 +184,7 @@ async function run() {
   for (const m of man.boards) {
     if (ONLY && !ONLY.has(m.id)) continue;
     if (KEEP_OLD.has(m.id)) { skipped.push(m.id + ' (kept old board on purpose)'); continue; }
-    const r = rowById.get(m.id); if (!r) continue; const x = +r.x, z = +r.z, y = +r.y;
+    const r = rowById.get(m.id); if (!r) continue; const x = +r.x, z = +r.z, y = Y_FIX[m.id] ?? +r.y;
     const ry0 = COMPASS[r.facing[0]];
     const ms = mapSignAt(MAPDATA, x, z, Math.sin(ry0), Math.cos(ry0), r.place); if (ms) { skipped.push(`${m.id} (cream map board ${ms.o.id} is this shop's sign)`); byMap.push(m.id); continue; } const found = realYaw(faces, x, y, z, ry0), ry = found.ry;  if (Math.abs(ry - ry0) > 0.02) yawFixed++;
     if (!found.face) { skipped.push(m.id + ' (no old board found here)'); pending.set(m.id, { m, r, face: null }); continue; }
@@ -191,9 +195,10 @@ async function run() {
     const nv = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
     const c0 = new THREE.Vector3(x, y, z);
     if (found.face) { const f = found.face, l = Math.hypot(f.nx, f.nz); c0.addScaledVector(nv, (f.x * f.nx + f.z * f.nz) / l - (x * nv.x + z * nv.z)); } // sit exactly on the old board's face
+    if (PUSH[m.id]) c0.addScaledVector(nv, PUSH[m.id]);
     if (m.id === 'SH-108') c0.y += 0.15; // cloth shop at 585.5,-75.9: the roof edge clipped the bottom of the frame (her 2 Dec note)
     if (SETTLE && !OLD_SIGNS) { const lg = []; settle(scene, c0, ry, m.csv_width_m, m.csv_height_m, lg); if (lg.length) settled.push(`${m.id} ${lg[0]}`); }
-    buildBoard(L0, m, c0, ry, x, z, 1); placedIds.add(m.id); placedBoxes.push({ id: m.id, cx: c0.x, cy: c0.y, cz: c0.z, ry, hw: m.csv_width_m / 2 + 0.5, hh: m.csv_height_m / 2 + 0.45, w: m.csv_width_m, h: m.csv_height_m });
+    const bs = boardScale(m.id); buildBoard(L0, m, c0, ry, x, z, bs); placedIds.add(m.id); placedBoxes.push({ id: m.id, cx: c0.x, cy: c0.y, cz: c0.z, ry, hw: m.csv_width_m * bs / 2 + 0.5, hh: m.csv_height_m * bs / 2 + 0.45, w: m.csv_width_m * bs, h: m.csv_height_m * bs });
     n++;
   }
   const g = new THREE.Group(); g.name = 'signage_new'; scene.add(g);
@@ -224,7 +229,7 @@ async function run() {
     const merged = []; scene.traverse((o) => { if (o.isMesh && (MERGED.includes(o.name) || /^(signboard_\d+|shop_signboards\w*|bazaar_signboards\w*|small_shops_signs\w*)$/.test(o.name))) merged.push(o); }); // 2 Dec 2: the build merges these into village_static_merged under the names signboard_N
     const mfaces = merged.flatMap(oldFaces);
     for (const [id, p] of pending) {
-      const { m, r } = p, x = +r.x, y = +r.y, z = +r.z; let ry = p.face ? p.ry : COMPASS[r.facing[0]];
+      const { m, r } = p, x = +r.x, y = Y_FIX[id] ?? +r.y, z = +r.z; let ry = p.face ? p.ry : COMPASS[r.facing[0]];
       let nv = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)), rt = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry));
       const tagged = findTagged(id); let c0, sc = 1;
       if (!tagged.length && !p.face) { const rf = realYaw(mfaces, x, y, z, ry); if (rf.face && Math.abs(rf.ry - ry) > 0.02) { ry = rf.ry; nv = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)); rt = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry)); } } // merged sign meshes (the angled welcome gate): use the real face yaw, not the compass letter
@@ -250,6 +255,8 @@ async function run() {
         if (p.face) { const f = p.face, l = Math.hypot(f.nx, f.nz); c0.addScaledVector(nv, (f.x * f.nx + f.z * f.nz) / l - (x * nv.x + z * nv.z)); } // straggler: the old face plane is known
         c0.addScaledVector(nv, 0.05);
       }
+      sc *= boardScale(id);
+      if (PUSH[id]) c0.addScaledVector(nv, PUSH[id]);
       if (SETTLE && !OLD_SIGNS) { const lg = []; settle(scene, c0, ry, m.csv_width_m * sc, m.csv_height_m * sc, lg); if (lg.length) settled.push(`${id} ${lg[0]}`); }
       buildBoard(L, m, c0, ry, c0.x, c0.z, sc); placedIds.add(id); pending.delete(id); placedBoxes.push({ id, cx: c0.x, cy: c0.y, cz: c0.z, ry, hw: m.csv_width_m / 2 * sc + 0.5, hh: m.csv_height_m / 2 + 0.45, w: m.csv_width_m * sc, h: m.csv_height_m * sc }); fallback.placed.push(id); added++;
     }
