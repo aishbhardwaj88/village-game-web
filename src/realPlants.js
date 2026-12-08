@@ -63,9 +63,9 @@ export function addPlantInstances(group, file, height, items, { tint = 0.18, see
   if (!items.length) return group;
   // 7 Dec jitter pass: the web preset draws the 40-50 m class (default 45, cattail, lotus, fence...) out to 30 m; the 55%/80% density thinning below is the soft edge
   const capTo = getQuality().plantMidRadius; if (capTo && radius > 40 && radius <= 50) radius = capTo;
-  const gate = plantGate;
-  const needNow = !gate || cache.has(file) || items.some((it) => gate.points.some((p) => Math.hypot(it.x - p.x, it.z - p.z) <= gate.radius));
-  (needNow ? loadParts(file, height) : gate.open.then(() => loadParts(file, height))).then((parts) => {
+  const pg = plantGate; // 8 Dec late: was a local named `gate`, which shadowed the imported decor gate above (TDZ): every addPlantInstances call without admitted:true threw ('map objects did not build')
+  const needNow = !pg || cache.has(file) || items.some((it) => pg.points.some((p) => Math.hypot(it.x - p.x, it.z - p.z) <= pg.radius));
+  (needNow ? loadParts(file, height) : pg.open.then(() => loadParts(file, height))).then((parts) => {
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
     let s = seed * 9301 + 49297;
     const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
