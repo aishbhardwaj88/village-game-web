@@ -1,6 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 8 Dec, run 444 (no-op, npm ci; HEAD unchanged at 27ed117, same as run
-443). gh still Bash-denied, CC0 sites proxy-403 (re-checked live this run, unchanged,
+Last updated: 8 Dec, run 445 (no-op: missions-check 0 fail, build:unchecked ok on 1dd53e5; list items already decided/gated; gh Bash-denied so Actions not checkable; deploy.yml is manual anyway).
+gh still Bash-denied, CC0 sites proxy-403 (re-checked live this run, unchanged,
 A6). LOOKS LIST 1-8 settled ~run 140. Temple/sabzi decided 2 Dec; moved places
 packed-driven; load cut is her call. deploy.yml is workflow_dispatch only (8 Dec
 order), no auto-CI to confirm.
