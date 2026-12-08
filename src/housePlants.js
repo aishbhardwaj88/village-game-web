@@ -73,11 +73,11 @@ function wallClusters(e, rnd, relaxed) {
  *  UNPOTTED plants and flowers go along the FRONT exterior of the houses that have NO raised platform at the front (E: stair strip; F: walled angan, outside its
  *  boundary wall). Nothing on side or back walls, nothing at a platform house's ground. Front runs leave the door / gate clear (0.5 m each side). */
 export const FRONT_DOOR_GAP = 0.5, FRONT_END = 0.35;
-/** her pick; until she answers it is B. A link with ?flowers=A or ?flowers=C previews the other two. */
-export const FLOWER_MODE = (() => { try { const v = new URLSearchParams(globalThis.location?.search || '').get('flowers'); return /^[ABC]$/.test(v || '') ? v : 'B'; } catch (e) { return 'B'; } })();
+/** her pick 9 Dec: A (flowers along the front of no-platform houses, touching the road edge). ?flowers=B or C still previews the others. */
+export const FLOWER_MODE = (() => { try { const v = new URLSearchParams(globalThis.location?.search || '').get('flowers'); return /^[ABC]$/.test(v || '') ? v : 'A'; } catch (e) { return 'A'; } })();
 /** mode (her A/B/C choice, 8 Dec late; preview with ?flowers=A|B|C): B = only where the front has earth clear of the road (default);
  *  A = a thin strip along the front even where it touches the road edge (wall / platform / paving rules still hold); C = the side walls, the 3 slots nearest the front. */
-const legalA = (x, z) => plantWallOk(x, z) && platformDist(x, z) >= PLAT_MIN && !plantNearPaved(x, z);
+const legalA = (x, z) => plantWallOk(x, z) && platformDist(x, z) >= PLAT_MIN && !plantNearPaved(x, z) && drawnRoadClearance(x, z) >= 0.1; // touching the road edge, never on it (her 25 Nov rule)
 function sideFrontClusters(e) {
   const hw = e.w / 2, hd = e.d / 2, out = [];
   for (const side of [1, -1]) {
@@ -87,7 +87,7 @@ function sideFrontClusters(e) {
   }
   return out;
 }
-function frontClusters(e, door, mode = 'B') {
+function frontClusters(e, door, mode = FLOWER_MODE) {
   if (mode === 'C') return sideFrontClusters(e);
   const ok = mode === 'A' ? legalA : legalPlant;
   const hw = e.w / 2, hd = e.d / 2, lz = hd + WALL_OFF, runs = [[]];

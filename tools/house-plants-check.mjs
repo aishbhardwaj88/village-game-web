@@ -20,7 +20,9 @@ bad('pots with y <= 0', pots.filter((p) => !(p.y > 0)));
 bad('plants with wall distance outside 0.04-0.15', plants.filter((p) => { const d = PS.plantWallDist(p.x, p.z); return d < PS.PLANT_WALL_MIN || d > PS.PLANT_WALL_MAX; }));
 bad('plants within 0.3 m of a platform', plants.filter((p) => PL.platformDist(p.x, p.z) < 0.3));
 bad('plants on/near paving', plants.filter((p) => PS.plantNearPaved(p.x, p.z)));
-bad('plants within 0.6 m of a drawn road', plants.filter((p) => M.drawnRoadClearance(p.x, p.z) < 0.6));
+// her choice A (9 Dec): flowers along the front of a no-platform house may touch the road edge; every other plant keeps the 0.6 m road margin, and none may stand ON the road
+bad('plants within 0.6 m of a drawn road (other than her option A front strips)', plants.filter((p) => { const e = list[p.building]; const front = e && !(e.otla && e.pots) && Math.abs((p.x - e.x) * Math.sin(e.ry) + (p.z - e.z) * Math.cos(e.ry) - (e.d / 2 + 0.10)) < 0.03; return front ? false : M.drawnRoadClearance(p.x, p.z) < 0.6; }));
+bad('plants standing ON a drawn road', plants.filter((p) => M.drawnRoadClearance(p.x, p.z) < 0.1));
 // her rule, 8 Dec late: an unpotted plant stands ONLY along the FRONT (lz = hd + 0.10 +-0.03, |lx| <= hw) of its OWN house, and only a house with NO raised front platform (no exposed otla: E, F).
 // (was: side or back wall slots; that whole placement is now wrong by her rule, so this is stricter, not looser)
 bad('plants outside the front of their own no-platform house', plants.filter((p) => {
