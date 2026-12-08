@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { colliderBoxFromTransform } from './collision.js';
 import { registerPropSite } from './propGate.js';
 import { addThelaSign } from './thelaSign.js';
-import { applyVehicleColour } from './vehicleVariants.js';
+import { applyVehicleColour, noteTractorHex, pickTractorHex } from './vehicleVariants.js';
 import { frontFix, fitLen, footOffsetY } from './vehicleFit.js';
 import { PM, PROP_VEHICLES } from './propModelsData.js';
 import { createVehicleShadowSet, vehicleSurfaceY, whenSurfaceReady } from './vehicleContactShadow.js';
@@ -25,12 +25,14 @@ import { initParkedOwners, registerOwner } from './parkedOwners.js'; // 3 Dec: a
 export const VILLAGE_VEHICLES = [
   { file: 'old_tractor', x: 614, z: -225.2, yaw: -3.108, hex: 0xb3261e, length: 3.2 }, // Our khet, wheat track edge
   { file: 'trailer_pack', x: 614.12, z: -221.5, yaw: -3.108, length: 3.4 }, // behind tractor
-  { file: 'old_tractor', x: 564.7, z: 207.7, yaw: -0.072, hex: 0x1f3a6e, length: 3.2 }, // Field gate, main road edge
+  { file: 'old_tractor', x: 564.7, z: 207.7, yaw: -0.072, hex: 0xc2561a, length: 3.2 }, // Field gate, main road edge
   { file: 'old_tractor', x: 280, z: -95.3, yaw: -0.106, hex: 0x2d5a34, length: 3.2 }, // west haystack, farm loop edge
   { file: 'trailer_pack', x: 280.39, z: -98.98, yaw: -0.106, length: 3.4 }, // behind tractor
-  { file: 'old_tractor', x: 836.1, z: 90, yaw: 0, hex: 0xc2561a, length: 3.2 }, // east canal bank track edge (8 Dec bug bash 24: was at x 826.6, in the canal water)
-  { file: 'old_tractor', x: 676.1, z: -311.9, yaw: -1.571, hex: 0xb3261e, length: 3.2 }, // Clay pit pond, farm loop edge
-  { file: 'old_tractor', x: 289.3, z: 30.4, yaw: 0.099, hex: 0x1f3a6e, length: 3.2 }, // sugarcane edge, farm loop
+  { file: 'old_tractor', x: 836.1, z: 90, yaw: 0, hex: 0x1f3a6e, length: 3.2 }, // east canal bank track edge (8 Dec bug bash 24: was at x 826.6, in the canal water)
+  { file: 'old_tractor', x: 676.1, z: -311.9, yaw: -1.571, hex: 0x1f3a6e, length: 3.2 }, // Clay pit pond, farm loop edge
+  { file: 'old_tractor', x: 289.3, z: 30.4, yaw: 0.099, hex: 0xb3261e, length: 3.2 }, // sugarcane edge, farm loop
+  { file: 'old_tractor', x: 563.34, z: -133.03, yaw: 1.557, hex: 0x2d5a34, length: 3.2 }, // 8 Dec bug bash 26: was a slim 'vehicles_tractors_tractor' (fields yard), now the approved model
+  { file: 'old_tractor', x: 655, z: -150, yaw: 0, hex: 0xc2561a, length: 3.2 }, // 8 Dec bug bash 26: was the slim David Brown (fields yard)
   { file: 'auto_rickshaw', x: 534.33, z: -113.5, yaw: 4.696, length: 2.6 }, // new_tempo road 2.57
   { file: 'auto_rickshaw', x: 535.19, z: -109.45, yaw: 1.481, length: 2.6 }, // yard_bus_adda road 2.96
   { file: 'tuk_tuk', x: 538.73, z: -109.38, yaw: 1.55, length: 2.7 }, // new_tempo road 1.19
@@ -91,8 +93,23 @@ function clusters() {
   return out;
 }
 
+// 8 Dec bug bash 26: extra parked tractors queued by other modules (the main-road verge tractor): same model, one shared paint rule, never a neighbour's colour.
+const EXTRA = []; let REG = null;
+export function queueParkedTractor(x, z, yaw) { const e = { x, z, yaw }; EXTRA.push(e); if (REG) registerExtraTractor(e, EXTRA.length - 1); }
+function registerExtraTractor(e, i) {
+  const v = { file: 'old_tractor', x: e.x, z: e.z, yaw: e.yaw, hex: pickTractorHex(e.x, e.z), length: 3.2, ownerId: `owner_verge_tractor_${i}`, noCollider: true };
+  const c = { x: e.x, z: e.z, extent: 6, list: [v], files: ['old_tractor'] };
+  registerPropSite({
+    name: `village_vehicles_verge_tractor_${i}`, gateRadius: 0, center: { x: c.x, z: c.z }, extent: c.extent,
+    items: [{ url: 'assets/vehicles_free/old_tractor.glb', size: 3.2 }],
+    makeGroup: () => new THREE.Group(), build: (gltfs, group) => buildCluster(c, gltfs, group, REG.groundAt),
+  });
+}
+
 export function registerVillageVehicles(scene, groundAt) {
   initParkedOwners(scene, groundAt);
+  for (const v of VILLAGE_VEHICLES) if (v.file === 'old_tractor') noteTractorHex(v.x, v.z, v.hex); // the fixed parked tractors claim their paints first
+  REG = { scene, groundAt }; EXTRA.forEach(registerExtraTractor);
   clusters().forEach((c, i) => registerPropSite({
     name: `village_vehicles_${i}`, gateRadius: 0, center: { x: c.x, z: c.z }, extent: c.extent,
     items: c.files.map((f) => ({ url: `${PROP_VEHICLES[f] ? PM : 'assets/vehicles_free/'}${f}.glb`, size: Math.max(...c.list.filter((v) => v.file === f).map((v) => v.length)) })),
@@ -133,8 +150,8 @@ function buildCluster(c, gltfs, group, groundAt) {
     m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     holder.updateMatrixWorld(true);
     // collider: length x width along the heading (world yaw = heading, the box is built in the heading frame)
-    holder.userData.colliderBoxes = [colliderBoxFromTransform(WIDTH[v.file] || 1.4, L(v), new THREE.Matrix4().makeRotationY(v.yaw).setPosition(v.x, 0, v.z))];
+    if (!v.noCollider) holder.userData.colliderBoxes = [colliderBoxFromTransform(WIDTH[v.file] || 1.4, L(v), new THREE.Matrix4().makeRotationY(v.yaw).setPosition(v.x, 0, v.z))];
     group.add(holder);
-    registerOwner({ id: `owner_${v.file}_${vi}`, x: v.x, z: v.z, yaw: v.yaw, halfL: L(v) / 2, halfW: (WIDTH[v.file] || 1.4) / 2, holder, skip: v.file === 'trailer_pack' });
+    registerOwner({ id: v.ownerId || `owner_${v.file}_${vi}`, x: v.x, z: v.z, yaw: v.yaw, halfL: L(v) / 2, halfW: (WIDTH[v.file] || 1.4) / 2, holder, skip: v.file === 'trailer_pack' });
   });
 }

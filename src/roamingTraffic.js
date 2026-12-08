@@ -316,6 +316,7 @@ const wrapA = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI
 
 // ---------------------------------------------------------------- runtime
 const wrap = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+let tractorSeq = 0;
 const HEX = (file) => { const p = VEHICLE_PAINT[`${file}.glb`]; return p && p.mode !== 'none' ? p.palette : null; };
 const RIDERS = [ // buildVillager options (existing figure builder), cycled
   { skin: 0xa8795a, shirt: 0x3b6ea5, lower: 'trousers', lowerColor: 0x3a3f4a, mustache: true },
@@ -420,7 +421,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     const rider = drivers ? drivers.make(file, rnd()) : takeRider(); if (!rider) return false; // 3 Dec: fitted driver, vehicle frame
     const model = models.get(file).tpl.clone(true); // shares geometry and materials
     const hexes = HEX(file);
-    if (hexes && K.cat !== 'auto') applyVehicleColour(model, `${file}.glb`, hexes[Math.floor(rnd() * hexes.length)]);
+    if (hexes && K.cat !== 'auto') applyVehicleColour(model, `${file}.glb`, K.rig ? hexes[tractorSeq++ % hexes.length] : hexes[Math.floor(rnd() * hexes.length)]); // 8 Dec bug bash 26: tractors cycle the four paints in order, so two on the road together never match
     const holder = new THREE.Group(), sway = new THREE.Group();
     holder.name = `roam_${file}`; holder.add(sway); sway.add(model);
     if (!drivers) { rider.position.set(0, K.seat[0], K.seat[1]); rider.scale.setScalar(K.seat[2]); } else if (K.rig) rider.position.z += RIG.SHIFT; sway.add(rider); // rig: the driver sits on the tractor half

@@ -6,12 +6,29 @@
 // mode 'none'  : cannot be recoloured cleanly, applyVehicleColour returns the root untouched.
 import * as THREE from 'three';
 
-const TRACTOR = [0xb3261e, 0x1f3a6e, 0x2d5a34, 0xc2561a];
+// 8 Dec (bug bash 26): the ONE approved tractor (old_tractor.glb) is sold in exactly these four muted paints, body panels only.
+export const TRACTOR_PALETTE = { orange: 0xc2561a, green: 0x2d5a34, red: 0xb3261e, navy: 0x1f3a6e };
+const TRACTOR = Object.values(TRACTOR_PALETTE);
+const PAINTED_TRACTORS = []; // { x, z, hex } of every tractor that took a paint, so the next one can differ from its neighbours
+/** Pick the palette colour whose nearest already-painted tractor is farthest away (never the same as a close neighbour while another colour is free); records the choice. */
+export function pickTractorHex(x, z) {
+  let best = TRACTOR[0], bestD = -1;
+  for (const hex of TRACTOR) {
+    let d = 1e9; for (const t of PAINTED_TRACTORS) if (t.hex === hex) d = Math.min(d, Math.hypot(t.x - x, t.z - z));
+    if (d > bestD) { bestD = d; best = hex; }
+  }
+  PAINTED_TRACTORS.push({ x, z, hex: best });
+  return best;
+}
+export function noteTractorHex(x, z, hex) { PAINTED_TRACTORS.push({ x, z, hex }); }
 export const VEHICLE_PAINT = {
   'bicycle.glb':      { material: 'frame', mode: 'grey', palette: [0x2f4a6b, 0x3d5a40, 0x6b2a26, 0x2b2b2e] },
   'moped.glb':        { material: 'moped_body', mode: 'grey', palette: [0x8a2c2a, 0x2e4a66, 0xb8b2a0, 0x3a5a48] },
   // atlas is rust/olive/grey with no clear paint island: no clean recolour
   'motorbike.glb':    { material: 'DefaultMaterial', mode: 'none', palette: [0x1f1f22, 0x7a2623, 0x2c4560, 0x3f4a3a] },
+  // old_tractor: the free model has red body panels split over several materials (hue-masked, tyres / seat / pipes / glass stay as painted);
+  // the baked roaming copy is one atlas, same mask. Same key for both files: material names tell them apart.
+  'old_tractor.glb':  { materials: ['hullM', 'bodyM', 'wheelFlapM', 'wheelSitM', 'sitBoxM', 'veh_family_c'], mode: 'paint', satMin: 0.28, hueMin: 335, hueMax: 22, palette: TRACTOR },
   'trailer_pack.glb': { material: 'farm_trailer_body', mode: 'grey', palette: [0xb3261e, 0x1f3a6e, 0x2d5a34, 0xb9732f, 0x6b4a2a] },
   // single atlas: whole cart tints (wood dominant, metal bands pick up a little tone)
   'thela_gadi.glb':   { material: 'lambert1', mode: 'grey', palette: [0x8a5a34, 0x6b4a2a, 0xa07a4c, 0x7a2f26] },
@@ -73,18 +90,20 @@ function paintTexture(cfg, file, map, hex) {
 export function applyVehicleColour(root, file, hex) {
   const cfg = VEHICLE_PAINT[file];
   if (!cfg || cfg.mode === 'none' || typeof document === 'undefined') return root;
-  const key = file + '|' + hex;
-  let mat = matCache.get(key);
+  const names = cfg.materials || [cfg.material];
   root.traverse((o) => {
     if (!o.isMesh) return;
     const list = Array.isArray(o.material) ? o.material : [o.material];
     const out = list.map((m) => {
-      if (!m || m.name !== cfg.material) return m; // glass, tyres, chrome etc stay shared
+      if (!m || !names.includes(m.name)) return m; // glass, tyres, chrome etc stay shared
+      const key = file + '|' + m.name + '|' + hex;
+      let mat = matCache.get(key);
       if (!mat) {
-        mat = m.clone(); mat.name = cfg.material + '_' + hex.toString(16);
+        const src = file + '|' + m.name; // greyCache / source key: one pixel copy per source material
+        mat = m.clone(); mat.name = m.name + '_' + hex.toString(16);
         if (m.map && m.map.image) {
-          if (cfg.mode === 'paint') { mat.map = paintTexture(cfg, file, m.map, hex); mat.color.setRGB(1, 1, 1); }
-          else { mat.map = greyTexture(file, m.map); mat.color.setHex(hex); }
+          if (cfg.mode === 'paint') { mat.map = paintTexture(cfg, src, m.map, hex); mat.color.setRGB(1, 1, 1); }
+          else { mat.map = greyTexture(src, m.map); mat.color.setHex(hex); }
         } else mat.color.setHex(hex);
         mat.emissive && mat.emissive.setRGB(0, 0, 0);
         matCache.set(key, mat);

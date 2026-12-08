@@ -10,7 +10,7 @@ import { colliderBoxFromTransform, STATIC_COLLIDERS, staticBoxesNear, circleHits
 import { batchLateGroup, batchPeopleMesh, batchLiveMesh, refreshPeopleMesh } from './placeBatch.js';
 import { keepOnGround, markFigure, settleDy, settleInstances, groundAt } from './standOn.js';
 import { mergeGroupByMaterial } from './mergeUtils.js';
-import { buildTractorGroup } from './vehicles.js';
+import { queueParkedTractor } from './villageVehicles.js'; // 8 Dec bug bash 26: the verge tractor is the approved old_tractor.glb (was the code-built cartoon tractor)
 import { addStaticShadows } from './vehicleContactShadow.js'; // 4 Dec: every vehicle has a contact shadow
 import { settlingReleased, lazyDue } from './standOn.js';
 import { hiddenReason } from './hiddenSpotGate.js';
@@ -268,11 +268,7 @@ export function createMainRoadLife(scene) {
             begin(x, z, spec.k === 'tractor' ? Math.atan2(f.dx, f.dz) + (n % 2 ? 0 : Math.PI) : yaw + (rand() - 0.5) * 0.3);
             if (spec.k === 'tractor') {
               tractors++;
-              const tg = buildTractorGroup().group;
-              mergeGroupByMaterial(tg);
-              tg.position.set(x, 0, z); tg.rotation.y = frame.yaw; tg.updateMatrixWorld(true);
-              group.add(tg); addStaticShadows(group, [{ x, z, yaw: frame.yaw, len: 3.4, wid: 2.2 }], (gx, gz) => groundAt(null, gx, gz), `main_road_tractor_shadow_${tractors}`);
-              tg.traverse((o) => { if (o.isMesh) { o.userData.noAutoCollider = true; o.castShadow = true; o.receiveShadow = true; } });
+              queueParkedTractor(x, z, frame.yaw); // model, paint, contact shadow and owner come from src/villageVehicles.js; the collider below stays
               col(2.0, 3.7, 0, 0);
             } else {
               band = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
