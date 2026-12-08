@@ -98,7 +98,7 @@ const GEN = {
   cans(bed, r) { // milk cans standing upright in rows (steel body, darker lid)
     const W = bed.x1 - bed.x0, L = bed.z1 - bed.z0, out = [], steel = [0.55, 0.57, 0.58], lid = [0.38, 0.4, 0.42];
     const rad = 0.17, nx = Math.max(1, Math.floor(W / (rad * 2.1))), nz = Math.max(1, Math.floor(L / (rad * 2.1)));
-    const body = new THREE.CylinderGeometry(rad, rad * 1.04, 0.6, 8, 1), neck = new THREE.CylinderGeometry(rad * 0.62, rad, 0.14, 8, 1), top = new THREE.CylinderGeometry(rad * 0.66, rad * 0.66, 0.05, 8, 1);
+    const body = new THREE.CylinderGeometry(rad, rad * 1.04, 0.6, 20, 1), neck = new THREE.CylinderGeometry(rad * 0.62, rad, 0.14, 20, 1), top = new THREE.CylinderGeometry(rad * 0.66, rad * 0.66, 0.05, 20, 1);
     const miss = r() < 0.5 ? Math.floor(r() * nx * nz) : -1;
     for (let ix = 0; ix < nx; ix++) for (let iz = 0; iz < nz; iz++) {
       if (ix * nz + iz === miss) continue;

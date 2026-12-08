@@ -414,9 +414,23 @@ function rechargeBoard(P, x, y, z) {
 /** Gas cylinder godown: rows of red LPG cylinders standing, a couple of blue commercial ones and a weighing scale. */
 function gasStock(P, g) {
   const { x0, x1, zBack, zFront, yFloor } = g, n = Math.max(3, Math.floor((x1 - x0 - 0.5) / 0.4));
-  const cyl1 = (x, z, c) => { V(P, x, yFloor, z, 0.17, 0.17, 0.5, c, 8); V(P, x, yFloor + 0.5, z, 0.17, 0.07, 0.09, c, 8); V(P, x, yFloor + 0.59, z, 0.05, 0.05, 0.07, 0x9a9a9c, 6, false); V(P, x, yFloor, z, 0.19, 0.19, 0.03, 0x4a4a4c, 8, false); };
-  for (let row = 0; row < 2; row++) for (let k = 0; k < n; k++) { if (row && k % 4 === 3) continue; cyl1(x0 + 0.4 + k * 0.4 + (row ? 0.2 : 0), zBack + 0.45 + row * 0.5, row === 0 && k % 5 === 4 ? 0x2f5f9a : 0xb8301e); }
-  for (let k = 0; k < Math.min(3, n - 1); k++) cyl1(x0 + 0.4 + k * 0.4, zFront - 1.2, 0xb8301e); // a few waiting to go out
+  // 8 Dec: the same smooth domed LPG profile as the house cylinder (src/kit/housesClutter.js cylinder, 0.31 m x 0.6 m: foot ring, domed ends, collar, valve).
+  // The shop batch is merged geometry (no instancing), so the profile is drawn with P.cyl bands: 16 sides for the nearest cylinders, a 8 side domed
+  // version for the rest, kept inside TRI_BUDGET (the budget loop in stockInterior does not thin this trade).
+  const lpg = (x, z, c, S) => {
+    const H = S >= 12 ? [[0.13, 0.13, 0, 0.04], [0.122, 0.148, 0.048, 0.1], [0.148, 0.156, 0.1, 0.15], [0.156, 0.156, 0.15, 0.44], [0.156, 0.135, 0.44, 0.49], [0.135, 0.1, 0.49, 0.54], [0.1, 0.075, 0.54, 0.575]]
+      : [[0.15, 0.156, 0, 0.44], [0.156, 0.11, 0.44, 0.53], [0.11, 0.075, 0.53, 0.575]];
+    for (const [r0, r1, y0, y1] of H) P.cyl('concrete', x, yFloor + y0, z, r0, r1, y1 - y0, { color: lift(c), seg: S, cap: false });
+    P.cyl('concrete', x, yFloor + 0.575, z, 0.09, 0.09, 0.04, { color: lift(c), seg: S >= 12 ? 12 : 8, cap: true }); // collar ring
+    P.cyl('concrete', x, yFloor + 0.615, z, 0.04, 0.04, 0.07, { color: 0x9a9a9c, seg: 6, cap: S >= 12 }); // valve
+  };
+  const spots = [];
+  for (let k = 0; k < Math.min(3, n - 1); k++) spots.push([x0 + 0.4 + k * 0.4, zFront - 1.2, 0xb8301e]); // a few waiting to go out (nearest the viewer: smooth first)
+  for (let row = 0; row < 2; row++) for (let k = 0; k < n; k++) { if (row && k % 4 === 3) continue; spots.push([x0 + 0.4 + k * 0.4 + (row ? 0.2 : 0), zBack + 0.45 + row * 0.5, row === 0 && k % 5 === 4 ? 0x2f5f9a : 0xb8301e]); }
+  // budget: every cylinder gets the 8 side domed version (about 80 triangles); the nearest ones are upgraded to 16 sides (about 280) while the shop total stays under TRI_BUDGET
+  const LOW = 80, HIGH = 280;
+  let spent = 0, left = spots.length;
+  for (const [x, z, c] of spots) { const smooth = spent + HIGH + (left - 1) * LOW + 380 <= TRI_BUDGET; lpg(x, z, c, smooth ? 16 : 8); spent += smooth ? HIGH : LOW; left--; }
   B(P, x1 - 0.5, yFloor + 0.45, zFront - 0.5, 0.5, 0.9, 0.5, 0xd0c8b8); X(P, x1 - 0.5, yFloor + 1.0, zFront - 0.5, 0.012, 0.45, 0x4a4a4c, 5, 'rust'); // weighing scale on a plinth
   FUR('gas cylinders');
 }
