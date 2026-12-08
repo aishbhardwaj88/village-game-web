@@ -686,3 +686,4 @@ not re-audited (A6). BACKLOG [ACTIVE] all still gated (her taste, real-browser/G
 CC0 network, PAUSED-MAP), unchanged. gh still Bash-denied (auto-mode deny rule, not a
 repo issue), polyhaven/ambientcg not re-checked (unchanged 30+ runs, A6). No code
 change, no agents.
+- Run 436 (8 Dec): no-op. Same HEAD d643ff9, missions-check 401/0/1 green; list items settled/her call, nothing newly unblocked. No agents.
