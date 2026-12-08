@@ -265,7 +265,7 @@ import { initMapObjects } from './kit/mapObjectsInit.js'; // S7 WIRING (mapobjec
 import { ver } from './assetUrl.js';
 import { initServiceWorkerSupport, seedAndPrune } from './swRegister.js';
 import { houseShaderWarm, sharedMaterialWarm } from './shaderWarm.js';
-import { releaseDeferredMaps, deferredMapsDone, deferredMapsReady } from './deferredMaps.js'; // normal/roughness/ao maps after the Play unlock
+import { releaseDeferredMaps, deferredMapsDone, deferredMapsReady, priorityMapsReady } from './deferredMaps.js'; // normal/roughness/ao maps after the Play unlock
 import { lateDone, isLateDone, yieldToMain, track, sliceGen } from './kit/lateBuild.js'; // boot-CPU pass: shops/land/map objects build after the Play gate
 import { startWallPosters } from './kit/wallMurals.js'; // 26 Nov: new wall poster atlas, laid out after Play
 import { worldBounds } from './zoneManager.js'; // S7 WIRING (perf): player travel limits follow the active layout
@@ -416,10 +416,24 @@ async function main() {
     } catch (e) { console.error('gate', e); /* first render compiles instead */ }
     _lm.worldShellReady = performance.now(); await propGateDone(); reportStage('props'); /* props and vehicles around the spawn: downloaded, unpacked, uploaded, compiled (src/propGate.js) */
     if (zoneManager) zoneManager.clearGate();
-    farRelease(); releaseDeferredMaps(); // normal/roughness/ao maps download from here, still inside the ONE loading screen (src/deferredMaps.js)
+    // 9 Dec (load time): the gate used to wait for ALL ~129 normal/roughness/ao maps (6.6 s of a 25 s load). Now it waits only for the maps
+    // of materials on visible meshes within 120 m of a spawn (what the opening frames draw); the rest still download, just unawaited.
+    const prio = new Set();
+    try {
+      const sph = new THREE.Sphere(), R = 120;
+      const near = (o) => { const bs = o.boundingSphere || (o.geometry && (o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere))); if (!bs) return true; sph.copy(bs).applyMatrix4(o.matrixWorld); return gateSpawns.some((g) => Math.hypot(sph.center.x - g.x, sph.center.z - g.z) < R + sph.radius); };
+      scene.updateMatrixWorld(true);
+      scene.traverseVisible((o) => {
+        if (!o.isMesh || !o.material) return;
+        if (o.isInstancedMesh && !o.boundingSphere) o.computeBoundingSphere();
+        if (!near(o)) return;
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const k of ['normalMap', 'roughnessMap', 'aoMap']) { const t = m[k]; if (t) { prio.add(t); if (t.source) prio.add(t.source); } }
+      });
+    } catch (e) { console.warn('[prio_maps]', e); }
+    farRelease(); releaseDeferredMaps(prio); // normal/roughness/ao maps download from here, still inside the ONE loading screen (src/deferredMaps.js)
     // 7 Dec (her THIRD "more than one loading screen"): the loader now waits for EVERYTHING the first frames need, so the press has
     // nothing left to do: late chunks, the deferred maps, the rider bake, and a real warm frame at the opening spawn AND the saved spot.
-    await Promise.all([lateMods().catch(() => {}), Promise.race([deferredMapsReady(), afterMs(120000)])]); _lm.mapsReady = performance.now(); reportStage('maps');
+    await Promise.all([lateMods().catch(() => {}).then(() => { _lm.lateModsReady = performance.now(); }), Promise.race([priorityMapsReady(), afterMs(120000)]).then(() => { _lm.prioReady = performance.now(); })]); _lm.mapsReady = performance.now(); reportStage('maps');
     await preCompile().catch(() => {}); // maps change material defines (normalMap etc.): compile those programs now, not on the first frame
     await downloadsIdle(); // the rider bake and anything the maps/compile pulled in
     warmAt(gateSpawns[0], 'spawn'); if (gateSpawns[1]) warmAt(gateSpawns[1], 'saved');

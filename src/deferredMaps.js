@@ -8,9 +8,9 @@ import * as THREE from 'three';
 // is opaque, and on a laptop the maps are in before the button can be pressed. `?nodefer=1` loads them before Play as before.
 const OFF = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('nodefer');
 const RX = /_(normal|roughness|ao)\.webp$/;
-const queue = []; // [url, texture]
-let open = false, pending = 0;
-const waiters = [];
+const queue = []; // [url, fill, target Texture or Source]
+let open = false, pending = 0, prioPending = 0, prioSet = false;
+const waiters = [], prioWaiters = [];
 // the game's TextureLoader (bitmap-patched in src/frameQueue.js: off-thread decode, one fetch per url shared with every caller)
 const loader = () => new THREE.TextureLoader();
 
@@ -20,14 +20,14 @@ export const shouldDefer = (url, srgb) => !OFF && !open && !srgb && RX.test(url)
 /** An empty texture now; its image arrives after releaseDeferredMaps(). `busted` is the versioned request url. */
 export function deferredTexture(busted) {
   const tex = new THREE.Texture();
-  queue.push([busted, (t) => { tex.image = t.image; tex.flipY = t.flipY; tex.needsUpdate = true; }]);
+  queue.push([busted, (t) => { tex.image = t.image; tex.flipY = t.flipY; tex.needsUpdate = true; }, tex]);
   return tex;
 }
 
 /** Same for a shared Source (src/sharedTextures.js, the relinked Blender models): filled in place, before its first upload. */
 export function deferredSource(busted) {
   const src = new THREE.Source(null);
-  queue.push([busted, (t) => { src.data = t.image; src.needsUpdate = true; }]);
+  queue.push([busted, (t) => { src.data = t.image; src.needsUpdate = true; }, src]);
   return src;
 }
 
@@ -39,22 +39,35 @@ export function deferredTask(fn) {
   return Promise.resolve();
 }
 
-function settle() { if (--pending === 0 && open) waiters.splice(0).forEach((f) => f()); }
+function settle(prio) {
+  if (prio && --prioPending === 0 && open) prioWaiters.splice(0).forEach((f) => f());
+  if (--pending === 0 && open) waiters.splice(0).forEach((f) => f());
+}
 
-/** Called once when the Play button unlocks: starts every held download (shared materials are updated in place). */
-export function releaseDeferredMaps() {
+/** Called once when the Play button unlocks: starts every held download (shared materials are updated in place).
+ *  9 Dec: `priority` (optional Set of the Textures/Sources the opening view uses) is fetched FIRST and priorityMapsReady()
+ *  resolves when those (plus the house atlas jobs) have landed; the rest still download right after, just not awaited by the gate. */
+export function releaseDeferredMaps(priority) {
   if (open) return;
   open = true;
-  if (typeof window !== 'undefined') (window.__loadMarks = window.__loadMarks || {}).deferredMaps = queue.length;
-  pending = queue.length + tasks.length + 1;
+  const items = queue.splice(0);
+  const isPrio = (it) => !!priority && (priority.has(it[2]) || (it[2].source && priority.has(it[2].source)));
+  const first = [], rest = [];
+  for (const it of items) (isPrio(it) ? first : rest).push(it);
+  prioSet = !!priority;
+  pending = items.length + tasks.length + 1;
+  prioPending = (priority ? first.length : items.length) + tasks.length + 1;
+  if (typeof window !== 'undefined') { const m = (window.__loadMarks = window.__loadMarks || {}); m.deferredMaps = items.length; m.priorityMaps = priority ? first.length : items.length; }
   const L = loader();
-  for (const [url, fill] of queue.splice(0)) {
-    L.load(url, (t) => { fill(t); settle(); }, undefined, () => settle()); // a failed file counts as done, like the other loaders
-  }
-  for (const fn of tasks.splice(0)) Promise.resolve().then(fn).catch(() => {}).then(settle);
-  settle();
+  const go = (it, prio) => L.load(it[0], (t) => { it[1](t); settle(prio); }, undefined, () => settle(prio)); // a failed file counts as done, like the other loaders
+  for (const it of priority ? first : items) go(it, true);
+  for (const fn of tasks.splice(0)) Promise.resolve().then(fn).catch(() => {}).then(() => settle(true));
+  if (priority) for (const it of rest) go(it, false);
+  settle(true);
 }
 
 export const deferredMapsDone = () => open && pending === 0;
 /** Resolves once every held map has landed (or failed). */
 export const deferredMapsReady = () => (deferredMapsDone() ? Promise.resolve() : new Promise((r) => waiters.push(r)));
+/** Resolves once the priority maps and the held atlas jobs have landed (everything, when no priority set was given). */
+export const priorityMapsReady = () => (open && prioPending === 0 ? Promise.resolve() : new Promise((r) => prioWaiters.push(r)));
