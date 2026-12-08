@@ -47,6 +47,7 @@ export function wallFacesRoad(env, x, z, nx, nz) {
   const rc = (a, b) => env.roadClear(a, b), rd = rc(x, z); if (rd > 9) return false;
   if (rd > 0.6) { const gx = rc(x + 0.5, z) - rc(x - 0.5, z), gz = rc(x, z + 0.5) - rc(x, z - 0.5), gl = Math.hypot(gx, gz); if (gl < 1e-6 || (-gx * nx - gz * nz) / gl < 0.6) return false; }
   for (let d = 0.6; d < rd - 0.3; d += 0.5) if (plantWallDist(x + nx * d, z + nz * d) < 0.35) return false;
+  for (let d = 0.6; d < 12; d += 0.5) { if (plantWallDist(x + nx * d, z + nz * d) < 0.35) { if (d < 6.5) return false; break; } } // 8 Dec 8:40 PM: not in small alleys, the player would not see it: the open width in front of the face must be at least 6.5 m
   return true;
 }
 

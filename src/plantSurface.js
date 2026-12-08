@@ -55,7 +55,7 @@ const segDist = (rg, closed, x, z) => { let b = 1e9; const n = closed ? rg.lengt
 export function plantWallDist(x, z) {
   const S = wallSrc(); let b = 1e9;
   const rect = (h) => { const dx = x - h.x, dz = z - h.z, rr = Math.hypot(h.w, h.d) / 2 + 1; if (dx * dx + dz * dz > rr * rr) return; const c = Math.cos(h.ry), sn = Math.sin(h.ry), lx = dx * c - dz * sn, lz = dx * sn + dz * c; b = Math.min(b, Math.hypot(Math.max(0, Math.abs(lx) - h.w / 2), Math.max(0, Math.abs(lz) - h.d / 2))); };
-  for (const h of S.houses) rect(h);
+  for (const h of S.houses) { const dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz < (Math.hypot(h.w, h.d) / 2 + 1) ** 2) { const c = Math.cos(h.ry), sn = Math.sin(h.ry), lx = dx * c - dz * sn, lz = dx * sn + dz * c; if (lz > h.d / 2 - 0.05 && Math.abs(lx) < h.w / 2 + 0.25) continue; } rect(h); } // 8 Dec 8:40 PM: a house's FRONT edge is its raised platform (otla) and steps, not a wall: no unpotted plant stands against it (it looked like growing out of the platform); only potted plants on the platform (newHouseSites.js)
   for (const h of S.rects) rect(h);
   for (const q of S.rings) { const rg = q.rg; if (!q.bb) { const xs = rg.map((p) => p[0]), zs = rg.map((p) => p[1]); q.bb = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]; } const bb = q.bb; if (x < bb[0] - 20 || x > bb[2] + 20 || z < bb[1] - 20 || z > bb[3] + 20) continue; b = Math.min(b, inRing(rg, x, z) ? 0 : segDist(rg, true, x, z)); }
   for (const [ax, az, bx, bz] of S.segs) { if (x < Math.min(ax, bx) - 20 || x > Math.max(ax, bx) + 20 || z < Math.min(az, bz) - 20 || z > Math.max(az, bz) + 20) continue; b = Math.min(b, Math.max(0, segDist([[ax, az], [bx, bz]], false, x, z) - WALL_HALF)); }

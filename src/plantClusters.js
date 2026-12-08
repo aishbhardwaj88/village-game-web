@@ -222,6 +222,7 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
     const rc = (x, z) => env.roadClear(x, z), rd = rc(x, z); if (rd > 9) return false;
     if (rd > 0.6) { const gx = rc(x + 0.5, z) - rc(x - 0.5, z), gz = rc(x, z + 0.5) - rc(x, z - 0.5), gl = Math.hypot(gx, gz); if (gl < 1e-6 || (-gx * nx - gz * nz) / gl < 0.6) return false; } // the nearest road lies in front of the face
     for (let d = 0.6; d < rd - 0.3; d += 0.5) { const px = x + nx * d, pz = z + nz * d; if (!wallsAtLeast(px, pz, 0.35)) return false; }
+    for (let d = 0.6; d < 12; d += 0.5) { if (!wallsAtLeast(x + nx * d, z + nz * d, 0.35)) { if (d < 6.5) return false; break; } } // 8 Dec 8:40 PM: no plants in small alleys (open width in front >= 6.5 m)
     return true;
   };
   const hasPlace = (kind, n) => n >= 2 || (n >= 1 && (kind === 'planter' || kind === 'potrow'));
@@ -237,7 +238,7 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
     // houses: lane-side faces fail the 2.5 m road rule, so ~3-4 attempts per house land on the sides and back; civic: 3-5 (big), 2-3 (small)
     const want = b.kind === 'house' ? 3 + (hash01(bi, 6) < 0.5 ? 1 : 0) : (b.civic ? Math.min(6, 4 + Math.floor(b.area / 260)) : 3);
     const orderAll = per.map((s, k) => [r(), k]).sort((p, q) => p[0] - q[0]).map((p) => per[p[1]]);
-    const order = orderAll.filter((s) => !s.corner && facesRoad(s.x + s.nx * 0.1, s.z + s.nz * 0.1, s.nx, s.nz));
+    const order = orderAll.filter((s) => !s.corner && !(b.kind === 'house' && b.h && s.nx * Math.sin(b.h.ry) + s.nz * Math.cos(b.h.ry) > 0.7) && facesRoad(s.x + s.nx * 0.1, s.z + s.nz * 0.1, s.nx, s.nz));
     // a yard neem (procedural, src/trees.js) at ~1 in 4 houses, >= 2 m off every wall and >= 4 m off a road, 3 m from the next one (row 36: no other yard tree kind)
     if (b.kind === 'house' && hash01(bi, 9) < 0.4) {
       const corners = orderAll.filter((s) => s.corner), saveRing = curRing; curRing = null;
