@@ -253,9 +253,15 @@ export async function initNature(scene) {
     const anchors = { pond: A.pt('pond'), johad: A.pt('johad') };
     const avoid = (await import('./slimPlacements.js')).SLIM_PLACEMENTS.flatMap((row) => (row.items || []).map((it) => ({ x: it.x, z: it.z }))); // 0.8 m from every slim prop
     const mkEnv = (houses) => envFromWorld({ L, M, V, houses, walls: W.MAP_COMPOUND_WALLS, anchors, avoid });
-    const plan0 = (await import('./kit/housesPlanData.json')).default;
-    const houses = plan0.rows.map((r) => ({ x: r[1], z: r[2], ry: r[3], w: r[4], d: r[5] }));
-    const { byKey, stats } = planScatter(mkEnv(houses));
+    // 9 Dec: the plan is pure + deterministic, so it is baked (tools/bake-nature-scatter.mjs, guarded by tools/nature-bake-check.mjs); live compute is the fallback
+    let baked = null; try { baked = (await import('./natureScatterBaked.json')).default; } catch (e) { baked = null; }
+    let byKey, stats;
+    if (baked && baked.byKey && baked.stats) { byKey = baked.byKey; stats = baked.stats; }
+    else {
+      const plan0 = (await import('./kit/housesPlanData.json')).default;
+      const houses = plan0.rows.map((r) => ({ x: r[1], z: r[2], ry: r[3], w: r[4], d: r[5] }));
+      ({ byKey, stats } = planScatter(mkEnv(houses)));
+    }
     gateScatterPlants(byKey, (await import('./plantSurface.js')).plantWallOk, M.drawnRoadClearance); // 9 Dec row 42: lone scatter plants only against a wall, never in a lane
     const g = new THREE.Group(); g.name = 'nature_scatter'; root.add(g);
     for (const k of Object.keys(byKey)) { for (const it of byKey[k]) it.y = D.dipHeightRaw(it.x, it.z) + (it.dy || 0); addNature(g, k, byKey[k], { tint: 0.25, exactScale: true }); }
