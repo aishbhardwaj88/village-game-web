@@ -615,3 +615,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   placedPropsNew.js buildBed() anyway (0 dropped, re-verified green). Real culprit
   still open (handPumps.js/mapObjects unchecked). No outfit-file edits (row 55 "agent
   working"). gh denied, CC0 unchecked (A6). No agents.
+- Run 459 (8 Dec): no-op. Stored list settled (temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her calls). HEAD==origin/main 16a74d2. missions 401/0/1, build:unchecked, dup, material-clone, visibility pass. gh denied, CI unconfirmable. No agents.
