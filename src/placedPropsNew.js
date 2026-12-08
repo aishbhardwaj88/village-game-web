@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { registerPropSite } from './propGate.js';
 import { SIZE, PROPS as PROPS_ALL, BEDS, bedPoints } from './placedPropsNewData.js';
 import { plantWallOk, inWallCorridor } from './plantSurface.js';
+import { drawnRoadClearance } from './mapRoads.js';
 // 9 Dec order: a flowering climber is a plant, so it stands 0.04-0.15 m off its wall or is dropped (never moved)
 const PROPS = PROPS_ALL.filter((p) => !(SIZE[p.f]?.flower || /^(pot_plant|potted_plant|flower_pot|money_plant|planter)/.test(p.f)) || plantWallOk(p.x, p.z)); // 9 Dec live audit: ground pot plants too stand 0.04-0.15 m off a wall, else dropped
 
@@ -70,7 +71,7 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vect
 
 function buildBed(b, g, group, gy) {
   if (!g) return;
-  const z = SIZE[b.f], pts = bedPoints(b).filter((q) => !inWallCorridor(q.x, q.z)); // 9 Dec row 42: a bed plant in a lane / yard strip between walls is dropped
+  const z = SIZE[b.f], pts = bedPoints(b).filter((q) => !inWallCorridor(q.x, q.z) && drawnRoadClearance(q.x, q.z) >= 1.5); // 9 Dec row 42: a bed plant in a lane / yard strip between walls, or within 1.5 m of a drawn road/lane (same laneMin as natureScatter.gateScatterPlants), is dropped
   if (!pts.length) return;
   g.scene.updateMatrixWorld(true);
   const holder = new THREE.Group();

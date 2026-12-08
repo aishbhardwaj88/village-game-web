@@ -596,3 +596,13 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   road-buildings confirmed already fully investigated (her names still needed). gh
   Bash-denied, CC0 sites (polyhaven/ambientcg) re-tried live, still proxy 403. No agents.
 - Run 455 (8 Dec): no-op. HEAD==origin/main dd62028. Stored list settled (temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her calls). missions 401/0/1, build:unchecked, dup, material-clone, visibility all pass. gh denied, deploy manual-only so no CI. No agents.
+- Run 456 (8 Dec): real code change. Fresh container, HEAD detached at cd33415
+  (stale-main quirk, fixed). ~20 src files changed since last verify by other work
+  (rows 43-55); re-verified cold: build:unchecked, missions 401/0/1, dup,
+  material-clone, visibility pass; licence-audit UNKNOWN 32->21 (pre-existing, not
+  new). BUG_BASH row 42: measured c39 + all 12 BEDS (node, drawnRoadClearance on
+  bedPoints) - closest any bed gets to a road is 1.89 m, rules out BEDS as the
+  culprit (was wrongly "needs a render"). Added the same 1.5 m lane gate to
+  placedPropsNew.js buildBed() anyway (0 dropped, re-verified green). Real culprit
+  still open (handPumps.js/mapObjects unchecked). No outfit-file edits (row 55 "agent
+  working"). gh denied, CC0 unchecked (A6). No agents.
