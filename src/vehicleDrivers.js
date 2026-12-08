@@ -57,13 +57,16 @@ export const PLAYER_GIRL_DEF = { seated: false, upright: 0.33, elbow: [0.8, 0.4]
 const CYCLE_CRANK = 0.5; // rad: frozen crank angle the bicycle rider is baked at
 
 /** 8 Dec (row 28): wanted colours for roaming riders (shirt x trousers), wide hue spread; claimOutfit steps to a free, clearly different signature when taken */
-export const RIDER_SHIRTS = ['#8f3540', '#c9a95e', '#3f6f9a', '#6e7d48', '#b0623a', '#7a5a8a', '#a8456f', '#2f7a76', '#c8822a', '#8a8f7e', '#5e2236', '#6b8aa8', '#a89268', '#4f7a4a', '#b87a7a', '#c4b27a', '#37466a', '#9a6a3a'];
+// 8 Dec 8:45 PM (row 55): no roaming shirt within 60 RGB of the player's teal #3f8a86 (#2f7a76 and #3f6f9a were 28 and 34 away: a teal cyclist beside the player read as the same shirt although the trousers differed)
+export const RIDER_SHIRTS = ['#8f3540', '#c9a95e', '#7a3a2a', '#6e7d48', '#b0623a', '#7a5a8a', '#a8456f', '#b59a3a', '#c8822a', '#8a8f7e', '#5e2236', '#6b8aa8', '#a89268', '#4f7a4a', '#b87a7a', '#c4b27a', '#37466a', '#9a6a3a'];
 export const RIDER_TROUSERS = ['#41536f', '#3b3e47', '#9b8b6b', '#4a5a73', '#6a5a46', '#2f3a2f', '#7a6a58', '#55565a', '#2d3d5a', '#8a7a62'];
+const _hx = (q) => [1, 3, 5].map((i) => parseInt(q.slice(i, i + 2), 16));
+const SHIRTS_OK = RIDER_SHIRTS.filter((q) => Math.hypot(..._hx(q).map((v, i) => v - _hx(PLAYER_MAN.shirt)[i])) >= 60); // row 55: never within 60 RGB of the player's teal
 let liveN = 0;
 const nativeLive = new Set(); // native-coloured riders (auto, tractor): only one alive at a time, their clothes cannot be recoloured
 /** a unique live outfit {top, bot} for one roaming rider (id `rider:N`); give the id back with releaseRider */
 export function claimRider() {
-  const n = liveN++, id = 'rider:live' + n, c = claimOutfit(id, 'm35', { top: RIDER_SHIRTS[(n * 7 + 3) % RIDER_SHIRTS.length], bot: RIDER_TROUSERS[(n * 3 + 1) % RIDER_TROUSERS.length], pats: [0], patsB: [0] });
+  const n = liveN++, id = 'rider:live' + n, c = claimOutfit(id, 'm35', { top: SHIRTS_OK[(n * 7 + 3) % SHIRTS_OK.length], bot: RIDER_TROUSERS[(n * 3 + 1) % RIDER_TROUSERS.length], pats: [0], patsB: [0] });
   return { id, top: c.top, bot: c.bot };
 }
 function outfitMaterial(base, top, bot) {

@@ -73,7 +73,9 @@ fails0.push(...roamFails);
   for (let k = 0; k < 14; k++) { if (OLD) line.push({ id: 'cyc' + k, x: 5 * (k + 1), top: cyc.shirt, bot: cyc.trousers }); else { const r = VD.claimRider(); line.push({ id: r.id, x: 5 * (k + 1), top: r.top, bot: r.bot }); } }
   const same = (a, b) => (OU.bucketOf(a.top) === OU.bucketOf(b.top) && OU.bucketOf(a.bot) === OU.bucketOf(b.bot)) || (OU.distinctHex(a.top, b.top) < OU.FAR && OU.distinctHex(a.bot, b.bot) < OU.FAR);
   let row55 = 0; for (let a = 0; a < line.length; a++) for (let b = a + 1; b < line.length; b++) if (Math.abs(line[a].x - line[b].x) <= 25 && same(line[a], line[b])) { row55++; fails0.push(`ROW55 ${line[a].id} and ${line[b].id} within 25 m wear the same clothes (${line[a].top}/${line[a].bot})`); }
-  const pl = line.slice(1).filter((c) => same(c, line[0])).length; if (pl) fails0.push(`ROW55 ${pl} ambient cyclist(s) wear the player's outfit ${player.top}/${player.bot}`);
+  const hx = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)), dd = (a, b) => Math.hypot(...hx(a).map((v, i) => v - hx(b)[i]));
+  // row 55: a SHIRT close to the player's is a match whatever the trousers
+  const pl = line.slice(1).filter((c) => same(c, line[0]) || dd(c.top, line[0].top) < 60).length; if (pl) fails0.push(`ROW55 ${pl} ambient cyclist(s) wear the player's outfit ${player.top}/${player.bot}`);
   console.log(`row 55 (${OLD ? 'OLD behaviour' : 'live code'}): ${line.length} cyclists in 25 m, ${row55} same-outfit pairs, ${pl} match the player`);
   if (OLD) { console.log('FAIL (expected: this is the old behaviour)\n  ' + fails0.slice(0, 6).join('\n  ')); process.exit(1); }
   for (const r of line.slice(1)) OU.releaseOutfit(r.id);
