@@ -39,6 +39,75 @@ export function segNear(px, pz, a, b) {
  * `filter(road)` limits the kinds. Returns { road, i, d, edge, qx, qz, ux, uz } (u = the road's direction there).
  */
 export function nearestRoad(roads, x, z, filter) {
+  if (!filter && roads && roads.length) { const ix = roadIndexFor(roads); if (ix) return ix.query(roads, x, z); }
+  return nearestRoadLinear(roads, x, z, filter);
+}
+
+// Uniform grid over road segments (perf: nearestRoad was a linear scan of every segment per call). Same result as the
+// linear scan: candidates are compared by (edge, original scan order), which is exactly the scan's strict-< rule.
+// Cached per roads array; rebuilt if the road list or any road's point array changes, or call invalidateRoadIndex().
+const _roadIx = new WeakMap(), _roadSeen = new WeakSet();
+export function invalidateRoadIndex(roads) { if (roads) _roadIx.delete(roads); }
+function roadIndexFor(roads) {
+  let ix = _roadIx.get(roads);
+  if (ix && ix.valid(roads)) return ix;
+  if (roads.length < 8) return null; // tiny ad-hoc arrays: linear is cheaper than an index
+  if (!_roadSeen.has(roads)) { _roadSeen.add(roads); return null; } // first call on an array stays linear (fresh filtered arrays are often one-shot)
+  ix = buildRoadIndex(roads);
+  if (ix) _roadIx.set(roads, ix);
+  return ix;
+}
+function buildRoadIndex(roads) {
+  const CELL = 24, segs = [], sig = [];
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity, maxHalf = 0;
+  for (const r of roads) {
+    sig.push(r.pts, r.pts.length, r.width);
+    for (let i = 0; i + 1 < r.pts.length; i++) {
+      const a = r.pts[i], b = r.pts[i + 1];
+      segs.push({ r, i, a, b, half: r.width / 2 });
+      x0 = Math.min(x0, a[0], b[0]); x1 = Math.max(x1, a[0], b[0]); z0 = Math.min(z0, a[1], b[1]); z1 = Math.max(z1, a[1], b[1]);
+      maxHalf = Math.max(maxHalf, r.width / 2);
+    }
+  }
+  if (!segs.length || !(isFinite(x0 + x1 + z0 + z1)) || !(maxHalf < 1e6)) return null;
+  const nx = Math.max(1, Math.ceil((x1 - x0) / CELL) + 1), nz = Math.max(1, Math.ceil((z1 - z0) / CELL) + 1);
+  const cells = new Array(nx * nz);
+  const cx = (x) => Math.max(0, Math.min(nx - 1, Math.floor((x - x0) / CELL)));
+  const cz = (z) => Math.max(0, Math.min(nz - 1, Math.floor((z - z0) / CELL)));
+  segs.forEach((s, k) => {
+    s.k = k;
+    const ax = Math.min(s.a[0], s.b[0]), bx = Math.max(s.a[0], s.b[0]), az = Math.min(s.a[1], s.b[1]), bz = Math.max(s.a[1], s.b[1]);
+    for (let gz = cz(az); gz <= cz(bz); gz++) for (let gx = cx(ax); gx <= cx(bx); gx++) (cells[gz * nx + gx] ||= []).push(s);
+  });
+  const stamp = new Int32Array(segs.length); let tick = 0;
+  const diag = Math.hypot(x1 - x0, z1 - z0) + CELL;
+  return {
+    valid(rs) {
+      if (rs.length * 3 !== sig.length) return false;
+      for (let j = 0; j < rs.length; j++) { const r = rs[j]; if (sig[j * 3] !== r.pts || sig[j * 3 + 1] !== r.pts.length || sig[j * 3 + 2] !== r.width) return false; }
+      return true;
+    },
+    query(rs, x, z) {
+      let rho = CELL, best = null, bk = -1;
+      for (;;) {
+        tick++; best = null; bk = -1;
+        const gx0 = cx(x - rho), gx1 = cx(x + rho), gz0 = cz(z - rho), gz1 = cz(z + rho);
+        for (let gz = gz0; gz <= gz1; gz++) for (let gx = gx0; gx <= gx1; gx++) {
+          const c = cells[gz * nx + gx]; if (!c) continue;
+          for (const s of c) {
+            if (stamp[s.k] === tick) continue; stamp[s.k] = tick;
+            const g = segNear(x, z, s.a, s.b), edge = g.d - s.r.width / 2;
+            if (!best || edge < best.edge || (edge === best.edge && s.k < bk)) { best = { road: s.r, i: s.i, d: g.d, edge, qx: g.qx, qz: g.qz, ux: g.ux, uz: g.uz }; bk = s.k; }
+          }
+        }
+        if ((best && best.edge + maxHalf <= rho) || rho > diag + Math.abs(x - x0) + Math.abs(z - z0)) return best;
+        rho *= 2;
+      }
+    },
+  };
+}
+
+export function nearestRoadLinear(roads, x, z, filter) {
   let best = null;
   for (const r of roads) {
     if (filter && !filter(r)) continue;
