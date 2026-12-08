@@ -954,6 +954,9 @@ async function main() {
   // 25 Nov (her order: first scene = the bicycle only; vehicles load after Play): ice-cream carts, parked scooters and the jeep were boot loads that the Play gate waited for (about 0.5 MB, none near the new highway spawn).
   farGo.then(() => { createIceCreamCarts(scene); createScooters(scene); import('./jeep.js').then((m) => m.createJeep(scene)); }); // src/iceCreamCarts.js, src/scooters.js, src/jeep.js
 
+  // 8 Dec (bug bash row 34): the Chowkidar sits on a plastic chair beside the welcome gate, always, and greets whoever rides or walks in (src/chowkidarGate.js, spot from the map's own gate: src/chowkidarSpot.js)
+  let chowkidarGate = null;
+  farGo.then(() => import('./chowkidarGate.js')).then((m) => { chowkidarGate = m.createChowkidarGate(scene, { getPlayerPos: () => (mountedVehicle ? mountedVehicle.group.position : player.position), groundAt: (x, z, y) => groundHeightAt(x, z, y || 0), toast: (en, hi, ms) => freeRoam.toast(en, hi, ms), canGreet: () => !dialogue.isOpen, onBuilt: (g) => { requestColliderRebuild(); compileLate(g); } }); }).catch((e) => console.warn('chowkidar did not start', e));
   // Errand NPCs (item 1/3 brief) — positioned to match the interaction points
   // in src/interactions.js. Maa/halwai are now the real code-built characters
   // (docs/FINISH_LINE.md Step 2, src/characters.js) — a capsule no longer.
@@ -3916,6 +3919,8 @@ if (!DBG_OFF.has('props3d')) {
       { const _q = performance.now(); ambientLife.update(dt, listenerPos.x, listenerPos.z); pAdd('ambientLife', performance.now() - _q); }
       ensureStoryBeats();
       if (storyBeats) storyBeats.update(dt);
+      if (heroCast) { try { heroCast.update(dt); } catch (e) { heroCast = null; console.warn('[heroCast]', e); } }
+      if (chowkidarGate) chowkidarGate.update(dt); // 8 Dec (row 34): seated watchman at the welcome gate, greets once per 20 s
       if (sideJobs) sideJobs.update(dt);
       // steam is one extra draw call: only shown/updated near the stall (also keeps the hero-zone budget at its ceiling-safe level)
       teaSteam.points.visible = Math.abs(listenerPos.x - TEA_SHOP_POS.x) < 28 && Math.abs(listenerPos.z - TEA_SHOP_POS.z) < 28;
