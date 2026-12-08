@@ -130,7 +130,7 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
     const colors = { plaster: new THREE.Color(paint(WALLS[Math.floor(hash01(i, 3) * WALLS.length)])).multiplyScalar(jit).getHex() };
     const pvu = hash01(i, 16), pv = pvu < 0.34 ? null : pvu < 0.56 ? 'plaster_j' : pvu < 0.78 ? 'plaster_m' : 'plaster_p';
     const remap = pv ? { plaster: pv } : null;
-    { const geoN = kit.designs.get(near); if (!fronts.has(geoN)) fronts.set(geoN, frontInBand(geoN)); const f = fronts.get(geoN); if (f.z > -1e8) SHOP_FRONTS.list.push({ x: rect.x, z: rect.z, ry: rect.ry, front: f.z, back: f.zb, x0: f.x0, x1: f.x1, name: opts.signName || key }); }
+    { const geoN = kit.designs.get(near); if (!fronts.has(geoN)) fronts.set(geoN, frontInBand(geoN)); const f = fronts.get(geoN); if (f.z > -1e8) SHOP_FRONTS.list.push({ x: rect.x, z: rect.z, ry: rect.ry, front: f.z, back: f.zb, x0: f.x0, x1: f.x1, top: f.yt, name: opts.signName || key }); }
     const nearId = kit.add(near, { x: rect.x, z: rect.z, ry: rect.ry, colors, remap });
     const midId = kit.add(mid, { x: rect.x, z: rect.z, ry: rect.ry, colors, visible: false, remap });
     const farId = big ? kit.add(farKey, { x: rect.x, z: rect.z, ry: rect.ry, colors, visible: false, remap }) : -1;

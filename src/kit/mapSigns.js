@@ -101,9 +101,18 @@ export async function initMapSigns(scene, mapData) {
   // (posts and all) steps forward along its own front until its back clears the shop's real front geometry in the board's height band.
   for (let i = 0; i < 200 && !SHOP_FRONTS.ready; i++) await new Promise((r) => setTimeout(r, 100));
   const pushed = [];
+  if (!OLD_SIGNS) for (const it of items) { // a board standing at a shop but turned 5 to 40 deg off its facade cut the shop's corner: square it to the shop's own front
+    for (const f of SHOP_FRONTS.list) {
+      const dx = it.r.cx - f.x, dz = it.r.cz - f.z, xs = dx * Math.cos(f.ry) - dz * Math.sin(f.ry), zs = dx * Math.sin(f.ry) + dz * Math.cos(f.ry);
+      if (xs < f.x0 - 0.3 || xs > f.x1 + 0.3 || zs < f.front - 1.2 || zs > f.front + 1.2) continue;
+      let da = it.yaw - f.ry; da = Math.atan2(Math.sin(da), Math.cos(da));
+      if (Math.abs(da) < 0.08 || Math.abs(da) > 0.7) continue;
+      pushed.push({ id: it.o.id, en: it.en, squared: +(da * 57.3).toFixed(0) }); it.yaw = f.ry; it.fx = Math.sin(f.ry); it.fz = Math.cos(f.ry); it.r = { ...it.r, front: [it.fx, it.fz] }; break;
+    }
+  }
   for (const it of items) {
     const r = it.r, fx = it.fx, fz = it.fz, tx = fz, tz = -fx, cx = r.cx + fx * 0.1, cz = r.cz + fz * 0.1, back = cx * fx + cz * fz - 0.035, mid = cx * tx + cz * tz;
-    let need = 0, by = null;
+    let need = 0, by = null, topY = 0;
     for (const f of SHOP_FRONTS.list) { // the shop's real footprint in the board's height band, whichever way the shop faces (a side wall counts too)
       const nx = Math.sin(f.ry), nz = Math.cos(f.ry), ax = Math.cos(f.ry), az = -Math.sin(f.ry);
       const P = [[f.x0, f.back], [f.x1, f.back], [f.x0, f.front], [f.x1, f.front]].map(([xs, zs]) => [f.x + ax * xs + nx * zs, f.z + az * xs + nz * zs]);
@@ -111,9 +120,15 @@ export async function initMapSigns(scene, mapData) {
       if (Math.max(...lat) < mid - it.w / 2 + 0.05 || Math.min(...lat) > mid + it.w / 2 - 0.05) continue; // not behind/at this board
       const hi = Math.max(...dep), lo = Math.min(...dep);
       if (hi <= back || lo > back + 2) continue; // wholly behind the board, or beyond its 2 m front zone
-      const d = hi + 0.05 - back; if (d > need) { need = d; by = f.name; }
+      const d = hi + 0.05 - back; if (d > need) { need = d; by = f.name; topY = f.top || 0; }
     }
-    if (need > 1.5) { pushed.push({ id: it.o.id, en: it.en, by, m: +need.toFixed(2), skipped: 'more than 1.5 m' }); need = 0; } // never walk a board across a lane
+    if (need > 1.5 && !OLD_SIGNS) { // Jeweller, Cloth shop: the footprint test over-reads at a rotated corner. Take the largest step up to 1.5 m that keeps the posts off the road edge (not below 0.45 m)
+      for (let st = 1.5; st >= 0.449; st -= 0.15) {
+        const pr = [-1, -0.5, 0, 0.5, 1].map((k) => [r.cx + fx * st + tx * k * (it.w / 2 - 0.12), r.cz + fz * st + tz * k * (it.w / 2 - 0.12)]);
+        if (roadEmptySlide(pr, fx, fz, 0, 0.3) !== null) { pushed.push({ id: it.o.id, en: it.en, by, m: +need.toFixed(2), reduced: +st.toFixed(2) }); need = st; break; }
+      }
+    }
+    if (need > 1.5) { pushed.push({ id: it.o.id, en: it.en, by, m: +need.toFixed(2), skipped: 'more than 1.5 m' }); need = 0; if (topY > 0 && !OLD_SIGNS) { it.lift = Math.max(0, Math.min(0.9, topY + 0.08 - (3.05 - it.bh))); pushed.push({ id: it.o.id, en: it.en, lift: +it.lift.toFixed(2) }); } } // never walk a board across a lane or the road edge: lift it above the shutter box / slab instead
     if (need > 0 && !OLD_SIGNS) {
       const probes = [-1, -0.5, 0, 0.5, 1].map((k) => [r.cx + fx * need + tx * k * (it.w / 2 - 0.12), r.cz + fz * need + tz * k * (it.w / 2 - 0.12)]);
       const road = roadEmptySlide(probes, fx, fz, 0, 0.3) === null; // still clear of the drawn road edge? (0.3 m: her 25 Nov rule)
@@ -155,7 +170,7 @@ export async function initMapSigns(scene, mapData) {
   for (const it of items) {
     const r = it.rb || it.r, yaw = Math.atan2(r.front[0], r.front[1]);
     const fx = Math.sin(yaw), fz = Math.cos(yaw), tx = fz, tz = -fx; // front and tangent (board width) in world
-    const bt = 3.05, bcy = bt - it.bh / 2, depthC = 0.1;
+    const bt = 3.05 + (it.lift || 0), bcy = bt - it.bh / 2, depthC = 0.1;
     const cx = r.cx + fx * depthC, cz = r.cz + fz * depthC;
     const u0 = (it.ax + 3) / AW, u1 = (it.ax + it.cw - 3) / AW, v1 = 1 - (it.ay + 3) / AH, v0 = 1 - (it.ay + CELL_H - 3) / AH;
     const blank = [(AW - 8) / AW, 1 - (AH - 8) / AH];
@@ -167,7 +182,7 @@ export async function initMapSigns(scene, mapData) {
     const ph = 0.07;
     for (const s of [-1, 1]) {
       const px = r.cx + tx * s * (it.w / 2 - 0.12), pz = r.cz + tz * s * (it.w / 2 - 0.12);
-      box(pPos, pUv, pNor, pIdx, ph, 1.6, ph, px, 1.6, pz, yaw, (i, p, n) => (Math.abs(n.getX(i)) > Math.abs(n.getZ(i)) ? [p.getZ(i), p.getY(i)] : [p.getX(i), p.getY(i)]));
+      box(pPos, pUv, pNor, pIdx, ph, (bt + 0.1) / 2, ph, px, (bt + 0.1) / 2, pz, yaw, (i, p, n) => (Math.abs(n.getX(i)) > Math.abs(n.getZ(i)) ? [p.getZ(i), p.getY(i)] : [p.getX(i), p.getY(i)]));
       colliders.push({ minX: px - 0.1, maxX: px + 0.1, minZ: pz - 0.1, maxZ: pz + 0.1 });
     }
     tris += 36;
@@ -186,7 +201,7 @@ export async function initMapSigns(scene, mapData) {
   group.add(boards, posts);
   scene.add(group);
   const report = { built: items.length, skipped, drawCalls: 2, triangles: tris, atlas: [AW, AH], colliders: colliders.length, roadEmpty, pushed,
-    boards: items.map((it) => ({ id: it.o.id, en: it.en, cx: (it.rb || it.r).cx + it.fx * 0.1, cy: 3.05 - it.bh / 2, cz: (it.rb || it.r).cz + it.fz * 0.1, ry: it.yaw, w: it.w, h: it.bh, front: 0.035 })) }; // board rectangles for tools/sign-visibility-check.mjs
+    boards: items.map((it) => ({ id: it.o.id, en: it.en, cx: (it.rb || it.r).cx + it.fx * 0.1, cy: 3.05 + (it.lift || 0) - it.bh / 2, cz: (it.rb || it.r).cz + it.fz * 0.1, ry: it.yaw, w: it.w, h: it.bh, front: 0.035 })) }; // board rectangles for tools/sign-visibility-check.mjs
   window.__s7mapsigns = report;
   return { group, report };
 }
