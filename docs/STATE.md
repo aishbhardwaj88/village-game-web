@@ -1,6 +1,5 @@
 # State - rewritten every run, max 40 lines
 Last updated: 8 Dec, run 463. HEAD 09da61e == origin/main (rows 64 re-verified: missions 401/0/1, build:unchecked, dup-models, material-clone, place-visibility all exit 0).
-== origin/main, no local commits - fixed with checkout -B main origin/main).
 ## This run's real work (code, not just verify)
 - No code change. HEAD had advanced past run 460's 87f5919 (a live session landed
   rows 62-63: livestock walk-cycle gait, house pots/flowers planner) and had not
