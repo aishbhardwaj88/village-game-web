@@ -14,7 +14,8 @@ import { plantWallOk, inWallCorridor } from './plantSurface.js';
 import { drawnRoadClearance } from './mapRoads.js';
 // 9 Dec order: a flowering climber is a plant, so it stands 0.04-0.15 m off its wall or is dropped (never moved)
 import { isDecorPlantKey } from './decorPlants.js';
-const PROPS = PROPS_ALL.filter((p) => !isDecorPlantKey(p.f)).filter((p) => !(SIZE[p.f]?.flower || /^(pot_plant|potted_plant|flower_pot|money_plant|planter)/.test(p.f)) || plantWallOk(p.x, p.z)); // 9 Dec live audit: ground pot plants too stand 0.04-0.15 m off a wall, else dropped
+import { classify, admit } from './decorRegistry.js';
+const PROPS = PROPS_ALL.filter((p) => !isDecorPlantKey(p.f)).filter((p) => !(SIZE[p.f]?.flower || /^(pot_plant|potted_plant|flower_pot|money_plant|planter)/.test(p.f)) || plantWallOk(p.x, p.z)).filter((p) => { const k = classify(p.f); return !k || admit(k, p.f, p.x, 0, p.z, 'placedPropsNew'); }); // 9 Dec live audit: ground pot plants too stand 0.04-0.15 m off a wall, else dropped
 
 const CLUSTER_M = 45;
 const url = (f) => `assets/props_new/${f}.glb`;
@@ -35,6 +36,7 @@ function clusters() {
   return out;
 }
 
+export const _props = PROPS; // read by tools/decor-audit.mjs
 export function registerNewProps(scene, groundAt) {
   clusters().forEach((c, i) => registerPropSite({
     name: `placed_new_props_${i}`, gateRadius: 0, center: { x: c.x, z: c.z }, extent: c.extent,

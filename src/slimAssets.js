@@ -22,6 +22,7 @@ import { getGLTFLoader, assetUrl } from './loaders.js';
 import { mipBiasMaterial, mipBiasObject } from './characterLight.js';
 import { dipHeightRaw } from './dips.js';
 import { getPlantFocus } from './realPlants.js';
+import { gate } from './decorRegistry.js';
 import { getQuality } from './edition.js';
 import { mergeStrippedByAppearance } from './mergeStatic.js';
 import { chunkItems, chunkSphere, chunkDist2 } from './spatialChunks.js';
@@ -310,6 +311,8 @@ function tick() {
 /** Registers one placement. Safe to call before or after initSlim; models load later in idle time (see the file header). */
 export function placeSlim(key, items, opts = {}) {
   if (!items || !items.length) return null;
+  items = gate(key, items, 'placeSlim'); // 9 Dec: pots / plants only through the one registry
+  if (!items.length) return null;
   const add = () => {
     const name = resolveName(key);
     if (!name) { console.warn('[slim] no model for key', key); stats.failed.push(key); return null; }

@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { getGLTFLoader } from './loaders.js';
 import { STATIC_COLLIDERS, circleHitsAnyBox } from './collision.js';
+import { classify, admit } from './decorRegistry.js'; // 9 Dec: every pot / plant model goes through the one registry
 
 // file, real-world height (m), weight in the pick table. 7 Dec order: NO potted plants in this furniture pool (they stood in open ground); pots only come from PLANT_MODELS at wall-side sites.
 const MODELS = [
@@ -24,8 +25,9 @@ const MODELS = [
   // and credited (docs/CREDITS.md line 76) but never wired into any scene - caught while checking that list against
   // src/villageProps.js. Real heights measured from the .glb bounding box (jug_01 0.211 m, ceramic_vase_01 0.4 m), not
   // guessed. Same doorstep-clutter role as brass_pot_01/metal_jug, lower weight so they read as occasional variety.
-  ['jug_01', 0.211, 2], ['ceramic_vase_01', 0.4, 1],
+  ['jug_01', 0.211, 2], // 9 Dec: ceramic_vase_01 dropped from the open-ground pool (reads as an urn / planter); pots stand on a built otla only (src/decorRegistry.js)
 ];
+export const FURNITURE_FILES = MODELS.map((m) => m[0]); // read by tools/decor-audit.mjs
 const TABLE = MODELS.flatMap((m, i) => Array(m[2]).fill(i));
 // Dedicated pool for item 4 ("houses need flower pots, plants and climbers ... use the existing props potted_plant_*,
 // planter_pot_clay"): a doorstep/parapet site list that should read as plants, not furniture, uses this instead of MODELS.
@@ -77,6 +79,7 @@ export function createPropCell(cell, models = MODELS) {
   for (const s of cell.sites) {
     if (!(s.y > 0.1) && circleHitsAnyBox({ x: s.x, z: s.z }, RADIUS, STATIC_COLLIDERS)) continue; // 8 Dec: a pot standing ON a house platform (y > 0) sits inside the house plot collider by design
     const mi = table[s.pick % table.length];
+    const kind = classify(models[mi][0]); if (kind && !admit(kind, models[mi][0], s.x, s.y || 0, s.z, 'createPropCell')) continue; // pots on a built otla top, plants 0.04-0.15 m off a wall, else dropped
     if (!byModel.has(mi)) byModel.set(mi, []);
     byModel.get(mi).push(s);
   }

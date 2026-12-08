@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { registerPropSite } from './propGate.js';
 import { potWallOk } from './plantSurface.js';
+import { classify, admit } from './decorRegistry.js';
 
 const SIZE = {
   charpai_a: ['props_free', 1.9, 0.95], charpai_b: ['props_free', 1.9, 0.95], matka: ['props_free', 0.45, 0.25], milk_can: ['props_free', 0.6, 0.3],
@@ -110,9 +111,12 @@ export const FARM_PROPS = [
 
 const CLUSTER_M = 45; // props within this distance of a cluster's first member share one propGate site
 
+let CL = null;
 function clusters() {
+  if (CL) return CL;
   const out = [];
-  for (const v of FARM_PROPS.filter((q) => q.file !== 'matka' || potWallOk(q.x, q.z))) { // 9 Dec row 44: a loose matka stands against a wall or is dropped
+  // 9 Dec: ceramic_pot and the shrubs go through the one registry (pots on a built otla top, plants 0.04-0.15 m off a wall), else dropped
+  for (const v of FARM_PROPS.filter((q) => q.file !== 'matka' || potWallOk(q.x, q.z)).filter((q) => { const k = classify(q.file); return !k || admit(k, q.file, q.x, 0, q.z, 'placedPropsFarm'); })) { // 9 Dec row 44: a loose matka stands against a wall or is dropped
     let c = out.find((k) => Math.hypot(k.x0 - v.x, k.z0 - v.z) < CLUSTER_M);
     if (!c) { c = { x0: v.x, z0: v.z, list: [] }; out.push(c); }
     c.list.push(v);
@@ -122,6 +126,7 @@ function clusters() {
     c.extent = Math.max(...c.list.map((v) => Math.hypot(v.x - c.x, v.z - c.z))) + 4;
     c.files = [...new Set(c.list.map((v) => v.file))];
   }
+  CL = out;
   return out;
 }
 

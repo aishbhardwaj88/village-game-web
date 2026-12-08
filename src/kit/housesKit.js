@@ -36,6 +36,25 @@ const H = 3.0; // storey height
 const PAR = 0.85; // parapet height
 const STRIP = 1.3; // front strip: otla + steps
 
+/**
+ * ONE source of the real front-platform (otla) geometry, in built-house metres (before the footprint scale sx, sz). The builders below draw from it and
+ * src/platforms.js, src/housePlants.js and src/decorRegistry.js read it. strip = distance from the footprint front edge back to the facade (zf = d/2 - strip);
+ * otla = the slab box { inset (each side), depth (from the facade, forward), top (height) } or null when the design builds none; pots = may carry potted plants
+ * (false for E: the strip holds the roof staircase, and F: walled angan front).
+ * Slab spans local x in [-w/2 + inset, w/2 - inset], z in [zf, zf + depth], y in [0, top].
+ */
+export const DESIGN_GEOM = {
+  A: { strip: STRIP, otla: { inset: 0, depth: 0.85, top: PL }, pots: true },
+  B: { strip: STRIP, otla: { inset: 0, depth: 0.85, top: PL }, pots: true },
+  C: { strip: STRIP, otla: { inset: 0, depth: 0.85, top: PL }, pots: true },
+  D: { strip: STRIP, otla: { inset: 0, depth: 0.85, top: PL }, pots: true },
+  E: { strip: 1.05, otla: null, pots: false },
+  F: { strip: 2.3, otla: { inset: 0.2, depth: 0.6, top: PL }, pots: false },
+  G: { strip: 1.15, otla: { inset: 0.3, depth: 0.75, top: 0.32 }, pots: true },
+  H: { strip: 1.15, otla: { inset: 0.25, depth: 0.7, top: 0.3 }, pots: true },
+};
+const OT = (d, extra = {}) => ({ depth: DESIGN_GEOM[d].otla.depth, inset: DESIGN_GEOM[d].otla.inset, top: DESIGN_GEOM[d].otla.top, ...extra });
+
 const C_CONC = [0.8, 0.78, 0.74], C_CONC_D = [0.66, 0.64, 0.6], C_DARK = [0.07, 0.065, 0.06], C_SOFFIT = [0.6, 0.58, 0.55];
 const C_REVEAL = [0.86, 0.85, 0.83];
 const C_BLACK = [0.075, 0.075, 0.08];
@@ -266,13 +285,13 @@ function corrugated(g, x0, x1, z0, y0, z1, y1, o = {}) {
 /** Front strip: otla platform across the facade and two steps up to the door. Kept inside the footprint. */
 function otla(g, w, zf, doorOp, o = {}) {
   const S = { cell: o.cell ?? CELL.concrete, col: o.col || C_CONC, colSide: o.colSide || C_CONC_D };
-  const depth = o.depth || 0.85;
-  g.box(-w / 2 + (o.inset || 0), w / 2 - (o.inset || 0), 0, PL, zf, zf + depth, { ...S, skip: 'nz ny' });
-  g.box(-w / 2 + (o.inset || 0), w / 2 - (o.inset || 0), PL - 0.05, PL, zf + depth, zf + depth + 0.03, { ...S, skip: 'nz ny' }); // nosing
+  const depth = o.depth || 0.85, top = o.top ?? PL;
+  g.box(-w / 2 + (o.inset || 0), w / 2 - (o.inset || 0), 0, top, zf, zf + depth, { ...S, skip: 'nz ny' });
+  g.box(-w / 2 + (o.inset || 0), w / 2 - (o.inset || 0), top - 0.05, top, zf + depth, zf + depth + 0.03, { ...S, skip: 'nz ny' }); // nosing
   if (doorOp) {
     const a = doorOp.x0 - 0.2, b = doorOp.x1 + 0.2;
-    g.box(a, b, 0, PL * 0.66, zf + depth, zf + depth + 0.24, { ...S, skip: 'nz ny' });
-    g.box(a, b, 0, PL * 0.33, zf + depth + 0.24, zf + depth + 0.45, { ...S, skip: 'nz ny' });
+    g.box(a, b, 0, top * 0.66, zf + depth, zf + depth + 0.24, { ...S, skip: 'nz ny' });
+    g.box(a, b, 0, top * 0.33, zf + depth + 0.24, zf + depth + 0.45, { ...S, skip: 'nz ny' });
   }
 }
 
@@ -332,12 +351,12 @@ export function buildHouse(design, w, d, mirror = false) {
       g.box(-w / 2, w / 2, PL + H - 0.4, PL + H - 0.3, zf, zf + 0.03, { cell: CELL.concrete, col: C_CONC, skip: 'nz' }); // cornice line
       slab(g, w, d, zf, PL + H, true);
       parapet(g, w, d, zf, PL + H, plaster, w >= 6.4 ? 'step' : 'plain');
-      otla(g, w, zf, ops.find((o) => o.door));
+      otla(g, w, zf, ops.find((o) => o.door), OT('A'));
       meter(g, (mirror ? 1 : -1) * (w / 2 - 0.35), zf, PL + H);
       const tx = (mirror ? -1 : 1) * (w / 2 - 1.0), tz = -d / 2 + 1.0;
       tank(g, tx, tz, PL + H, true);
       info.tanks.push([tx, PL + H + 1.25 + 1.15, tz]);
-      info.zf = zf; info.otlaY = PL; info.otlaDepth = 0.85; info.door = ops.find((o) => o.door);
+      info.zf = zf; info.otlaY = DESIGN_GEOM.A.otla.top; info.otlaDepth = DESIGN_GEOM.A.otla.depth; info.door = ops.find((o) => o.door);
       info.roofY = PL + H;
       break;
     }
@@ -360,14 +379,14 @@ export function buildHouse(design, w, d, mirror = false) {
       pakkaStorey(g, w, d, zf, yb, yb + H, up, plaster, { doorStyle: 'steel', chajjaProj: 0.45 });
       slab(g, w, d, zf, yb + H, true);
       parapet(g, w, d, zf, yb + H, plaster, 'plain');
-      otla(g, w, zf, ops.find((o) => o.door), { depth: 0.85 });
+      otla(g, w, zf, ops.find((o) => o.door), OT('B'));
       meter(g, (mirror ? 1 : -1) * (w / 2 - 0.35), zf, yb);
       const mx0 = mirror ? w / 2 - 0.12 - 2.4 : -w / 2 + 0.12, mz0 = -d / 2 + 0.12;
       const top = mumty(g, mx0, mx0 + 2.4, mz0, mz0 + Math.min(2.8, d - STRIP - 1.6), yb + H, plaster);
       const tx = mx0 + 1.2, tz = mz0 + 1.0;
       tank(g, tx, tz, top, false);
       info.tanks.push([tx, top + 1.15, tz]);
-      info.zf = zf; info.otlaY = PL; info.otlaDepth = 0.85; info.door = ops.find((o) => o.door);
+      info.zf = zf; info.otlaY = DESIGN_GEOM.B.otla.top; info.otlaDepth = DESIGN_GEOM.B.otla.depth; info.door = ops.find((o) => o.door);
       info.roofY = yb + H;
       break;
     }
@@ -379,7 +398,7 @@ export function buildHouse(design, w, d, mirror = false) {
       pakkaStorey(g, w, d, zf, PL, PL + H - 0.2, ops, brick, { chajja: false });
       slab(g, w, d, zf, PL + H - 0.2, true);
       parapet(g, w, d, zf, PL + H - 0.2, WALL(CELL.brick, 0), 'plain');
-      otla(g, w, zf, ops.find((o) => o.door), { cell: CELL.brick, col: [0.92, 0.9, 0.88], colSide: [0.85, 0.83, 0.8] });
+      otla(g, w, zf, ops.find((o) => o.door), OT('C', { cell: CELL.brick, col: [0.92, 0.9, 0.88], colSide: [0.85, 0.83, 0.8] }));
       // tin verandah over the front strip: ledger on the wall, two steel posts, sloping sheet
       const R = { cell: CELL.rust, col: [0.62, 0.6, 0.58] };
       const yTop = PL + H - 0.45, yLow = yTop - 0.38, z1 = zfront - 0.05;
@@ -394,7 +413,7 @@ export function buildHouse(design, w, d, mirror = false) {
       const tx = (mirror ? 1 : -1) * (w / 2 - 1.0), tz = -d / 2 + 1.0;
       tank(g, tx, tz, PL + H - 0.2, false);
       info.tanks.push([tx, PL + H - 0.2 + 1.15, tz]);
-      info.zf = zf; info.otlaY = PL; info.otlaDepth = 0.85; info.door = ops.find((o) => o.door); info.posts = true;
+      info.zf = zf; info.otlaY = DESIGN_GEOM.C.otla.top; info.otlaDepth = DESIGN_GEOM.C.otla.depth; info.door = ops.find((o) => o.door); info.posts = true;
       info.roofY = PL + H - 0.2;
       break;
     }
@@ -423,17 +442,17 @@ export function buildHouse(design, w, d, mirror = false) {
       for (const sx of [-w / 2 + 0.3, 0, w / 2 - 0.3]) g.lathe(sx, sz1 - 0.1, [[0.04, yr], [0.04, yr + 2.0], [0, yr + 2.0]], 8, R);
       g.box(-w / 2 + 0.2, w / 2 - 0.2, yr + 1.92, yr + 2.0, sz1 - 0.16, sz1 - 0.06, R);
       corrugated(g, -w / 2 + 0.15, w / 2 - 0.15, sz1 + 0.05, yr + 2.02, sz0, yr + 2.3, { col: [0.9, 0.85, 0.8] });
-      otla(g, w, zf, ops.find((o) => o.door));
+      otla(g, w, zf, ops.find((o) => o.door), OT('D'));
       meter(g, (mirror ? 1 : -1) * (w / 2 - 0.35), zf, yb);
       const tx = (mirror ? 1 : -1) * (w / 2 - 1.1), tz = (sz1 + zf) / 2;
       tank(g, tx, tz, yr, false);
       info.tanks.push([tx, yr + 1.15, tz]);
-      info.zf = zf; info.otlaY = PL; info.otlaDepth = 0.85; info.door = ops.find((o) => o.door);
+      info.zf = zf; info.otlaY = DESIGN_GEOM.D.otla.top; info.otlaDepth = DESIGN_GEOM.D.otla.depth; info.door = ops.find((o) => o.door);
       info.roofY = yr;
       break;
     }
     case 'E': {
-      const zf = zfront - 1.05;
+      const zf = zfront - DESIGN_GEOM.E.strip;
       const s = mirror ? -1 : 1;
       const yr = PL + H;
       // door under the high end of the stair, a small ventilator high on the wall at the low end
@@ -481,13 +500,13 @@ export function buildHouse(design, w, d, mirror = false) {
       break;
     }
     case 'F': {
-      const zf = zfront - 2.3; // the angan: 2 m of swept courtyard behind the boundary wall
+      const zf = zfront - DESIGN_GEOM.F.strip; // the angan: 2 m of swept courtyard behind the boundary wall
       const ops = groundOpenings(w, PL, mirror);
       g.box(-w / 2, w / 2, 0, PL, zf - T, zf, { cell: CELL.concrete, col: C_CONC_D, skip: 'nz ny' });
       pakkaStorey(g, w, d, zf, PL, PL + H, ops, plaster, { chajjaProj: 0.6 });
       slab(g, w, d, zf, PL + H, true);
       parapet(g, w, d, zf, PL + H, plaster, 'plain');
-      otla(g, w, zf, ops.find((o) => o.door), { depth: 0.6, inset: 0.2 });
+      otla(g, w, zf, ops.find((o) => o.door), OT('F'));
       // courtyard floor (brick on edge) and the boundary wall with pillars and a steel gate
       g.box(-w / 2 + 0.2, w / 2 - 0.2, 0, 0.04, zf + 0.6, zfront - 0.2, { cell: CELL.brick, col: [0.85, 0.83, 0.8], skip: 'ny nz pz nx px', uvRot: true });
       const yw = 1.65, gw = 1.35;
@@ -522,7 +541,7 @@ export function buildHouse(design, w, d, mirror = false) {
       break;
     }
     case 'G': {
-      const zf = zfront - 1.15;
+      const zf = zfront - DESIGN_GEOM.G.strip;
       const yw = 2.75;
       const mud = { cell: CELL.mud, paint: 0, col: C_MUD };
       const s = mirror ? -1 : 1;
@@ -539,7 +558,7 @@ export function buildHouse(design, w, d, mirror = false) {
       const nx = -s * (w / 2 - 2.15);
       g.box(nx - 0.15, nx + 0.15, 1.5, 1.82, zf - 0.02, zf + 0.001, { cell: CELL.mud, col: [0.45, 0.4, 0.34], skip: 'nz ny' });
       // earthen otla
-      g.box(-w / 2 + 0.3, w / 2 - 0.3, 0, 0.32, zf, zf + 0.75, { cell: CELL.mud, col: [0.9, 0.82, 0.7], skip: 'nz ny' });
+      g.box(-w / 2 + DESIGN_GEOM.G.otla.inset, w / 2 - DESIGN_GEOM.G.otla.inset, 0, DESIGN_GEOM.G.otla.top, zf, zf + DESIGN_GEOM.G.otla.depth, { cell: CELL.mud, col: [0.9, 0.82, 0.7], skip: 'nz ny' });
       // pitched country-tile roof, ridge parallel to the front
       const zb = -d / 2 - 0.3, ze = zf + 1.0, zr = (-d / 2 + zf) / 2, yr = yw + 1.05;
       const yEave = (z) => yw - 0.15 + ((zr - Math.abs(z - zr)) / (zr - zb)) * 0;
@@ -564,12 +583,12 @@ export function buildHouse(design, w, d, mirror = false) {
       }
       // ridge tiles
       ridge(g, -w / 2 - 0.25, w / 2 + 0.25, yr, zr);
-      info.zf = zf; info.otlaY = 0.32; info.otlaDepth = 0.75; info.door = dop;
+      info.zf = zf; info.otlaY = DESIGN_GEOM.G.otla.top; info.otlaDepth = DESIGN_GEOM.G.otla.depth; info.door = dop;
       info.roofY = yw;
       break;
     }
     case 'H': {
-      const zf = zfront - 1.15;
+      const zf = zfront - DESIGN_GEOM.H.strip;
       const yw = 2.95;
       const mud = { cell: CELL.mud, paint: 0, col: C_MUD };
       const s = mirror ? -1 : 1;
@@ -591,13 +610,13 @@ export function buildHouse(design, w, d, mirror = false) {
         g.box(x0 + 0.04, x1 - 0.04, yw + 0.22 + ph - 0.08, yw + 0.22 + ph, z0 + 0.04, z1 - 0.04, { ...mud, colTop: [0.93, 0.85, 0.73], skip: 'ny' }); // rounded-off top
       }
       // mud otla and a bamboo-and-wood ladder leaning up to the roof
-      g.box(-w / 2 + 0.25, w / 2 - 0.25, 0, 0.3, zf, zf + 0.7, { cell: CELL.mud, col: [0.9, 0.82, 0.7], skip: 'nz ny' });
+      g.box(-w / 2 + DESIGN_GEOM.H.otla.inset, w / 2 - DESIGN_GEOM.H.otla.inset, 0, DESIGN_GEOM.H.otla.top, zf, zf + DESIGN_GEOM.H.otla.depth, { cell: CELL.mud, col: [0.9, 0.82, 0.7], skip: 'nz ny' });
       const lx = -s * (w / 2 - 0.55);
       const L = { cell: CELL.wood, col: [0.78, 0.7, 0.58] };
       const zl0 = zf + 1.0, zl1 = zf + 0.08, yl = yw + 0.55;
       for (const dxl of [-0.22, 0.22]) g.bar([lx + dxl, 0, zl0], [lx + dxl, yl, zl1], 0.055, L);
       for (let k = 1; k < 10; k++) { const t = k / 10; const z = zl0 + (zl1 - zl0) * t, y = yl * t; g.bar([lx - 0.24, y, z], [lx + 0.24, y, z], 0.035, L); }
-      info.zf = zf; info.otlaY = 0.3; info.otlaDepth = 0.7; info.door = dop; info.ladderX = lx;
+      info.zf = zf; info.otlaY = DESIGN_GEOM.H.otla.top; info.otlaDepth = DESIGN_GEOM.H.otla.depth; info.door = dop; info.ladderX = lx;
       info.roofY = yw + 0.22;
       break;
     }
@@ -653,7 +672,7 @@ function ridge(g, x0, x1, y, z) {
 export function buildFar(design, w, d, mirror = false) {
   const g = new GB();
   const k = DESIGN_INFO[design].kachcha;
-  const zf = design === 'F' ? d / 2 - 2.3 : k ? d / 2 - 1.15 : design === 'E' ? d / 2 - 1.05 : d / 2 - STRIP;
+  const zf = d / 2 - DESIGN_GEOM[design].strip;
   const storeys = DESIGN_INFO[design].storeys;
   const yr = k ? 2.85 : design === 'C' ? PL + H - 0.2 : PL + H * storeys - (design === 'D' ? 0.1 : 0);
   const wall = k ? { cell: CELL.mud, col: C_MUD } : design === 'C' ? { cell: CELL.brickWash, col: [1, 1, 1] } : { cell: CELL.plaster, paint: 1, col: [1, 1, 1] };
@@ -686,7 +705,7 @@ export function buildFar(design, w, d, mirror = false) {
     g.box(-w / 2, w / 2, yr - 0.16, yr, zf, zf + 0.04, { cell: CELL.concrete, col: C_CONC, skip: 'nz' });
   }
   // front strip: a low slab (otla) so the far house keeps its step line
-  if (!k) g.box(-w / 2, w / 2, 0, design === 'E' ? 0.15 : PL, zf, zf + 0.85, { cell: CELL.concrete, col: C_CONC, skip: 'ny nz' });
+  { const og = DESIGN_GEOM[design].otla; if (!k && og) g.box(-w / 2 + og.inset, w / 2 - og.inset, 0, og.top, zf, zf + og.depth, { cell: CELL.concrete, col: C_CONC, skip: 'ny nz' }); } // the real otla box (E builds none)
   if (design === 'F') g.box(-w / 2, w / 2, 0, 1.7, d / 2 - 0.2, d / 2, { cell: CELL.plaster, paint: 1, col: [1, 1, 1], skip: 'ny' });
   return g;
 }

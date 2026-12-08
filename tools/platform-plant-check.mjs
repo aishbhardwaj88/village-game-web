@@ -13,7 +13,6 @@ let V = null; try { V = await import(R + 'src/vegetation.js'); } catch (e) {}
 const plan0 = JSON.parse(fs.readFileSync(R + 'src/kit/housesPlanData.json', 'utf8'));
 const plan = plan0.rows.map(([i, x, z, ry, w, d, mud, road]) => ({ i, x, z, ry, w, d, mud: !!mud, road, front: [Math.sin(ry), Math.cos(ry)], corners: HP.rectCorners(x, z, ry, w, d) }));
 const ent = HA.assignHouses(plan);
-const STRIP = { A: 1.3, B: 1.3, C: 1.3, D: 1.3, G: 1.15, H: 1.15, E: 1.05, F: 2.3 };
 const houses = plan0.rows.map((r) => ({ x: r[1], z: r[2], ry: r[3], w: r[4], d: r[5] }));
 const slimAll = []; for (const row of SLIM_PLACEMENTS) for (const it of row.items || []) slimAll.push({ x: it.x, z: it.z });
 const env = S.envFromWorld({ L, M, V, houses, walls: W.MAP_COMPOUND_WALLS, anchors: { pond: A.pt('pond'), johad: A.pt('johad') }, avoid: slimAll });
@@ -25,6 +24,14 @@ for (const p of PPD.PROPS) if (PPD.SIZE[p.f]?.flower && PS.plantWallOk(p.x, p.z)
 const OLD = process.argv.includes('--old');
 const PL = await import(R + 'src/platforms.js');
 const fails = [];
+// 0. platform geometry is the REAL built otla (DESIGN_GEOM), not an invented strip: E none, A-D 0.85 m deep x scale, top = real height; --old models the invented full 1.3 m strip
+const { DESIGN_GEOM } = await import(R + 'src/kit/housesKit.js');
+for (const p of PL.platformList().filter((q) => q.kind === 'house')) {
+  const g = DESIGN_GEOM[p.design];
+  if (!g.otla !== !p.otla) { fails.push('design ' + p.design + ' platform presence differs from DESIGN_GEOM'); break; }
+  if (p.otla) { const depth = p.otla.z1 - p.otla.z0, want = g.otla.depth * (p.d / (p.d / 1)) ; if (OLD ? true : !(depth > 0.5 && depth < 1.0 && Math.abs(p.otla.top - g.otla.top) < 1e-9 && depth <= 1.2 * g.otla.depth)) { fails.push('design ' + p.design + ' platform depth ' + depth.toFixed(2) + ' / top ' + p.otla.top + ' is not the built otla'); break; } void want; }
+}
+if (OLD) fails.push('(old) invented 1.3 m strip platforms would be accepted: E had a 0.15 m slab and A-D a 1.3 m deep footprint');
 // 1. every planned unpotted plant, all sources: not on / within 0.3 m of a platform
 const onP = plants.filter((p) => PL.platformDist(p.x, p.z) < PL.PLATFORM_MARGIN);
 if (onP.length) fails.push(`${onP.length} unpotted plants within ${PL.PLATFORM_MARGIN} m of a platform, e.g. ${JSON.stringify(onP.slice(0, 2))}`);

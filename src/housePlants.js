@@ -6,15 +6,16 @@
  *  - one species per cluster (3-5 plants at 0.45 m), palette of 3 species village-wide, max 2 clusters per house; houses with no legal earth slot are forced to carry pots
  *    so two neighbours along a road are never both bare (when a pot is legal at all).
  * Pure maths over plan data (no three.js). Local frame: lx = dx*cos - dz*sin, lz = dx*sin + dz*cos, front = local +z (same as platforms.js platformDist).
- * `housePlantPlan(opts)` -> { pots, plants, houses, stats }. opts.heightFor(entry) -> platform top y (default by design), opts.doorFor(entry) -> {x0,x1} (default +-0.5).
+ * `housePlantPlan(opts)` -> { pots, plants, houses, stats }. Pots stand on the REAL built otla slab (platformList() entry .otla = { x0, x1, z0, z1, top } from DESIGN_GEOM in kit/housesKit.js; none for E, no pots for F);
+ * opts.groundY(entry) -> ground height under the house (default 0), opts.doorFor(entry) -> {x0,x1} (default +-0.5).
  */
 import { platformList, platformDist } from './platforms.js';
 import { plantWallDist, plantWallOk, plantNearPaved } from './plantSurface.js';
 import { drawnRoadClearance } from './mapRoads.js';
 import { SPEC } from './plantClusters.js';
+import { POT_R } from './decorRegistry.js'; // pot footprint radius; pots stand at wall + POT_R + 0.05 (outer edge 0.05 m off the real front wall face, art director max 0.15)
 
 export const PALETTE = ['marigold', 'rose', 'zinniaw']; // three cheap species from plantClusters SPEC (zinnia_a, zinnia_b, white zinnia)
-export const OTLA_BY_DESIGN = { A: 0.45, B: 0.45, C: 0.45, D: 0.45, E: 0.15, G: 0.32, H: 0.3 }; // housesKit.js info.otlaY; E has a 0.15 m concrete step slab, F (walled angan) has no platform
 export const PLANT_SPACING = 0.45, WALL_OFF = 0.10, MAX_TOTAL = 2500, PLAT_MIN = 0.35, POT_ROAD_MIN = 0.82, ROAD_MIN = 0.6, ROAD_SEE = 12, OPEN_MIN = 1.4;
 const POT_MODELS_N = 10; // villageProps.js PLANT_MODELS weights 3+3+2+2: pick % 10 chooses the model, all pots of one house share it
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -30,6 +31,9 @@ function visible(x, z, nx, nz) {
 }
 const legalPlant = (x, z) => plantWallOk(x, z) && platformDist(x, z) >= PLAT_MIN && !plantNearPaved(x, z) && drawnRoadClearance(x, z) >= ROAD_MIN;
 
+/** Front-most local z of a side-wall plant slot: 0.4 m behind the facade; design F's plastered angan side walls run on to the boundary wall, so its slots reach 0.5 m short of the footprint front. */
+export const slotHi = (e) => (e.design === 'F' ? e.d / 2 - 0.5 : e.d / 2 - e.strip - 0.4);
+
 /** Candidate wall faces of an entry: side walls (lx = +-(hw+0.1)), back wall if it faces a road.
  * relaxed: drop the road-visibility test (openness/road-within-12m) and accept a single plant,
  * for a last-resort cluster on a house/compound (e.g. design F, walled angan, no platform) that would
@@ -40,7 +44,7 @@ function wallClusters(e, rnd, relaxed) {
   const faces = [{ side: 1, nx: 1, nz: 0 }, { side: -1, nx: -1, nz: 0 }];
   const walls = [];
   for (const f of faces) {
-    const lo = zf - 2.6, hi = zf - 0.4;
+    const lo = zf - 2.6, hi = slotHi(e);
     walls.push({ id: 's' + f.side, pts: (n) => { const a = []; for (let k = 0; k < n; k++) a.push([f.side * (hw + WALL_OFF), hi - k * PLANT_SPACING]); return a; }, lo, n: [f.side, 0] });
   }
   walls.push({ id: 'b', pts: (n) => { const a = []; const x0 = -hw + 0.6; for (let k = 0; k < n; k++) a.push([x0 + k * PLANT_SPACING, -(hd + WALL_OFF)]); return a; }, lo: 0, n: [0, -1] });
@@ -66,7 +70,6 @@ function wallClusters(e, rnd, relaxed) {
 }
 
 export function housePlantPlan(opts = {}) {
-  const heightFor = opts.heightFor || ((e) => OTLA_BY_DESIGN[e.design] ?? null);
   const doorFor = opts.doorFor || (() => ({ x0: -0.5, x1: 0.5 }));
   const list = platformList();
   const pots = [], plants = [], houses = [];
@@ -112,10 +115,9 @@ export function housePlantPlan(opts = {}) {
   }
   // ---- pots (houses with a raised strip only)
   const addPots = (rec, n, force) => {
-    const e = rec.e; if (e.kind !== 'house') return false;
-    const y = heightFor(e); if (y == null || e.design === 'F') return false;
-    const hw = e.w / 2, hd = e.d / 2, lz = hd - e.strip + 0.25, door = doorFor(e);
-    const cand = [...new Set([door.x0 - 0.3, door.x1 + 0.3, door.x0 - 1.0, door.x1 + 1.0, -(hw - 0.5), hw - 0.5])].filter((lx) => Math.abs(lx) < hw - 0.3);
+    const e = rec.e; if (e.kind !== 'house' || !e.pots || !e.otla) return false; // E (stair strip, no otla) and F (walled front) carry no pots
+    const o = e.otla, y = o.top, lz = o.z0 + POT_R + 0.05, door = doorFor(e); // against the facade end of the slab (furthest from the road), whole pot inside the box
+    const cand = [...new Set([door.x0 - 0.3, door.x1 + 0.3, door.x0 - 1.0, door.x1 + 1.0, o.x0 + 0.5, o.x1 - 0.5])].filter((lx) => lx >= o.x0 + POT_R && lx <= o.x1 - POT_R && o.z1 - o.z0 >= 2 * POT_R);
     const model = Math.floor(hash(rec.idx * 2.9 + 7) * POT_MODELS_N), gy = opts.groundY ? opts.groundY(e) : 0;
     let m = 0;
     for (const lx of cand) {

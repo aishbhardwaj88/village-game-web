@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { colliderBoxFromTransform } from './collision.js';
 import { registerPropSite } from './propGate.js';
+import { classify } from './decorRegistry.js'; // 9 Dec: pots / plants are never part of this review row (they stand on a built otla or against a wall only)
 
 // dim: 'h' = height, 'l' = longest horizontal side, in metres. solid: gets a collider.
 export const FREE_PROPS = [
@@ -63,7 +64,7 @@ const FREE_PROPS_ON_ROAD_REMOVED = true;
 export function registerFreeProps(groundAt) {
   if (FREE_PROPS_ON_ROAD_REMOVED) return;
   const items = [];
-  for (const set of SETS) for (const v of set.list) items.push({ url: `${set.dir}${v.file}.glb`, v, set });
+  for (const set of SETS) for (const v of set.list) if (!classify(v.file)) items.push({ url: `${set.dir}${v.file}.glb`, v, set });
   registerPropSite({
     name: 'free_props', center: { x: PROPS_SITE.x, z: PROPS_SITE.z }, extent: PROPS_SITE.extent, items,
     makeGroup: () => new THREE.Group(), build: (gltfs, group) => buildFreeProps(items, gltfs, group, groundAt),

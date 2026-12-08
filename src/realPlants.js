@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { getGLTFLoader } from './loaders.js';
 import { getQuality } from './edition.js';
 import { chunkItems, chunkSphere, chunkDist2 } from './spatialChunks.js';
+import { gate } from './decorRegistry.js';
 
 const cache = new Map(); // file -> Promise<[{ geometry, material, matrix, height }]>
 function loadParts(file, height) {
@@ -57,7 +58,8 @@ export function setPlantFocus(x, z) {
  * `radius`: (density thins past 55% and 80% of it) only copies within this many metres of the player are drawn (the 400k triangle budget cannot carry every scanned
  * plant in the village; a tuft 60 m away is a few pixels). The set re-sorts itself when the player has moved 5 m.
  */
-export function addPlantInstances(group, file, height, items, { tint = 0.18, seed = 1, castShadow = false, radius = 45, exactScale = false } = {}) {
+export function addPlantInstances(group, file, height, items, { tint = 0.18, seed = 1, castShadow = false, radius = 45, exactScale = false, admitted = false } = {}) {
+  if (!admitted) items = gate(file, items, 'addPlantInstances'); // 9 Dec: callers that already went through addNature pass admitted: true (no double count)
   if (!items.length) return group;
   // 7 Dec jitter pass: the web preset draws the 40-50 m class (default 45, cattail, lotus, fence...) out to 30 m; the 55%/80% density thinning below is the soft edge
   const capTo = getQuality().plantMidRadius; if (capTo && radius > 40 && radius <= 50) radius = capTo;

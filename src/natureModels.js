@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { addPlantInstances } from './realPlants.js';
 import { createAmbientAnimals } from './ambientAnimals.js';
 import { texturedBox } from './materials.js';
+import { gate } from './decorRegistry.js'; // 9 Dec: pots / plants only through the one registry
 import { planScatter, gateScatterPlants, envFromWorld, ROAD_MIN, housePotLocal, houseYardPotLocal, POT_KEYS, OTLA_Y, TULSI_BASE_H } from './natureScatter.js';
 
 /** key -> { f: file in models_nature, h: real height in metres of an unscaled copy, r: draw radius in metres }. */
@@ -46,7 +47,9 @@ const OFF = typeof location !== 'undefined' && /[?&]nonature=1/.test(location.se
 export function addNature(group, key, items, opts = {}) {
   const m = NATURE[key];
   if (!m || !items.length || OFF) return group;
-  return addPlantInstances(group, `${m.dir || 'models_nature'}/${m.f}`, m.h, items, { tint: 0.12, seed: ++seedN, castShadow: false, radius: m.r, ...opts });
+  items = gate(m.f, items, 'addNature'); // a pot not on a built otla top, a plant not 0.04-0.15 m off a wall (or near a platform / paving) is dropped here
+  if (!items.length) return group;
+  return addPlantInstances(group, `${m.dir || 'models_nature'}/${m.f}`, m.h, items, { tint: 0.12, seed: ++seedN, castShadow: false, radius: m.r, admitted: true, ...opts });
 }
 
 const FLOWERS_AT_WALL_ONLY = true; // 7 Dec order: the temple zinnia beds stood 1.3 m off the wall in open ground; flowers now come only from plantClusters.js (<= 0.3 m off a wall)

@@ -14,6 +14,7 @@ import { mipBiasMaterial, mipBiasObject } from './characterLight.js';
 import { createVehicleShadowSet, vehicleSurfaceY } from './vehicleContactShadow.js';
 import { addCartCargo } from './cartCargo.js'; // 4 Dec: loaded carts
 import { PM, BULL_CARTS, UNWIRED, UNWIRED_SIZES } from './propModelsData.js';
+import { classify, admit } from './decorRegistry.js';
 
 const CART_LEN = 3.6, BULL_LEN = 1.9; // real lengths in m: cart bed + shafts, zebu nose to tail
 const CART_BACK = -2.5, CART_FRONT = CART_BACK + CART_LEN; // cart spans local z -2.5..1.1; the pair stands ahead of the shaft tips
@@ -87,7 +88,8 @@ function buildSet(c, gltfs, group, groundAt, idx) {
 const CLUSTER_M = 60;
 export function registerUnwiredProps(scene, groundAt) {
   const cl = [];
-  for (const v of UNWIRED) {
+  // 9 Dec: the planter boxes went on the ground unfiltered; every pot / plant row now goes through the one registry (dropped unless on a built otla top / against a wall)
+  for (const v of UNWIRED.filter((q) => { const k = classify(q.file); return !k || admit(k, q.file, q.x, groundAt ? groundAt(q.x, q.z) : 0, q.z, 'registerUnwiredProps'); })) {
     let c = cl.find((k) => Math.hypot(k.x0 - v.x, k.z0 - v.z) < CLUSTER_M);
     if (!c) { c = { x0: v.x, z0: v.z, list: [] }; cl.push(c); }
     c.list.push(v);
