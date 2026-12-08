@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 452 (8 Dec): no-op. Fresh container (npm ci, node_modules missing). HEAD unchanged
+at 4de1eac (==origin/main, nothing to pull/rebase). Re-verified rather than trusting
+STATE cold: build:unchecked exit 0 (only pre-existing advisory notes, 194.86 MB/90 MB
+cap unchanged), missions-check 401 PASS/0 FAIL/1 WARN (same as 30+ straight runs since
+389). LOOKS LIST 1-8 (this firing's stored prompt) confirmed still settled per
+FINISH_LINE unchecked boxes = missing real-browser screenshot proof, not broken
+gameplay. BACKLOG all [GATED-HER]/[PAUSED-MAP]/container-limited, nothing newly
+unblocked. gh Bash-denied (can't confirm CI). No agents used.
 ## Run 450 (8 Dec): no-op on game work, but did A3/A4 maintenance (overdue): archived
 17 handoff sections dated 3-5 Dec to docs/archive/handoff-pre-6dec.md (743 -> 573
 lines, more pre-6-Dec stragglers remain nested in kept sections, left alone - not

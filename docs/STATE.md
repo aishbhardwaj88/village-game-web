@@ -1,9 +1,16 @@
 # State - rewritten every run, max 40 lines
-Last updated: 8 Dec, run 451 (no-op: HEAD==origin/main 7cb9089; list unchanged, fronts decided 2 Dec, rest gated; gh denied, CI unconfirmed; no agents).
+Last updated: 8 Dec, run 452 (no-op: HEAD==origin/main 4de1eac; re-verified build+missions
+cold instead of trusting prior run's log, both still green; list unchanged, rest gated;
+gh denied, CI unconfirmed; no agents).
 ## Current state
-- GAME_COMPLETE.md says game is done. LOOKS LIST 1-8 (the prompt's standing list)
-  settled ~run 140 - this run's firing re-describes that same list verbatim, nothing
-  new in it to act on.
+- docs/archive/GAME_COMPLETE.md (moved there some runs back) says core game is done.
+  LOOKS LIST 1-8 (the prompt's standing list) settled ~run 140 - this run's firing
+  re-describes that same list verbatim, nothing new in it to act on.
+- docs/FINISH_LINE.md (art director's doc, authoritative per CLAUDE.md 11) still has
+  real unchecked boxes (missions/side-jobs/console-errors/final-art/final-gate). NOT
+  broken gameplay - missions-check.mjs (402 tests) passes 401/0/1 every run since 389 -
+  unchecked because CLAUDE.md 11 needs a real-browser screenshot proof this container's
+  headless GPU can't produce (A7 known limit). Don't tick without that proof.
 - BACKLOG [ACTIVE] (full list in docs/BACKLOG.md) all gated: real-browser/GPU
   container limit, CC0-site proxy-403, her taste/look verdict, [PAUSED-MAP], or
   shops-worker scope. Re-read in full runs 437/443/445/446 - none newly unblocked.
