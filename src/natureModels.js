@@ -249,7 +249,7 @@ export async function initNature(scene) {
     const { byKey, stats } = planScatter(mkEnv(houses));
     gateScatterPlants(byKey, (await import('./plantSurface.js')).plantWallOk, M.drawnRoadClearance); // 9 Dec row 42: lone scatter plants only against a wall, never in a lane
     const g = new THREE.Group(); g.name = 'nature_scatter'; root.add(g);
-    for (const k of Object.keys(byKey)) { for (const it of byKey[k]) it.y = D.dipHeightRaw(it.x, it.z) + (it.dy || 0); addNature(g, k, byKey[k], { tint: 0.25 }); }
+    for (const k of Object.keys(byKey)) { for (const it of byKey[k]) it.y = D.dipHeightRaw(it.x, it.z) + (it.dy || 0); addNature(g, k, byKey[k], { tint: 0.25, exactScale: true }); }
     // tulsi chabutra: one small textured brick base per tulsi pot (ONE InstancedMesh = one draw call, the only draw call these species add)
     if (stats.tulsiSites && stats.tulsiSites.length && !OFF) {
       const proto = texturedBox(0.5, TULSI_BASE_H, 0.5, 'brown_brick_02', { tileSize: 1.0 }), n = stats.tulsiSites.length;

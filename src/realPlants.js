@@ -57,7 +57,7 @@ export function setPlantFocus(x, z) {
  * `radius`: (density thins past 55% and 80% of it) only copies within this many metres of the player are drawn (the 400k triangle budget cannot carry every scanned
  * plant in the village; a tuft 60 m away is a few pixels). The set re-sorts itself when the player has moved 5 m.
  */
-export function addPlantInstances(group, file, height, items, { tint = 0.18, seed = 1, castShadow = false, radius = 45 } = {}) {
+export function addPlantInstances(group, file, height, items, { tint = 0.18, seed = 1, castShadow = false, radius = 45, exactScale = false } = {}) {
   if (!items.length) return group;
   // 7 Dec jitter pass: the web preset draws the 40-50 m class (default 45, cattail, lotus, fence...) out to 30 m; the 55%/80% density thinning below is the soft edge
   const capTo = getQuality().plantMidRadius; if (capTo && radius > 40 && radius <= 50) radius = capTo;
@@ -72,10 +72,10 @@ export function addPlantInstances(group, file, height, items, { tint = 0.18, see
     // per-item matrices and colours for each part, computed once
     const mats = parts.map((part) => items.map((it, i) => {
       const [r0, r1, r2, r3] = rolls[i];
-      const k = (it.scale ?? 1) * (0.8 + r0 * 0.45);
+      const k = (it.scale ?? 1) * (exactScale ? 0.96 + r0 * 0.08 : 0.8 + r0 * 0.45); // exactScale (9 Dec, rows 40/41): the planner's scale IS the drawn size (+-4 %); the default 0.8-1.25 x and 0.92-1.12 y stretch drew flowers up to 1.4 x taller than their caps
       e.set((r1 - 0.5) * 0.08, it.yaw ?? r2 * Math.PI * 2, (r3 - 0.5) * 0.08);
       q.setFromEuler(e);
-      sc.set(k, k * (0.92 + r1 * 0.2), k);
+      sc.set(k, exactScale ? k : k * (0.92 + r1 * 0.2), k);
       return m4.compose(v.set(it.x, it.y ?? 0, it.z), q, sc).multiply(part.matrix).clone();
     }));
     const cols = items.map((it, i) => { const [, r1, r2, r3] = rolls[i]; const t = 1 - tint * r2; if (it.col) return new THREE.Color(t * it.col[0], t * it.col[1], t * it.col[2]); return new THREE.Color(t, t * (0.97 + r3 * 0.05), t * 0.95); }); // it.col = per-instance flower colour multiplier [r, g, b]

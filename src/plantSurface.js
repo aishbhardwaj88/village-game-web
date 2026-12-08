@@ -56,3 +56,8 @@ export function plantWallDist(x, z) {
 export const plantWallOk = (x, z) => { const d = plantWallDist(x, z); return d >= PLANT_WALL_MIN && d <= PLANT_WALL_MAX; };
 /** Keeps only the {x, z} items stood against a wall (0.04-0.15 m off its surface). */
 export const plantWallFilter = (items) => items.filter((p) => plantWallOk(p.x, p.z));
+
+/** Read-only hook for tools/live-plant-audit.mjs (headless audit of the live scene): the same wall / paving / field data the placement code uses. */
+let FIELDS = null;
+const fieldRingsLive = () => FIELDS || (FIELDS = getObjects('crops').filter((o) => /new_field/.test(o.label) && o.rings && o.rings[0]).map((o) => o.rings[0]));
+if (typeof window !== 'undefined') window.__plantSurface = { plantWallDist, plantOnPaved, plantInField: (x, z) => fieldRingsLive().some((rg) => inRing(rg, x, z)) };

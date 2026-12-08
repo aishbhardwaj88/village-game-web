@@ -12,7 +12,7 @@ import { registerPropSite } from './propGate.js';
 import { SIZE, PROPS as PROPS_ALL, BEDS, bedPoints } from './placedPropsNewData.js';
 import { plantWallOk } from './plantSurface.js';
 // 9 Dec order: a flowering climber is a plant, so it stands 0.04-0.15 m off its wall or is dropped (never moved)
-const PROPS = PROPS_ALL.filter((p) => !SIZE[p.f]?.flower || plantWallOk(p.x, p.z));
+const PROPS = PROPS_ALL.filter((p) => !(SIZE[p.f]?.flower || /^(pot_plant|potted_plant|flower_pot|money_plant|planter)/.test(p.f)) || plantWallOk(p.x, p.z)); // 9 Dec live audit: ground pot plants too stand 0.04-0.15 m off a wall, else dropped
 
 const CLUSTER_M = 45;
 const url = (f) => `assets/props_new/${f}.glb`;

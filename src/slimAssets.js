@@ -167,6 +167,7 @@ function buildStatic(e, gltf) {
     return m4.compose(v.set(it.x, (it.y ?? 0) + (opts.groundAt || groundAt)(it.x, it.z), it.z), q, sc).multiply(p.matrix).clone();
   }));
   const cols = items.map((it, i) => { const [, r1, r2, r3] = rolls[i]; const t = 1 - tint * r2; return new THREE.Color(t, t * (0.97 + r3 * 0.05), t * 0.95 * (1 - 0.04 * r1)); });
+  if (typeof window !== 'undefined' && window.__plantAudit) window.__plantAudit.push({ file: 'slim:' + name, group: rootGroup, parts, mats, items }); // live-plant-audit hook
   const group = new THREE.Group(); group.name = `slim_${name}`; rootGroup.add(group);
   const chunks = chunkItems(items);
   const big = tall && (k * (box.max.y - box.min.y) > 5 || (opts.length || 0) > 8);
