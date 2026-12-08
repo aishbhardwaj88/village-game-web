@@ -340,7 +340,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
   const shadowSet = createVehicleShadowSet(MAX_ACTIVE + 4, 'roaming_vehicle_shadows'); root.add(shadowSet.mesh); // one draw call for every roaming vehicle's blob
   const shadowSlots = Array.from({ length: MAX_ACTIVE + 4 }, (_, i) => i); // free instance slots
   const loaded = new Set(); let lastError = null;
-  if (typeof window !== 'undefined') window.__roaming = { active: () => active.length, loaded: () => [...loaded], get lastError() { return lastError; } };
+  if (typeof window !== 'undefined') window.__roaming = { active: () => active.length, loaded: () => [...loaded], get lastError() { return lastError; }, riders: () => active.flatMap((v) => [v.rider, ...(v.pax || [])].map((g) => ({ file: v.file, x: v.holder.position.x, z: v.holder.position.z, top: g.userData.outfit ? g.userData.outfit.top : null, bot: g.userData.outfit ? g.userData.outfit.bot : null, native: g.userData.nativeKey || null }))) }; // 8 Dec (row 55): live outfit read-out for tools/outfit-live-check.mjs
   let spawnT = 0, clock = 0;
   let seed = 90210;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };

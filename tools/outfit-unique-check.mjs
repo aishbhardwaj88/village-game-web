@@ -63,6 +63,21 @@ for (let n = 0; n < 400; n++) {
 }
 for (const q of liveQ) for (const id of q) { const c = OU.claimed().find(([i]) => i === id)[1]; people.push({ id, garment: c.garment, top: c.top, bot: c.bot, patT: c.patT, patB: c.patB, src: 'roaming-live', fixed: true }); roamPeak++; }
 fails0.push(...roamFails);
+// (9) 8 Dec (row 55): the art director saw two cyclists side by side in the SAME teal polo. Rules checked here: (a) no ambient cyclist wears the PLAYER's outfit (bucket match or both halves within FAR),
+// (b) any two ambient people within 25 m of each other never share a top+bottom pair (bucket match or both halves within FAR). A line of 14 live cyclists 5 m apart (all inside 25 m of each other)
+// plus the player at the head, drawn with the REAL claim function. `--old` replays the pre-row-28 behaviour (every roaming cyclist keeps the one baked seat_cycle outfit, the player copied it) and must FAIL.
+{
+  const OLD = process.argv.includes('--old'), CV = await import('../src/charVariants.js'), cyc = CV.SEAT_VARIANTS.find((v) => v.id === 'cycle');
+  const player = OLD ? { top: cyc.shirt, bot: cyc.trousers } : { top: VD.PLAYER_MAN.shirt, bot: VD.PLAYER_MAN.trousers };
+  const line = [{ id: 'player', x: 0, ...player }];
+  for (let k = 0; k < 14; k++) { if (OLD) line.push({ id: 'cyc' + k, x: 5 * (k + 1), top: cyc.shirt, bot: cyc.trousers }); else { const r = VD.claimRider(); line.push({ id: r.id, x: 5 * (k + 1), top: r.top, bot: r.bot }); } }
+  const same = (a, b) => (OU.bucketOf(a.top) === OU.bucketOf(b.top) && OU.bucketOf(a.bot) === OU.bucketOf(b.bot)) || (OU.distinctHex(a.top, b.top) < OU.FAR && OU.distinctHex(a.bot, b.bot) < OU.FAR);
+  let row55 = 0; for (let a = 0; a < line.length; a++) for (let b = a + 1; b < line.length; b++) if (Math.abs(line[a].x - line[b].x) <= 25 && same(line[a], line[b])) { row55++; fails0.push(`ROW55 ${line[a].id} and ${line[b].id} within 25 m wear the same clothes (${line[a].top}/${line[a].bot})`); }
+  const pl = line.slice(1).filter((c) => same(c, line[0])).length; if (pl) fails0.push(`ROW55 ${pl} ambient cyclist(s) wear the player's outfit ${player.top}/${player.bot}`);
+  console.log(`row 55 (${OLD ? 'OLD behaviour' : 'live code'}): ${line.length} cyclists in 25 m, ${row55} same-outfit pairs, ${pl} match the player`);
+  if (OLD) { console.log('FAIL (expected: this is the old behaviour)\n  ' + fails0.slice(0, 6).join('\n  ')); process.exit(1); }
+  for (const r of line.slice(1)) OU.releaseOutfit(r.id);
+}
 // ---- verdict -----------------------------------------------------------------------------------------------------------------------------
 const by = new Map(), fails = [...fails0]; let uni = 0;
 for (const p of people) {
