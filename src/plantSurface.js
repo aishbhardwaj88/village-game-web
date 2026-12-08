@@ -8,6 +8,7 @@ import { zoneAt, ZONES } from './groundZones.js';
 import { getObjects } from './layout/layout.js';
 import { PAVED_GROUND, inRing } from './cropGuard.js';
 import { MAP_COMPOUND_WALLS } from './mapCompoundWalls.js';
+import { onPlatform } from './platforms.js';
 import HOUSES_PLAN from './kit/housesPlanData.json' with { type: 'json' };
 
 const FLOOR = new Set(ZONES.filter((z) => z.floor).map((z) => z.id));
@@ -25,7 +26,7 @@ export function plantOnPaved(x, z) {
 }
 export const plantSoilFilter = (items) => items.filter((p) => !plantOnPaved(p.x, p.z));
 /** 9 Dec: like plantOnPaved but with a 0.15 m margin (a plant 3 mm inside the soil side of a forecourt edge still drew its leaves and pot over the slab: zinnia at 559.52, 11.5 in the live audit). */
-export function plantNearPaved(x, z, m = 0.15) { return plantOnPaved(x, z) || plantOnPaved(x + m, z) || plantOnPaved(x - m, z) || plantOnPaved(x, z + m) || plantOnPaved(x, z - m); }
+export function plantNearPaved(x, z, m = 0.15) { return onPlatform(x, z) || plantOnPaved(x, z) || plantOnPaved(x + m, z) || plantOnPaved(x - m, z) || plantOnPaved(x, z + m) || plantOnPaved(x, z - m); }
 /** Ground pots (matka, cooking pot, urn, planter) stand within 0.15 m of a wall (or inside a shed) or are dropped: never loose on open ground (9 Dec rows 40/41). */
 export const GROUND_POT_KEY = /matka|cooking_pot|urn|planter|handi/i;
 export const groundPotOk = (x, z) => plantWallDist(x, z) <= PLANT_WALL_MAX;
@@ -61,7 +62,8 @@ export function plantWallDist(x, z) {
   for (const [ax, az, bx, bz] of S.segs) { if (x < Math.min(ax, bx) - 20 || x > Math.max(ax, bx) + 20 || z < Math.min(az, bz) - 20 || z > Math.max(az, bz) + 20) continue; b = Math.min(b, Math.max(0, segDist([[ax, az], [bx, bz]], false, x, z) - WALL_HALF)); }
   return b;
 }
-export const plantWallOk = (x, z) => { const d = plantWallDist(x, z); return d >= PLANT_WALL_MIN && d <= PLANT_WALL_MAX; };
+/** 8 Dec 9 PM: also never on / within 0.3 m of any platform (src/platforms.js): unpotted plants grow on earth only, platforms carry pots only. */
+export const plantWallOk = (x, z) => { const d = plantWallDist(x, z); return d >= PLANT_WALL_MIN && d <= PLANT_WALL_MAX && !onPlatform(x, z); };
 /** 9 Dec row 42 (BUG_BASH): a FIELD crop (chilli, tomato, cabbage, maize, wheat bed) that stands in a lane or yard strip is not in a farm field: true when the spot is inside / against a building, or has a wall or building face within `reach` m on two sides roughly opposite each other (a lane between two walls). Callers drop such crops (never move them). */
 export function inWallCorridor(x, z, reach = 4.5) {
   const d = plantWallDist(x, z);

@@ -241,5 +241,17 @@ export function gateScatterPlants(byKey, wallOk, roadClear, laneMin = 1.5) {
     if (SCATTER_WALL_EXEMPT.test(k)) continue;
     byKey[k] = byKey[k].filter((p) => p.cl != null || p.sp === 'tree' || (wallOk(p.x, p.z) && roadClear(p.x, p.z) >= laneMin));
   }
+  capSpeciesPerArea(byKey);
+  return byKey;
+}
+
+/** 8 Dec (art director): at most 3 plant / flower varieties in one place. Per 10 m cell the 3 most common species stay, the rest are dropped (never moved). Pots, trees and crops are not counted. */
+export const AREA_CELL = 10, AREA_MAX_SPECIES = 3;
+export function capSpeciesPerArea(byKey) {
+  const cells = new Map(), isPlant = (k, p) => p.sv && p.sp !== 'tree' && !/^pot_|tree|neem|cattail|grass/i.test(k);
+  const ck = (p) => Math.floor(p.x / AREA_CELL) + ',' + Math.floor(p.z / AREA_CELL);
+  for (const [k, v] of Object.entries(byKey)) for (const p of v) if (isPlant(k, p)) { const c = ck(p), m = cells.get(c) || cells.set(c, new Map()).get(c); m.set(p.sv, (m.get(p.sv) || 0) + 1); }
+  const keep = new Map(); for (const [c, m] of cells) keep.set(c, new Set([...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, AREA_MAX_SPECIES).map((e) => e[0])));
+  for (const k of Object.keys(byKey)) byKey[k] = byKey[k].filter((p) => !isPlant(k, p) || keep.get(ck(p)).has(p.sv));
   return byKey;
 }

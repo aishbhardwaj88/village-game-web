@@ -160,7 +160,7 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
   };
   /** One plant of species `sp` (SPEC name): picks a colour that differs from the last one when it can, jitters it per instance, keeps the species' own key. */
   const drop = (sp, x, z, r, extra = {}, mul = 1, roadMin = ROAD_MIN, gap = 0.3) => {
-    if (extra.sp === 'bed' && sp !== 'canna') { const m = cluSp.get(clusterId); if (m) sp = m; else cluSp.set(clusterId, sp); } // 9 Dec row 45: ONE flower species and ONE colour in a cluster (canna stays: foliage)
+    if ((extra.sp === 'bed' || extra.sp === 'shrub' || extra.sp === 'creeper') && sp !== 'canna') { const kk = clusterId + ':' + extra.sp, m = cluSp.get(kk); if (m) sp = m; else cluSp.set(kk, sp); } // 8 Dec: also ONE shrub and ONE creeper species per cluster (at most bed + shrub + creeper = 3 varieties together) // 9 Dec row 45: ONE flower species and ONE colour in a cluster (canna stays: foliage)
     const S = SPEC[sp]; const ck = clusterId + ':' + sp; let ci = cluCol.has(ck) ? cluCol.get(ck) : Math.floor(r() * S.cols.length); cluCol.set(ck, ci);
     const [cn, c] = S.cols[ci], j = () => 0.9 + r() * 0.2;
     const ok2 = put(S.k, x, z, r, S.s[0] * mul, S.s[1] * mul, { col: [c[0] * j(), c[1] * j(), c[2] * j()], cn, sv: sp, ...extra }, roadMin, gap);

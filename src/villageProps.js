@@ -75,7 +75,7 @@ export function createPropCell(cell, models = MODELS) {
   group.name = cell.id;
   const byModel = new Map();
   for (const s of cell.sites) {
-    if (circleHitsAnyBox({ x: s.x, z: s.z }, RADIUS, STATIC_COLLIDERS)) continue;
+    if (!(s.y > 0.1) && circleHitsAnyBox({ x: s.x, z: s.z }, RADIUS, STATIC_COLLIDERS)) continue; // 8 Dec: a pot standing ON a house platform (y > 0) sits inside the house plot collider by design
     const mi = table[s.pick % table.length];
     if (!byModel.has(mi)) byModel.set(mi, []);
     byModel.get(mi).push(s);
