@@ -1,4 +1,11 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 446 (8 Dec): no-op. Fresh container (npm ci), HEAD unchanged at 6be14b6 (origin/
+main, clean). No code change this run so no check re-run (A5). BACKLOG [ACTIVE]
+re-read: still all gated (her taste, real-browser/GPU, CC0 network, PAUSED-MAP,
+shops-worker scope) - same as runs 437/443/444/445, nothing newly unblocked. gh still
+Bash-denied (auto-mode). This firing's LOOKS LIST matches the list settled ~run 140
+verbatim - condensed STATE.md to stop re-deriving that each run. No code change, no
+agents.
 ## Run 437 (8 Dec): no-op. Fresh container (npm ci). HEAD 95da7fd (synced past 436's
 d643ff9). missions-check 401/0/1 green, same as runs 431-436. Checked BACKLOG.md in
 full: every [ACTIVE] item is gated (real-browser/GPU container limit, CC0-site proxy-
