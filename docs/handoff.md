@@ -728,3 +728,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   (no trace in log) - nothing recoverable, not this loop's call to chase further.
   BACKLOG [ACTIVE] re-read: all still gated (her taste, real-browser/GPU, CC0 network,
   PAUSED-MAP). No code change, no agents.
+- Run 447 (8 Dec): no-op. Stored list settled (temple/sabzi decided 2 Dec, load 3.74 MB, no hard-coded moved coords, land layers her call). missions 401/0/1, build:unchecked ok. gh denied, CI unconfirmable. No agents.
