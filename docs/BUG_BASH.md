@@ -35,3 +35,6 @@ Rule: she plays every few hours and sends bugs. Add each as a row, fix, tick onl
 | 30 | Dog keeps running in front of the bicycle: must stay behind or left/right | FIXED-UNSEEN | c7c0a18: dog heading now the cycle's own (reversing no longer flips it ahead), tools/dog-follow-sim.mjs random 120 s rides x 6 (never > 0.3 m ahead of the rider) PASS; dogFollow decel snap removed | PASS (program) | Not seen in the live game. Live sweep (village-cycle-live) not run.  
 | 31 | Still double signboards (Spices, Jeweller): keep only the new cream boards | OPEN | NOT CHECKED | rows 8 fix did not work at runtime |
 | 32 | Rider stuck again on the highway (no fwd/back/side) | FIXED-UNSEEN | c7c0a18: dog never pins the cycle (kind pet skipped by the guard; relocated behind after 0.3 s overlap, src/playerPet.js); village-cycle-sweep --entities 10000 poses, 0 frozen | PASS (program) | Not seen in the live game. Live sweep (village-cycle-live) not run.  
+| 33 | Place the main (hero) characters we built in their right places in the village | OPEN | NOT CHECKED | |
+| 34 | Chowkidar always sits on a plastic chair at the main gate (Welcome to Amrai Kheda sign) and greets entering players | OPEN | NOT CHECKED | |
+| 35 | People ghost: walker vanishes at end of path and reappears at the start (teleport). Must turn around / walk naturally | OPEN | NOT CHECKED | |
