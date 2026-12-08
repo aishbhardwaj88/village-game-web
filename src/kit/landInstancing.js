@@ -169,6 +169,12 @@ export class BatchKit {
     inst.visible = v;
     for (const dm in inst.ids) this.batches.get(inst.remap?.[dm] ?? dm).bm.setVisibleAt(inst.ids[dm], v);
   }
+  /** 9 Dec: show/hide only some parts (design materials) of one instance, e.g. a shop's stock, without touching the rest. Caller owns the state. */
+  setPartVisible(i, dms, v) {
+    const inst = this.instances[i];
+    if (!inst || !inst.ids) return;
+    for (const dm of dms) if (dm in inst.ids) this.batches.get(inst.remap?.[dm] ?? dm).bm.setVisibleAt(inst.ids[dm], v);
+  }
   /** Triangles this kit would draw with everything visible (for the notes). */
   stats() {
     let tris = 0;

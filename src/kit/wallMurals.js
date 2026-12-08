@@ -670,7 +670,7 @@ export function* buildWallMuralsGen(boxes, opts = {}) {
     g.setIndex(idx);
     g.computeBoundingSphere();
     mesh = new THREE.Mesh(g, atlas.material);
-    mesh.name = 's7_wall_murals';
+    mesh.name = 's7_wall_murals'; mesh.castShadow = false; // 9 Dec: posters/murals never cast shadows
     mesh.userData.noAutoCollider = true;
     mesh.receiveShadow = true;
   }
@@ -755,7 +755,7 @@ export async function startWallPosters(scene) {
     geo.setIndex(idx); geo.computeBoundingSphere();
     const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.02, depthWrite: true, roughness: 0.9, metalness: 0, vertexColors: true, side: THREE.FrontSide });
     const mesh = new THREE.Mesh(geo, mat);
-    mesh.name = 'wall_posters_page' + pi; mesh.userData.noAutoCollider = true; mesh.receiveShadow = true; mesh.frustumCulled = true;
+    mesh.name = 'wall_posters_page' + pi; mesh.castShadow = false; /* 9 Dec: posters never cast shadows */ mesh.userData.noAutoCollider = true; mesh.receiveShadow = true; mesh.frustumCulled = true;
     group.add(mesh); tris += idx.length / 3; meshes++;
   }));
   scene.add(group);
