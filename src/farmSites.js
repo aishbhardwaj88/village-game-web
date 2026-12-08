@@ -962,7 +962,9 @@ export function createHealthSubCentre(position) {
   for (const sx of [-1, 0, 1]) geos.push(bake(new THREE.BoxGeometry(0.25, 2.7, 0.25), at(sx * 4.2, 1.7, 4.8), 0xece6d6));
   geos.push(bake(new THREE.BoxGeometry(2.6, 0.08, 0.5), at(-2.4, 0.5, 4.2), 0x7a5a3a));
   geos.push(bake(new THREE.BoxGeometry(2.6, 0.5, 0.08), at(-2.4, 0.75, 3.95), 0x7a5a3a));
-  return finishSite('health_subcentre', geos, position, { solids: [[0, 0, 9.2, 5.7]], boards: [parapetBoard('health', { w: 9, d: 5.5, h: 3.2 }, 4.4)] });
+  // 8 Dec (bug bash 29): the board sat on the parapet 2 m behind the verandah roof slab, which hid its lower half from the street. It now stands
+  // on the slab's front edge (slab front z 5.0, top 3.05), so nothing is in front of it.
+  return finishSite('health_subcentre', geos, position, { solids: [[0, 0, 9.2, 5.7]], boards: [{ id: 'health', x: 0, y: 3.05 + 0.52, z: 5.06, w: 4.4 }] });
 }
 
 /** Chemist: narrow cream shop with a green shutter, tin awning and a glass counter front. */

@@ -3,12 +3,16 @@
 // nothing sits crooked. Extras (standee, hanging, projecting, side boards) are included. ~8 draw calls in all.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mapSignAt, OLD_SIGNS } from './kit/mapSigns.js';
+import MAPDATA from './layout/mapData.json' with { type: 'json' };
 const BASE = '/village-game-web/assets/signage-atlas/';
 const COMPASS = { N: Math.PI, S: 0, E: Math.PI / 2, W: -Math.PI / 2 };
 const KEEP_OLD = new Set([]); // 2 Dec 2: SH-130/131/132 were redone without the dry-fruit photo, so nothing is kept any more
 // Boards with no old board to replace: mounted flush on a free facade at the row position once the player is near enough for that area to exist.
 const MOUNT = new Set(['PB-N03', 'PB-N04']); // her 2 Dec call: general-store boards keep the old board until the dry-fruit photo is replaced
-const OLD = ['s7_shop_signs', 's7_map_signs_boards', 's7_map_signs_posts'];
+// 8 Dec (bug bash 31, her call "keep only the new cream boards"): the cream map boards on two posts (src/kit/mapSigns.js) are NEW and are never
+// wiped any more. A row whose shop has one is not built here at all (mapSignAt), and the shop kit no longer emits a facade board there either.
+const OLD = OLD_SIGNS ? ['s7_shop_signs', 's7_map_signs_boards', 's7_map_signs_posts'] : ['s7_shop_signs'];
 
 function oldFaces(mesh) { // horizontal-normal faces of the old merged boards, in world space
   const g = mesh.geometry, pos = g.attributes.position, idx = g.index; mesh.updateWorldMatrix(true, false);
@@ -44,7 +48,7 @@ function wipeBox(mesh, cx, cz, ry, hw, anyVert = false) {
 // Fallback (2 Dec): tight box wipe on the other merged sign meshes. Box: along the wall hw, 0.4 m behind to 0.7 m out, height band hh around cy.
 const MERGED = ['bazaar_signboards', 'shop_signboards', 's7_mapobjects_signs', 'wayfinding_signs', 'small_shops_signs',
   // 7 Dec: every other legacy sign layer that can sit behind/over a new board (two layers showed at once on cloth shop, puncture shop...). Vendor carts (vendorSigns.js) are NOT here: they are the new boards.
-  'arm_frontage_signs', 'chauraha_edges_signs', 'gully_life_signs', 'main_road_frontage_signs', 'new_shop_signboards', 'milk_centre_sign', 's7_map_signs', 's7_map_signs_atlas', 'signboard'];
+  'arm_frontage_signs', 'chauraha_edges_signs', 'gully_life_signs', 'main_road_frontage_signs', 'new_shop_signboards', 'milk_centre_sign', 'signboard', ...(OLD_SIGNS ? ['s7_map_signs', 's7_map_signs_atlas'] : [])];
 const LEGACY_RE = /^(signboard(_\d+)?|shop_signboards\w*|bazaar_signboards\w*|small_shops_signs\w*|new_shop_signboards\w*|\w+_frontage_signs\w*|chauraha_edges_signs\w*|gully_life_signs\w*|milk_centre_sign\w*)$/;
 const isLegacySign = (o) => o.isMesh && !o.isBatchedMesh && !o.isInstancedMesh && !o.name.startsWith('signage_new') && o.geometry && o.geometry.attributes && o.geometry.attributes.position && (MERGED.includes(o.name) || LEGACY_RE.test(o.name) || (o.material && !Array.isArray(o.material) && o.material.name === 'signboard') || OLD.includes(o.name));
 function wipeTight(mesh, cx, cy, cz, ry, hw, hh) {
@@ -67,6 +71,61 @@ function wipeCentroid(mesh, cx, cy, cz, ry, hw, hh) {
     if (Math.abs(al) < hw && ou > -0.5 && ou < 1.0 && Math.abs(my - cy) < hh) { pos.setXYZ(i0, 0, -500, 0); pos.setXYZ(i1, 0, -500, 0); pos.setXYZ(i2, 0, -500, 0); hit++; }
   }
   if (hit) { pos.needsUpdate = true; g.computeBoundingSphere(); } return hit;
+}
+// 8 Dec (bug bash 29: the Health Sub-Centre board was half behind its parapet and verandah slab; chakki, ration, post office, gurudwara the same):
+// a board must be fully visible from the street. Rays from 15 points on its face go straight out 2 m and to a viewer's eye (1.6 m high, 6 m out);
+// anything within 2 m in front blocks it (0.3 m for viewers 30 deg to the side). A blocked board is lifted (0.1 m steps, up to 1.6 m: a board on
+// a parapet sits on top of it) or else stepped forward (up to 1.2 m), whichever clears first. People, animals, vehicles and the shops' own LOD blocks
+// (s7_shops: its boards were designed above the chajja) are not obstacles. Same rule as tools/sign-visibility-check.mjs.
+const DYN = /people|character|charpaint|cattle|buffalo|cow|bull|monkey|pigeon|bird|dog|vehicle|shadow|blob|scooter|jeep|bullock|player|capsule|crowd|npc|goat|hen|chicken|cat_|cyclist|rider|tractor|bus_|train|^s7_shops_|^signage_new|sky|water|grass|crop|cane|sarson|wheat|field/i;
+const SETTLE = typeof location !== 'undefined' && /[?&]signsettle=1/.test(location.search); // 8 Dec: off by default, its raycasts stalled zone streaming in the check run; unverified
+let obstacles = null; const _ray = new THREE.Raycaster(), _hits = [];
+function obstacleList(scene) { // plain meshes + every visible instance of every batched mesh, with world bounding spheres (built once per pass)
+  if (obstacles) return obstacles; obstacles = []; const M = new THREE.Matrix4(), S = new THREE.Sphere();
+  scene.traverse((o) => { if (!o.isMesh || !o.geometry || DYN.test(o.name) || DYN.test((o.parent && o.parent.name) || '') || DYN.test((!Array.isArray(o.material) && o.material && o.material.name) || '')) return;
+    for (let p = o; p; p = p.parent) if (!p.visible) return; o.updateWorldMatrix(true, false);
+    if (o.isBatchedMesh) {
+      const info = o._instanceInfo || [];
+      for (let i = 0; i < info.length; i++) { const ii = info[i]; if (!ii || !ii.active || !ii.visible) continue;
+        const mw = o.getMatrixAt(i, new THREE.Matrix4()).premultiply(o.matrixWorld); o.getBoundingSphereAt(ii.geometryIndex, S); const sp = S.clone().applyMatrix4(mw);
+        obstacles.push({ bm: o, gid: ii.geometryIndex, mw, sp }); }
+    } else if (!o.isInstancedMesh) { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingSphere) return; obstacles.push({ o, sp: g.boundingSphere.clone().applyMatrix4(o.matrixWorld) }); }
+    else { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); const mw = M.clone().premultiply(o.matrixWorld); obstacles.push({ inst: o, mw, sp: g.boundingSphere.clone().applyMatrix4(mw) }); } }
+  });
+  return obstacles;
+}
+const _proxy = new THREE.Mesh(new THREE.BufferGeometry()); _proxy.matrixAutoUpdate = false;
+function rayOne(ob, hits) { // raycast one obstacle (a batched or instanced instance goes through a proxy mesh with its own world matrix)
+  if (ob.o) { ob.o.raycast(_ray, hits); return; }
+  const src = ob.bm || ob.inst, g = _proxy.geometry; g.index = src.geometry.index; g.attributes = src.geometry.attributes; _proxy.material = src.material;
+  if (ob.bm) { const gi = ob.bm._geometryInfo[ob.gid]; g.setDrawRange(gi.start, gi.count); g.boundingBox = ob.bm.getBoundingBoxAt(ob.gid, g.boundingBox || new THREE.Box3()); g.boundingSphere = ob.bm.getBoundingSphereAt(ob.gid, g.boundingSphere || new THREE.Sphere()); }
+  else { g.setDrawRange(0, Infinity); if (!src.geometry.boundingBox) src.geometry.computeBoundingBox(); g.boundingBox = src.geometry.boundingBox; g.boundingSphere = src.geometry.boundingSphere; }
+  _proxy.matrixWorld.copy(ob.mw); _proxy.raycast(_ray, hits);
+  g.index = null; g.attributes = {}; g.boundingBox = null; g.boundingSphere = null;
+}
+function blockedAt(scene, c, ry, W, H) {
+  const nx = Math.sin(ry), nz = Math.cos(ry), rx = Math.cos(ry), rz = -Math.sin(ry); let n = 0;
+  const near = obstacleList(scene).filter((ob) => ob.sp.center.distanceTo(c) < ob.sp.radius + W + 7);
+  if (!near.length) return 0;
+  const eyes = [[0, 2], [-1, 0.3], [1, 0.3]].map(([s, lim]) => ({ p: new THREE.Vector3(c.x + nx * 6 + rx * s * 3.46, 1.6, c.z + nz * 6 + rz * s * 3.46), lim }));
+  const from = new THREE.Vector3(), to = new THREE.Vector3(), d = new THREE.Vector3(), out = new THREE.Vector3(nx, 0, nz);
+  for (let a = 0; a < 5; a++) for (let v = 0; v < 3; v++) {
+    const al = (-0.4 + a * 0.2) * W, up = (-0.3 + v * 0.3) * H; to.set(c.x + rx * al + nx * 0.03, c.y + up, c.z + rz * al + nz * 0.03);
+    for (const { p, lim } of [{ p: to.clone().addScaledVector(out, 2.2), lim: 2 }, ...eyes]) {
+      from.copy(p); d.subVectors(to, from); const L = d.length(); d.divideScalar(L); const along = -(d.x * nx + d.z * nz); if (along <= 0.05) continue;
+      _ray.set(from, d); _ray.near = Math.max(0, L - lim / along); _ray.far = L - 0.05 / along; _hits.length = 0;
+      for (const ob of near) { rayOne(ob, _hits); if (_hits.length) break; }
+      if (_hits.length) n++;
+    }
+  }
+  return n;
+}
+function settle(scene, c0, ry, W, H, log) { // lift, else step forward, until no ray is blocked; c0 is moved in place
+  const b0 = blockedAt(scene, c0, ry, W, H); if (!b0) return 0;
+  const nv = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
+  for (let k = 1; k <= 16; k++) { const c = c0.clone(); c.y += k * 0.1; if (!blockedAt(scene, c, ry, W, H)) { c0.copy(c); log.push(`lifted ${(k * 0.1).toFixed(1)} m`); return k; } }
+  for (let k = 1; k <= 12; k++) { const c = c0.clone().addScaledVector(nv, k * 0.1); if (!blockedAt(scene, c, ry, W, H)) { c0.copy(c); log.push(`forward ${(k * 0.1).toFixed(1)} m`); return k; } }
+  log.push(`still blocked (${b0} rays)`); return -1;
 }
 const placedBoxes = []; const sweptAt = new WeakMap(); // every placed board (centre, yaw, size) + mesh -> boards count already swept
 // Duplicate sweep (7 Dec): wipe EVERY legacy sign triangle sitting inside any placed new board's box, whichever system built it and however late its zone streamed in. Returns triangles removed.
@@ -110,19 +169,20 @@ async function run() {
         const p = new THREE.Vector3(bx, h / 2, bz).addScaledVector(nv, 1.2).addScaledVector(rt, PW / 2);
         quad(L, key, w, h, at(p, 0)); quad(L, key, w, h, new THREE.Matrix4().makeRotationY(ry + Math.PI).setPosition(p.clone().addScaledVector(nv, -0.02)));
       } else { // projecting / hanging: sticks out from the wall, readable from both sides
-        const pole = h > w * 2; const p = new THREE.Vector3(bx, pole ? 1.7 : c0.y, bz).addScaledVector(rt, PW / 2 - (pole ? 0.25 : 0.1)).addScaledVector(nv, pole ? 0.3 : 0.5 + w / 2);
+        const pole = h > w * 2; const p = new THREE.Vector3(bx, pole ? 1.7 : c0.y, bz).addScaledVector(rt, Math.max(PW, W) / 2 + FW + (pole ? 0.35 : 0.12)) /* 8 Dec: beside the board, never across its face (it covered the board's end) */.addScaledVector(nv, pole ? 0.3 : 0.5 + w / 2);
         const a = pole ? ry : ry + Math.PI / 2; const M1 = new THREE.Matrix4().makeRotationY(a).setPosition(p), M2 = new THREE.Matrix4().makeRotationY(a + Math.PI).setPosition(p);
         quad(L, key, w, h, M1, glow); quad(L, key, w, h, M2, glow);
       }
     }
   }
   const q = new URLSearchParams(location.search).get('signids'); const ONLY = q ? new Set(q.split(',')) : null; const skipped = [];
-  const rowById = new Map(rows.map((r) => [r.id, r])); const pending = new Map(); let n = 0, yawFixed = 0;
+  const rowById = new Map(rows.map((r) => [r.id, r])); const pending = new Map(); let n = 0, yawFixed = 0; const byMap = [], settled = [];
   for (const m of man.boards) {
     if (ONLY && !ONLY.has(m.id)) continue;
     if (KEEP_OLD.has(m.id)) { skipped.push(m.id + ' (kept old board on purpose)'); continue; }
     const r = rowById.get(m.id); if (!r) continue; const x = +r.x, z = +r.z, y = +r.y;
-    const ry0 = COMPASS[r.facing[0]]; const found = realYaw(faces, x, y, z, ry0), ry = found.ry;  if (Math.abs(ry - ry0) > 0.02) yawFixed++;
+    const ry0 = COMPASS[r.facing[0]];
+    const ms = mapSignAt(MAPDATA, x, z, Math.sin(ry0), Math.cos(ry0), r.place); if (ms) { skipped.push(`${m.id} (cream map board ${ms.o.id} is this shop's sign)`); byMap.push(m.id); continue; } const found = realYaw(faces, x, y, z, ry0), ry = found.ry;  if (Math.abs(ry - ry0) > 0.02) yawFixed++;
     if (!found.face) { skipped.push(m.id + ' (no old board found here)'); pending.set(m.id, { m, r, face: null }); continue; }
     let wiped = old.reduce((t, o) => t + wipeBox(o, x, z, ry, m.csv_width_m / 2 + 0.5), 0);
     // stragglers: the first-vertex test misses boards whose triangles start outside the box (or a neighbour's box already took them). Retry: any vertex, 0.5 m wider.
@@ -132,7 +192,8 @@ async function run() {
     const c0 = new THREE.Vector3(x, y, z);
     if (found.face) { const f = found.face, l = Math.hypot(f.nx, f.nz); c0.addScaledVector(nv, (f.x * f.nx + f.z * f.nz) / l - (x * nv.x + z * nv.z)); } // sit exactly on the old board's face
     if (m.id === 'SH-108') c0.y += 0.15; // cloth shop at 585.5,-75.9: the roof edge clipped the bottom of the frame (her 2 Dec note)
-    buildBoard(L0, m, c0, ry, x, z, 1); placedIds.add(m.id); placedBoxes.push({ id: m.id, cx: c0.x, cy: c0.y, cz: c0.z, ry, hw: m.csv_width_m / 2 + 0.5, hh: m.csv_height_m / 2 + 0.45 });
+    if (SETTLE && !OLD_SIGNS) { const lg = []; settle(scene, c0, ry, m.csv_width_m, m.csv_height_m, lg); if (lg.length) settled.push(`${m.id} ${lg[0]}`); }
+    buildBoard(L0, m, c0, ry, x, z, 1); placedIds.add(m.id); placedBoxes.push({ id: m.id, cx: c0.x, cy: c0.y, cz: c0.z, ry, hw: m.csv_width_m / 2 + 0.5, hh: m.csv_height_m / 2 + 0.45, w: m.csv_width_m, h: m.csv_height_m });
     n++;
   }
   const g = new THREE.Group(); g.name = 'signage_new'; scene.add(g);
@@ -150,7 +211,7 @@ async function run() {
   };
   flush(L0, '');
   const fallback = { placed: [], tagged: [], untagged: [], wiped: [], pending: [] };
-  window.__signageReplace = { boards: n, skipped, drawCalls: g.children.length, yawFixed, old: old.map((o) => o.name), meshes: g.children.length, fallback };
+  window.__signageReplace = { boards: n, skipped, drawCalls: g.children.length, yawFixed, old: old.map((o) => o.name), meshes: g.children.length, fallback, byMap, settled, placed: placedBoxes }; // placed: board rectangles for tools/sign-visibility-check.mjs
 
   // ---- Fallback for skipped boards (2 Dec). Tagged old objects (userData.oldSignId) are hidden and the new board snaps to their front face;
   // merged sign meshes (MERGED) get a tight wipe at the row; with neither, the board sits at the row position 0.05 m proud.
@@ -159,7 +220,7 @@ async function run() {
   const hideTagged = () => { scene.traverse((o) => { const t = o.userData && o.userData.oldSignId; if (!t || hidden.has(o) || o.name.startsWith('signage_new')) return; const ids = (Array.isArray(t) ? t : String(t).split(',')).map((v) => String(v).trim()); if (ids.some((v) => placedIds.has(v))) { o.visible = false; hidden.add(o); } }); };
   let pass = 0;
   const runFallback = (final) => {
-    pass++; const L = lists(); let added = 0;
+    pass++; const L = lists(); let added = 0; obstacles = null; // streamed-in zones bring new obstacles
     const merged = []; scene.traverse((o) => { if (o.isMesh && (MERGED.includes(o.name) || /^(signboard_\d+|shop_signboards\w*|bazaar_signboards\w*|small_shops_signs\w*)$/.test(o.name))) merged.push(o); }); // 2 Dec 2: the build merges these into village_static_merged under the names signboard_N
     const mfaces = merged.flatMap(oldFaces);
     for (const [id, p] of pending) {
@@ -189,7 +250,8 @@ async function run() {
         if (p.face) { const f = p.face, l = Math.hypot(f.nx, f.nz); c0.addScaledVector(nv, (f.x * f.nx + f.z * f.nz) / l - (x * nv.x + z * nv.z)); } // straggler: the old face plane is known
         c0.addScaledVector(nv, 0.05);
       }
-      buildBoard(L, m, c0, ry, c0.x, c0.z, sc); placedIds.add(id); pending.delete(id); placedBoxes.push({ id, cx: c0.x, cy: c0.y, cz: c0.z, ry, hw: m.csv_width_m / 2 * sc + 0.5, hh: m.csv_height_m / 2 + 0.45 }); fallback.placed.push(id); added++;
+      if (SETTLE && !OLD_SIGNS) { const lg = []; settle(scene, c0, ry, m.csv_width_m * sc, m.csv_height_m * sc, lg); if (lg.length) settled.push(`${id} ${lg[0]}`); }
+      buildBoard(L, m, c0, ry, c0.x, c0.z, sc); placedIds.add(id); pending.delete(id); placedBoxes.push({ id, cx: c0.x, cy: c0.y, cz: c0.z, ry, hw: m.csv_width_m / 2 * sc + 0.5, hh: m.csv_height_m / 2 + 0.45, w: m.csv_width_m * sc, h: m.csv_height_m * sc }); fallback.placed.push(id); added++;
     }
     if (added) flush(L, '_fb' + pass);
     hideTagged(); // late-streamed tagged copies of any placed board

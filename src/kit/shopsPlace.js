@@ -15,6 +15,9 @@ import { buildWallMuralsGen } from './wallMurals.js'; // S7 WIRING (integrator, 
 import { runSync, sliceGen } from './lateBuild.js';
 import { planShopPeople, addPeople } from '../staticPeople.js'; // 3 Dec: shopkeepers, vendors and customers (baked bystander figures)
 import { roadEmptyPush } from '../mapRoads.js';
+import { mapSignAt } from './mapSigns.js';
+import { SHOP_FRONTS, frontInBand } from './shopFronts.js'; // 8 Dec: the map boards stand clear in front of each shop's chajja / shutter box // 8 Dec (bug bash 31): a shop with a cream map board on posts gets no facade board of its own
+import MAPDATA from '../layout/mapData.json' with { type: 'json' };
 import { bodyOf, isStallType, nudgeApart } from './stallApart.js'; // 3 Dec: stalls keep a 1.2 m clear gap from each other
 import SHOP_RECTS from '../layout/shopRects.json' with { type: 'json' }; // 25 Nov (her rule): every shop faces the road it fronts and stands 0 overlap off every band, made by tools/shop-rects-pack.mjs
 
@@ -84,6 +87,7 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
   const lod = []; // { x, z, near, far }
   const report = { shopHouses: 0, shopkeeperHomes: 0, shops: 0, kiosks: 0, carts: 0, sheds: 0, skipped: [], onRoad: [], backToRoad: [], skewed: [] };
   const designSigns = new Map();
+  const fronts = new WeakMap(); // design -> front-most z in the board band (shopFronts.js)
   const placedPeople = []; // 3 Dec: { q: spot, rr: report rect, rect, local, role } for the post-pass that keeps keepers out of a neighbour's plot
 
   const put = (type, key, build, rect, opts, i) => {
@@ -126,6 +130,7 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
     const colors = { plaster: new THREE.Color(paint(WALLS[Math.floor(hash01(i, 3) * WALLS.length)])).multiplyScalar(jit).getHex() };
     const pvu = hash01(i, 16), pv = pvu < 0.34 ? null : pvu < 0.56 ? 'plaster_j' : pvu < 0.78 ? 'plaster_m' : 'plaster_p';
     const remap = pv ? { plaster: pv } : null;
+    { const geoN = kit.designs.get(near); if (!fronts.has(geoN)) fronts.set(geoN, frontInBand(geoN)); const f = fronts.get(geoN); if (f.z > -1e8) SHOP_FRONTS.list.push({ x: rect.x, z: rect.z, ry: rect.ry, front: f.z, back: f.zb, x0: f.x0, x1: f.x1, name: opts.signName || key }); }
     const nearId = kit.add(near, { x: rect.x, z: rect.z, ry: rect.ry, colors, remap });
     const midId = kit.add(mid, { x: rect.x, z: rect.z, ry: rect.ry, colors, visible: false, remap });
     const farId = big ? kit.add(farKey, { x: rect.x, z: rect.z, ry: rect.ry, colors, visible: false, remap }) : -1;
@@ -133,7 +138,12 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
     // signboard: a real shape (own row height, see shopsSigns.js SHAPES), not one box repainted 14 ways (her 22 Nov
     // note: "some boards are thin, some thick, some have more height, some less, text left, right or centred").
     const s = designSigns.get(near);
-    if (s && opts.signName) {
+    // 8 Dec (bug bash 31, her call): where the approved map stands a cream board on two posts for this shop (src/kit/mapSigns.js), that board is
+    // the shop's sign; no second facade board is emitted here (it showed as an old red-brown / navy board above the cream one).
+    const sw = s && opts.signName ? new THREE.Vector3(s.x, s.y, s.z).applyMatrix4(new THREE.Matrix4().makeRotationY(rect.ry).setPosition(rect.x, 0, rect.z)) : null;
+    const byMap = sw ? mapSignAt(MAPDATA, sw.x, sw.z, Math.sin(rect.ry), Math.cos(rect.ry), opts.signName) : null;
+    if (byMap) (report.boardsByMapSign ||= []).push(`${opts.signName} -> ${byMap.o.id}`);
+    if (s && opts.signName && !byMap) {
       const schemeIdx = Math.floor(hash01(i, 9) * 14); // 14 paint schemes
       let shapeIdx = Math.floor(hash01(i, 10) * SHAPES.length);
       let cell = null;
@@ -346,6 +356,7 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
   }
   if (camera) update(camera);
 
+  SHOP_FRONTS.ready = true;
   group.userData.atlas = atlas;
   report.boards = boards.length;
   report.signCells = atlas.bins.reduce((n, bin) => n + bin.length, 0);

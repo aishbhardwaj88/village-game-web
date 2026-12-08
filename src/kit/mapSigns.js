@@ -4,6 +4,7 @@ import { getTiledMaterial } from '../materials.js';
 import { whenGateOpen } from './lateBuild.js';
 import { isNewLayout } from '../layout/layout.js';
 import { roadEmptySlide } from '../mapRoads.js';
+import { SHOP_FRONTS } from './shopFronts.js';
 
 /** 25 Nov, her order (ROADS MUST BE EMPTY): a sign whose posts or board come within 0.3 m of the drawn road edge slides back along its own
  *  front axis (away from the road) by the smallest distance that clears it, up to ROAD_EMPTY_MAX_SLIDE. Where no slide clears, it is removed
@@ -42,11 +43,12 @@ const HI = {
 const EN_FIX = { 'Amrai Kheda railway station': 'Amrai Khera railway station', 'Chemist (health centre)': 'Chemist, health centre' };
 const CELL_H = 128;
 
-export async function initMapSigns(scene, mapData) {
-  if (typeof window === 'undefined' || !isNewLayout()) return null;
-  await whenGateOpen();
-  await new Promise((r) => setTimeout(r, 2500)); // after the Play gate, well clear of the first frames
-  const data = mapData || (await import('../layout/mapData.json')).default;
+/** 8 Dec (bug bash 31, her call: "keep only the new cream boards"): the cream map boards on two posts ARE the shop's board wherever they exist.
+ *  The plan (which signs get built, where, after the road-empty slide) is pure data, so the shop kit (src/kit/shopsPlace.js) and the
+ *  signage atlas pass (src/signageReplace.js) can skip their own board at the same shop at source. Cached. */
+let _plan = null;
+export function planMapSigns(data) {
+  if (_plan) return _plan;
   const signs = data.objects.filter((o) => o.prefix === 'new_sign' && o.rect).map((o) => ({ en: o.name.replace(/^Signboard:\s*/, ''), o }));
   const skipped = [];
   const items = [], roadEmpty = [];
@@ -69,7 +71,55 @@ export async function initMapSigns(scene, mapData) {
     if (slide === null) { roadEmpty.push({ id: s.o.id, en: s.en, x: +r0.cx.toFixed(2), z: +r0.cz.toFixed(2), removed: true }); if (ROAD_EMPTY_REMOVE) continue; }
     const r = (slide || side) ? { ...r0, cx: r0.cx + fx0 * slide + tx0 * side, cz: r0.cz + fz0 * slide + tz0 * side } : r0;
     if (slide || side) roadEmpty.push({ id: s.o.id, en: s.en, from: [+r0.cx.toFixed(2), +r0.cz.toFixed(2)], to: [+r.cx.toFixed(2), +r.cz.toFixed(2)], slide: +slide.toFixed(2), side: +side.toFixed(2) });
-    items.push({ ...s, hi, en: EN_FIX[s.en] || s.en, w, bh, cw: Math.round(CELL_H * w / bh), r });
+    const yaw = Math.atan2(r.front[0], r.front[1]);
+    items.push({ ...s, hi, en: EN_FIX[s.en] || s.en, w, bh, cw: Math.round(CELL_H * w / bh), r, yaw, fx: Math.sin(yaw), fz: Math.cos(yaw) });
+  }
+  _plan = { items, skipped, roadEmpty };
+  return _plan;
+}
+/** The planned cream map board serving a shop board at (x, z) that faces (fx, fz), or null. Same facade: facing within ~60 deg, centres
+ *  within 3 m (board width runs along the wall, the map board stands up to ~1.5 m off the facade), or 4.5 m when the shop name is the same. */
+export const OLD_SIGNS = typeof location !== 'undefined' && /[?&]oldsigns=1/.test(location.search); // tools/sign-visibility-check.mjs --old: the pre-8-Dec behaviour, to prove the check is not blind
+export function mapSignAt(data, x, z, fx, fz, name = '', maxD = 3) {
+  if (!isNewLayout() || OLD_SIGNS) return null;
+  const nm = String(name).toLowerCase(); let best = null, bd = 1e9;
+  for (const it of planMapSigns(data).items) {
+    if (it.fx * fx + it.fz * fz < 0.5) continue;
+    const d = Math.hypot(it.r.cx - x, it.r.cz - z), same = nm && (it.en.toLowerCase() === nm || it.o.name.replace(/^Signboard:\s*/, '').toLowerCase() === nm);
+    if ((d < maxD || (same && d < 4.5)) && d < bd) { bd = d; best = it; } // the same shop's name: the map board may stand up to 4.5 m along the frontage
+  }
+  return best;
+}
+
+export async function initMapSigns(scene, mapData) {
+  if (typeof window === 'undefined' || !isNewLayout()) return null;
+  await whenGateOpen();
+  await new Promise((r) => setTimeout(r, 2500)); // after the Play gate, well clear of the first frames
+  const data = mapData || (await import('../layout/mapData.json')).default;
+  const { items, skipped, roadEmpty } = planMapSigns(data);
+  // 8 Dec (bug bash 9 / 31): a board stood behind its shop's chajja slab or shutter box, which crossed it as a dark horizontal bar. Each board
+  // (posts and all) steps forward along its own front until its back clears the shop's real front geometry in the board's height band.
+  for (let i = 0; i < 200 && !SHOP_FRONTS.ready; i++) await new Promise((r) => setTimeout(r, 100));
+  const pushed = [];
+  for (const it of items) {
+    const r = it.r, fx = it.fx, fz = it.fz, tx = fz, tz = -fx, cx = r.cx + fx * 0.1, cz = r.cz + fz * 0.1, back = cx * fx + cz * fz - 0.035, mid = cx * tx + cz * tz;
+    let need = 0, by = null;
+    for (const f of SHOP_FRONTS.list) { // the shop's real footprint in the board's height band, whichever way the shop faces (a side wall counts too)
+      const nx = Math.sin(f.ry), nz = Math.cos(f.ry), ax = Math.cos(f.ry), az = -Math.sin(f.ry);
+      const P = [[f.x0, f.back], [f.x1, f.back], [f.x0, f.front], [f.x1, f.front]].map(([xs, zs]) => [f.x + ax * xs + nx * zs, f.z + az * xs + nz * zs]);
+      const lat = P.map((q) => q[0] * tx + q[1] * tz), dep = P.map((q) => q[0] * fx + q[1] * fz);
+      if (Math.max(...lat) < mid - it.w / 2 + 0.05 || Math.min(...lat) > mid + it.w / 2 - 0.05) continue; // not behind/at this board
+      const hi = Math.max(...dep), lo = Math.min(...dep);
+      if (hi <= back || lo > back + 2) continue; // wholly behind the board, or beyond its 2 m front zone
+      const d = hi + 0.05 - back; if (d > need) { need = d; by = f.name; }
+    }
+    if (need > 1.5) { pushed.push({ id: it.o.id, en: it.en, by, m: +need.toFixed(2), skipped: 'more than 1.5 m' }); need = 0; } // never walk a board across a lane
+    if (need > 0 && !OLD_SIGNS) {
+      const probes = [-1, -0.5, 0, 0.5, 1].map((k) => [r.cx + fx * need + tx * k * (it.w / 2 - 0.12), r.cz + fz * need + tz * k * (it.w / 2 - 0.12)]);
+      const road = roadEmptySlide(probes, fx, fz, 0, 0.3) === null; // still clear of the drawn road edge? (0.3 m: her 25 Nov rule)
+      it.rb = { ...r, cx: r.cx + fx * need, cz: r.cz + fz * need }; // built here; it.r (the map spot) stays what mapSignAt matches on
+      pushed.push({ id: it.o.id, en: it.en, by, m: +need.toFixed(2), road });
+    }
   }
   // shelf-pack the cells into one atlas
   const AW = 4096; let x = 0, y = 0;
@@ -103,7 +153,7 @@ export async function initMapSigns(scene, mapData) {
   };
   let tris = 0;
   for (const it of items) {
-    const r = it.r, yaw = Math.atan2(r.front[0], r.front[1]);
+    const r = it.rb || it.r, yaw = Math.atan2(r.front[0], r.front[1]);
     const fx = Math.sin(yaw), fz = Math.cos(yaw), tx = fz, tz = -fx; // front and tangent (board width) in world
     const bt = 3.05, bcy = bt - it.bh / 2, depthC = 0.1;
     const cx = r.cx + fx * depthC, cz = r.cz + fz * depthC;
@@ -135,7 +185,8 @@ export async function initMapSigns(scene, mapData) {
   posts.userData.colliderBoxes = colliders;
   group.add(boards, posts);
   scene.add(group);
-  const report = { built: items.length, skipped, drawCalls: 2, triangles: tris, atlas: [AW, AH], colliders: colliders.length, roadEmpty };
+  const report = { built: items.length, skipped, drawCalls: 2, triangles: tris, atlas: [AW, AH], colliders: colliders.length, roadEmpty, pushed,
+    boards: items.map((it) => ({ id: it.o.id, en: it.en, cx: (it.rb || it.r).cx + it.fx * 0.1, cy: 3.05 - it.bh / 2, cz: (it.rb || it.r).cz + it.fz * 0.1, ry: it.yaw, w: it.w, h: it.bh, front: 0.035 })) }; // board rectangles for tools/sign-visibility-check.mjs
   window.__s7mapsigns = report;
   return { group, report };
 }
