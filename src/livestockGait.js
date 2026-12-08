@@ -7,7 +7,7 @@
  * Per-frame cost: a few multiplies per near, walking animal (callers only step animals within 60 m); the attribute upload only happens when one changed.
  * Pure maths (no three.js) is kept in computeLegs / stepGait / legAngle so tools/animal-motion-check.mjs runs the exact code.
  */
-export const GAIT_AMP = 0.5;
+export const GAIT_AMP = 0.38; // 8 Dec row 62: about +-22 degrees at the hip, a cattle walk (was 0.5)
 
 /** pos: Float32Array xyz of the baked, grounded, +Z-facing geometry. Returns { aLeg: Float32Array(3 per vertex) = (swing sign * weight, pivot z, pivot y), top, legLen, counts }. */
 export function computeLegs(pos) {
@@ -37,24 +37,60 @@ export function computeLegs(pos) {
   return { aLeg, top, legLen: top, counts, axes };
 }
 
+/** 8 Dec (her row 62: legs moved, then the cattle "glided again"): the old swing was a plain sine, so for half of every stride each hoof slid FORWARD
+ *  along the ground. Now a real walk cycle: STANCE (65 % of the cycle) the leg sweeps back at exactly the walking speed, so the hoof is planted;
+ *  SWING (35 %) the hoof lifts (LIFT x leg length at mid-swing) and comes forward fast. The diagonal pairs are half a cycle apart, so at least two
+ *  hooves are always on the ground. A positive angle puts the hoof behind the hip (+Z is the head). */
+export const STANCE = 0.65, LIFT = 0.16;
+const TAU = Math.PI * 2;
+/** phase (0..1) of a leg with sign-weight sw (the minus pair runs half a cycle later) */
+const legT = (sw, phase) => { const t = ((phase + (sw < 0 ? Math.PI : 0)) / TAU) % 1; return t < 0 ? t + 1 : t; };
+const smooth = (u) => u * u * (3 - 2 * u);
 /** swing angle (rad) of a vertex with sign-weight `sw` for gait state (phase, amp): exactly what the vertex shader computes. */
-export const legAngle = (sw, phase, amp) => amp * Math.sin(phase) * sw;
+export function legAngle(sw, phase, amp) {
+  if (!amp || !sw) return 0;
+  const t = legT(sw, phase), f = t < STANCE ? -1 + (2 * t) / STANCE : 1 - 2 * smooth((t - STANCE) / (1 - STANCE));
+  return amp * f * Math.abs(sw);
+}
+/** hoof lift as a fraction of leg length (0 = on the ground), as the shader does at the hoof */
+export function legLift(sw, phase, amp) {
+  if (!amp || !sw) return 0;
+  const t = legT(sw, phase);
+  return t < STANCE ? 0 : LIFT * (amp / GAIT_AMP) * Math.sin(Math.PI * (t - STANCE) / (1 - STANCE)) * Math.abs(sw);
+}
+/** phase gained per metre walked, so that a planted hoof moves back at exactly the body's speed: (STANCE * 2 pi) rad of phase sweep 2 * amp of angle */
+const PHASE_PER_M = (legLen) => (STANCE * TAU) / (2 * GAIT_AMP * legLen);
 
 /** Advance one animal's gait. g = { gp, ga } (phase, amplitude), dist = metres walked this frame, walking = wants to stride, scale = instance scale, legLen = model leg length.
- *  turn (optional) = radians turned this frame: a quadruped turning on the spot steps its feet round too (8 Dec, her row 61: feet stayed planted while the body swung),
+ *  turn (optional) = radians turned this frame: a quadruped turning on the spot steps its feet round too (8 Dec, row 61),
  *  so the feet's arc (about one leg length from the body centre) counts as distance walked. */
 export function stepGait(g, dist, walking, dt, scale, legLen, turn = 0) {
   const arc = Math.abs(turn) > 2e-4 ? Math.abs(turn) * legLen * scale * 1.6 : 0;
   if (arc > 0) { dist += arc; walking = true; }
   const target = walking && dist > 1e-5 ? GAIT_AMP : 0;
-  g.ga += (target - g.ga) * Math.min(1, dt * 6);
+  g.ga += (target - g.ga) * Math.min(1, dt * 8);
   if (g.ga < 0.004 && target === 0) g.ga = 0;
-  g.gp += dist / Math.max(0.05, legLen * scale * GAIT_AMP);
+  g.gp += dist * PHASE_PER_M(Math.max(0.05, legLen * scale));
   if (g.gp > 6283) g.gp -= 6283;
 }
 
-/** GLSL injected into the instanced cow / buffalo / goat material (and its shadow depth material). aGait.x = phase, aGait.y = amplitude. */
-export const GAIT_GLSL_HEAD = 'attribute vec3 aLeg; attribute vec2 aGait;\nvec3 gaitSwing(vec3 p, float rotOnly) { float a = aGait.y * sin(aGait.x) * aLeg.x; if (a == 0.0) return p; float c = cos(a), s = sin(a); vec3 d = rotOnly > 0.5 ? p : p - vec3(0.0, aLeg.z, aLeg.y); vec3 r = vec3(d.x, d.y * c - d.z * s, d.y * s + d.z * c); return rotOnly > 0.5 ? r : r + vec3(0.0, aLeg.z, aLeg.y); }\n';
+/** GLSL injected into the instanced cow / buffalo / goat / dog material (and its shadow depth material). aGait.x = phase, aGait.y = amplitude. */
+export const GAIT_GLSL_HEAD = `attribute vec3 aLeg; attribute vec2 aGait;
+float gaitT() { return fract((aGait.x + (aLeg.x < 0.0 ? 3.14159265 : 0.0)) / 6.28318531); }
+vec3 gaitSwing(vec3 p, float rotOnly) {
+  if (aGait.y == 0.0 || aLeg.x == 0.0) return p;
+  float t = gaitT(), w = abs(aLeg.x), f, lift = 0.0;
+  if (t < ${STANCE.toFixed(3)}) f = -1.0 + 2.0 * t / ${STANCE.toFixed(3)};
+  else { float u = (t - ${STANCE.toFixed(3)}) / ${(1 - STANCE).toFixed(3)}; f = 1.0 - 2.0 * u * u * (3.0 - 2.0 * u); lift = sin(3.14159265 * u); }
+  float a = aGait.y * f * w, c = cos(a), s = sin(a);
+  vec3 d = rotOnly > 0.5 ? p : p - vec3(0.0, aLeg.z, aLeg.y);
+  vec3 r = vec3(d.x, d.y * c - d.z * s, d.y * s + d.z * c);
+  if (rotOnly > 0.5) return r;
+  r += vec3(0.0, aLeg.z, aLeg.y);
+  r.y += ${LIFT.toFixed(3)} * aLeg.z * (aGait.y / ${GAIT_AMP.toFixed(3)}) * lift * w * clamp(1.0 - p.y / aLeg.z, 0.0, 1.0);
+  return r;
+}
+`;
 export const GAIT_GLSL_POS = 'transformed = gaitSwing(transformed, 0.0);';
 export const GAIT_GLSL_NRM = 'objectNormal = gaitSwing(objectNormal, 1.0);';
 
@@ -67,7 +103,7 @@ export function patchGaitMaterial(mat) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GAIT_GLSL_POS)
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + GAIT_GLSL_NRM);
   };
-  mat.customProgramCacheKey = () => 'livestockGait1';
+  mat.customProgramCacheKey = () => 'livestockGait2';
   mat.needsUpdate = true;
   return mat;
 }
