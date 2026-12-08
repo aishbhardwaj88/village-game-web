@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 435 (8 Dec): no-op, but closed a stale flagged item. STATE's "two canals may
+coexist live" (src/canal.js CANAL_DX=786 vs kit/landCanal.js X=824) was already false:
+canal.js's buildCanal() has `if (isNewLayout()) return group;` (fixed 24 Nov, predates
+this loop's tracking) - under the default new layout only landCanal.js's canal builds,
+old one is a no-op. Verified by code read, no fix needed; removed from STATE's open
+list so it stops getting re-flagged. missions-check 401/0/1 (temple bell, unchanged);
+build:unchecked clean, same pre-existing advisories (194.8MB/90MB, parked chars/atlas).
+BACKLOG [ACTIVE] still all gated (her taste/real-GPU/CC0-network/PAUSED-MAP). No agents.
 ## Run 434 (8 Dec): no-op. Fresh container (npm ci, vite missing before that). Verified
 her 8 Dec her-list (9 items: banana tree/dog 2x/posters/water tower/pots/earthen
 pots/gas cylinder/signage wipe/cycle-stuck) is all committed by prior agent runs
