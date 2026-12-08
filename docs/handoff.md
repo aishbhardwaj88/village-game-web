@@ -632,3 +632,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
 - Sandbox in-app browser: hidden pane = rAF throttled, herds never roam (roamer needs a render within 250 ms); verify motion with data, not by watching.
 - New layout facts: roadEvents and ambientAnimals goats do not run (old layout / no grazing grounds); moving animals = cattle herds, bullock cart, chase dog, player pet.
 - Agents: none.
+- Row 62 (8835791): livestockGait is a stance/swing walk cycle (STANCE 0.65, LIFT 0.16, GAIT_AMP 0.38, phase per metre from STANCE); animal-motion-check now fails a forward-sliding hoof (old sine: 2.00x). Row 63 (7bc4754): HOUSE_PLANTS=true, planner = her rule (pots on every A-D/G/H platform, flowers only at fronts of E/F); E/F fronts touch the road so only 2 get flowers: NEEDS_YOU option A/B/C, default B. house-plants-check still fails 19 bare pairs (left failing).
