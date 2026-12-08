@@ -642,3 +642,5 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   (default B applied), not a bug - left as is. licence-audit same pre-existing FAIL
   (4 vehicles_baked files, unowned scope). LOOKS LIST 1-8 and BACKLOG [ACTIVE]
   unchanged. CC0 sites re-tried, still unreachable. gh Bash-denied. No agents.
+
+- Run 463 (8 Dec): no-op. Stored prompt list is the stale 25 Nov one (temple/sabzi decided 2 Dec, no hard-coded moved coords, load/land layers her call). Re-verified row 64 HEAD 09da61e: missions 401/0/1, build:unchecked + 3 instant checks exit 0. gh denied, CI unconfirmable. No agents.
