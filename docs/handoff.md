@@ -595,3 +595,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   LOOKS LIST items in code: haystack roughness=1 confirmed present, chauraha
   road-buildings confirmed already fully investigated (her names still needed). gh
   Bash-denied, CC0 sites (polyhaven/ambientcg) re-tried live, still proxy 403. No agents.
+- Run 455 (8 Dec): no-op. HEAD==origin/main dd62028. Stored list settled (temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her calls). missions 401/0/1, build:unchecked, dup, material-clone, visibility all pass. gh denied, deploy manual-only so no CI. No agents.
