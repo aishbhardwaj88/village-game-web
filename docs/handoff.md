@@ -1,4 +1,11 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 437 (8 Dec): no-op. Fresh container (npm ci). HEAD 95da7fd (synced past 436's
+d643ff9). missions-check 401/0/1 green, same as runs 431-436. Checked BACKLOG.md in
+full: every [ACTIVE] item is gated (real-browser/GPU container limit, CC0-site proxy-
+403, or her taste/look verdict) or [PAUSED-MAP]/[GATED-HER]. NEEDS_YOU 8 Dec her-list
+confirmed already fully committed (run 434). No item newly unblocked. gh still Bash-
+denied (auto-mode), polyhaven/ambientcg not re-checked (unchanged 30+ runs, A6). No
+code change, no agents (nothing small-and-in-scope to delegate).
 ## Run 435 (8 Dec): no-op, but closed a stale flagged item. STATE's "two canals may
 coexist live" (src/canal.js CANAL_DX=786 vs kit/landCanal.js X=824) was already false:
 canal.js's buildCanal() has `if (isNewLayout()) return group;` (fixed 24 Nov, predates
