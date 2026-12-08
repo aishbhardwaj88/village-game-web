@@ -29,10 +29,10 @@ function run(name, T, script, opts = {}) {
   const pos = { x: start[1], z: start[0] - REAR };
   const obstacles = opts.obstacles || [];
   const move = (p, dx, dz) => { p.x += dx; p.z += dz; for (const o of obstacles) { const ex = p.x - o.x, ez = p.z - o.z, d = Math.hypot(ex, ez), R = o.r + 0.4; if (d < R && d > 1e-6) { p.x = o.x + ex / d * R; p.z = o.z + ez / d * R; } } };
-  const f = createDogFollow({ pos, yaw: 0, side: 1, move, rng: () => 0.5 });
+  const f = createDogFollow({ pos, yaw: 0, side: 1, move, rng: opts.rng || (() => 0.5), scale: opts.scale || 1 });
   const parked = opts.parked || [];
   const prev = { x: pos.x, z: pos.z, speed: 0, yaw: 0 };
-  let lagAll = 0, recentMax = 0, steadyT = 0, steadyV = -1, maxLag = 0, braked = 0, coneBad = 0, latBad = 0, rateBad = 0, jumpBad = 0, maxStep = 0, speedBad = 0, accBad = 0, turnBad = 0, bodyBad = 0, vehMin = 99, sawDog = false, hardSaw = 0, lagWorst = 0, sitAt = -1, panAt = -1, stopT = 0, gaits = new Set(), steadyGait = null, tele = 0, teleBad = 0, maxVsp = 0, flips = 0, lastSide = f.side;
+  let riderAhead = 0, lagAll = 0, recentMax = 0, steadyT = 0, steadyV = -1, maxLag = 0, braked = 0, coneBad = 0, latBad = 0, rateBad = 0, jumpBad = 0, maxStep = 0, speedBad = 0, accBad = 0, turnBad = 0, bodyBad = 0, vehMin = 99, sawDog = false, hardSaw = 0, lagWorst = 0, sitAt = -1, panAt = -1, stopT = 0, gaits = new Set(), steadyGait = null, tele = 0, teleBad = 0, maxVsp = 0, flips = 0, lastSide = f.side;
   const lat = []; let wasStop = false;
   for (let k = 0; k * DT < T; k++) {
     const t = k * DT, sc = script(t);
@@ -56,7 +56,9 @@ function run(name, T, script, opts = {}) {
     sawDog = true;
     // measurements
     const r = f.relTo(owner, pos.x, pos.z), fwd = r.fwd, lt = r.lat;
-    if (fwd > -0.3 && Math.abs(lt) < 2.5) { coneBad++; fail(name + ':cone', `${name} t=${t.toFixed(2)} fwd ${fwd.toFixed(2)} lat ${lt.toFixed(2)}`); }
+    // 8 Dec rider rule (rows 27/30): the dog is never AHEAD of the rider (origin = rear wheel + REAR along the heading) by more than 0.3 m
+    if (opts.riderRule && fwd - REAR > 0.3) { riderAhead++; fail(name + ':ahead', `${name} t=${t.toFixed(2)} dog ${(fwd - REAR).toFixed(2)} m ahead of the rider (lat ${lt.toFixed(2)})`); }
+    if (fwd > -0.3 * (opts.scale || 1) && Math.abs(lt) < 2.5 * (opts.scale || 1)) { coneBad++; fail(name + ':cone', `${name} t=${t.toFixed(2)} fwd ${fwd.toFixed(2)} lat ${lt.toFixed(2)}`); }
     const step = Math.hypot(pos.x - px, pos.z - pz);
     const teleported = f.teleports > tele; if (teleported) tele = f.teleports;
     if (!teleported && !(opts.pushFrame && k === 0) && step > Math.max(1.4 * owner.speed, DOG.FLOOR) * DT * 1.6 + 0.12) { jumpBad++; fail(name + ':jump', `${name} t=${t.toFixed(2)} step ${step.toFixed(2)} m in one frame (cycle ${owner.speed.toFixed(1)} m/s, dog ${f.speed.toFixed(1)})`); }
@@ -83,9 +85,10 @@ function run(name, T, script, opts = {}) {
     if (owner.speed < 0.05 && f.speed < 0.05) { stopT += DT; if (stopT > 1.2 && f.pant > 0.7 && panAt < 0) panAt = stopT; if (stopT > 5.5 && f.sit > 0.7 && sitAt < 0) sitAt = stopT; } else stopT = 0;
     if (stopT > 0) wasStop = true;
   }
-  if (lagAll >= 3.5) fail(name + ':lagAll', `${name} lag ${lagAll.toFixed(2)} m while moving`);
-  if (maxLag >= 3.5) fail(name + ':lag', `${name} lag ${maxLag.toFixed(2)} m after 3 s steady`);
-  report.push(`${name.padEnd(10)} cone ${coneBad} lat ${latBad} maxLag ${Math.max(maxLag, lagAll).toFixed(2)} m  maxStep ${(maxStep / DT).toFixed(1)} m/s  dog speed / cycle speed max ${maxVsp.toFixed(2)}  gaits ${[...gaits].join('/')}  teleports ${f.teleports}  clamps ${f.clamps}  sideFlips ${flips}  hardSaw ${hardSaw}  braked ${braked}${parked.length ? '  vehMin ' + vehMin.toFixed(2) : ''}`);
+  const LAGCAP = 3.5 + (opts.scale > 1 ? 4 + REAR - 3.5 : 0); // scale 2 (the family dog): up to 4 m behind the RIDER (= 4 + rear offset from the wheel)
+  if (lagAll >= LAGCAP) fail(name + ':lagAll', `${name} lag ${lagAll.toFixed(2)} m while moving`);
+  if (maxLag >= LAGCAP) fail(name + ':lag', `${name} lag ${maxLag.toFixed(2)} m after 3 s steady`);
+  report.push(`${name.padEnd(10)} ahead-of-rider ${riderAhead} cone ${coneBad} lat ${latBad} maxLag ${Math.max(maxLag, lagAll).toFixed(2)} m  maxStep ${(maxStep / DT).toFixed(1)} m/s  dog speed / cycle speed max ${maxVsp.toFixed(2)}  gaits ${[...gaits].join('/')}  teleports ${f.teleports}  clamps ${f.clamps}  sideFlips ${flips}  hardSaw ${hardSaw}  braked ${braked}${parked.length ? '  vehMin ' + vehMin.toFixed(2) : ''}`);
   if (hardSaw || braked) fail(name + ':block', `${name}: the hero's guard listed the dog ${hardSaw} frames, braked ${braked}`);
   return { f, steadyGait, panAt, sitAt, vehMin, maxLag, cyc, tele: f.teleports, wasStop };
 }
@@ -124,6 +127,14 @@ for (const [nm, st] of [['ahead6', [6, 3.6]], ['ahead12', [12, -3.3]]]) { const 
 // 8. parked vehicle 2.2 m to the right of the route: the dog keeps 0.7 m off its body (the registry is the same one traffic reads)
 const veh = run('parkedveh', 14, S([go(5, 14)]), { parked: [{ id: 'veh:a', x: 3.2, z: 30, r: 1.4 }, { id: 'veh:b', x: -3.2, z: 55, r: 1.4 }] });
 if (veh.vehMin < DOG.VEH_CLEAR - 0.02) fail('vehclear', `dog came within ${veh.vehMin.toFixed(2)} m of a vehicle body (< ${DOG.VEH_CLEAR})`);
+
+// 8b. RANDOM 120 s RIDES (8 Dec, rows 27/30): seeded random speed (0..9 m/s, with stops) and steering; the dog (scale 1 = the pariah, scale 2 = the family dog
+// the player really has) must never be more than 0.3 m ahead of the rider along the heading, and never in the (scaled) forbidden cone
+for (const scale of [1, 2]) for (let seed = 1; seed <= 3; seed++) {
+  let rs = (seed * 7919 + scale * 104729) >>> 0; const rnd = () => { rs = (rs + 0x6D2B79F5) >>> 0; let t = rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const segs = []; for (let a = 0; a < 120;) { const d = 1.5 + rnd() * 5, stop = rnd() < 0.22; segs.push(go(stop ? 0 : 1 + rnd() * 8, d, stop ? 0 : (rnd() - 0.5) * 1.6)); a += d; }
+  run(`rand${scale}s${seed}`, 120, S(segs), { riderRule: true, scale, rng: rnd, dogStart: [-2 * scale, 1.25 * scale], catchBy: 15 });
+}
 
 // 9. stride: mean planted-foot speed relative to the body vs the body speed, per gait (the leg is 0.44 m)
 for (const [gait, v] of [['walk', 1.0], ['trot', 3.0], ['gallop', 8.0]]) {

@@ -76,6 +76,7 @@ function tractorPart() {
   for (const s of [-1, 1]) { wheel(p, 0.52, 0.28, s * 1.05, 0.52, TZ - 0.4, DARK); wheel(p, 0.22, 0.3, s * 1.05, 0.52, TZ - 0.4, GREY); }
   return p;
 }
+const KID_RUNS_ALONGSIDE = false; // 8 Dec (row 27, art director): no boy runs beside the rider any more
 function kidPart() { return Part(); } // 3 Dec: empty. The running kid is a baked boy figure (src/staticPeople.js figureMesh), moved by flush() from this part's pose
 function kitePart(c1, c2) {
   const p = Part(); // flat diamond facing +z (front) and -z (back), plus a ragged tail; 1.3 x 1.0 m
@@ -319,7 +320,7 @@ export function createCyclistEvents2(scene, { getPlayer, isOnCycle }) {
   function stepKid(dt, px, pz, riding) {
     if (!kid.on) {
       kid.cool -= dt;
-      if (kid.cool > 0 || !riding || pl.speed < 3.5 || tr.on) return;
+      if (!KID_RUNS_ALONGSIDE || kid.cool > 0 || !riding || pl.speed < 3.5 || tr.on) return; // 8 Dec (row 27): the boy is removed, only the dog keeps the rider company
       if (!nearRoad(px, pz)) return;
       kid.on = true; kid.t = 0; kid.rel = 9; kid.side = hash(info.kidRuns * 3 + 1) > 0.5 ? 1 : -1; info.kid = 'running';
     }

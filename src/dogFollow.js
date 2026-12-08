@@ -111,7 +111,7 @@ export function createDogFollow({ pos, yaw = 0, side = 1, rear = DOG.REAR, move:
     // 5. smooth speed change
     const dv = target - d.speed;
     d.speed += clamp(dv, -DOG.DECEL * dt, DOG.ACCEL * dt);
-    if (d.speed < 0.02 && target === 0) d.speed = 0;
+    // (8 Dec: no snap to 0 here: the clamp above already reaches target 0 exactly, a snap added up to 1.2 m/s2 over DECEL)
     // 6. move along the heading (the game's collision resolver does the walls and people)
     const mx = Math.sin(d.yaw) * d.speed * dt, mz = Math.cos(d.yaw) * d.speed * dt;
     if (move) move(d.pos, mx, mz); else { d.pos.x += mx; d.pos.z += mz; }

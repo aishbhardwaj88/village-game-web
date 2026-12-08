@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { resolveOrientedMove } from '../src/movement.js';
 import { setStaticColliders, resolveOrientedCollisions, orientedBoxWorstClearance, staticBoxesNear } from '../src/collision.js';
-import { zoneBoxes, riseBlocked } from '../src/playerVehicleGuard.js';
+import { zoneBoxes, riseBlocked, overlapDepth, keepOut } from '../src/playerVehicleGuard.js';
 import { STEP_LIMIT, registerNoVehicle, registerRamp } from '../src/noVehicle.js';
 import { escapeStuck } from '../src/vehicleEscape.js';
 
@@ -27,7 +27,23 @@ const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 let rs = SEED * 2654435761 >>> 0; const rnd = () => { rs = (rs + 0x6D2B79F5) >>> 0; let t = rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const CY = { hw: 0.3, hl: 0.9, top: 25 / 3.6, pushA: 6, rollA: 2, wb: 1.1, pushTurn: 70 * Math.PI / 180, rev: 1.2, barIn: 0.12, barOut: 0.2 };
 const turnR = (v) => { v = Math.abs(v); return v <= 1.5 ? 2.2 : v <= 7.5 ? 2.2 + (v - 1.5) * (0.8 / 6) : 3 + (v - 7.5) * 0.75; };
+// 8 Dec (rows 27/30/32): --entities adds entity colliders around every start: the FOLLOWERS (the dog r 0.4 and the boy r 0.3, worst case: they carry
+// colliders and start anywhere within 2.5 m) and 0-3 ordinary people / animals / a cow overlapping the cycle at spawn. The cycle's own resolution keeps
+// out of them (keepOut, as main.js hardKeepOut does), the escape's clearance includes them, and a follower that overlaps the body for 0.3 s is put back
+// behind it (src/playerPet.js). PASS = still 0 frozen, so followers can never pin her and the escape frees her from any entity overlap.
+const ENTITIES = process.argv.includes('--entities'); let ENTS = [], FOL = [];
+function relocateFollowers(S, dt) {
+  const sn = Math.sin(S.yaw), cs = Math.cos(S.yaw);
+  for (const f of FOL) {
+    const dx = f.x - S.x, dz = f.z - S.z, fa = dx * sn + dz * cs, la = dx * cs - dz * sn;
+    if (Math.abs(la) < CY.hw + f.r && Math.abs(fa) < CY.hl + f.r) { f.t = (f.t || 0) + dt; if (f.t > 0.3) { f.x = S.x - sn * 3.2 + cs * f.side * 1.5; f.z = S.z - cs * 3.2 - sn * f.side * 1.5; f.t = 0; f.moved = (f.moved || 0) + 1; } } else f.t = 0;
+  }
+}
 function cycleFrame(S, dt, pedal, steer) {
+  const fx0 = S.x, fz0 = S.z;
+  if (ENTS.length) { cycleFrame0(S, dt, pedal, steer); keepOut(S, S.yaw, CY.hw, CY.hl, ENTS, null, fx0, fz0); relocateFollowers(S, dt); } else cycleFrame0(S, dt, pedal, steer);
+}
+function cycleFrame0(S, dt, pedal, steer) {
   const TOP = CY.top, COAST = TOP / 5, BRAKE = TOP / 0.8;
   if (pedal > 0.1) { if (S.speed < TOP) S.speed = Math.min(TOP, S.speed + (S.speed < 0 ? BRAKE : Math.max(CY.rollA, CY.pushA - (CY.pushA - CY.rollA) * Math.max(0, S.speed) / TOP)) * dt); }
   else if (pedal < -0.1) { if (S.speed > 0) S.speed = Math.max(0, S.speed - BRAKE * dt); else S.speed = Math.max(-CY.rev, S.speed - (CY.rev / 0.4) * dt); }
@@ -68,7 +84,7 @@ function cycleFrame(S, dt, pedal, steer) {
 }
 
 function near(x, z, r, lim, wallsOnly) { const a = staticBoxesNear(x, z, r).slice(); return wallsOnly ? a : a.concat(zoneBoxes(x, z, r, lim)); }
-const clearOf = (x, z, yaw, wallsOnly = false) => orientedBoxWorstClearance(x, z, yaw, CY.hw, CY.hl, near(x, z, 3, STEP_LIMIT.cycle, wallsOnly));
+const clearOf = (x, z, yaw, wallsOnly = false) => { const w = orientedBoxWorstClearance(x, z, yaw, CY.hw, CY.hl, near(x, z, 3, STEP_LIMIT.cycle, wallsOnly)); return ENTS.length && !wallsOnly ? Math.min(w, -overlapDepth(x, z, yaw, CY.hw, CY.hl, ENTS, 0)) : w; };
 const CMDS = [[1, 0], [-1, 0], [1, -1], [1, 1], [-1, -1], [-1, 1]];
 function trial(x, z, yaw, dt, cmd) {
   const S = { x, z, yaw, speed: 0, bar: 0 }; let mx = x, mz = z, myaw = yaw, freeAt = clearOf(x, z, yaw) >= -0.005 ? 0 : -1;
@@ -112,8 +128,14 @@ else for (let i = 0; i < N; i++) {
   starts.push([sx + Math.cos(a) * d, sz + Math.sin(a) * d, rnd() * Math.PI * 2]);
 }
 let tested = 0, frozen = 0, encl = 0, overlapStarts = 0, notFreed = 0; const fz = [], nf = [];
-const t0 = Date.now();
+const t0 = Date.now(); let relocs = 0;
 for (const [x, z, yaw] of starts) {
+  if (ENTITIES) { // random follower + entity colliders for this start (fresh copies per trial below)
+    ENTS = []; FOL = [];
+    const near1 = (rad) => { const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * rad; return [x + Math.cos(a) * d, z + Math.sin(a) * d]; };
+    for (const [r, side] of [[0.4, 1], [0.3, -1]]) { const [fx, fz] = near1(2.5); const f = { id: 'follower', box: false, x: fx, z: fz, r, side: rnd() < 0.5 ? 1 : -1 }; FOL.push(f); ENTS.push(f); }
+    for (let k = Math.floor(rnd() * 4); k > 0; k--) { const [ex, ez] = near1(1.2); ENTS.push({ id: 'entity', box: false, x: ex, z: ez, r: [0.3, 0.5, 0.9][Math.floor(rnd() * 3)] }); }
+  }
   const raised = gh(x, z) > 0.05; // on raised ground (otla / plinth / stair): a pose a cycle can still end up in (ridden up, pushed, dismount spot)
   if (RAISED_ONLY ? !raised : (raised && !RAISED)) continue;
   const ov = clearOf(x, z, yaw, true) < -0.005 || clearOf(x, z, yaw) < -0.005;
@@ -121,11 +143,12 @@ for (const [x, z, yaw] of starts) {
   for (const dt of DTS) {
     tested++; if (ov) overlapStarts++;
     let ok = false, freed = !ov;
-    for (const cmd of CMDS) { const r = trial(x, z, yaw, dt, cmd); if (r.disp >= 0.5) ok = true; if (r.freeAt >= 0 && r.freeAt <= 0.5) freed = true; if (ok && freed) break; }
+    const fol0 = FOL.map((f) => [f.x, f.z]);
+    for (const cmd of CMDS) { for (let i = 0; i < FOL.length; i++) { FOL[i].x = fol0[i][0]; FOL[i].z = fol0[i][1]; FOL[i].t = 0; } const r = trial(x, z, yaw, dt, cmd); for (const f of FOL) relocs += f.moved || 0; if (r.disp >= 0.5) ok = true; if (r.freeAt >= 0 && r.freeAt <= 0.5) freed = true; if (ok && freed) break; }
     if (!ok) { frozen++; if (fz.length < 30) fz.push(`FROZEN (${x.toFixed(2)},${z.toFixed(2)}) yaw ${yaw.toFixed(2)} dt 1/${Math.round(1 / dt)}${ov ? ' (overlapping start)' : ''}`); }
     else if (!freed) { notFreed++; if (nf.length < 15) nf.push(`NOT-FREED-IN-0.5s (${x.toFixed(2)},${z.toFixed(2)}) yaw ${yaw.toFixed(2)} dt 1/${Math.round(1 / dt)}`); }
   }
 }
 for (const b of fz.concat(nf)) console.log(b);
-console.log(`village-cycle-sweep${NO_ESCAPE ? ' (no escape)' : ''}: ${starts.length} random poses over ${S0.length} lane samples, ${tested} trials (${overlapStarts} starting overlapped), ${frozen} frozen, ${notFreed} not freed in 0.5 s, ${encl} enclosed skipped, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+console.log(`village-cycle-sweep${NO_ESCAPE ? ' (no escape)' : ''}: ${starts.length} random poses over ${S0.length} lane samples, ${tested} trials (${overlapStarts} starting overlapped), ${frozen} frozen, ${notFreed} not freed in 0.5 s, ${encl} enclosed skipped${ENTITIES ? `, entities on (${relocs} follower relocations)` : ""}, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 process.exit(frozen ? 1 : 0);
