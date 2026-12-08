@@ -52,3 +52,25 @@ export function sharedMaterialWarm(ctx) {
     return grp.children.length ? compileGroup(grp, ctx) : Promise.resolve();
   } catch (e) { return Promise.resolve(); }
 }
+
+/** 9 Dec (load time): the post-processing passes' fullscreen materials are not in the scene, so compileAsync(scene) never saw them and the
+ *  first composer.render() linked them synchronously (a long freeze at the end of the gate). Compile them here with the browser's
+ *  parallel shader compile, from stand-in meshes: the last pass draws to the screen (sRGB), the others to the composer's buffers. */
+export function postPassWarm(ctx) {
+  try {
+    const { renderer, composer, camera, scene } = ctx;
+    const jobs = [];
+    for (const pass of composer.passes || []) {
+      const mat = pass.fullscreenMaterial;
+      if (!mat || !pass.enabled) continue;
+      const m = new THREE.Mesh(triGeometry(false, false), mat);
+      m.frustumCulled = false;
+      const grp = new THREE.Group(); grp.add(m);
+      const rt = renderer.getRenderTarget();
+      renderer.setRenderTarget(pass.renderToScreen ? null : composer.inputBuffer);
+      jobs.push(renderer.compileAsync(grp, camera).catch(() => {})); // no scene arg: the program key counts the scene's lights, and a pass is drawn with none
+      renderer.setRenderTarget(rt);
+    }
+    return Promise.all(jobs);
+  } catch (e) { return Promise.resolve(); }
+}

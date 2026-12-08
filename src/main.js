@@ -264,7 +264,7 @@ import { initShopsLand } from './kit/landInit.js';
 import { initMapObjects } from './kit/mapObjectsInit.js'; // S7 WIRING (mapobjects)
 import { ver } from './assetUrl.js';
 import { initServiceWorkerSupport, seedAndPrune } from './swRegister.js';
-import { houseShaderWarm, sharedMaterialWarm } from './shaderWarm.js';
+import { houseShaderWarm, sharedMaterialWarm, postPassWarm } from './shaderWarm.js';
 import { releaseDeferredMaps, deferredMapsDone, deferredMapsReady, priorityMapsReady } from './deferredMaps.js'; // normal/roughness/ao maps after the Play unlock
 import { lateDone, isLateDone, yieldToMain, track, sliceGen } from './kit/lateBuild.js'; // boot-CPU pass: shops/land/map objects build after the Play gate
 import { startWallPosters } from './kit/wallMurals.js'; // 26 Nov: new wall poster atlas, laid out after Play
@@ -333,6 +333,19 @@ async function main() {
   // D1: shaders compile against the composer's render target (the variants the RenderPass actually draws), early and
   // again at the gate; textures upload a few per frame while the title is up, so the first frame after Play is cheap.
   const preCompile = () => { try { const _rt = renderer.getRenderTarget(); renderer.setRenderTarget(composer.inputBuffer); const p = renderer.compileAsync(scene, camera); renderer.setRenderTarget(_rt); return p; } catch (e) { return Promise.resolve(); } };
+  // 9 Dec (load time): compileAsync leaves each program's uniform lookup (WebGLProgram.getUniforms, which makes the browser finish the link) to
+  // its first draw, so ~150 of them landed inside ONE warm frame (a ~4.5 s task). Do them here instead, a slice at a time with the thread handed
+  // back between slices: same work, no single long task. Programs are cached on the program object, so the warm frame finds them done.
+  const touchPrograms = async () => {
+    try {
+      const t0 = performance.now(); let n = 0, last = performance.now();
+      for (const pr of renderer.info.programs.slice()) {
+        try { pr.getUniforms(); pr.getAttributes(); n++; } catch (e) { /* skip */ }
+        if (performance.now() - last > 40) { await afterMs(0); last = performance.now(); }
+      }
+      _lm.touchedPrograms = n; _lm.touchMs = Math.round(performance.now() - t0);
+    } catch (e) { /* the first draw links them instead */ }
+  };
   const warmedTex = new WeakSet(); let warmList = [], warmScanAt = 0;
   let postPressWarmUntil = 0, postPressCompileAt = 0; // set at Play
   const _noWarm = new URLSearchParams(window.location.search).has('nowarm'); // D1 experiment switch: no texture uploads behind the title
@@ -408,7 +421,7 @@ async function main() {
         const t0 = performance.now(); warmState.left = Infinity;
         for (;;) { if (warmState.left === 0 && warmState.scanAt > t0) break; await afterMs(40); }
         reportStage('textures');
-        await Promise.all([houseShaderWarm(warmCtx), sharedMaterialWarm(warmCtx)]); // src/shaderWarm.js: programs no visible mesh needs yet (hidden atlas houses, shared library kinds)
+        await Promise.all([houseShaderWarm(warmCtx), sharedMaterialWarm(warmCtx), postPassWarm(warmCtx)]); // src/shaderWarm.js: programs no visible mesh needs yet (hidden atlas houses, shared library kinds)
         await preCompile(); _lm.programsWarm = renderer.info.programs.length; _lm.compileSync = performance.now(); reportStage('shaders');
         // anything the compile or the builds started meanwhile must also finish: loop until a pass changes nothing
         if (isLateDone() && (!zoneManager || zoneManager.gateDone()) && downloadsIdleNow() && warmState.left === 0) break;
@@ -434,7 +447,10 @@ async function main() {
     // 7 Dec (her THIRD "more than one loading screen"): the loader now waits for EVERYTHING the first frames need, so the press has
     // nothing left to do: late chunks, the deferred maps, the rider bake, and a real warm frame at the opening spawn AND the saved spot.
     await Promise.all([lateMods().catch(() => {}).then(() => { _lm.lateModsReady = performance.now(); }), Promise.race([priorityMapsReady(), afterMs(120000)]).then(() => { _lm.prioReady = performance.now(); })]); _lm.mapsReady = performance.now(); reportStage('maps');
+    try { if (zoneManager) for (const g of gateSpawns) { zoneManager.update(g.x, g.z, 0, null); syncPlaceBatches(); } } catch (e) { /* warmAt does it again */ } // 9 Dec: show what the warm frames will draw BEFORE the compile, so its programs link in parallel, not inside warmRender
     await preCompile().catch(() => {}); // maps change material defines (normalMap etc.): compile those programs now, not on the first frame
+    { const t0 = performance.now(); warmState.left = Infinity; for (let i = 0; i < 4000; i++) { warmScanAt = 0; warmTextures(performance.now(), 20); if (warmState.left === 0 && warmState.scanAt > t0) break; await afterMs(warmState.left ? 0 : 4); } _lm.lateTexWarmMs = Math.round(performance.now() - t0); } // the maps that just landed upload a few per frame here, not inside the warm frame
+    await touchPrograms();
     await downloadsIdle(); // the rider bake and anything the maps/compile pulled in
     warmAt(gateSpawns[0], 'spawn'); if (gateSpawns[1]) warmAt(gateSpawns[1], 'saved');
     gateFinished = true; _lm.gateEnd = performance.now();
