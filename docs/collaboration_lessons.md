@@ -163,3 +163,4 @@ bilingual signboard). Rule: before writing ANY place prompt, read
   places[] back-reference silently escapes every layout check this way - worth a look
   before trusting "0 failures" to mean every built thing was tested.
 3 Dec: never send the owner a download link without opening it and confirming the download button and licence first (two unverified links annoyed her).
+8 Dec: every test ask needs a link that drops her AT the thing (?at=x,z, facing it), verified live (player position + thing on screen) before sending. Sent a bare game link for the pond buffalo; she cannot roam to find things.
