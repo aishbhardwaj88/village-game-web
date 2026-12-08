@@ -328,7 +328,8 @@ export async function initSlim(parent, opts = {}) {
   await manifestReady();
   const { SLIM_PLACEMENTS } = await import('./slimPlacements.js');
   const { isLivePlantKey, plantSoilFilter, plantWallFilter, GROUND_POT_KEY, groundPotFilter } = await import('./plantSurface.js'); // 8 Dec row 20: living plants never stand on paving
-  for (const p of SLIM_PLACEMENTS) placeSlim(p.key, isLivePlantKey(p.key) ? plantWallFilter(plantSoilFilter(p.items)) : GROUND_POT_KEY.test(p.key) ? groundPotFilter(p.items) : p.items, { zone: p.zone, ...(p.opts || {}) });
+  const { isDecorPlantKey } = await import('./decorPlants.js');
+  for (const p of SLIM_PLACEMENTS) if (!isDecorPlantKey(p.key)) placeSlim(p.key, isLivePlantKey(p.key) ? plantWallFilter(plantSoilFilter(p.items)) : GROUND_POT_KEY.test(p.key) ? groundPotFilter(p.items) : p.items, { zone: p.zone, ...(p.opts || {}) });
   setInterval(tick, M.tick);
   setTimeout(pump, 2500); // first model only a few seconds after Play
 }

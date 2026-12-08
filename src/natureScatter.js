@@ -11,6 +11,7 @@
 import { planBuildingPlants, ROAD_MIN, isFlowerPlant } from './plantClusters.js';
 import { planWallGreenery } from './wallGreenery.js'; // 8 Dec order: more wall-hugging greenery
 import { plantNearPaved, potWallOk } from './plantSurface.js';
+import { DECOR_PLANTS, isDecorPlantKey } from './decorPlants.js';
 import { pavedPolys, pavedGround } from './cropGuard.js';
 import { EXISTING_FOOTPRINTS } from './layout/footprints.js';
 export { ROAD_MIN };
@@ -226,6 +227,7 @@ export function planScatter(env) {
   }
   stats.counts = Object.fromEntries(Object.entries(byKey).map(([k, v]) => [k, v.length]));
   stats.total = Object.values(stats.counts).reduce((a, b) => a + b, 0);
+  if (!DECOR_PLANTS) { for (const k of Object.keys(byKey)) if (isDecorPlantKey(k)) delete byKey[k]; stats.tulsiSites = []; } // 8 Dec 9:40 PM: all decorative plants removed (src/decorPlants.js)
   return { byKey, stats };
 }
 

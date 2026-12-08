@@ -1,3 +1,4 @@
+import { DECOR_PLANTS } from '../decorPlants.js';
 import * as THREE from 'three';
 import { LAND_QUALITY } from './landQuality.js';
 import { getLayout } from '../layout/layout.js';
@@ -273,9 +274,9 @@ export async function buildMapObjects(scene, { map = null, camera = null } = {})
       const pg = new THREE.Group(); pg.name = 'gate_plants';
       const ok = (x, zz) => { const n = nearestRoad(map.roads, x, zz); return !n || n.d - n.half > 0.9; };
       const { flowers, tufts, shrubs } = gatePlantScatter([p1, p2], ok);
-      addPlantInstances(pg, 'flower_gazania', 0.35, flowers, { seed: 5, tint: 0.2, radius: 90 });
+      if (DECOR_PLANTS) addPlantInstances(pg, 'flower_gazania', 0.35, flowers, { seed: 5, tint: 0.2, radius: 90 });
       addPlantInstances(pg, 'grass_medium_02', 0.5, plantSoilFilter(tufts), { seed: 6, tint: 0.1, radius: 90 });
-      addPlantInstances(pg, 'shrub_01', 0.6, plantWallFilter(plantSoilFilter(shrubs)), { seed: 7, tint: 0.12, radius: 90 });
+      if (DECOR_PLANTS) addPlantInstances(pg, 'shrub_01', 0.6, plantWallFilter(plantSoilFilter(shrubs)), { seed: 7, tint: 0.12, radius: 90 });
       group.add(pg); layers.gatePlants = pg;
     }
   }
