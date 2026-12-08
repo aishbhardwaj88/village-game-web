@@ -21,13 +21,14 @@ bad('plants with wall distance outside 0.04-0.15', plants.filter((p) => { const 
 bad('plants within 0.3 m of a platform', plants.filter((p) => PL.platformDist(p.x, p.z) < 0.3));
 bad('plants on/near paving', plants.filter((p) => PS.plantNearPaved(p.x, p.z)));
 bad('plants within 0.6 m of a drawn road', plants.filter((p) => M.drawnRoadClearance(p.x, p.z) < 0.6));
-// declared slot: a plant is on a side wall (|lx| = hw + 0.10 +-0.03, lz in [hd-strip-2.6, hd-strip-0.4]) or the back wall of its OWN building
-bad('plants outside a declared wall slot of their own building', plants.filter((p) => {
-  const e = list[p.building], dx = p.x - e.x, dz = p.z - e.z, c = Math.cos(e.ry), s = Math.sin(e.ry), lx = dx * c - dz * s, lz = dx * s + dz * c, hw = e.w / 2, hd = e.d / 2, zf = hd - e.strip;
-  const side = Math.abs(Math.abs(lx) - (hw + 0.10)) < 0.03 && lz <= HP.slotHi(e) + 1e-6 && lz >= zf - 2.6 - 1e-6;
-  const back = Math.abs(lz + hd + 0.10) < 0.03 && Math.abs(lx) <= hw;
-  return !(side || back);
+// her rule, 8 Dec late: an unpotted plant stands ONLY along the FRONT (lz = hd + 0.10 +-0.03, |lx| <= hw) of its OWN house, and only a house with NO raised front platform (no exposed otla: E, F).
+// (was: side or back wall slots; that whole placement is now wrong by her rule, so this is stricter, not looser)
+bad('plants outside the front of their own no-platform house', plants.filter((p) => {
+  const e = list[p.building], dx = p.x - e.x, dz = p.z - e.z, c = Math.cos(e.ry), s = Math.sin(e.ry), lx = dx * c - dz * s, lz = dx * s + dz * c, hw = e.w / 2, hd = e.d / 2;
+  const front = Math.abs(lz - (hd + 0.10)) < 0.03 && Math.abs(lx) <= hw;
+  return !front || (e.otla && e.pots);
 }));
+bad('platform houses (A-D, G, H) with no pot on the platform', plan.houses.filter((r) => r.e && r.e.otla && r.e.pots && !r.pots.length).map((r) => r.id));
 bad('pots not standing on the REAL built otla slab top (box, y = top, house allows pots)', pots.filter((p) => { const o = PL.otlaAt(p.x, p.z); return !o || !o.pots || Math.abs(p.y - o.otla.top) > 0.03; }));
 bad('pots on design E or F (no pots there)', pots.filter((p) => { const e = list[p.building]; return e.design === 'E' || e.design === 'F'; }));
 const gaps = pots.map((p) => DR.potWallGap(p.x, p.z)).filter((g) => g != null);

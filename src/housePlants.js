@@ -16,7 +16,7 @@ import { SPEC } from './plantClusters.js';
 import { POT_R } from './decorRegistry.js'; // pot footprint radius; pots stand at wall + POT_R + 0.05 (outer edge 0.05 m off the real front wall face, art director max 0.15)
 
 export const PALETTE = ['marigold', 'rose', 'zinniaw']; // three cheap species from plantClusters SPEC (zinnia_a, zinnia_b, white zinnia)
-export const PLANT_SPACING = 0.45, WALL_OFF = 0.10, MAX_TOTAL = 2500, PLAT_MIN = 0.35, POT_ROAD_MIN = 0.82, ROAD_MIN = 0.6, ROAD_SEE = 12, OPEN_MIN = 1.4;
+export const PLANT_SPACING = 0.45, WALL_OFF = 0.10, MAX_TOTAL = 2500, PLAT_MIN = 0.35, POT_ROAD_MIN = 0.3 /* 8 Dec late: a pot stands ON the house platform (her rule), so it only has to stay fully off the road (radius 0.2 + 0.1); the 0.6 m road margin is for ground plants */, ROAD_MIN = 0.6, ROAD_SEE = 12, OPEN_MIN = 1.4;
 const POT_MODELS_N = 10; // villageProps.js PLANT_MODELS weights 3+3+2+2: pick % 10 chooses the model, all pots of one house share it
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const strHash = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -69,41 +69,48 @@ function wallClusters(e, rnd, relaxed) {
   return out;
 }
 
+/** 8 Dec 2026 late, her rule ("extremely clear"): POTTED plants go on the concrete platform attached to a house (designs with a built, exposed otla: A-D, G, H);
+ *  UNPOTTED plants and flowers go along the FRONT exterior of the houses that have NO raised platform at the front (E: stair strip; F: walled angan, outside its
+ *  boundary wall). Nothing on side or back walls, nothing at a platform house's ground. Front runs leave the door / gate clear (0.5 m each side). */
+export const FRONT_DOOR_GAP = 0.5, FRONT_END = 0.35;
+function frontClusters(e, door) {
+  const hw = e.w / 2, hd = e.d / 2, lz = hd + WALL_OFF, runs = [[]];
+  for (let lx = -hw + FRONT_END; lx <= hw - FRONT_END + 1e-6; lx += PLANT_SPACING) {
+    if (lx > door.x0 - FRONT_DOOR_GAP && lx < door.x1 + FRONT_DOOR_GAP) { if (runs[runs.length - 1].length) runs.push([]); continue; }
+    const p = toWorld(e, lx, lz);
+    if (!legalPlant(p.x, p.z)) { if (runs[runs.length - 1].length) runs.push([]); continue; }
+    runs[runs.length - 1].push({ x: p.x, z: p.z, lx, lz });
+  }
+  // one cluster per run (3-5 plants, centred in the run), at most 2 per house (one each side of the door)
+  return runs.filter((r) => r.length >= 3).slice(0, 2).map((r) => { const n = Math.min(5, r.length), st = Math.floor((r.length - n) / 2); return { wall: 'front', plants: r.slice(st, st + n) }; });
+}
+
 export function housePlantPlan(opts = {}) {
   const doorFor = opts.doorFor || (() => ({ x0: -0.5, x1: 0.5 }));
   const list = platformList();
   const pots = [], plants = [], houses = [];
   const byRoad = new Map();
   list.forEach((e, idx) => {
-    const isHouse = e.kind === 'house', hw = e.w / 2, hd = e.d / 2;
-    const rnd = (() => { let k = 0; return () => hash(idx * 17.3 + (k++) * 5.1 + 400); })();
-    const rec = { id: e.id, kind: e.kind, idx, road: e.road ?? ('r' + Math.floor(e.x / 60) + '_' + Math.floor(e.z / 60)), pots: [], clusters: [], slots: [] };
-    // ---- earth clusters (max 2 per building)
-    let cl = wallClusters(e, rnd).slice(0, 2);
-    if (!cl.length) cl = wallClusters(e, rnd, true).slice(0, 1); // last resort: F/angan and other houses with no road-visible slot still get one small earth cluster
-    houses.push(rec); if (isHouse) { const b = byRoad.get(rec.road) || byRoad.set(rec.road, []).get(rec.road); b.push({ rec, e }); }
-    rec.clusters = cl; rec.e = e;
+    if (e.kind !== 'house') return;
+    const rec = { id: e.id, kind: e.kind, idx, road: e.road ?? ('r' + Math.floor(e.x / 60) + '_' + Math.floor(e.z / 60)), pots: [], clusters: [], slots: [], e };
+    if (!(e.otla && e.pots)) rec.clusters = frontClusters(e, doorFor(e)); // no raised platform at the front: flowers along the front
+    houses.push(rec);
+    const b = byRoad.get(rec.road) || byRoad.set(rec.road, []).get(rec.road); b.push({ rec, e });
   });
-  // ---- species and positions along each road (windows of 10 m), clusters -> plants
-  const cellOf = (r) => r;
-  for (const rec of houses) {
-    const e = rec.e; const road = rec.road;
-    // distance along road: project onto the road group's dominant axis (computed lazily below)
-  }
   const axis = new Map();
   for (const [road, arr] of byRoad) {
     let sx = 0, sz = 0; for (const { e } of arr) { sx += e.x; sz += e.z; } const mx = sx / arr.length, mz = sz / arr.length;
     let xx = 0, xz = 0, zz = 0; for (const { e } of arr) { const dx = e.x - mx, dz = e.z - mz; xx += dx * dx; xz += dx * dz; zz += dz * dz; }
     const th = 0.5 * Math.atan2(2 * xz, xx - zz), ax = Math.cos(th), az = Math.sin(th);
-    for (const o of arr) { o.s = (o.e.x - mx) * ax + (o.e.z - mz) * az; o.side = (Math.sin(o.e.ry) * -az + Math.cos(o.e.ry) * ax) >= 0 ? 0 : 1; } // side of the road: which way the front faces across the road axis
+    for (const o of arr) { o.s = (o.e.x - mx) * ax + (o.e.z - mz) * az; o.side = (Math.sin(o.e.ry) * -az + Math.cos(o.e.ry) * ax) >= 0 ? 0 : 1; }
     for (const sd of [0, 1]) { const sub = arr.filter((o) => o.side === sd).sort((a, b) => a.s - b.s); if (sub.length) axis.set(road + '|' + sd, sub); }
   }
   const sOf = new Map(); for (const arr of axis.values()) for (const o of arr) sOf.set(o.rec, o.s);
   let ci = 0;
   for (const rec of houses) {
     const e = rec.e, win = Math.floor((sOf.get(rec) ?? (e.x + e.z)) / 10), rot = strHash(rec.road + ':' + win) % 3;
+    const sp = PALETTE[(rot + (rec.idx % 2)) % 3]; // one species per house front (both clusters match), neighbours in a 10 m window rotate the palette
     rec.clusters.forEach((cl, k) => {
-      const sp = PALETTE[(rot + k + (rec.idx % 2)) % 3]; // 3 species per palette; one species per cluster
       const spec = SPEC[sp], col = spec.cols[Math.floor(hash(rec.idx * 3.3 + k * 9.1) * spec.cols.length)];
       cl.sp = sp; cl.col = col[0]; cl.window = win;
       cl.plants.forEach((p, j) => {
@@ -113,11 +120,11 @@ export function housePlantPlan(opts = {}) {
     });
     ci += 3;
   }
-  // ---- pots (houses with a raised strip only)
-  const addPots = (rec, n, force) => {
-    const e = rec.e; if (e.kind !== 'house' || !e.pots || !e.otla) return false; // E (stair strip, no otla) and F (walled front) carry no pots
-    const o = e.otla, y = o.top, lz = o.z0 + POT_R + 0.05, door = doorFor(e); // against the facade end of the slab (furthest from the road), whole pot inside the box
-    const cand = [...new Set([door.x0 - 0.3, door.x1 + 0.3, door.x0 - 1.0, door.x1 + 1.0, o.x0 + 0.5, o.x1 - 0.5])].filter((lx) => lx >= o.x0 + POT_R && lx <= o.x1 - POT_R && o.z1 - o.z0 >= 2 * POT_R);
+  // ---- pots: every house with a built, exposed platform carries 1-3 pots on it, against the front wall, clear of the door
+  const addPots = (rec, n) => {
+    const e = rec.e; if (!e.pots || !e.otla) return false;
+    const o = e.otla, y = o.top, lz = o.z0 + POT_R + 0.05, door = doorFor(e);
+    const cand = [...new Set([door.x0 - 0.3, door.x1 + 0.3, door.x0 - 1.0, door.x1 + 1.0, o.x0 + 0.5, o.x1 - 0.5])].filter((lx) => lx >= o.x0 + POT_R && lx <= o.x1 - POT_R && o.z1 - o.z0 >= 2 * POT_R && (lx < door.x0 - POT_R - 0.05 || lx > door.x1 + POT_R + 0.05));
     const model = Math.floor(hash(rec.idx * 2.9 + 7) * POT_MODELS_N), gy = opts.groundY ? opts.groundY(e) : 0;
     let m = 0;
     for (const lx of cand) {
@@ -130,14 +137,10 @@ export function housePlantPlan(opts = {}) {
     }
     return m > 0;
   };
-  for (const rec of houses) { if (rec.kind === 'house' && hash(rec.idx * 1.9 + 21) < 0.6) addPots(rec, 1 + Math.floor(hash(rec.idx * 4.4 + 5) * 3), false); }
-  // coverage: along each road, a bare house is forced to carry pots (never two bare neighbours)
-  for (const arr of axis.values()) for (let i = 0; i < arr.length; i++) { const r = arr[i].rec; if (!r.pots.length && !r.clusters.length) addPots(r, 2, true); }
-  for (const arr of axis.values()) for (let i = 1; i < arr.length; i++) { const a = arr[i - 1].rec, b = arr[i].rec; if (!a.pots.length && !a.clusters.length && !b.pots.length && !b.clusters.length) addPots(b, 1, true); }
-  // ---- cap: drop second clusters (then third to fifth plants) until under MAX_TOTAL
+  for (const rec of houses) addPots(rec, 1 + Math.floor(hash(rec.idx * 4.4 + 5) * 3));
   let total = pots.length + plants.length;
   if (total > MAX_TOTAL) { const keep = plants.filter((p) => p.cluster % 3 === 0); plants.length = 0; plants.push(...keep); total = pots.length + plants.length; }
-  const covered = houses.filter((r) => r.kind === 'house' && (r.pots.length || plants.some((p) => p.building === r.idx))).length;
-  const nh = houses.filter((r) => r.kind === 'house').length;
+  const covered = houses.filter((r) => r.pots.length || plants.some((p) => p.building === r.idx)).length;
+  const nh = houses.length;
   return { pots, plants, houses, byRoad: axis, stats: { houses: nh, covered, coverage: covered / nh, pots: pots.length, plants: plants.length, total: pots.length + plants.length } };
 }

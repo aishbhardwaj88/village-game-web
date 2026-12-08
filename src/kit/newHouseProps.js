@@ -11,7 +11,7 @@ export const houseGreenery = () => {
   if (PLAN) return PLAN;
   const at = (e) => NEW_HOUSES.find((h) => Math.abs(h.x - e.x) < 0.02 && Math.abs(h.z - e.z) < 0.02);
   setPlatformGround((e) => at(e)?.y || 0); // the registry checks pot y = this ground + the real otla top
-  PLAN = housePlantPlan({ groundY: (e) => at(e)?.y || 0, doorFor: (e) => { const h = at(e); return h && h.dx0 != null ? { x0: h.dx0, x1: h.dx1 } : { x0: -0.5, x1: 0.5 }; } });
+  PLAN = housePlantPlan({ groundY: (e) => at(e)?.y || 0, doorFor: (e) => { const h = at(e); return h && h.gx0 != null ? { x0: h.gx0, x1: h.gx1 } : h && h.dx0 != null ? { x0: h.dx0, x1: h.dx1 } : { x0: -0.5, x1: 0.5 }; } /* F: the boundary-wall gate is the way in */ });
   return PLAN;
 };
 export const newHousePlantSites = () => (DECOR_PLANTS ? plantSitesFor(NEW_HOUSES, NEW_HOUSE_ROADS.idx) : houseGreenery().pots);

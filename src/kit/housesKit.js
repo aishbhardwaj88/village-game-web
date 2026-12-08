@@ -512,6 +512,7 @@ export function buildHouse(design, w, d, mirror = false) {
       const yw = 1.65, gw = 1.35;
       const gc = (mirror ? 1 : -1) * (w / 2 - 1.35);
       const gx0 = gc - gw / 2, gx1 = gc + gw / 2;
+      info.gate = { x0: gx0, x1: gx1 }; // 8 Dec: the front plant planner keeps the gate clear (src/housePlants.js)
       const bw = WALL(CELL.plaster, 1);
       const wz0 = zfront - 0.2, wz1 = zfront;
       for (const [a, b] of [[-w / 2, gx0 - 0.3], [gx1 + 0.3, w / 2]]) {
