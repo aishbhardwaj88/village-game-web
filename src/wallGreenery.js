@@ -25,6 +25,10 @@ const FAITH = /temple|mandir|masjid|mosque|gurudwara|gurdwara|church|mazar|darga
 const PAL = { // colour families: species that carry them
   yellow: ['marigold', 'celandine', 'gazania'], red: ['rose', 'hibiscus', 'balsam'], pink: ['cosmos', 'rose', 'oleander'], white: ['zinniaw', 'jasmine', 'cosmos'],
 };
+/** 9 Dec triangle budget: heavy species (hibiscus 7-8k tris, gazania 3.6k, celandine 3k, cosmos / balsam 2.5k per copy) get at most ONE plant per cluster and only in about 1 cluster in 4 at most
+ * (hibiscus about 1 in 14, the rest about 1 in 12 to 1 in 16); every other slot takes the cheap same-colour species (marigold 465, rose 723, white zinnia 675). Counts only, no look change near the player. */
+export const HEAVY_SWAP = { hibiscus: 'rose', gazania: 'marigold', celandine: 'marigold', cosmos: 'zinniaw', balsam: 'rose' };
+const HEAVY_SHARE = { hibiscus: 0.07, gazania: 0.08, celandine: 0.06, cosmos: 0.06, balsam: 0.06 };
 const hash01 = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 let FIELDS = null;
 const inField = (x, z) => { FIELDS = FIELDS || getObjects('crops').filter((o) => /new_field/.test(o.label) && o.rings && o.rings[0]).map((o) => ({ rg: o.rings[0], bb: [Math.min(...o.rings[0].map((q) => q[0])), Math.min(...o.rings[0].map((q) => q[1])), Math.max(...o.rings[0].map((q) => q[0])), Math.max(...o.rings[0].map((q) => q[1]))] })); for (const f of FIELDS) { const b = f.bb; if (x < b[0] - 1.5 || x > b[2] + 1.5 || z < b[1] - 1.5 || z > b[3] + 1.5) continue; if (ringHas(f.rg, x, z)) return true; } return false; };
@@ -104,13 +108,16 @@ export function planWallGreenery({ env, ok, byKey, stats, inRing, rngFor }) {
     if (sps.length < 2 && pal.length > 1) sps.push(pal.find((s) => s !== sps[0]));
     const sig = [...sps].sort().join('|');
     if (lastSig.get(f) === sig) { const alt = pal.find((s) => !sps.includes(s)); if (alt) { sps[sps.length - 1] = alt; } }
-    const n = 2 + Math.floor(rr() * 4), mine = [];
+    const n = 2 + Math.floor(rr() * 3), mine = []; // 2-4 plants (was 2-5): triangle budget, 9 Dec
     clusterId++;
+    let heavyUsed = false;
     for (let k = 0; k < n; k++) {
       const along = t + (k - (n - 1) / 2) * (0.34 + rr() * 0.12), off = 0.07 + rr() * (PLANT_WALL_MAX - 0.07 - 0.015);
       if (along < 0.3 || along > f.len - 0.3) continue;
       const x = f.ax + f.ux * along + f.nx * off, z = f.az + f.uz * along + f.nz * off;
-      const sp = sps[k % sps.length], S = SPEC[sp]; if (!S) continue;
+      let sp = sps[k % sps.length];
+      if (HEAVY_SWAP[sp]) { if (!heavyUsed && rr() < HEAVY_SHARE[sp]) heavyUsed = true; else sp = HEAVY_SWAP[sp]; }
+      const S = SPEC[sp]; if (!S) continue;
       if (!site(x, z, WALL_GREEN_ROAD) || near(x, z, 0.3) || mine.some((q) => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 0.09)) continue;
       let ci = Math.floor(rr() * S.cols.length); const [cn, col] = S.cols[ci], j = () => 0.94 + rr() * 0.12;
       mine.push([x, z, { key: S.k, x, z, yaw: rr() * 6.2832, scale: S.s[0] + rr() * (S.s[1] - S.s[0]), col: [col[0] * j(), col[1] * j(), col[2] * j()], cn, sv: sp, sp: 'bed', cl: clusterId, wg: 1 }]);
