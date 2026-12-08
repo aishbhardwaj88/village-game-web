@@ -633,3 +633,12 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
 - New layout facts: roadEvents and ambientAnimals goats do not run (old layout / no grazing grounds); moving animals = cattle herds, bullock cart, chase dog, player pet.
 - Agents: none.
 - Row 62 (8835791): livestockGait is a stance/swing walk cycle (STANCE 0.65, LIFT 0.16, GAIT_AMP 0.38, phase per metre from STANCE); animal-motion-check now fails a forward-sliding hoof (old sine: 2.00x). Row 63 (7bc4754): HOUSE_PLANTS=true, planner = her rule (pots on every A-D/G/H platform, flowers only at fronts of E/F); E/F fronts touch the road so only 2 get flowers: NEEDS_YOU option A/B/C, default B. house-plants-check still fails 19 bare pairs (left failing).
+- Run 462 (8 Dec): no-op (docs only), but a real re-verify. HEAD had moved to
+  a92e8c3 since run 460 (rows 62-63 landed from a live session, not yet checked by
+  an hourly run): re-ran build:unchecked, missions-check, check-dup-models,
+  check-material-clone (.mjs), place-visibility-check, animal-motion-check,
+  no-decor-plants-check - all pass, no regression. Confirmed house-plants-check's
+  19 bare pairs is the expected result of her still-open E/F-flowers NEEDS_YOU call
+  (default B applied), not a bug - left as is. licence-audit same pre-existing FAIL
+  (4 vehicles_baked files, unowned scope). LOOKS LIST 1-8 and BACKLOG [ACTIVE]
+  unchanged. CC0 sites re-tried, still unreachable. gh Bash-denied. No agents.
