@@ -626,3 +626,9 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
 - Agents this session: Opus high (platform plant cause, once), Fable medium x2 (placement method, pot audit; she ordered both), Sonnet medium x4 (livestock legs, outfit row 55, house planner, decor gate), Sonnet low x1 (node check batch, stopped at 15 min). Fable conditions were NOT met; used only because she explicitly ordered it.
 - She wants credit savings: no Fable/Opus unless she orders; one agent at a time; deploy once per batch.
 - Run 461 (8 Dec): no-op. Stale 25 Nov prompt list: temple/sabzi decided 2 Dec, moved coords packed, load size + land layers her calls. missions 401/0/1, build:unchecked ok. gh denied, CI unconfirmable. No agents.
+
+## Session 8 Dec 2026 (late) handoff
+- Row 60 fixed (87f5919): pond wallow buffalo wade (ambientMotion, inside 0.72 of waterline). Row 61 (b744cdc): stepGait takes a turn arg (turning steps feet); gait added to dog_pack, cyclist chase dog, bullock_bodies (cart travel). Test link pattern: ?at=x,z drops her at the thing (pond = 499,10).
+- Sandbox in-app browser: hidden pane = rAF throttled, herds never roam (roamer needs a render within 250 ms); verify motion with data, not by watching.
+- New layout facts: roadEvents and ambientAnimals goats do not run (old layout / no grazing grounds); moving animals = cattle herds, bullock cart, chase dog, player pet.
+- Agents: none.
