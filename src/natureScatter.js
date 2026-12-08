@@ -106,6 +106,7 @@ export function envFromWorld({ L, M, V, houses, walls, anchors = {}, avoid = [] 
     canalOk: (x) => !(Math.abs(x - canal.centre_x) < canal.width / 2 + canal.bank + 4),
     keepOut: V && V.inKeepOut ? V.inKeepOut : () => false,
     noGo, builds, houses, walls, ponds, avoid,
+    rects: L.getObjects().filter((o) => o.rect && o.rect.w > 0 && !/Signboard|flag|Flag|stone|pedestal/i.test(o.label)).map((o) => o.rect), // 9 Dec: the real footprint boxes (shopRects.json); a plant may not stand inside one nor 0.15 m+ from it (plantClusters.js)
     paved: [...pavedPolys(L.getLayout().list, EXISTING_FOOTPRINTS), ...pavedGround(ground)], // 8 Dec crop guard: sites where no crop plant may stand (plantClusters.js put())
     waterRings: water.filter((g) => /pond$|^Temple pond$/.test(nm(g.o))).map((g) => g.rg),
     edgeRings: G.filter((g) => /Water channel|Green strip|canal bank|Mango baagh|Greenery/.test(nm(g.o))).map((g) => ({ rg: g.rg, label: nm(g.o) })),
@@ -126,7 +127,7 @@ export function makeOk(env) {
     for (const h of env.houses) {
       const dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz > 100) continue;
       const c = Math.cos(h.ry), s = Math.sin(h.ry), lx = dx * c - dz * s, lz = dx * s + dz * c;
-      if (Math.abs(lx) < h.w / 2 + 0.1 && Math.abs(lz) < h.d / 2 + 0.1) return false; // 5 Dec Q12: plants may stand 10 cm off a house wall
+      if (Math.abs(lx) < h.w / 2 + 0.04 && Math.abs(lz) < h.d / 2 + 0.04) return false; // 9 Dec: plants may stand 4 cm off a house wall (0.04-0.15 m rule, plantClusters.js)
     }
     return true;
   };

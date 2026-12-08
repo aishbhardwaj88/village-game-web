@@ -4,7 +4,7 @@ import { pt } from './anchors.js';
 import { PALETTE, darken, schoolXZ } from './village.js';
 import { addPlantInstances } from './realPlants.js';
 import { isNewLayout } from './layout/layout.js';
-import { plantOnPaved } from './plantSurface.js'; // 8 Dec row 20: nothing grows on paving
+import { plantOnPaved, plantWallOk } from './plantSurface.js'; // 8 Dec row 20: nothing grows on paving
 
 /**
  * Item 3b (real playtest report — "the village reads as desert", no vegetation
@@ -345,7 +345,7 @@ export function buildGardenPlants(plants) {
   const group = new THREE.Group();
   group.name = 'flowering_plants';
   if (isNewLayout()) return group; // 5 Dec order: legacy gazania beds at old-layout verges are replaced by the rule-based clusters (src/plantClusters.js)
-  const beds = plants.filter((p) => p.kind === GARDEN_KIND.MARIGOLD && p.wall === true && !inKeepOut(p.x, p.z) && !plantOnPaved(p.x, p.z)); // 7 Dec order: flowers only within 1 ft of a wall, so only callers that vouch `wall: true` draw
-  addPlantInstances(group, 'flower_gazania', 0.4, beds.map((p) => ({ x: p.x, z: p.z, y: p.y ?? 0, scale: (p.scale ?? 1) * 1.15 })), { seed: 11, tint: 0.2, radius: 38 });
+  const beds = plants.filter((p) => p.kind === GARDEN_KIND.MARIGOLD && p.wall === true && !inKeepOut(p.x, p.z) && !plantOnPaved(p.x, p.z) && plantWallOk(p.x, p.z)); // 9 Dec: and measured 0.04-0.15 m off a real wall, not just vouched; // 7 Dec order: flowers only within 1 ft of a wall, so only callers that vouch `wall: true` draw
+  addPlantInstances(group, 'flower_gazania', 0.4, beds.map((p) => ({ x: p.x, z: p.z, y: p.y ?? 0, scale: (p.scale ?? 1) * (0.83 + ((p.x * 7.13 + p.z * 3.77) % 1 + 1) % 1 * 0.22) })), { seed: 11, tint: 0.2, radius: 38 });
   return group;
 }

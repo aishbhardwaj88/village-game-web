@@ -152,7 +152,7 @@ function generate() {
     const got = fillPlace(g, cands, n, 500); if (got < 2) { for (let k = PROPS.length - 1; k >= 0 && PROPS[k].g === g; k--) PROPS.pop(); console.log('// place without 2 pots', id, got); } }
   // climbers on house walls
   const cl = ['jasmine_climber', 'snail_vine_climber']; let cn = 0; const hs2 = shuf(houses);
-  for (const h of hs2) { if (cn >= 8) break; const f = cl[cn % 2], gap = f === 'jasmine_climber' ? 0.3 : 0.47; for (let a = 0; a < 30; a++) { const side = Math.floor(Rn() * 4), c = Math.cos(h.ry), s = Math.sin(h.ry); const n = [[s, c], [-s, -c], [c, -s], [-c, s]][side], tg = [-n[1], n[0]], half = side < 2 ? h.d / 2 : h.w / 2, len = side < 2 ? h.w : h.d, l = (Rn() - 0.5) * (len - 2.2);
+  for (const h of hs2) { if (cn >= 8) break; const f = cl[cn % 2], gap = 0.1; /* 9 Dec: climbers stand 0.1 m off their wall (0.04-0.15 plant rule) */ for (let a = 0; a < 30; a++) { const side = Math.floor(Rn() * 4), c = Math.cos(h.ry), s = Math.sin(h.ry); const n = [[s, c], [-s, -c], [c, -s], [-c, s]][side], tg = [-n[1], n[0]], half = side < 2 ? h.d / 2 : h.w / 2, len = side < 2 ? h.w : h.d, l = (Rn() - 0.5) * (len - 2.2);
       const p = { f, x: rp(h.x + n[0] * (half + gap) + tg[0] * l), z: rp(h.z + n[1] * (half + gap) + tg[1] * l), yaw: ry(Math.atan2(n[0], n[1])), k: jk(), host: `house#${h.i}` }; if (legal(p, PROPS, { host: p.host, bm: 0 }).ok) { PROPS.push(p); cn++; break; } } }
   // banana clusters behind houses and by ponds - REMOVED 7 Dec (her 8 Dec order, BUG_BASH #1: disliked
   // tree, removed everywhere). Do not re-add: the checker above now fails if any banana_plant/

@@ -17,6 +17,7 @@ const A = await import(R + 'src/anchors.js');
 const W = await import(R + 'src/mapCompoundWalls.js');
 const S = await import(R + nsArg);
 const G = await import(R + 'src/cropGuard.js');
+const PSW = await import(R + 'src/plantSurface.js'); // 9 Dec wall rule: plantWallDist (0.04-0.15 m off a wall surface)
 const { EXISTING_FOOTPRINTS } = await import(R + 'src/layout/footprints.js');
 const { PROPS, BEDS, bedPoints } = await import(R + 'src/placedPropsNewData.js');
 const approved = JSON.parse(fs.readFileSync(R + 'docs/layout/approved-map-2026-11-25.json', 'utf8'));
@@ -37,6 +38,7 @@ const check = (src, key, x, z, garden) => {
   if (!inField && !kitchen) bad.push({ src, key, x: +x.toFixed(1), z: +z.toFixed(1), why: 'not in a field or a house kitchen garden' });
   else if (pv) bad.push({ src, key, x: +x.toFixed(1), z: +z.toFixed(1), why: 'on paved site ' + pv });
   else if (rd < 0.3) bad.push({ src, key, x: +x.toFixed(1), z: +z.toFixed(1), why: 'on a road/lane' });
+  else if (src === 'kitchen' || src === 'scatter') { const wd = PSW.plantWallDist(x, z); if (!(wd >= PSW.PLANT_WALL_MIN - 1e-6 && wd <= PSW.PLANT_WALL_MAX + 1e-6)) bad.push({ src, key, x: +x.toFixed(1), z: +z.toFixed(1), why: `${wd > 1e8 ? '>20' : wd.toFixed(2)} m from a wall (kitchen-garden plants: 0.04-0.15 m, her 9 Dec order; farm-field crops are exempt)` }); }
 };
 // 1. scattered plants (kitchen gardens carry sp 'garden')
 for (const [k, list] of Object.entries(byKey)) if (G.CROP_KEYS.has(k)) for (const p of list) check(p.sp === 'garden' ? 'kitchen' : 'scatter', k, p.x, p.z, p.sp === 'garden');

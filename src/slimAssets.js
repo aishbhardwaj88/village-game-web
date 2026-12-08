@@ -326,8 +326,8 @@ export async function initSlim(parent, opts = {}) {
   rootGroup = new THREE.Group(); rootGroup.name = 'slim_assets'; scene.add(rootGroup);
   await manifestReady();
   const { SLIM_PLACEMENTS } = await import('./slimPlacements.js');
-  const { isLivePlantKey, plantSoilFilter } = await import('./plantSurface.js'); // 8 Dec row 20: living plants never stand on paving
-  for (const p of SLIM_PLACEMENTS) placeSlim(p.key, isLivePlantKey(p.key) ? plantSoilFilter(p.items) : p.items, { zone: p.zone, ...(p.opts || {}) });
+  const { isLivePlantKey, plantSoilFilter, plantWallFilter } = await import('./plantSurface.js'); // 8 Dec row 20: living plants never stand on paving
+  for (const p of SLIM_PLACEMENTS) placeSlim(p.key, isLivePlantKey(p.key) ? plantWallFilter(plantSoilFilter(p.items)) : p.items, { zone: p.zone, ...(p.opts || {}) });
   setInterval(tick, M.tick);
   setTimeout(pump, 2500); // first model only a few seconds after Play
 }

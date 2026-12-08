@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { addPlantInstances } from './realPlants.js';
-import { plantSoilFilter } from './plantSurface.js'; // 8 Dec row 20: no tuft or shrub on a paved yard, forecourt or platform
+import { plantSoilFilter, plantWallFilter } from './plantSurface.js'; // 8 Dec row 20: no tuft or shrub on a paved yard, forecourt or platform
 import { buildTrees } from './trees.js';
 
 const GREEN = {
@@ -67,7 +67,7 @@ export function addPlaceGreenery(group, def, seed) {
   const shrubs = Array.from({ length: Math.max(3, Math.round(clumps / 3)) }, () => ({ ...edge(), scale: 0.8 + rnd() * 0.7 }));
   // edge tussocks only where her LAYOUT says so (tubewell: 'packed-earth patch with grass tufts'); elsewhere they floated on open grass
   if (g.tufts) addPlantInstances(pg, 'grass_medium_02', 0.5, plantSoilFilter(W(tufts)), { seed, tint: 0.08, radius: 70 });
-  if (g.tufts) addPlantInstances(pg, 'shrub_01', 0.55, plantSoilFilter(W(shrubs)), { seed: seed + 1, radius: 70 });
+  if (g.tufts) addPlantInstances(pg, 'shrub_01', 0.55, plantWallFilter(plantSoilFilter(W(shrubs))), { seed: seed + 1, radius: 70 });
   if (false && g.beds?.length) { // 7 Dec order: no loose gazania beds in open ground; flowers only within 1 ft of a wall (src/plantClusters.js)
     const beds = g.beds.flatMap((b) => Array.from({ length: b.n }, (_, i) => ({ x: b.x + (rnd() - 0.5) * 3, z: b.z + (rnd() - 0.5) * 1.2, scale: 0.9 + rnd() * 0.4 })));
     addPlantInstances(pg, 'flower_gazania', 0.4, W(beds), { seed: seed + 2, tint: 0.2, radius: 70 });

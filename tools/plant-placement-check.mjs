@@ -52,10 +52,12 @@ const rectDist = (h, x, z) => { const dx = x - h.x, dz = z - h.z, c = Math.cos(h
 const houseDist = (x, z) => { let b = 1e9; for (const h of houses) { const dx = x - h.x, dz = z - h.z; if (dx * dx + dz * dz > 900) continue; b = Math.min(b, rectDist(h, x, z)); } return b; };
 const ringsBuild = env.builds.filter((b) => b.o.h >= 2.2 && !/Signboard|flag|Flag|cart|Cart|stone|pedestal|shelter|Bus stop/i.test(b.o.label));
 const buildDist = (x, z) => { let b = 1e9; for (const g of ringsBuild) { const bb = g.bb; if (x < bb[0] - 3 || x > bb[2] + 3 || z < bb[1] - 3 || z > bb[3] + 3) continue; b = Math.min(b, S.inRing(g.rg, x, z) ? 0 : PC.ringDist(g.rg, x, z)); } return b; };
+const layoutRects = L.getObjects().filter((o) => o.rect && o.rect.w > 0 && !/Signboard|flag|Flag|stone|pedestal/i.test(o.label)).map((o) => o.rect); // real footprint boxes (shopRects.json applied by layout.js)
+const rectDist2 = (x, z) => { let b = 1e9; for (const q of layoutRects) b = Math.min(b, rectDist({ x: q.cx, z: q.cz, ry: q.ry, w: q.w, d: q.d }, x, z)); return b; };
 const wallDist = (x, z) => { let b = 1e9; for (const wl of W.MAP_COMPOUND_WALLS) for (const line of wl.lines) for (let i = 0; i + 1 < line.length; i++) { const ax = line[i][0] + 600, az = line[i][1], bx = line[i + 1][0] + 600, bz = line[i + 1][1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); b = Math.min(b, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return b; };
 const inside = all.filter((p) => houseDist(p.x, p.z) < 0.05 || ringsBuild.some((g) => p.x > g.bb[0] && p.x < g.bb[2] && p.z > g.bb[1] && p.z < g.bb[3] && S.inRing(g.rg, p.x, p.z)) || env.noGo.some((g) => S.inRing(g.rg, p.x, p.z)) || env.waterRings.some((rg) => S.inRing(rg, p.x, p.z)));
 if (inside.length) fails.push(`${inside.length} plants inside a building or water/drain/yard ring, e.g. ${JSON.stringify(inside[0])}`);
-const onWall = cluster.filter((p) => wallDist(p.x, p.z) < 0.25);
+const onWall = cluster.filter((p) => wallDist(p.x, p.z) < 0.15 + 0.04 - 1e-6); // 9 Dec: yard wall half thickness 0.15 + 0.04 plant floor (was 0.25 centre line)
 if (onWall.length) fails.push(`${onWall.length} cluster plants on a compound wall line`);
 
 // ---- 3. spacing
@@ -66,20 +68,20 @@ if (tight) fails.push(`${tight} cluster plant pairs closer than 0.3 m`);
 
 // ---- 4. every cluster plant 0.3-1.5 m off a building wall (house rect or map building ring) or a yard wall line
 let far = 0, tooClose = 0, byWall = 0;
-for (const p of cluster) { const d = Math.min(houseDist(p.x, p.z), buildDist(p.x, p.z)), wd = wallDist(p.x, p.z); if (d <= 1.5 + 1e-6 && d >= 0.1 - 1e-6) continue; if (wd <= 1.5) { byWall++; continue; } if (d < 0.3) tooClose++; else far++; }
+for (const p of cluster) { const d = Math.min(houseDist(p.x, p.z), buildDist(p.x, p.z)), wd = wallDist(p.x, p.z); if (d <= 1.5 + 1e-6 && d >= 0.04 - 1e-6) continue; if (wd <= 1.5) { byWall++; continue; } if (d < 0.3) tooClose++; else far++; }
 if (far) fails.push(`${far} cluster plants more than 1.5 m from every building and yard wall`);
-if (tooClose) fails.push(`${tooClose} cluster plants closer than 0.1 m to a wall`);
+if (tooClose) fails.push(`${tooClose} cluster plants closer than 0.04 m to a wall`);
 
-// ---- 4b. Q12 (5 Dec): the nearest plant of EVERY cluster stands within 0.3 m (1 foot) of its wall (yard-tree clusters are single trees and are listed separately)
+// ---- 4b. Q12 (5 Dec): the nearest plant of EVERY cluster stands within 0.15 m (0.5 foot, 9 Dec order) of its wall surface (yard-tree clusters are single trees and are listed separately)
 {
   const near = new Map();
-  for (const p of cluster) { const d = Math.min(houseDist(p.x, p.z), buildDist(p.x, p.z), wallDist(p.x, p.z)); near.set(p.cl, Math.min(near.get(p.cl) ?? 1e9, d)); }
+  for (const p of cluster) { const d = Math.min(houseDist(p.x, p.z), buildDist(p.x, p.z), Math.max(0, wallDist(p.x, p.z) - 0.15), rectDist2(p.x, p.z)); near.set(p.cl, Math.min(near.get(p.cl) ?? 1e9, d)); }
   const flat = stats.clusters.filter((c) => !/^tree-/.test(c.kind));
   const ds = flat.map((c) => near.get(c.id)).filter((d) => d !== undefined).sort((a, b) => a - b);
-  const bad = flat.filter((c) => (near.get(c.id) ?? 1e9) > 0.3 + 1e-6);
+  const bad = flat.filter((c) => (near.get(c.id) ?? 1e9) > 0.15 + 1e-6);
   const med = ds.length ? ds[Math.floor(ds.length / 2)] : NaN;
-  console.log(`Q12 nearest plant to wall: ${ds.length} clusters, median ${med.toFixed(3)} m, max ${ds[ds.length - 1]?.toFixed(3)} m, over 0.3 m: ${bad.length}`);
-  if (bad.length) fails.push(`nearest plant to wall <= 0.3 m fails for ${bad.length} of ${flat.length} clusters (${(100 - 100 * bad.length / flat.length).toFixed(1)}% pass), e.g. ${JSON.stringify(bad[0])}`);
+  console.log(`Q12 nearest plant to wall: ${ds.length} clusters, median ${med.toFixed(3)} m, max ${ds[ds.length - 1]?.toFixed(3)} m, over 0.15 m: ${bad.length}`);
+  if (bad.length) fails.push(`nearest plant to wall <= 0.15 m fails for ${bad.length} of ${flat.length} clusters (${(100 - 100 * bad.length / flat.length).toFixed(1)}% pass), e.g. ${JSON.stringify(bad[0])}`);
 }
 { // non-cluster scatter beside a building (pond banks, field and verge weeds excluded by the 1.5 m window): reported, not asserted
   const loose = all.filter((p) => !p.cl), nearB = loose.filter((p) => Math.min(houseDist(p.x, p.z), buildDist(p.x, p.z)) <= 1.5);

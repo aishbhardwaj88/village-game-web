@@ -51,6 +51,16 @@ let slimRaw = 0, slimDrop = 0; for (const row of SLIM_PLACEMENTS) if (PS.isLiveP
 console.log(`slim plant rows: ${slimRaw} placed, ${slimDrop} dropped on paving by the game filter`);
 // 3. placed climbers
 for (const p of PROPS) if (/climber|vine|jasmine/.test(p.f)) test('placedProps', p.f, p.x, p.z);
+// 3a. 9 Dec order: every plant (flower, shrub, creeper, tomato, chilli, climber, pot) stands 0.04-0.15 m off a wall surface (src/plantSurface.js plantWallDist, the runtime gate)
+const wallBad = {}, wallTally = {};
+const wtest = (sys, key, x, z) => { wallTally[sys] = (wallTally[sys] || 0) + 1; const d = PS.plantWallDist(x, z); if (!(d >= PS.PLANT_WALL_MIN - 1e-6 && d <= PS.PLANT_WALL_MAX + 1e-6)) (wallBad[sys] ||= []).push(`${key} (${x.toFixed(1)}, ${z.toFixed(1)}) ${d > 1e8 ? '>20' : d.toFixed(2)} m from a wall (want 0.04-0.15)`); };
+for (const [k, list] of Object.entries(byKey)) { if (TREE.test(k) || k === 'yard_neem') continue; for (const p of list) if (p.cl && p.sp !== 'tree') wtest('cluster', k, p.x, p.z); }
+for (const row of SLIM_PLACEMENTS) if (PS.isLivePlantKey(row.key)) for (const p of PS.plantWallFilter(PS.plantSoilFilter(row.items || []))) wtest('slim(after game filter)', row.key, p.x, p.z);
+let climbDrop = 0; for (const p of PROPS) if (/climber|jasmine|snail_vine/.test(p.f)) { if (PS.plantWallOk(p.x, p.z)) wtest('placedProps climbers (after game filter)', p.f, p.x, p.z); else climbDrop++; } // placedPropsNew.js drops a climber not against a wall
+console.log(`placed climbers dropped by the wall rule: ${climbDrop} of ${PROPS.filter((p) => /climber/.test(p.f)).length}`);
+let slimWallDrop = 0; for (const row of SLIM_PLACEMENTS) if (PS.isLivePlantKey(row.key)) for (const p of row.items || []) if (!PS.plantWallOk(p.x, p.z)) slimWallDrop++;
+console.log(`wall rule: ${Object.entries(wallTally).map(([k, v]) => k + ' ' + v).join(', ')}; slim plant rows not against a wall (dropped by the game filter): ${slimWallDrop} of ${slimRaw}`);
+for (const [sys, list] of Object.entries(wallBad)) (bad['wall ' + sys] ||= []).push(...list);
 // 3b. welcome-gate tufts and shrubs (kit/mapObjects.js scatters 0.95..4.35 m round each pillar): sample that annulus, the game filters with plantSoilFilter
 const pil = approved.objects.filter((o) => /Gate pillar/.test(o.label)).map((o) => { const r = o.rings[0]; return { x: r.reduce((s, q) => s + q[0], 0) / r.length, z: r.reduce((s, q) => s + q[1], 0) / r.length }; });
 let gateRaw = 0, gateDrop = 0; for (const p of pil) for (let a = 0; a < 6.283; a += 0.35) for (let d = 1; d < 4.4; d += 0.6) { gateRaw++; if (PS.plantOnPaved(p.x + Math.cos(a) * d, p.z + Math.sin(a) * d)) gateDrop++; }

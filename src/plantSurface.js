@@ -7,6 +7,8 @@
 import { zoneAt, ZONES } from './groundZones.js';
 import { getObjects } from './layout/layout.js';
 import { PAVED_GROUND, inRing } from './cropGuard.js';
+import { MAP_COMPOUND_WALLS } from './mapCompoundWalls.js';
+import HOUSES_PLAN from './kit/housesPlanData.json' with { type: 'json' };
 
 const FLOOR = new Set(ZONES.filter((z) => z.floor).map((z) => z.id));
 let RINGS = null;
@@ -25,3 +27,32 @@ export const plantSoilFilter = (items) => items.filter((p) => !plantOnPaved(p.x,
 /** Slim model keys that are living plants (pots, planters excluded: a pot on a platform is allowed). */
 export const PLANT_KEY = /hibisc|zinnia|flower|plant|bush|shrub|marigold|(^|_)rose(_|$)|tulsi|grass|hedge|creeper|vine|jasmine|bougainv/i;
 export const isLivePlantKey = (k) => PLANT_KEY.test(k) && !/pot|planter/i.test(k);
+
+/**
+ * 9 Dec order (art director, BUG_BASH 40/41): NO plant of any kind more than 0.5 ft (0.15 m) from a wall or building face. A plant centre stands 0.04-0.15 m from the
+ * wall SURFACE: a house rectangle, a real footprint box (layout rect, shopRects.json), a map building ring (outer face, plinth included) or a yard wall (centre line minus its
+ * 0.15 m half thickness, the collider box of mapCompoundWalls.js). `plantWallOk` is the gate every hand-placed / non-cluster living plant passes (slim rows, small shrubs, garden beds);
+ * the rule-based clusters of plantClusters.js apply the same numbers. Not vouched = dropped, never moved. Field crops in farm fields and trees are not plants for this rule.
+ */
+export const PLANT_WALL_MIN = 0.04, PLANT_WALL_MAX = 0.15, WALL_HALF = 0.15;
+let WALLSRC = null;
+const wallSrc = () => WALLSRC || (WALLSRC = {
+  houses: HOUSES_PLAN.rows.map((r) => ({ x: r[1], z: r[2], ry: r[3], w: r[4], d: r[5] })),
+  rects: getObjects().filter((o) => o.rect && o.rect.w > 0 && !/Signboard|flag|Flag|stone|pedestal/i.test(o.label)).map((o) => ({ x: o.rect.cx, z: o.rect.cz, ry: o.rect.ry, w: o.rect.w, d: o.rect.d })),
+  rings: getObjects('solids').filter((o) => o.rings && o.rings[0] && o.h >= 2.2 && !/Signboard|flag|Flag|cart|Cart|stone|pedestal|shelter|Bus stop/i.test(o.label)).map((o) => ({ rg: o.rings[0] })),
+  segs: MAP_COMPOUND_WALLS.flatMap((wl) => wl.lines.flatMap((line) => line.slice(0, -1).map((a, i) => [a[0] + 600, a[1], line[i + 1][0] + 600, line[i + 1][1]]))),
+});
+const segDist = (rg, closed, x, z) => { let b = 1e9; const n = closed ? rg.length : rg.length - 1; for (let i = 0; i < n; i++) { const [ax, az] = rg[i], [bx, bz] = rg[(i + 1) % rg.length], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); b = Math.min(b, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return b; };
+/** Distance (m) from (x, z) to the nearest wall surface or building face; 0 inside a building; 1e9 when nothing is within 20 m. */
+export function plantWallDist(x, z) {
+  const S = wallSrc(); let b = 1e9;
+  const rect = (h) => { const dx = x - h.x, dz = z - h.z, rr = Math.hypot(h.w, h.d) / 2 + 1; if (dx * dx + dz * dz > rr * rr) return; const c = Math.cos(h.ry), sn = Math.sin(h.ry), lx = dx * c - dz * sn, lz = dx * sn + dz * c; b = Math.min(b, Math.hypot(Math.max(0, Math.abs(lx) - h.w / 2), Math.max(0, Math.abs(lz) - h.d / 2))); };
+  for (const h of S.houses) rect(h);
+  for (const h of S.rects) rect(h);
+  for (const q of S.rings) { const rg = q.rg; if (!q.bb) { const xs = rg.map((p) => p[0]), zs = rg.map((p) => p[1]); q.bb = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]; } const bb = q.bb; if (x < bb[0] - 20 || x > bb[2] + 20 || z < bb[1] - 20 || z > bb[3] + 20) continue; b = Math.min(b, inRing(rg, x, z) ? 0 : segDist(rg, true, x, z)); }
+  for (const [ax, az, bx, bz] of S.segs) { if (x < Math.min(ax, bx) - 20 || x > Math.max(ax, bx) + 20 || z < Math.min(az, bz) - 20 || z > Math.max(az, bz) + 20) continue; b = Math.min(b, Math.max(0, segDist([[ax, az], [bx, bz]], false, x, z) - WALL_HALF)); }
+  return b;
+}
+export const plantWallOk = (x, z) => { const d = plantWallDist(x, z); return d >= PLANT_WALL_MIN && d <= PLANT_WALL_MAX; };
+/** Keeps only the {x, z} items stood against a wall (0.04-0.15 m off its surface). */
+export const plantWallFilter = (items) => items.filter((p) => plantWallOk(p.x, p.z));

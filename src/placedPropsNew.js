@@ -9,7 +9,10 @@
  */
 import * as THREE from 'three';
 import { registerPropSite } from './propGate.js';
-import { SIZE, PROPS, BEDS, bedPoints } from './placedPropsNewData.js';
+import { SIZE, PROPS as PROPS_ALL, BEDS, bedPoints } from './placedPropsNewData.js';
+import { plantWallOk } from './plantSurface.js';
+// 9 Dec order: a flowering climber is a plant, so it stands 0.04-0.15 m off its wall or is dropped (never moved)
+const PROPS = PROPS_ALL.filter((p) => !SIZE[p.f]?.flower || plantWallOk(p.x, p.z));
 
 const CLUSTER_M = 45;
 const url = (f) => `assets/props_new/${f}.glb`;
@@ -53,7 +56,8 @@ function buildProp(p, g, group, gy) {
   const holder = new THREE.Group();
   holder.name = `new_${p.f}`;
   holder.userData.propSize = z.n;
-  holder.scale.set(p.k * (z.sx || 1), p.k, p.k * (z.sz || 1)); // climbers are squashed in depth so they lie flat against the wall
+  const kv = z.flower ? 1 + (p.k - 1) * 1.5 : p.k; // 9 Dec: flowering climbers vary +-12 % per instance (k is 0.92-1.08)
+  holder.scale.set(kv * (z.sx || 1), kv * (z.sy || 1), kv * (z.sz || 1)); // climbers are squashed in depth so they lie flat against the wall
   holder.add(m);
   holder.position.set(p.x, gy(p.x, p.z), p.z);
   holder.rotation.y = p.yaw;
