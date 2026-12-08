@@ -12,7 +12,8 @@
  */
 import * as THREE from 'three';
 import { VEHICLES, seatActor, fitRider } from './compareVehicles.js';
-import { applyVariant, SEAT_VARIANTS } from './charVariants.js';
+import { applyVariant, SEAT_VARIANTS, clothVec4 } from './charVariants.js';
+import { reserve, claimOutfit, releaseOutfit } from './outfitUnique.js'; // 8 Dec (row 28): every live rider claims a unique outfit
 import { computeOcclusion, patchAOMaterial } from './bakeAO.js';
 
 const vdef = (id) => VEHICLES.find((d) => d.id === id);
@@ -44,12 +45,33 @@ Object.assign(TYPES, {
 export const PLAYER_PHASES = 12;
 TYPES.player_cycle = { def: () => over('cycle', { sit: { y: 0.995, z: -0.30, c: -0.22 }, grip: { x: 0.28, y: 1.03, z: 0.07 }, crank: { y: 0.275, z: -0.06, r: 0.17, x: 0.142 }, bakeNoPedalMesh: true, pitch: 0.33 }), riders: ['seat_pcycle'], phases: PLAYER_PHASES };
 const SPEC = Object.fromEntries(SEAT_VARIANTS.map((s) => [`seat_${s.id}`, s]));
-SPEC.seat_pcycle = { ...SPEC.seat_cycle, id: 'pcycle', label: 'PLAYER CYCLE RIDER', h: 1.4 }; // taller man for the taller player cycle (saddle 0.99 against the roaming roadster's ~0.90)
+// 8 Dec (row 28): the PLAYER wore the same mint shirt + blue trousers as the roaming cyclist (it copied seat_cycle). Own outfit now, RESERVED in the registry so no roaming rider, crowd person or event spawn may match it.
+export const PLAYER_MAN = { shirt: '#3f8a86', trousers: '#4b3f35' };
+SPEC.seat_pcycle = { ...SPEC.seat_cycle, ...PLAYER_MAN, id: 'pcycle', label: 'PLAYER CYCLE RIDER', h: 1.4 };
+reserve('player:man', 'm35', PLAYER_MAN.shirt, PLAYER_MAN.trousers);
+reserve('player:girl', 'w35', '#d9d0c4', '#d6c8bb'); // the girl rider is the native bys_w35 body (colours measured from the GLB, tmp/herocolors.mjs) // taller man for the taller player cycle (saddle 0.99 against the roaming roadster's ~0.90)
 // 4 Dec (her order: the player chooses man or girl): the girl rider is baked from the existing woman bystander (bys_w35_lo), posed on the same cycle with the same 12 crank phases.
 // She is a standing mesh, so the fit uses the standing path (leg IK to the pedals, arms to the grips), not the seated-as-modelled one. Only the chosen rider is ever loaded (opts.character).
 SPEC.seat_pcycle_w = { id: 'pcycle_w', label: 'PLAYER CYCLE RIDER (GIRL)', file: 'bys_w35', native: true, h: 1.72 };
 export const PLAYER_GIRL_DEF = { seated: false, upright: 0.33, elbow: [0.8, 0.4], knee: [0.4, 0.15], torso: 1 };
 const CYCLE_CRANK = 0.5; // rad: frozen crank angle the bicycle rider is baked at
+
+/** 8 Dec (row 28): wanted colours for roaming riders (shirt x trousers), wide hue spread; claimOutfit steps to a free, clearly different signature when taken */
+export const RIDER_SHIRTS = ['#8f3540', '#c9a95e', '#3f6f9a', '#6e7d48', '#b0623a', '#7a5a8a', '#a8456f', '#2f7a76', '#c8822a', '#8a8f7e', '#5e2236', '#6b8aa8', '#a89268', '#4f7a4a', '#b87a7a', '#c4b27a', '#37466a', '#9a6a3a'];
+export const RIDER_TROUSERS = ['#41536f', '#3b3e47', '#9b8b6b', '#4a5a73', '#6a5a46', '#2f3a2f', '#7a6a58', '#55565a', '#2d3d5a', '#8a7a62'];
+let liveN = 0;
+const nativeLive = new Set(); // native-coloured riders (auto, tractor): only one alive at a time, their clothes cannot be recoloured
+/** a unique live outfit {top, bot} for one roaming rider (id `rider:N`); give the id back with releaseRider */
+export function claimRider() {
+  const n = liveN++, id = 'rider:live' + n, c = claimOutfit(id, 'm35', { top: RIDER_SHIRTS[(n * 7 + 3) % RIDER_SHIRTS.length], bot: RIDER_TROUSERS[(n * 3 + 1) % RIDER_TROUSERS.length], pats: [0], patsB: [0] });
+  return { id, top: c.top, bot: c.bot };
+}
+function outfitMaterial(base, top, bot) {
+  const m = base.clone(); m.onBeforeCompile = base.onBeforeCompile; m.customProgramCacheKey = base.customProgramCacheKey;
+  const tv = clothVec4(top), bv = clothVec4(bot), prev = base.onBeforeCompile;
+  m.onBeforeCompile = (sh, rd) => { if (prev) prev(sh, rd); sh.uniforms.uTop = { value: tv }; sh.uniforms.uBot = { value: bv }; };
+  return m;
+}
 
 export function createVehicleDrivers(assetSlots, opts = {}) { // opts (tools/rider-contact.mjs only): extra = more vehicle types, vehicle(file) = the vehicle model to put in the bake frame, probe(file,key,it,g) = called with the final posed rider
   const T = { ...TYPES, ...(opts.extra || {}) };
@@ -166,11 +188,20 @@ export function createVehicleDrivers(assetSlots, opts = {}) { // opts (tools/rid
   /** true once at least one rider for this vehicle file is baked (traffic only spawns a vehicle that can carry a driver) */
   const ready = (file) => !!T[file] && T[file].riders.some((k) => baked.has(`${file}|${k}`));
   /** a new rider group for this vehicle (vehicle-local frame: put it straight under the vehicle's sway group), or null */
-  function make(file, r = Math.random()) {
+  function make(file, r = Math.random(), force = false) {
     const ks = T[file] ? T[file].riders.filter((k) => baked.has(`${file}|${k}`)) : []; if (!ks.length) return null;
-    const parts = baked.get(`${file}|${ks[Math.floor(r * ks.length) % ks.length]}`), grp = new THREE.Group(); grp.name = `driver_${file}`;
-    for (const p of parts) { const m = new THREE.Mesh(p.geometry, p.material); m.castShadow = false; m.receiveShadow = true; grp.add(m); }
+    const key = ks[Math.floor(r * ks.length) % ks.length], parts = baked.get(`${file}|${key}`), grp = new THREE.Group(); grp.name = `driver_${file}`;
+    const spec = SPEC[key], native = !!spec.native, recolour = !native && key !== 'seat_pcycle'; // the player's own rider (seat_pcycle) keeps its reserved outfit
+    if (native) { if (nativeLive.has(key) && !force) return null; nativeLive.add(key); grp.userData.nativeKey = key; } // one native-coloured person alive at a time: nobody else may wear the same clothes
+    let oc = null; if (recolour) { oc = claimRider(); grp.userData.outfitId = oc.id; grp.userData.outfit = oc; }
+    for (const p of parts) { const mat = oc ? outfitMaterial(p.material, oc.top, oc.bot) : p.material; const m = new THREE.Mesh(p.geometry, mat); m.castShadow = false; m.receiveShadow = true; grp.add(m); if (oc) (grp.userData.mats = grp.userData.mats || []).push(mat); }
     grp.userData.driver = true; return grp;
+  }
+  /** give a rider's outfit (and native slot) back when its vehicle despawns, so a respawn can reuse the signature */
+  function release(grp) {
+    if (!grp || !grp.userData) return; const u = grp.userData;
+    if (u.outfitId) { releaseOutfit(u.outfitId); u.outfitId = null; if (u.mats) { for (const m of u.mats) m.dispose(); u.mats = null; } }
+    if (u.nativeKey) { nativeLive.delete(u.nativeKey); u.nativeKey = null; }
   }
   /** passenger groups for this vehicle file (0 to 2, vehicle-local frame, shared baked geometry); n = how many are wanted, capped by the seats baked */
   function makePassengers(file, n) {
@@ -189,5 +220,5 @@ export function createVehicleDrivers(assetSlots, opts = {}) { // opts (tools/rid
   }
   const paxCount = (file) => (PAX[file] || []).filter((pf) => ready(pf)).length;
   if (typeof window !== 'undefined') window.__drivers = { stats, ready, keys: () => [...baked.keys()] };
-  return { ready, make, makeCranked, makePassengers, paxCount, stats, hold };
+  return { ready, make, release, makeCranked, makePassengers, paxCount, stats, hold };
 }

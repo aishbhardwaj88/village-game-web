@@ -25,11 +25,11 @@ const BASES = {
 import { reserve } from './outfitUnique.js'; // 7 Dec (row 19): these fixed outfits are reserved, so no crowd person can wear the same clothes
 export const DRIVER_VARIANTS = [
   { id: 'auto1', label: 'AUTO DRIVER 1', kurta: '#a08a4c', pyjama: '#76683f', moustache: { color: '#17120e', size: 1.0 }, hair: { dark: 0.4 } },
-  { id: 'auto2', label: 'AUTO DRIVER 2', kurta: '#8c9468', pyjama: '#6a6a4a', moustache: { color: '#241a14', size: 1.25 } },
+  { id: 'auto2', label: 'AUTO DRIVER 2', kurta: '#5e8a7a', pyjama: '#6a6a4a', moustache: { color: '#241a14', size: 1.25 } },
   { id: 'cart', label: 'CART DRIVER', kurta: '#d8d2c2', pyjama: '#dcd6c6', moustache: { color: '#1b140f', size: 1.15 } },
   { id: 'blue', label: 'BLUE KURTA DRIVER', kurta: '#43669d', gamchha: { color: '#b4261f' } },
   { id: 'tractor', label: 'TRACTOR DRIVER', kurta: '#7a3a36', moustache: { color: '#2e2925', size: 1.0 } }, // 2 Dec (b): grey hair tint read blotchy, dropped
-  { id: 'tonga', label: 'TONGA DRIVER', kurta: '#8fae8c', gamchha: { color: '#2f5f9e' }, moustache: { color: '#1b140f', size: 0.95 } },
+  { id: 'tonga', label: 'TONGA DRIVER', kurta: '#9a5a6a', gamchha: { color: '#2f5f9e' }, moustache: { color: '#1b140f', size: 0.95 } },
   { id: 'elder', label: 'ELDER CART DRIVER', kurta: '#a89c80', moustache: { color: '#bdb8ae', size: 1.1 }, hair: { grey: 0.9 } },
 ];
 // 2 Dec (f): the seated rider (owner: "change colour of his clothes and use him for bike, bicycle and autos"). h = his seated bbox height in metres (the slot scale)
@@ -42,7 +42,7 @@ export const SEAT_VARIANTS = [
 export const RIDER_VARIANTS = [
   { id: 'bike1', label: 'BIKE RIDER 1', shirt: '#dcd6c6' }, // 5 Dec: native Tripo shirt was pure white (owner: no pure white clothes), warm off-white
   { id: 'bike2', label: 'BIKE RIDER 2', shirt: '#6f9fd6', trousers: '#3b3e47' },
-  { id: 'bike3', label: 'BIKE RIDER 3', shirt: '#8f3540', trousers: '#9b8b6b', moustache: { color: '#17120e', size: 1.0 } },
+  { id: 'bike3', label: 'BIKE RIDER 3', shirt: '#a8456f', trousers: '#9b8b6b', moustache: { color: '#17120e', size: 1.0 } },
   { id: 'bike4', label: 'BIKE RIDER 4', shirt: '#6e7d48', hair: { grey: 0.5 }, moustache: { color: '#6a655d', size: 1.0 } },
   { id: 'cycle', label: 'CYCLE RIDER', shirt: '#c9a95e', trousers: '#4a5a73' }, // 2 Dec: gamchha removed (it stuck out behind the shoulder like a cape on the leaning cyclist)
 
@@ -133,6 +133,7 @@ const FRAG_TINT = `
   diffuseColor.rgb = outc;
 }`;
 
+export const clothVec4 = (hex) => { const c = clampCloth(new THREE.Color(hex)); return new THREE.Vector4(c.r, c.g, c.b, 1); }; // 8 Dec (row 28): per-rider cloth uniform
 const lin = (hex) => clampCloth(new THREE.Color(hex)); // 3 Dec: lightest cloth tint = #dcd6c6 (clampCloth), so the tint can never be pure white
 const sharedMaps = {};
 const rest = new WeakMap();

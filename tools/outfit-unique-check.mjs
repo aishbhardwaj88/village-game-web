@@ -22,6 +22,7 @@ const SP = await import('../src/staticPeople.js');
 const { manSpec, WALK_GROUPS: MG } = await import('../src/menBystanders.js');
 const { womanSpec, WALK_CFG: WC } = await import('../src/womenBystanders.js');
 const { kidSpec, WALK_GROUPS: KG } = await import('../src/kidsBystanders.js');
+const VD = await import('../src/vehicleDrivers.js'); // 8 Dec (row 28): player rider reservation + the live roaming-rider claim used by the running game
 const people = []; // { id, garment, top, bot, patT, patB, uniform, keeper, src }
 buildShops(map);
 const realN = SP.allSpots().length;
@@ -40,8 +41,30 @@ for (let n = 0; n < 60; n++) { const base = OB[(n * 5 + 3) % OB.length], v = n, 
   if (man) { const sp = manSpec(i, base, 'owner:'); people.push({ id: `owner:${n}`, garment: base, top: sp.top, bot: sp.bottom, patT: sp.pattern, patB: 0, src: 'owner' }); }
   else { const sp = womanSpec(i, base, 'owner:'); people.push({ id: `owner:${n}`, garment: base, top: sp.saree, bot: sp.blouse, patT: sp.pattern, patB: 0, src: 'owner' }); } }
 for (const [id, c] of OU.claimed()) if (/^(driver|seat|rider):/.test(id)) people.push({ id, garment: c.garment, top: c.top, bot: c.bot, patT: c.patT, patB: c.patB, src: 'variant', fixed: true });
+const fails0 = [];
+// ---- 8 Dec (row 28): sources the first version of this check was blind to ----------------------------------------------------------------
+// (6) figureMesh people (NPCs: createNPC, herder, dhobi, the running kid): the real figureMesh() call, one per call site found in src (retired `if (false)` blocks counted too, conservative)
+const srcDir = fs.readdirSync(U('../src/')).filter((f) => f.endsWith('.js') && !/^(_|dogRig)/.test(f));
+let figSites = 0; for (const f of srcDir) { const t = fs.readFileSync(U('../src/' + f), 'utf8'); if (f === 'staticPeople.js') continue; figSites += (t.match(/\bcreateNPC\(/g) || []).length - (f === 'npc.js' ? 1 : 0) - (f === 'animals.js' ? 1 : 0) + (f === 'npc.js' ? 0 : (t.match(/\bfigureMesh\(/g) || []).length); }
+const KINDS_NPC = ['m35', 'm55', 'w50', 'girl8', 'boy10', 'm35', 'm35'];
+for (let i = 0; i < figSites + 6; i++) SP.figureMesh(['m', 'e', 'w', 'g', 'b', 'm', 'm'][i % 7], 100 + i * 3);
+for (const [id, c] of OU.claimed()) if (/^figure:/.test(id)) people.push({ id, garment: c.garment, top: c.top, bot: c.bot, patT: c.patT, patB: c.patB, src: 'npc-figure' });
+// (7) the PLAYER's rider (man = recoloured seat rider, girl = native bys_w35 body): reserved, nobody else may match
+for (const [id, c] of OU.claimed()) if (/^player:/.test(id)) people.push({ id, garment: c.garment, top: c.top, bot: c.bot, patT: c.patT, patB: c.patB, src: 'player', fixed: true });
+// (8) roaming riders / passengers / respawns: simulate the running game's churn with the REAL claim function (vehicleDrivers.claimRider): MAX_ACTIVE vehicles x (driver + 2 passengers) alive,
+// 400 respawns, each one releasing the oldest vehicle's people first (despawn). Every live person is checked against everyone else AT EVERY STEP, so a respawn can never duplicate a live outfit.
+const rt = fs.readFileSync(U('../src/roamingTraffic.js'), 'utf8'), MAXA = +(rt.match(/MAX_ACTIVE = (\d+)/) || [])[1], PUMPMAX = (await import('../src/petrolTraffic.js')).PUMP_SPEC.max;
+const LIVE_V = MAXA + PUMPMAX, liveQ = []; let roamPeak = 0; const roamFails = [];
+const OUc = OU, near = (id, c) => { for (const [oid, o] of OUc.claimed()) if (oid !== id && !o.uniform && o.garment === c.garment && o.patT === c.patT && o.patB === c.patB && (o.sig === c.sig || (OUc.distinctHex(o.top, c.top) < OUc.FAR && OUc.distinctHex(o.bot, c.bot) < OUc.FAR))) return oid; return ''; };
+for (let n = 0; n < 400; n++) {
+  if (liveQ.length >= LIVE_V) for (const id of liveQ.shift()) OU.releaseOutfit(id); // despawn the oldest vehicle
+  const group = []; for (let k = 0; k < 1 + (n % 3); k++) { const r = VD.claimRider(); group.push(r.id); const c = OU.claimed().find(([i]) => i === r.id)[1], o = near(r.id, c); if (o) roamFails.push(`ROAMING ${r.id} matches ${o}`); }
+  liveQ.push(group);
+}
+for (const q of liveQ) for (const id of q) { const c = OU.claimed().find(([i]) => i === id)[1]; people.push({ id, garment: c.garment, top: c.top, bot: c.bot, patT: c.patT, patB: c.patB, src: 'roaming-live', fixed: true }); roamPeak++; }
+fails0.push(...roamFails);
 // ---- verdict -----------------------------------------------------------------------------------------------------------------------------
-const by = new Map(), fails = []; let uni = 0;
+const by = new Map(), fails = [...fails0]; let uni = 0;
 for (const p of people) {
   if (p.uniform) { uni++; continue; } // the one allowed exception: shared school uniform
   const sig = OU.sigOf(p.garment, p.top, p.bot, p.patT, p.patB); p.sig = sig;
@@ -54,8 +77,13 @@ for (const p of people) {
   for (const h of OU.heroes()) { if (h.g !== p.garment) continue; const same = OU.bucketOf(p.top) === OU.bucketOf(h.top) && OU.bucketOf(p.bot) === OU.bucketOf(h.bot), near = !h.sheet && dist(p.top, h.top) < 42 && dist(p.bot, h.bot) < 42;
     if (same || near) { heroClash++; fails.push(`HERO CLASH ${p.id} (${p.src}) looks like ${h.n}`); } }
 }
+let farClash = 0; // colour DISTANCE rule: same garment + same prints, top AND bottom both within FAR of each other = indistinguishable at a glance
+{ const L = people.filter((p) => !p.uniform); for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const p = L[a], q = L[b]; if (p.garment !== q.garment || p.patT !== q.patT || p.patB !== q.patB) continue;
+  if (OU.distinctHex(p.top, q.top) < OU.FAR && OU.distinctHex(p.bot, q.bot) < OU.FAR) { farClash++; fails.push(`TOO SIMILAR ${p.id} (${p.src}) ~ ${q.id} (${q.src})`); } } }
+console.log(`colour distance rule (top AND bottom within ${OU.FAR} = clash): ${farClash} clashes`);
 const bySrc = {}; for (const p of people) bySrc[p.src] = (bySrc[p.src] || 0) + 1;
 console.log(`people counted ${people.length}: ${JSON.stringify(bySrc)}; ${uni} school children in the shared uniform (the one allowed exception)`);
+console.log(`distance fallbacks (no FAR) ${OU.stats.noFar}`);
 console.log(`unique signatures ${by.size}; heroes reserved ${OU.heroes().length}; hero clashes ${heroClash}`);
 if (process.argv.includes('--list')) for (const p of people.slice(0, 40)) console.log(' ', p.id, p.sig || 'uniform');
 if (fails.length) { console.log('FAIL (' + fails.length + ')\n  ' + fails.slice(0, 40).join('\n  ')); process.exit(1); }

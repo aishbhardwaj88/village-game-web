@@ -445,9 +445,18 @@ function rebuild(cx, cz) {
   meshes.forEach((m, mi) => { if (!m) return; if (m.geometry.attributes.aWork) m.geometry.attributes.aWork.needsUpdate = true; m.geometry.attributes.oTop.needsUpdate = true; m.geometry.attributes.oBot.needsUpdate = true; m.geometry.attributes.oSec.needsUpdate = true; m.count = n[mi]; m.visible = n[mi] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
 }
 
+/** 8 Dec (row 28): a per-person clone of the base material whose cloth uniforms (uTop / uBot, the non-instanced outfitPatch path) carry the person's claimed outfit */
+function figureMaterial(f, i) {
+  if (!f.outfit || !figGeo[i] || !figGeo[i].attributes.cmask) return baseMat[i];
+  if (f.mat && f.matBase === i) return f.mat;
+  const m = baseMat[i].clone(); m.onBeforeCompile = baseMat[i].onBeforeCompile; m.customProgramCacheKey = baseMat[i].customProgramCacheKey;
+  const t = new THREE.Color(f.outfit.top), b = new THREE.Color(f.outfit.bot);
+  m.userData.uTop = { value: new THREE.Vector3(t.r, t.g, t.b) }; m.userData.uBot = { value: new THREE.Vector3(b.r, b.g, b.b) };
+  outfitPatch(m, false, SPLIT[BASES[i].key]); capClothAlbedo(m); f.mat = m; f.matBase = i; return m;
+}
 function applyFigure(f) {
   const i = f.base; if (!loaded.has(i)) return;
-  f.mesh.geometry = figGeo[i] || bakedGeo[i * POSES]; f.mesh.material = baseMat[i]; f.mesh.visible = f.wantVisible !== false; f.mesh.updateMorphTargets(); f.gait = { ph: Math.random(), idle: Math.random() * 100, g: 0, x: NaN, z: NaN, sp: 0, ref: BASES[i].h > 1.45 ? (BASES[i].h > 1.6 ? 1.17 : 1.13) : 0.94 };
+  f.mesh.geometry = figGeo[i] || bakedGeo[i * POSES]; f.mesh.material = figureMaterial(f, i); f.mesh.visible = f.wantVisible !== false; f.mesh.updateMorphTargets(); f.gait = { ph: Math.random(), idle: Math.random() * 100, g: 0, x: NaN, z: NaN, sp: 0, ref: BASES[i].h > 1.45 ? (BASES[i].h > 1.6 ? 1.17 : 1.13) : 0.94 };
   f.mesh.userData.staticPerson = true; // loaded: the caller may now show it
 }
 
@@ -461,6 +470,10 @@ export function figureMesh(hint = 'm', seed = 1, { hidden = false } = {}) {
   const mesh = new THREE.Mesh(ph, new THREE.MeshStandardMaterial({ roughness: 0.9 }));
   mesh.visible = false; mesh.castShadow = false; mesh.receiveShadow = true; mesh.name = 'static_person';
   const f = { mesh, base, wantVisible: !hidden }; figures.push(f);
+  { // 8 Dec (row 28): every figureMesh person (NPCs, herder, dhobi, the running kid) wore the base GLB's own clothes, so all NPCs of one base matched and none were in the unique-clothes registry. Now each claims a free outfit (colours; prints stay on the instanced crowd)
+    const gk = BASES[base].key, lk = lookFor(seed * 7 + figures.length, gk, {}), cl = claimOutfit('figure:' + figures.length, gk, { top: lk.top, bot: lk.bot, patT: 0, patB: 0, pats: [0], patsB: [0] });
+    f.outfit = cl; f.id = 'figure:' + figures.length;
+  }
   if (loaded.has(base)) applyFigure(f);
   needBase.add(base); if (started) loadMissing();
   return mesh;

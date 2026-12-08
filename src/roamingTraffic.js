@@ -451,7 +451,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     }
   }
   function remove(i) {
-    const v = active[i]; if (v.pump) pump.remove(v.cv); else core.remove(v.cv); shadowSet.hide(v.slot); shadowSlots.push(v.slot); root.remove(v.holder); v.sway.remove(v.rider); if (!v.rider.userData.driver) riderFree.push(v.rider); active.splice(i, 1);
+    const v = active[i]; if (v.pump) pump.remove(v.cv); else core.remove(v.cv); shadowSet.hide(v.slot); shadowSlots.push(v.slot); root.remove(v.holder); v.sway.remove(v.rider); if (drivers) { drivers.release(v.rider); for (const p of v.pax || []) drivers.release(p); } if (!v.rider.userData.driver) riderFree.push(v.rider); active.splice(i, 1);
   }
 
   function update(dt) {
@@ -485,6 +485,6 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
     for (const v of active) tr.vehicles.push({ pos: { x: v.cv.x, z: v.cv.z }, heading: v.cv.yaw, halfLen: v.cv.hl, halfWid: v.cv.hw, speed: v.cv.speed, file: v.file, driver: !!(v.rider && v.rider.parent), passengers: v.pax ? v.pax.length : 0 });
   }
   /** 7 Dec: a fitted driver for the PLAYER's own drivable tractor (same bake as the roaming one, vehicle frame, nose +z); null until baked */
-  const makeDriver = (file) => (drivers && drivers.ready(file) ? drivers.make(file, 0) : null);
+  const makeDriver = (file) => (drivers && drivers.ready(file) ? drivers.make(file, 0, true) : null); // force: the player's own tractor driver always gets the native outfit; a roaming one is refused while it lives
   return { update, active, makeDriver };
 }
