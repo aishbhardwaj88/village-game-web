@@ -735,3 +735,9 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
 - Haiku: claim checkers (banana claim, verifier); the last verifier was stopped by a server restart.
 - Opus, medium: signboards (rows 9, 29, 31), runtime-faithful check needed hard reasoning. Resumed once after restart.
 - Fable: not used.
+- Run 448 (8 Dec): no-op. HEAD advanced to 4096c65 since run 447 (8-Dec agents batch
+  landed in between). Fresh container (npm ci). Re-ran missions-check (401/0/1, same)
+  and build:unchecked (exit 0, same pre-existing advisories, 194.85MB vs 90MB cap) on
+  the new HEAD - no regression from that batch. LOOKS LIST 1-8 and BACKLOG [ACTIVE]
+  unchanged (standing rules / her-call, not new work). gh still Bash-denied
+  (auto-mode), CI unconfirmable. No agents this run.

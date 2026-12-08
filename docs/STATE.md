@@ -1,7 +1,11 @@
 # State - rewritten every run, max 40 lines
-Last updated: 8 Dec, run 447 (no-op: HEAD unchanged at 6be14b6, no code change so no
-check re-run needed (A5); BACKLOG [ACTIVE] re-read, still all gated; gh still
-Bash-denied; CC0 sites still proxy-403, not re-pinged this run, A6).
+Last updated: 8 Dec, run 448 (no-op: HEAD advanced to 4096c65 since run 447 - the "8 Dec
+agents" batch committed between runs (tractors/clothes/followers/signboards/hero work);
+re-ran missions-check (401/0/1, same) and build:unchecked (exit 0, same advisories,
+194.85MB vs 90MB cap) on the new HEAD to confirm no regression, since HEAD moved.
+BACKLOG [ACTIVE] items are standing rules to apply when a place is reworked, not
+standalone work right now (re-read, same as prior runs); gh still Bash-denied
+(auto-mode); CC0 sites not re-pinged this run, A6).
 ## Current state
 - GAME_COMPLETE.md says game is done. LOOKS LIST 1-8 (the prompt's standing list)
   settled ~run 140 - this run's firing re-describes that same list verbatim, nothing
