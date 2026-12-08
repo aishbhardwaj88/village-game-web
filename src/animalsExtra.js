@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { initAgentIds, reportAnimal } from './animals.js';
 import { realAnimalMesh } from './realAnimals.js';
+import { makeWander, stepWander } from './ambientMotion.js';
 import { getTiledMaterial } from './materials.js';
 import { figureMesh } from './staticPeople.js';
 import { ANCHORS } from './anchors.js';
@@ -85,6 +86,17 @@ export function createAnimalsExtra(scene) {
   buff.name = 'animals_extra_wallow_buffalo';
   wallow.forEach((w, i) => buff.setColorAt(i, _c.setHex(w.tint)));
   initAgentIds(wallow, 'buffalo');
+  // BUG_BASH row 60 (8 Dec): they wade slowly round the pond. Home = pond centre, so the 3-8 m targets land on a ring in the water;
+  // waterOk keeps them chest-deep (u <= 0.72) and 2.4 m apart, so they never walk onto the bank or into each other.
+  wallow.forEach((w, i) => { w.wade = makeWander('buffalo', w.x, w.z, w.ry, 4111 + i * 733); w.wade.hx = POND.x; w.wade.hz = POND.z; w.wade.speed = 0.25; });
+  const waterOk = (self) => (x, z) => {
+    const dx = x - POND.x, dz = z - POND.z, a = Math.atan2(-dz, dx);
+    if (Math.hypot(dx, dz) > POND.R * blobEdge(a, POND.seed) * 0.72) return false;
+    for (const o of wallow) if (o !== self && Math.hypot(o.wade.x - x, o.wade.z - z) < 2.4) return false;
+    return true;
+  };
+  wallow.forEach((w) => { w.ok = waterOk(w); });
+  if (typeof window !== 'undefined') window.__wallow = wallow;
   pondGroup.add(buff);
 
   // dhobi on the bank, facing the water, and his stone
@@ -147,8 +159,9 @@ export function createAnimalsExtra(scene) {
     if (pondGroup.visible) {
       wallow.forEach((w, i) => {
         const breath = Math.sin(t * 0.7 + w.ph) * 0.012;
+        stepWander(w.wade, dt, w.ok); w.x = w.wade.x; w.z = w.wade.z; w.ry = w.wade.yaw;
         place(buff, i, w.x, WATER - 0.78 + breath, w.z, 0, w.ry + Math.sin(t * 0.15 + w.ph) * 0.05, 0, w.s[0], w.s[1] * (1 + breath * 0.5), w.s[2]);
-        reportAnimal(w, 'animal', 0.9, dt); // lying in the pond: resting, so static
+        reportAnimal(w, 'animal', 0.9, dt); // wading slowly in the pond (row 60)
       });
       buff.instanceMatrix.needsUpdate = true;
       // beat, lift, beat: a slow stroke of about 1.4 s with a pause between every few
