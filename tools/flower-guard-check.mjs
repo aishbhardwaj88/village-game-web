@@ -44,7 +44,7 @@ const wallish = (x, z) => Math.min(houseDist(x, z), buildDist(x, z), wallDist(x,
 
 const WALL_MIN = 0.04, WALL_MAX = 0.15 + 1e-6, ROAD_MIN = 0.6; // 9 Dec order
 // size rules (9 Dec): bedding 0.30-0.45 m tall (heads 4-7 cm), hibiscus bush 0.8-1.2 m (heads 8-12 cm), white flowers (jasmine, oleander, white zinnia) stems <= 0.9 m and heads <= 8 cm, bougainvillea on a wall <= 1.2 m
-const MAXH = { bed: 0.45, shrub: 1.2, creeper: 1.2 }, MINH = { bed: 0.30, shrub: 0.7, creeper: 0.5 }, MINH_KEY = { hibiscus: 0.8 }, WHITE_MAXH = 0.9, WHITE_HEAD = 0.08;
+const MAXH = { bed: 0.45, shrub: 1.2, creeper: 1.2 }, MINH = { bed: 0.30, shrub: 0.7, creeper: 0.5 }, MINH_KEY = { hibiscus: 0.5 } /* 8 Dec 7:42pm: her order, hibiscus was too big, now 0.55-0.66 m (was 0.8 floor) */, WHITE_MAXH = 0.9, WHITE_HEAD = 0.08;
 const MODEL_H = { zinnia_a: 0.8, zinnia_b: 0.5, zinnia_d: 0.6, zinniaw: 0.55, gazania: 0.4, hibiscus: 1.1, celandine: 0.4, snail_vine: 0.45, jasmine: 1.7, shrub_b: 0.8 };
 // flower head width as a fraction of plant height, measured from the GLB geometry (non-leaf, non-stem vertices, 2 % cells, 90th percentile cluster; tools/_hd_tmp.mjs method, 9 Dec)
 const HEAD_FRAC = { zinnia_a: 0.04, zinnia_b: 0.08, zinnia_d: 0.073, zinniaw: 0.08, gazania: 0.052, hibiscus: 0.1, celandine: 0.11, snail_vine: 0.05, jasmine: 0.074, shrub_b: 0.08 };
@@ -77,7 +77,7 @@ for (const row of SLIM_PLACEMENTS) if (SLIM_FLOWER.test(row.key)) for (const p o
   if (rc < ROAD_MIN || wd > WALL_MAX || wd < WALL_MIN - 1e-6) (globalThis.__slimBad ||= []).push([p.x, p.z]);
   if (rc < ROAD_MIN) fails.push(`slim ${row.key} (${p.x}, ${p.z}) road margin ${rc.toFixed(2)}`);
   else if (wd > WALL_MAX || wd < WALL_MIN - 1e-6) fails.push(`slim ${row.key} (${p.x}, ${p.z}) ${wd.toFixed(2)} m from a wall (want ${WALL_MIN}-0.15)`);
-  if (h > MAXH[c] + 1e-6 || h < MINH[c] - 1e-6) fails.push(`slim ${row.key} (${p.x}, ${p.z}) ${h.toFixed(2)} m tall outside ${MINH[c]}-${MAXH[c]}`);
+  if (h > MAXH[c] + 1e-6 || h < (/hibisc/i.test(row.key) ? 0.5 : MINH[c]) - 1e-6) fails.push(`slim ${row.key} (${p.x}, ${p.z}) ${h.toFixed(2)} m tall outside ${MINH[c]}-${MAXH[c]}`);
 }
 // 2b. per-instance size variation: every flower species' scale range must span at least +-12 % (hi/lo >= 1.2) and be real-sized
 for (const [sp, S_] of Object.entries(PC.SPEC)) if (PC.isFlowerPlant(S_.k, { sv: sp }) && S_.s[1] / S_.s[0] < 1.2) fails.push(`species ${sp} scale range ${S_.s.join('-')} has less than +-12 % variation`);

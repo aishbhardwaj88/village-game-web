@@ -38,7 +38,7 @@ export const SIZES = [
   // people (animated)
   ['girl', { h: 1.35 }], ['teen_boy', { h: 1.55 }], ['people_', { h: 1.65 }],
   // trees, crops, flowers
-  ['mango_tree', { h: 9 }], ['acaciatree', { h: 7 }], ['eggplant', { h: 0.6 }], ['crops_mango', { h: 0.1 }], ['onion', { h: 0.07 }], ['zinnia', { h: 0.6 }], ['hibiscous', { h: 1.2 }],
+  ['mango_tree', { h: 9 }], ['acaciatree', { h: 7 }], ['eggplant', { h: 0.6 }], ['crops_mango', { h: 0.1 }], ['onion', { h: 0.07 }], ['zinnia', { h: 0.6 }], ['hibiscous', { h: 0.65 }],
   // farm, shop, street
   ['haystack', { h: 2.4 }], ['hay_bales', { h: 0.9 }], ['fence_pack', { h: 1.1 }], ['bus_stop_shelter', { h: 2.6 }], ['bus_sign', { h: 2.4 }], ['road_barrier', { h: 1.0 }],
   ['signpost', { h: 2.3 }], ['road_sign', { h: 2.4 }], ['warning_signs', { h: 2.2 }], ['railway_station', { l: 40 }], ['railway_track', { l: 20 }],

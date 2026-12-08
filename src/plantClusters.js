@@ -28,7 +28,7 @@ export const SPEC = {
   canna: { k: 'gazania', s: [0.8, 1.02], cols: [['red', [1, 0.35, 0.25]], ['orange', [1, 0.7, 0.3]], ['yellow', [1, 0.92, 0.45]]] },
   gazania: { k: 'gazania', s: [0.8, 1.02], cols: [['orange', [1, 1, 1]], ['gold', [1, 0.9, 0.55]]] },
   zinniaw: { k: 'zinniaw', s: [0.6, 0.76], cols: [['white', [1, 1, 1]], ['cream', [1, 0.93, 0.7]], ['peach', [1, 0.75, 0.6]]] },
-  hibiscus: { k: 'hibiscus', s: [0.78, 0.96], cols: [['red', [1, 0.5, 0.5]], ['pink', [1, 0.72, 0.82]], ['orange', [1, 0.8, 0.5]]] },
+  hibiscus: { k: 'hibiscus', s: [0.5, 0.6], cols: [['red', [1, 0.5, 0.5]], ['pink', [1, 0.72, 0.82]], ['orange', [1, 0.8, 0.5]]] },
   oleander: { k: 'shrub_b', s: [0.9, 1.08], cols: [['pink', [1, 0.78, 0.88]], ['white', [1, 1, 1]], ['rose', [1, 0.65, 0.78]]] },
   celandine: { k: 'celandine', s: [0.75, 0.95], cols: [['yellow', [1, 1, 0.9]], ['gold', [1, 0.9, 0.6]]] },
   bougain: { k: 'snail_vine', s: [1.6, 2.1], cols: [['magenta', [1, 0.55, 0.95]], ['violet', [0.9, 0.6, 1]], ['red', [1, 0.5, 0.65]]] },
@@ -140,6 +140,7 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
   let curMin = 1e9; // nearest plant of the cluster being planned to its wall (Q12: must end <= 0.3 m, else the whole cluster is withdrawn)
   const wallDistAt = (x, z) => { let b = Math.min(curRing ? ringDist(curRing, x, z) : 1e9, rectDistAt(x, z)); for (const [ax, az, bx, bz] of wallSegs) { if (x < Math.min(ax, bx) - 1 || x > Math.max(ax, bx) + 1 || z < Math.min(az, bz) - 1 || z > Math.max(az, bz) + 1) continue; const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); b = Math.min(b, Math.max(0, Math.hypot(x - ax - dx * t, z - az - dz * t) - WALL_HALF)); } return b; };
   const purge = (id) => { for (const k of Object.keys(byKey)) byKey[k] = byKey[k].filter((q) => q.cl !== id); };
+  const cluSp = new Map(), cluCol = new Map();
   let lastCol = null; // the colour just used, so two neighbours in a row never share one when the species has a choice
   const put = (key, x, z, r, lo, hi, extra = {}, roadMin = ROAD_MIN, gap = 0.3) => {
     const isPot = /^pot_/.test(key), isTree = extra.sp === 'tree';
@@ -159,7 +160,8 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
   };
   /** One plant of species `sp` (SPEC name): picks a colour that differs from the last one when it can, jitters it per instance, keeps the species' own key. */
   const drop = (sp, x, z, r, extra = {}, mul = 1, roadMin = ROAD_MIN, gap = 0.3) => {
-    const S = SPEC[sp]; let ci = Math.floor(r() * S.cols.length); if (S.cols.length > 1 && S.cols[ci][0] === lastCol) ci = (ci + 1) % S.cols.length;
+    if (extra.sp === 'bed' && sp !== 'canna') { const m = cluSp.get(clusterId); if (m) sp = m; else cluSp.set(clusterId, sp); } // 9 Dec row 45: ONE flower species and ONE colour in a cluster (canna stays: foliage)
+    const S = SPEC[sp]; const ck = clusterId + ':' + sp; let ci = cluCol.has(ck) ? cluCol.get(ck) : Math.floor(r() * S.cols.length); cluCol.set(ck, ci);
     const [cn, c] = S.cols[ci], j = () => 0.9 + r() * 0.2;
     const ok2 = put(S.k, x, z, r, S.s[0] * mul, S.s[1] * mul, { col: [c[0] * j(), c[1] * j(), c[2] * j()], cn, sv: sp, ...extra }, roadMin, gap);
     if (ok2) { lastCol = cn; const kk = sp + ':' + cn; stats.colours[kk] = (stats.colours[kk] || 0) + 1; }
@@ -215,6 +217,13 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
     }
     return n;
   };
+  /** 9 Dec rows 45-47: a cluster stands only where a cyclist sees it: marching out along the wall normal the road / lane is reached (9 m) before any wall or building blocks the line. */
+  const facesRoad = (x, z, nx, nz) => {
+    const rc = (x, z) => env.roadClear(x, z), rd = rc(x, z); if (rd > 9) return false;
+    if (rd > 0.6) { const gx = rc(x + 0.5, z) - rc(x - 0.5, z), gz = rc(x, z + 0.5) - rc(x, z - 0.5), gl = Math.hypot(gx, gz); if (gl < 1e-6 || (-gx * nx - gz * nz) / gl < 0.6) return false; } // the nearest road lies in front of the face
+    for (let d = 0.6; d < rd - 0.3; d += 0.5) { const px = x + nx * d, pz = z + nz * d; if (!wallsAtLeast(px, pz, 0.35)) return false; }
+    return true;
+  };
   const hasPlace = (kind, n) => n >= 2 || (n >= 1 && (kind === 'planter' || kind === 'potrow'));
 
   const nHouses = env.houses.length;
@@ -227,11 +236,12 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
     if (!per.length) return;
     // houses: lane-side faces fail the 2.5 m road rule, so ~3-4 attempts per house land on the sides and back; civic: 3-5 (big), 2-3 (small)
     const want = b.kind === 'house' ? 3 + (hash01(bi, 6) < 0.5 ? 1 : 0) : (b.civic ? Math.min(6, 4 + Math.floor(b.area / 260)) : 3);
-    const order = per.map((s, k) => [r(), k]).sort((p, q) => p[0] - q[0]).map((p) => per[p[1]]);
+    const orderAll = per.map((s, k) => [r(), k]).sort((p, q) => p[0] - q[0]).map((p) => per[p[1]]);
+    const order = orderAll.filter((s) => !s.corner && facesRoad(s.x + s.nx * 0.1, s.z + s.nz * 0.1, s.nx, s.nz));
     // a yard neem (procedural, src/trees.js) at ~1 in 4 houses, >= 2 m off every wall and >= 4 m off a road, 3 m from the next one (row 36: no other yard tree kind)
     if (b.kind === 'house' && hash01(bi, 9) < 0.4) {
-      const corners = order.filter((s) => s.corner), saveRing = curRing; curRing = null;
-      for (const s of [...corners, ...order].slice(0, 40)) {
+      const corners = orderAll.filter((s) => s.corner), saveRing = curRing; curRing = null;
+      for (const s of [...corners, ...orderAll].slice(0, 40)) {
         const o = 2.3 + r() * 0.5, x = s.x + s.nx * o, z = s.z + s.nz * o;
         if (stats.trees.some((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < 9)) continue;
         if (!wallsAtLeast(x, z, 2.0)) continue;
@@ -265,7 +275,9 @@ export function planBuildingPlants({ env, ok, byKey, stats, inRing, rngFor }) {
       const ax = line[i][0] + 600, az = line[i][1], bx = line[i + 1][0] + 600, bz = line[i + 1][1], len = Math.hypot(bx - ax, bz - az); if (len < 2) continue;
       const ux = (bx - ax) / len, uz = (bz - az) / len;
       for (let t = 1 + r() * 1.5; t < len - 0.8; t += civicWall ? 2.6 + r() * 1.6 : 4 + r() * 2.5) {
-        const side = r() < 0.5 ? -1 : 1, off = WALL_HALF + 0.06 + r() * 0.05, u = r(), kind = u < 0.32 ? 'bed' : u < 0.52 ? 'shrub' : u < 0.74 ? 'creeper' : u < 0.9 ? 'marirow' : 'rosebed';
+        const side = r() < 0.5 ? -1 : 1, off = WALL_HALF + 0.06 + r() * 0.05, u = r();
+        { const [fx, fz] = [ax + ux * t - uz * off * side, az + uz * t + ux * off * side]; if (!facesRoad(fx, fz, -uz * side, ux * side)) continue; }
+        const  kind = u < 0.32 ? 'bed' : u < 0.52 ? 'shrub' : u < 0.74 ? 'creeper' : u < 0.9 ? 'marirow' : 'rosebed';
         clusterId++; let n = 0; curMin = 1e9;
         const px = (al, o) => [ax + ux * al - uz * o * side, az + uz * al + ux * o * side], dropW = (sp, x, z, rr, ex) => gateOk(x, z) && drop(sp, x, z, rr, ex);
         if (kind === 'bed' || kind === 'marirow' || kind === 'rosebed') {

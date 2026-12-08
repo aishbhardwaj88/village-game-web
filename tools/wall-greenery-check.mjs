@@ -26,6 +26,7 @@ for (const row of SLIM_PLACEMENTS) for (const it of row.items || []) { slimAll.p
 const env = S.envFromWorld({ L, M, V, houses, walls: W.MAP_COMPOUND_WALLS, anchors: { pond: A.pt('pond'), johad: A.pt('johad') }, avoid: slimAll });
 const OFF = process.argv.includes('--off'); // proves the check fails on the pre-change state: wallGreenery disabled
 if (OFF) env.noWallGreenery = true;
+const { wallFacesRoad } = await import(R + 'src/wallGreenery.js');
 const { WALL_GREEN_CAP, WALL_GREEN_ROAD, POT_RADIUS, POT_GAP_MIN, POT_GAP_MAX } = await import(R + 'src/wallGreenery.js');
 const PS = await import(R + 'src/plantSurface.js');
 const { byKey, stats } = S.planScatter(env);
@@ -55,11 +56,12 @@ if (field) fails.push(field + ' wall plants in farm fields');
 if (potBad) fails.push(potBad + ' pots whose edge is not 0.03-0.10 m off the wall');
 if (potRoad) fails.push(potRoad + ' pots on a road or paving');
 if (plants.length > WALL_GREEN_CAP) fails.push('plants over cap: ' + plants.length + ' > ' + WALL_GREEN_CAP);
+// 9 Dec rows 45-47: eligible wall is now ROAD-FACING frontage only (a cyclist must see it), 1.6 m clear of either end (no corners)
 // coverage: eligible wall = 1 m samples along every house / building / yard-wall face (0.1 m off it, not in a door strip) that pass the same gates, within 40 m of a road or lane
 const ok = S.makeOk(env); let elig = 0, clusters = new Set(plants.map((p) => p.cl)).size;
 {
   const FP = PC.buildingFootprints(env, S.inRing);
-  const faceLen = (ax, az, bx, bz, nx, nz, skipMid) => { const len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len; for (let t = 0.5; t < len; t += 1) { if (skipMid && Math.abs(t - len / 2) < skipMid) continue; const x = ax + ux * t + nx * 0.1, z = az + uz * t + nz * 0.1; if (M.drawnRoadClearance(x, z) < 40 && ok(x, z, WALL_GREEN_ROAD) && !PS.plantNearPaved(x, z) && PS.plantWallOk(x, z) && !fieldRings.some((rg) => S.inRing(rg, x, z))) elig++; } };
+  const faceLen = (ax, az, bx, bz, nx, nz, skipMid) => { const len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len; for (let t = 1.3; t < len - 1.3; t += 1) { if (skipMid && Math.abs(t - len / 2) < skipMid) continue; const x = ax + ux * t + nx * 0.1, z = az + uz * t + nz * 0.1; if (M.drawnRoadClearance(x, z) < 40 && wallFacesRoad(env, x, z, nx, nz) && ok(x, z, WALL_GREEN_ROAD) && !PS.plantNearPaved(x, z) && PS.plantWallOk(x, z) && !fieldRings.some((rg) => S.inRing(rg, x, z))) elig++; } };
   for (const b of FP) for (let i = 0; i < b.ring.length; i++) { const [ax, az] = b.ring[i], [bx, bz] = b.ring[(i + 1) % b.ring.length], len = Math.hypot(bx - ax, bz - az); if (len < 1.2) continue; const ux = (bx - ax) / len, uz = (bz - az) / len; let nx = uz, nz = -ux; if (S.inRing(b.ring, ax + ux * len / 2 + nx * 0.4, az + uz * len / 2 + nz * 0.4)) { nx = -nx; nz = -nz; } faceLen(ax, az, bx, bz, nx, nz, b.kind === 'house' ? Math.max(2.2, 0) : (len > 6 ? 2.8 : 0)); }
 }
 const need = Math.floor(elig / 3); // floor: at least one cluster per 3 m of eligible wall within 40 m of a road or lane

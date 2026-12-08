@@ -16,7 +16,7 @@ import { getObjects } from './layout/layout.js';
 import { inRing as ringHas } from './cropGuard.js';
 
 export const WALL_GREEN_CAP = 3000; // new plants, world-wide
-export const WALL_GREEN_ROAD = 2.5; // m beyond the drawn road / lane edge: the 5 Dec rule (plantClusters ROAD_MIN, asserted by plant-placement-check). Lowering it is what opens lane-facing walls (art director's call).
+export const WALL_GREEN_ROAD = 0.6; // m beyond the drawn road / lane edge: the 5 Dec rule (plantClusters ROAD_MIN, asserted by plant-placement-check). Lowering it is what opens lane-facing walls (art director's call).
 export const POT_GAP_MIN = 0.03, POT_GAP_MAX = 0.10;
 /** Estimated outer radius (m, unscaled) of each pot model: the pot edge is measured from this (models carry their plant, so the base is the outer width). */
 export const POT_RADIUS = { pot_urn: 0.2, pot_one: 0.17, pot_plain: 0.2, pot_med: 0.28, pot_pothos: 0.2 };
@@ -37,9 +37,17 @@ const inField = (x, z) => { FIELDS = FIELDS || getObjects('crops').filter((o) =>
 function palette(x, z) {
   const cx = Math.floor(x / 30), cz = Math.floor(z / 30), h = (k) => hash01(cx * 7 + k, cz * 13 + k);
   const pick = (a, k) => a[Math.floor(h(k) * a.length) % a.length];
-  const set = new Set([pick(PAL.yellow, 1), pick(h(2) < 0.5 ? PAL.red : PAL.pink, 3), pick(PAL.white, 4)]);
-  if (h(5) < 0.7) set.add(pick(PAL.pink.concat(PAL.red), 6));
+  const set = new Set([pick(h(7) < 0.5 ? PAL.yellow : PAL.white, 1), pick(h(2) < 0.5 ? PAL.red : PAL.pink, 3)]);
+  if (h(5) < 0.25) set.add(pick(PAL.pink.concat(PAL.red), 6));
   return [...set];
+}
+
+/** 9 Dec rows 45-47: true when the wall point (x, z) with outward normal (nx, nz) is frontage a cyclist sees: the nearest road / lane lies in front of the face (within 9 m) and no wall or building blocks the line. */
+export function wallFacesRoad(env, x, z, nx, nz) {
+  const rc = (a, b) => env.roadClear(a, b), rd = rc(x, z); if (rd > 9) return false;
+  if (rd > 0.6) { const gx = rc(x + 0.5, z) - rc(x - 0.5, z), gz = rc(x, z + 0.5) - rc(x, z - 0.5), gl = Math.hypot(gx, gz); if (gl < 1e-6 || (-gx * nx - gz * nz) / gl < 0.6) return false; }
+  for (let d = 0.6; d < rd - 0.3; d += 0.5) if (plantWallDist(x + nx * d, z + nz * d) < 0.35) return false;
+  return true;
 }
 
 /** Faces of one footprint ring: [{ ax, az, ux, uz, nx, nz, len, front }]. */
@@ -73,15 +81,17 @@ export function planWallGreenery({ env, ok, byKey, stats, inRing, rngFor }) {
 
   // ---- candidate clusters: [{ s: {ax,az,ux,uz,nx,nz}, t, roadD, face, seq }]
   const cands = [], potSites = [];
+  /** 9 Dec rows 45-47: only frontage a cyclist can see. March out along the face normal: the road / lane must be reached (within 9 m) before any wall or building blocks the line. */
+  const facesRoad = (x, z, nx, nz) => wallFacesRoad(env, x, z, nx, nz);
   const walkFace = (f, rr, bi, civic, isYard) => {
-    let t = 0.7 + rr() * 1.2, seq = 0;
-    for (; t < f.len - 0.7; t += 1.5 + rr() * 1.5, seq++) {
+    let t = 1.3 + rr() * 0.6, seq = 0; // 1.3 m clear of either end: no building / wall corners
+    for (; t < f.len - 1.3; t += 1.2 + rr() * 1.1, seq++) {
       if (f.front && Math.abs(t - f.len / 2) < f.half + 1.0) continue; // door strip and 1 m either side
       const x = f.ax + f.ux * t + f.nx * 0.1, z = f.az + f.uz * t + f.nz * 0.1;
+      if (!facesRoad(x, z, f.nx, f.nz)) continue;
       cands.push({ f, t, bi, rd: env.roadClear(x, z), seq, yard: isYard, rr });
     }
-    if (f.front && f.len >= 3) for (const side of [-1, 1]) potSites.push({ f, side, bi }); // a pot each side of the door
-    else if (!isYard && f.len >= 3) for (const side of [-1, 1]) if (rr() < 0.5) potSites.push({ f, side, bi, corner: true }); // courtyard / building corners
+    if (f.front && f.len >= 3) { const mx = f.ax + f.ux * f.len / 2 + f.nx * 0.1, mz = f.az + f.uz * f.len / 2 + f.nz * 0.1; if (facesRoad(mx, mz, f.nx, f.nz)) for (const side of [-1, 1]) potSites.push({ f, side, bi }); } // a pot each side of a road-facing door; no corner pots
   };
   const blds = buildingFootprints(env, inRing);
   blds.forEach((b, bi) => { const rr = rngFor(41, bi, b.kind === 'house' ? b.i : b.area); for (const f of faces(b, inRing)) walkFace(f, rr, bi, b.civic, false); });
@@ -104,28 +114,28 @@ export function planWallGreenery({ env, ok, byKey, stats, inRing, rngFor }) {
   for (const c of cands) {
     if (out.plants >= WALL_GREEN_CAP) break;
     const { f, t, rr } = c, pal = palette(f.ax, f.az);
-    const nsp = 2 + (rr() < 0.4 ? 1 : 0), sps = []; for (let k = 0; k < nsp; k++) { const s = pal[Math.floor(rr() * pal.length)]; if (!sps.includes(s)) sps.push(s); }
-    if (sps.length < 2 && pal.length > 1) sps.push(pal.find((s) => s !== sps[0]));
-    const sig = [...sps].sort().join('|');
-    if (lastSig.get(f) === sig) { const alt = pal.find((s) => !sps.includes(s)); if (alt) { sps[sps.length - 1] = alt; } }
-    const n = 2 + Math.floor(rr() * 3), mine = []; // 2-4 plants (was 2-5): triangle budget, 9 Dec
+    // one species and one colour per cluster; a wall keeps one species for most of its length (second palette species on about 1 cluster in 5)
+    const base = pal[Math.floor(hash01(f.ax, f.az) * pal.length) % pal.length];
+    let sp0 = (pal.length > 1 && rr() < 0.2) ? pal.find((s) => s !== base) : base;
+    if (HEAVY_SWAP[sp0]) sp0 = rr() < HEAVY_SHARE[sp0] ? sp0 : HEAVY_SWAP[sp0];
+    const sps = [sp0], heavy = !!HEAVY_SWAP[sp0];
+    const n = heavy ? 1 : 3 + Math.floor(rr() * 3), mine = [];
+    const SP0 = SPEC[sp0]; if (!SP0) continue;
+    const ci0 = Math.floor(rr() * SP0.cols.length);
     clusterId++;
-    let heavyUsed = false;
     for (let k = 0; k < n; k++) {
       const along = t + (k - (n - 1) / 2) * (0.34 + rr() * 0.12), off = 0.07 + rr() * (PLANT_WALL_MAX - 0.07 - 0.015);
-      if (along < 0.3 || along > f.len - 0.3) continue;
+      if (along < 0.9 || along > f.len - 0.9) continue;
       const x = f.ax + f.ux * along + f.nx * off, z = f.az + f.uz * along + f.nz * off;
-      let sp = sps[k % sps.length];
-      if (HEAVY_SWAP[sp]) { if (!heavyUsed && rr() < HEAVY_SHARE[sp]) heavyUsed = true; else sp = HEAVY_SWAP[sp]; }
-      const S = SPEC[sp]; if (!S) continue;
+      const sp = sp0, S = SP0;
       if (!site(x, z, WALL_GREEN_ROAD) || near(x, z, 0.3) || mine.some((q) => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 0.09)) continue;
-      let ci = Math.floor(rr() * S.cols.length); const [cn, col] = S.cols[ci], j = () => 0.94 + rr() * 0.12;
+      const [cn, col] = S.cols[ci0], j = () => 0.94 + rr() * 0.12;
       mine.push([x, z, { key: S.k, x, z, yaw: rr() * 6.2832, scale: S.s[0] + rr() * (S.s[1] - S.s[0]), col: [col[0] * j(), col[1] * j(), col[2] * j()], cn, sv: sp, sp: 'bed', cl: clusterId, wg: 1 }]);
     }
-    if (mine.length < 2) continue;
+    if (mine.length < (heavy ? 1 : 2)) continue;
     for (const q of mine) { remember(q[0], q[1]); items.push(q[2]); out.plants++; }
-    lastSig.set(f, [...new Set(mine.map((q) => q[2].sv))].sort().join('|'));
     out.clusters++;
+    if (!heavy && rr() < 0.3) potSites.push({ f, alongAbs: t + (n / 2 + 0.55) * 0.4 }); // a pot at the end of about 1 cluster in 3 (road-facing frontage only)
     const lane = c.rd < 8; if (lane) { out.lane.clusters++; }
     stats.clusters.push({ x: mine[0][0], z: mine[0][1], kind: 'wallgreen', b: -3, n: mine.length, id: clusterId });
   }
@@ -135,8 +145,8 @@ export function planWallGreenery({ env, ok, byKey, stats, inRing, rngFor }) {
   const rp = rngFor(43, 1);
   potSites.forEach((ps, k) => {
     const { f, side } = ps, key = POT_KEYS[Math.floor(hash01(k, 3) * POT_KEYS.length)], sc = 0.8 + hash01(k, 4) * 0.3, R = POT_RADIUS[key] * sc;
-    const gap = POT_GAP_MIN + 0.01 + hash01(k, 5) * (POT_GAP_MAX - POT_GAP_MIN - 0.02), along = ps.corner ? (side < 0 ? 0.5 + R : f.len - 0.5 - R) : f.len / 2 + side * (Math.max(f.half, 0.5) + 0.2 + R);
-    if (along < R + 0.2 || along > f.len - R - 0.2) return;
+    const gap = POT_GAP_MIN + 0.01 + hash01(k, 5) * (POT_GAP_MAX - POT_GAP_MIN - 0.02), along = ps.alongAbs != null ? ps.alongAbs : ps.corner ? (side < 0 ? 0.5 + R : f.len - 0.5 - R) : f.len / 2 + side * (Math.max(f.half, 0.5) + 0.2 + R);
+    if (along < R + 1.0 || along > f.len - R - 1.0) { if (ps.alongAbs != null) return; if (along < R + 0.2 || along > f.len - R - 0.2) return; }
     const x = f.ax + f.ux * along + f.nx * (R + gap), z = f.az + f.uz * along + f.nz * (R + gap);
     const g = plantWallDist(x, z) - R; if (g < POT_GAP_MIN - 1e-6 || g > POT_GAP_MAX + 1e-6) return;
     if (!ok(x, z, WALL_GREEN_ROAD) || plantNearPaved(x, z, R) || nearGate(x, z) || nearAvoid(x, z) || near(x, z, 0.35)) return;
