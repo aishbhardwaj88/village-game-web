@@ -587,3 +587,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   the new HEAD - no regression from that batch. LOOKS LIST 1-8 and BACKLOG [ACTIVE]
   unchanged (standing rules / her-call, not new work). gh still Bash-denied
   (auto-mode), CI unconfirmable. No agents this run.
+- Run 453 (8 Dec): no-op. Stale 25 Nov prompt list (temple/sabzi decided 2 Dec, no hard-coded moved coords, load 3.74 MB pre-Play, land layers her call). HEAD==origin/main 974bd28, no code change, nothing re-run. gh denied, CI unconfirmable. No agents.
