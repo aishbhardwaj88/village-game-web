@@ -16,6 +16,6 @@ export function initMapObjects(scene, opts = {}) {
   return track(whenGateOpen()
     .then(() => chunk)
     .then((m) => m.buildMapObjects(scene, opts))
-    .then((r) => { if (r) window.__s7mapobjects = r; return r; })
+    .then((r) => { (window.__loadMarks = window.__loadMarks || {}).mapObjectsDone = Math.round(performance.now()); if (r) window.__s7mapobjects = r; return r; })
     .catch((e) => { console.warn('map objects did not build', e); return null; }));
 }

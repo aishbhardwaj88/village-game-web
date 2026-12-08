@@ -5,7 +5,7 @@ import { attachCropWind } from '../cropCards.js';
 import { cropTuftParts, buildCaneClumps, FIELD_CENTER, FIELD_SIZE } from '../field.js';
 import { labelKey, labelName, inRing, makeRoadIndex, hash01 } from './landLayout.js';
 import { loadRaw } from '../materials.js';
-import { yieldToMain } from './lateBuild.js';
+import { yieldToMain, sliceMs } from './lateBuild.js';
 import { natureCropFor, addNatureCrops } from '../natureModels.js';
 import { pavedPolys, pavedGround, onPaved } from '../cropGuard.js';
 import { EXISTING_FOOTPRINTS } from '../layout/footprints.js';
@@ -209,7 +209,7 @@ export async function build(map, { camera = null } = {}) {
   const report = { fields: 0, orchards: 0, green: 0, byCrop: {}, plants: {} };
   let sliceT = performance.now(); // 26 Nov: every field/orchard/green patch (each with its own plant-row grid) in one task; yield every ~8 ms
   for (const o of map.objects) {
-    if (performance.now() - sliceT > 8) { await yieldToMain(); sliceT = performance.now(); }
+    if (performance.now() - sliceT > sliceMs(8)) { await yieldToMain(); sliceT = performance.now(); }
     const key = labelKey(o), name = labelName(o);
     const ring = o.rings?.[0];
     if (!ring || ring.length < 3) continue;
@@ -286,7 +286,7 @@ export async function build(map, { camera = null } = {}) {
     const d = new THREE.Object3D(), c = new THREE.Color();
     sliceT = performance.now(); // tuftSpots can run into the thousands (one per plant across every field): slice this pass too
     for (let i = 0; i < tuftSpots.length; i++) {
-      if (performance.now() - sliceT > 8) { await yieldToMain(); sliceT = performance.now(); }
+      if (performance.now() - sliceT > sliceMs(8)) { await yieldToMain(); sliceT = performance.now(); }
       const [x, z, k, hf, tf] = tuftSpots[i];
       const j = Math.sin(x * 12.9 + z * 7.1), sc = 0.6 + 0.65 * hash01(x * 2.7, z * 3.1);
       d.position.set(x, 0, z); d.rotation.set(0, j * 3, 0);

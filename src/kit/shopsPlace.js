@@ -76,7 +76,7 @@ function clampFar(geo, nb) {
 }
 
 function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
-  if (waitModels && typeof document !== 'undefined') { loadShopModels(); const t0 = performance.now(); while (!shopModelsSettled() && performance.now() - t0 < 3000) yield; } // 3 Dec: let the optional real-model files (if any) arrive first, never more than 3 s
+  if (waitModels && typeof document !== 'undefined') { loadShopModels(); const t0 = performance.now(); (window.__loadMarks = window.__loadMarks || {}).shopsWaitStart = Math.round(t0); while (!shopModelsSettled() && performance.now() - t0 < 3000) yield 'wait'; window.__loadMarks.shopsWaitEnd = Math.round(performance.now()); } // 3 Dec: let the optional real-model files (if any) arrive first, never more than 3 s
   const places = map.places;
   const roads = makeRoadIndex(map.roads);
   const kit = new BatchKit('s7_shops');

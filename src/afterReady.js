@@ -6,5 +6,5 @@
 import { track } from './kit/lateBuild.js';
 export function afterReady(fn) {
   if (typeof window === 'undefined') return;
-  track(new Promise((r) => setTimeout(() => { try { Promise.resolve(fn()).then(r, r); } catch (e) { r(); } }, 0)));
+  track(new Promise((r) => setTimeout(() => { try { Promise.resolve(fn()).then(() => { (window.__loadMarks = window.__loadMarks || {}).afterReadyDone = Math.round(performance.now()); r(); }, r); } catch (e) { r(); } }, 0)));
 }

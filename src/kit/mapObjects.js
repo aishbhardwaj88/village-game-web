@@ -18,7 +18,7 @@ import { matkaGeometry } from '../matkaGeo.js'; // 8 Dec: the real earthen pot f
 import { createCattleHerd } from '../animals.js';
 import { roadEmptyPush } from '../mapRoads.js';
 const ROAD_EMPTY_REMOVE = true; // 25 Nov (her order): an object that cannot be moved clear of a road is removed; false puts it back
-import { yieldToMain } from './lateBuild.js';
+import { yieldToMain, sliceMs } from './lateBuild.js';
 import { chowkidarSpot, chowkidarBoxes } from '../chowkidarSpot.js';
 
 /** 8 Dec (row 34): no gate plant (tuft, shrub, flower) within this many metres of the Chowkidar's chair or of his collider boxes (src/chowkidarSpot.js) */
@@ -224,7 +224,7 @@ export async function buildMapObjects(scene, { map = null, camera = null } = {})
   const kit = new ObjBatch('s7_mapobjects_kit');
   let sliceT = performance.now(); // 26 Nov: stage 1 builds every design + collider in one long task; yield to the main thread every ~8 ms
   for (const d of plan.designs) {
-    if (performance.now() - sliceT > 8) { await yieldToMain(); sliceT = performance.now(); }
+    if (performance.now() - sliceT > sliceMs(8)) { await yieldToMain(); sliceT = performance.now(); }
     const { key, params } = designKey(d);
     kit.design(key, () => buildDesign(d.kind, params));
     const big = ['tubewell', 'tower', 'transformer', 'notice', 'trough', 'washplatform', 'creases', 'kabaddiLines', 'plotPillar'].includes(d.kind);
@@ -326,7 +326,7 @@ export async function buildMapObjects(scene, { map = null, camera = null } = {})
     // group of kulhads (tea cups) set out to dry
     let sliceT4 = performance.now(); // 26 Nov: pots + milestones in one task; yield to the main thread every ~8 ms
     for (let i = 0; i < plan.pots.length; i++) {
-      if (performance.now() - sliceT4 > 8) { await yieldToMain(); sliceT4 = performance.now(); }
+      if (performance.now() - sliceT4 > sliceMs(8)) { await yieldToMain(); sliceT4 = performance.now(); }
       const p = plan.pots[i];
       const fired = hash01(i, 8) < 0.7; // most fired red, some still drying grey-brown
       const c = fired ? tint(p.id, 0.08) : new THREE.Color(0.86, 0.8, 0.74);
@@ -340,7 +340,7 @@ export async function buildMapObjects(scene, { map = null, camera = null } = {})
       colliders.push({ minX: p.x - 0.22, maxX: p.x + 0.22, minZ: p.z - 0.22, maxZ: p.z + 0.22 });
     }
     for (let i = 0; i < plan.milestones.length; i++) {
-      if (performance.now() - sliceT4 > 8) { await yieldToMain(); sliceT4 = performance.now(); }
+      if (performance.now() - sliceT4 > sliceMs(8)) { await yieldToMain(); sliceT4 = performance.now(); }
       const m = plan.milestones[i];
       const f = msFiles[i % msFiles.length];
       models.add(f, mat4(m.x, 0, m.z, m.ry + (hash01(i, 2) - 0.5) * 0.12, 1, 1 + (hash01(i, 5) - 0.5) * 0.1, 1 + (hash01(i, 6) - 0.5) * 0.12, 1, (hash01(i, 3) - 0.5) * 0.05, (hash01(i, 4) - 0.5) * 0.06), tint(m.id, 0.05), PROP * 1.5);

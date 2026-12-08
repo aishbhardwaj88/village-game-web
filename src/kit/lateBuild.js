@@ -25,12 +25,19 @@ export function yieldToMain() {
   return new Promise((r) => { waiting.push(r); ch.port2.postMessage(0); });
 }
 
+// 8 Dec (load time): while the title screen is up nothing is drawn and input is idle, so a build turn may run 30 ms instead of 4-10;
+// the first Play press (main.js) calls markPlaying() and the slices go back to their small values.
+let playing = false;
+export function markPlaying() { playing = true; }
+export const sliceMs = (base) => (playing ? base : Math.max(base, 30));
+
 /** Run a generator to completion, at most `ms` of work per turn, yielding to the main thread between turns. */
 export async function sliceGen(gen, ms = 4) {
   for (;;) {
     const t = T0();
-    for (;;) { const r = gen.next(); if (r.done) return r.value; if (T0() - t >= ms) break; }
-    await yieldToMain();
+    let idle = false;
+    for (;;) { const r = gen.next(); if (r.done) return r.value; if (r.value === 'wait') { idle = true; break; } if (T0() - t >= sliceMs(ms)) break; } // 'wait': the generator is polling for a download, so do not spin: hand the thread back and poll again in 4 ms
+    if (idle) await new Promise((r) => setTimeout(r, 4)); else await yieldToMain();
   }
 }
 /** Run a generator to completion synchronously (the pre-existing sync entry points). */

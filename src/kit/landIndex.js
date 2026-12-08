@@ -25,7 +25,7 @@ export async function buildShopsLand(scene, { map = null, camera = null, only = 
   group.name = 's7_shops_land';
   const layers = {}, report = {};
   const want = (n) => !only || only.split(',').includes(n);
-  const add = (name, obj) => { if (!obj) return; obj.name = obj.name || name; layers[name] = obj; group.add(obj); if (obj.userData.report) report[name] = obj.userData.report; };
+  const add = (name, obj) => { (window.__loadMarks = window.__loadMarks || {})['land_' + name] = Math.round(performance.now()); if (!obj) return; obj.name = obj.name || name; layers[name] = obj; group.add(obj); if (obj.userData.report) report[name] = obj.userData.report; };
 
   if (want('shops')) add('shops', await buildShopsAsync(map, { camera }));
   await yieldToMain();

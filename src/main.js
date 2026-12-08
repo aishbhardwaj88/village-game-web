@@ -266,7 +266,7 @@ import { ver } from './assetUrl.js';
 import { initServiceWorkerSupport, seedAndPrune } from './swRegister.js';
 import { houseShaderWarm, sharedMaterialWarm, postPassWarm } from './shaderWarm.js';
 import { releaseDeferredMaps, deferredMapsDone, deferredMapsReady, priorityMapsReady } from './deferredMaps.js'; // normal/roughness/ao maps after the Play unlock
-import { lateDone, isLateDone, yieldToMain, track, sliceGen } from './kit/lateBuild.js'; // boot-CPU pass: shops/land/map objects build after the Play gate
+import { lateDone, isLateDone, yieldToMain, track, sliceGen, markPlaying } from './kit/lateBuild.js'; // boot-CPU pass: shops/land/map objects build after the Play gate
 import { startWallPosters } from './kit/wallMurals.js'; // 26 Nov: new wall poster atlas, laid out after Play
 import { worldBounds } from './zoneManager.js'; // S7 WIRING (perf): player travel limits follow the active layout
 
@@ -448,10 +448,10 @@ async function main() {
     // nothing left to do: late chunks, the deferred maps, the rider bake, and a real warm frame at the opening spawn AND the saved spot.
     await Promise.all([lateMods().catch(() => {}).then(() => { _lm.lateModsReady = performance.now(); }), Promise.race([priorityMapsReady(), afterMs(120000)]).then(() => { _lm.prioReady = performance.now(); })]); _lm.mapsReady = performance.now(); reportStage('maps');
     try { if (zoneManager) for (const g of gateSpawns) { zoneManager.update(g.x, g.z, 0, null); syncPlaceBatches(); } } catch (e) { /* warmAt does it again */ } // 9 Dec: show what the warm frames will draw BEFORE the compile, so its programs link in parallel, not inside warmRender
-    await preCompile().catch(() => {}); // maps change material defines (normalMap etc.): compile those programs now, not on the first frame
+    await preCompile().catch(() => {}); _lm.preCompile2 = Math.round(performance.now()); // maps change material defines (normalMap etc.): compile those programs now, not on the first frame
     { const t0 = performance.now(); warmState.left = Infinity; for (let i = 0; i < 4000; i++) { warmScanAt = 0; warmTextures(performance.now(), 20); if (warmState.left === 0 && warmState.scanAt > t0) break; await afterMs(warmState.left ? 0 : 4); } _lm.lateTexWarmMs = Math.round(performance.now() - t0); } // the maps that just landed upload a few per frame here, not inside the warm frame
-    await touchPrograms();
-    await downloadsIdle(); // the rider bake and anything the maps/compile pulled in
+    _lm.lateTexDone = Math.round(performance.now()); await touchPrograms(); _lm.touchDone = Math.round(performance.now());
+    await downloadsIdle(); _lm.dlIdle2 = Math.round(performance.now()); // the rider bake and anything the maps/compile pulled in
     warmAt(gateSpawns[0], 'spawn'); if (gateSpawns[1]) warmAt(gateSpawns[1], 'saved');
     gateFinished = true; _lm.gateEnd = performance.now();
   });
@@ -2397,7 +2397,7 @@ if (!DBG_OFF.has('props3d')) {
     onChoose: (id, trav) => { clearTimeout(pickBake); setCharacter(id); setTravel(trav); if (getTravel() === 'walk') onCycle = false; else { onCycle = true; playerCycle.attachRider(assetSlots, null, getCharacter()); } }, // 5 Dec: walk starts on foot (no rider download; C mounts later and bakes it then). 6 Dec: bicycle and tractor both start on the bicycle (the tractor is reached by its icon on a broad road); idempotent when onPick already baked this rider
     storyDone: !!(savedGame && (savedGame.roam?.storyDone || savedGame.questStep === 'all_complete' || savedGame.questStep === 'free_roam')),
     onStart: (isContinue) => {
-      started = true;
+      started = true; markPlaying();
       if (isContinue && contSpawn) { player.position.set(contSpawn.x, 0, contSpawn.z); if (contSpawn.yaw !== null) camRig.yaw = contSpawn.yaw; } // 5 Dec: Continue restores the saved spot and facing, never the opening point
       { const sv = isContinue ? savedVehicle(savedGame) : null, playQ = new URLSearchParams(window.location.search).get('play'); // 6 Dec: Continue restores the vehicle she was riding (older saves: the chosen travel)
         if (isContinue && !playQ && (sv === 'walk' || (sv === null && getTravel() === 'walk'))) onCycle = false;
