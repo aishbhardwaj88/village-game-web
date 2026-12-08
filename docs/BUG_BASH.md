@@ -41,6 +41,6 @@ Rule: she plays every few hours and sends bugs. Add each as a row, fix, tick onl
 | 36 | Big abnormal dark faceted block trees STILL in the village lanes (her screenshots 1 and 2); row 1 only removed banana-named models, this is a different model or kind | OPEN | | NOT CHECKED | |
 | 37 | Goat too small, must be in right proportion to the other animals (buffalo, cow, dog) | OPEN | | NOT CHECKED | |
 | 38 | Animals (goats, buffalo, cows) stand static, must move naturally (graze, walk, idle) | OPEN | | NOT CHECKED | |
-| 39 | Text seen in game: "हेलो भैया, डोर के बाहर टेबल है, उस पर रख दो." (her words, meaning unclear: wrong Hindi, or no table outside that door?) Find where it appears, make the Hindi natural and the table real | OPEN | | NOT CHECKED | |
+| 39 | Text seen in game: "हेलो भैया, डोर के बाहर टेबल है, उस पर रख दो." (her words, meaning unclear: wrong Hindi, or no table outside that door?) Find where it appears, make the Hindi natural and the table real | OPEN | 8 Dec Haiku search: this exact line is NOT in the game code (not in src, public or docs). Only her own bug note contains it. Waiting on one answer from her, see NEEDS_YOU. | NOT CHECKED | |
 | 40 | Flowers still huge and standing on open ground (her screenshots 3 and 4); size must be realistic and proportional | OPEN | | NOT CHECKED | |
 | 41 | Small tomato/chilli plants placed away from walls. NEW RULE: no plant of any kind more than 0.5 ft (0.15 m) from a wall or building | OPEN | | NOT CHECKED | |
