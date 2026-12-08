@@ -5,6 +5,7 @@ import { figureMesh } from './staticPeople.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { vehicleBodyNear, vehicleCantStopAt } from './animals.js';
 import { realAnimalMesh } from './realAnimals.js';
+import { stepGait } from './livestockGait.js';
 import { getTiledMaterial } from './materials.js';
 import { registerInteraction } from './interactions.js';
 import { mapRoadLines } from './mapRoads.js';
@@ -337,7 +338,7 @@ export function createRoadEvents(scene) {
       group.add(dogs);
     }
     if (herd.length) {
-      goats = realAnimalMesh('goat', herd.length, { name: 'road_events_goats', tintBlend: 0.7 });
+      goats = realAnimalMesh('goat', herd.length, { name: 'road_events_goats', tintBlend: 0.7, gait: true });
       herd.forEach((g, i) => goats.setColorAt(i, _c.setHex(g.tint)));
       group.add(goats);
       herder = figureMesh('m', 778); // 3 Dec: baked static figure; the lathi is a child mesh
@@ -415,6 +416,7 @@ export function createRoadEvents(scene) {
       const sp = ease(g, tx, tz, grazing ? 0.45 : 0.9, GOAT_FOOTPRINT_RADIUS);
       g.graze += ((grazing && sp < 0.2 ? 0.35 + Math.sin(elapsed * 0.7 + g.ph) * 0.12 : 0.02) - g.graze) * Math.min(1, dt * 1.5);
       const walking = sp > 0.1;
+      if (g.gp === undefined) { g.gp = i * 1.9; g.ga = 0; } stepGait(g, walking ? sp * dt : 0, walking, dt, g.s, goats.userData.gait.legLen); goats.userData.gait.attr.array[i * 2] = g.gp; goats.userData.gait.attr.array[i * 2 + 1] = g.ga; // 8 Dec row 50: legs swing while it walks
       // no head-down pitch: the goat is one rigid piece, and pitching it about its middle buried the forelegs (G1).
       // Grazing reads as a slow turn of the whole goat; walking keeps a small roll and a 2 cm step lift.
       _e.set(0, g.yaw + g.graze * Math.sin(elapsed * 0.6 + g.ph) * 0.25, walking ? Math.sin(elapsed * 9 + g.ph) * 0.03 : 0);
@@ -423,7 +425,7 @@ export function createRoadEvents(scene) {
       goats.setMatrixAt(i, _m.compose(_p, _q, _s));
       if (dt > 0) reportBody(g, g.aid || (g.aid = 're:goat:' + i), 'animal', RE_RADII.goat * g.s, dt, false);
     });
-    goats.instanceMatrix.needsUpdate = true;
+    goats.instanceMatrix.needsUpdate = true; goats.userData.gait.attr.needsUpdate = true;
     // goatherd at the back of the file, a little to one side, lathi swinging with his stride
     const back = c.u - c.dir * (grazing ? 5.5 : 4.2);
     const hs = ease(c.herder || (c.herder = { x: 0, z: 0, yaw: 0 }), f.x + f.nx * back + f.dx * 1.2, f.z + f.nz * back + f.dz * 1.2, 1.1, HERDER_FOOTPRINT_RADIUS);

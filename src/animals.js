@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { loadRealAnimal, realAnimalMesh, emptyMeshGeometry } from './realAnimals.js';
+import { stepGait } from './livestockGait.js';
 import { keepOnGround, markFigure, settleDy } from './standOn.js';
 import * as agents from './agents.js'; // 5 Dec: animals report to the shared registry; vehicles never hit them
 import { drawnRoadClearance, roadEmptyPush, ROAD_EMPTY_MARGIN } from './mapRoads.js';
@@ -232,7 +233,7 @@ function makeRoamer(mesh, instances, { radius, speed, pauseMin, pauseMax, bodyR 
  * its own position, slow roam and idle sway (both only within ROAM_NEAR = 30 m of the camera), every animal reporting to the shared agents registry. */
 function realHerd(list, kind) {
   const buf = kind === 'buffalo';
-  const mesh = realAnimalMesh(kind, list.length, { name: 'cattle_herd', tintBlend: buf ? 0.85 : 0.45 });
+  const mesh = realAnimalMesh(kind, list.length, { name: 'cattle_herd', tintBlend: buf ? 0.85 : 0.45, gait: true });
   mesh.userData.colliderBoxes = list.map((p) => animalColliderBox(p.x, p.z, p.rotationY ?? 0, buf ? 1.05 : 0.95, buf ? 0.5 : 0.42));
   ANIMAL_MESHES.push({ mesh, placements: list, radius: COW_FOOTPRINT_RADIUS });
   mesh.castShadow = true;
@@ -245,7 +246,7 @@ function realHerd(list, kind) {
     const scale = { x: sz, y: sz, z: sz * (0.96 + 0.08 * h2) };
     const tints = buf ? BUFFALO_TINTS : COW_TINTS;
     mesh.setColorAt(i, color.setHex(tints[Math.floor(h3 * tints.length) % tints.length]).multiplyScalar(0.88 + 0.24 * h2));
-    return { buf, rr: p.roam, x: p.x, y: p.y ?? 0, z: p.z, rotY: p.rotationY ?? 0, scale, t: i * 1.7 + (buf ? 3 : 0), rate: 0.35 + (i % 3) * 0.05 };
+    return { buf, rr: p.roam, x: p.x, y: p.y ?? 0, z: p.z, rotY: p.rotationY ?? 0, scale, gp: i * 1.3, ga: 0, px: p.x, pz: p.z, t: i * 1.7 + (buf ? 3 : 0), rate: 0.35 + (i % 3) * 0.05 };
   });
   // Idle motion keeps all four hooves planted: a slow shift of the head side to side and the barrel breathing.
   function applyInstance(i, inst, graze) {
@@ -274,8 +275,11 @@ function realHerd(list, kind) {
       if (!near) continue; // beyond 30 m (or off screen): no animation, no matrix writes
       inst.t += dt * inst.rate;
       applyInstance(i, inst, Math.sin(inst.t));
+      // 8 Dec row 50: legs swing while it walks (distance moved this frame), stand still when it does not
+      const gt = mesh.userData.gait, d = Math.hypot(inst.x - inst.px, inst.z - inst.pz); inst.px = inst.x; inst.pz = inst.z;
+      stepGait(inst, d, d > 1e-5, dt, inst.scale.x, gt.legLen); gt.attr.array[i * 2] = inst.gp; gt.attr.array[i * 2 + 1] = inst.ga;
     }
-    if (near) mesh.instanceMatrix.needsUpdate = true;
+    if (near) { mesh.instanceMatrix.needsUpdate = true; mesh.userData.gait.attr.needsUpdate = true; }
   }
   return { mesh, update };
 }

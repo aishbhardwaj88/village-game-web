@@ -13,6 +13,7 @@ import { positionBlocked } from './movement.js';
 import { drawnRoadClearance, ROAD_EMPTY_MARGIN } from './mapRoads.js';
 import { inWater } from './waterZones.js';
 import * as agents from './agents.js';
+import { stepGait } from './livestockGait.js';
 
 const BODY = { goat: 0.35, buffalo: 0.9 };
 const _pos = { x: 0, z: 0 }, _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
@@ -22,7 +23,7 @@ export function createAmbientAnimals(group, scene, spec) {
   const sets = [];
   for (const kind of Object.keys(spec)) {
     const items = spec[kind]; if (!items.length) continue;
-    const mesh = realAnimalMesh(kind, items.length, { name: `ambient_${kind}`, tintBlend: kind === 'buffalo' ? 0.85 : 0.5 });
+    const mesh = realAnimalMesh(kind, items.length, { name: `ambient_${kind}`, tintBlend: kind === 'buffalo' ? 0.85 : 0.5, gait: true });
     mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.noAutoCollider = true; mesh.frustumCulled = true;
     markFigure(mesh);
     const r = BODY[kind] || 0.5;
@@ -30,7 +31,7 @@ export function createAmbientAnimals(group, scene, spec) {
     const col = new THREE.Color();
     const list = items.map((it, i) => {
       const w = makeWander(kind === 'goat' && it.kid ? 'kid' : kind, it.x, it.z, it.yaw ?? 0, i * 977 + Math.floor(it.x * 13 + it.z * 7));
-      w.s = (it.scale ?? 1) * (it.kid ? 0.6 : 1); w.y = 0; w.gy = 0; w.aid = `amb:${kind}:${i}`; w.nextG = i * 0.13;
+      w.s = (it.scale ?? 1) * (it.kid ? 0.6 : 1); w.y = 0; w.gy = 0; w.aid = `amb:${kind}:${i}`; w.nextG = i * 0.13; w.gp = i * 1.7; w.ga = 0; /* 8 Dec row 50: leg swing phase / amplitude */
       mesh.setColorAt(i, col.setScalar(0.75 + 0.25 * ((i * 37) % 10) / 10));
       return w;
     });
@@ -55,17 +56,20 @@ export function createAmbientAnimals(group, scene, spec) {
       if (dt > 0.25) dt = 0.25;
       clock += dt;
       for (const set of sets) {
-        let any = false;
+        let any = false, gaitDirty = false;
         for (let i = 0; i < set.list.length; i++) {
           const w = set.list[i];
           if ((w.x - cx) ** 2 + (w.z - cz) ** 2 > near2) continue;
           stepWander(w, dt, set.gate);
+          stepGait(w, Math.hypot(w.vx, w.vz) * dt, w.walking, dt, w.s, set.mesh.userData.gait.legLen);
+          const ga = set.mesh.userData.gait.attr.array; ga[i * 2] = w.gp; ga[i * 2 + 1] = w.ga; gaitDirty = true;
           if (clock > w.nextG) { w.nextG = clock + 0.5; w.gy = groundAt(scene, w.x, w.z, 0, false); }
           w.y += (w.gy - w.y) * Math.min(1, dt * 6);
           put(set, i); any = true;
           agents.put(w.aid, 'animal', w.x, w.z, set.r, w.vx, w.vz, !w.walking);
         }
         if (any) set.mesh.instanceMatrix.needsUpdate = true;
+        if (gaitDirty) set.mesh.userData.gait.attr.needsUpdate = true;
       }
     },
   };

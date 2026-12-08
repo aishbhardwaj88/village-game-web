@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { getGLTFLoader } from './loaders.js';
 import { mipBiasMaterial } from './characterLight.js';
+import { computeLegs, patchGaitMaterial } from './livestockGait.js';
 
 /** file: under public/assets; largestOnly: use the biggest mesh only (drops the cow's separate eye mesh); yaw: turns the scan so its nose is on +Z;
  *  len / height: real size in metres (len = longest horizontal extent, height used when given). */
@@ -71,7 +72,7 @@ function bake(gltf, cfg) {
   m.metalness = 0;
   m.roughness = Math.max(m.roughness ?? 1, 0.85);
   m.side = THREE.FrontSide;
-  return { geometry, material: m, size: geometry.boundingBox.getSize(new THREE.Vector3()) };
+  return { geometry, material: m, size: geometry.boundingBox.getSize(new THREE.Vector3()), legsOf: () => (geometry.userData.legs ||= computeLegs(geometry.attributes.position.array)) };
 }
 
 /** Promise of { geometry, material, size } for 'cow' | 'buffalo' | 'goat' | 'dog' | 'monkey' (null when the file failed; callers then draw nothing). */
@@ -126,16 +127,32 @@ function liveInstanceSphere(mesh) {
 
 /** An InstancedMesh of `count` real animals of `kind`. Fill matrices / colours as usual; the real geometry and its textured material swap in on arrival.
  *  `tintBlend` 0..1 pulls the per-animal tint towards white so a scan keeps its own colours (default 0.6). `onReady(mesh, model)` runs after the swap. */
-export function realAnimalMesh(kind, count, { name = `animal_${kind}`, tintBlend = 0.6, onReady = null } = {}) {
+export function realAnimalMesh(kind, count, { name = `animal_${kind}`, tintBlend = 0.6, onReady = null, gait = false } = {}) {
   const mesh = new THREE.InstancedMesh(emptyMeshGeometry(), new THREE.MeshStandardMaterial({ color: 0x888070 }), Math.max(1, count));
   mesh.count = count;
   mesh.name = name;
   liveInstanceSphere(mesh); // animals roam: culled by a sphere rebuilt from the live instance matrices on every read (never stale), so a herd off screen is not drawn
   mesh.userData.realAnimal = kind;
+  // 8 Dec row 50 (opt-in `gait: true`): legs swing in the vertex shader. mesh.userData.gait = { attr (per-instance phase, amplitude), legLen } exists at once (attr zeros = legs rigid),
+  // the shared baked geometry gets a shallow per-mesh copy carrying that attribute, so one geometry still serves every mesh of the kind and the draw call count is unchanged.
+  if (gait) mesh.userData.gait = { attr: new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, count) * 2), 2).setUsage(THREE.DynamicDrawUsage), legLen: 0.45 };
   loadRealAnimal(kind).then((model) => {
     if (!model) { mesh.visible = false; return; }
-    mesh.geometry = model.geometry;
-    mesh.material = model.material;
+    if (gait && model.legsOf) {
+      const legs = model.legsOf(), g = new THREE.BufferGeometry(), src = model.geometry;
+      for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, src.attributes[k]);
+      if (src.index) g.setIndex(src.index);
+      if (!legs.attr) legs.attr = new THREE.BufferAttribute(legs.aLeg, 3);
+      g.setAttribute('aLeg', legs.attr); g.setAttribute('aGait', mesh.userData.gait.attr);
+      g.boundingBox = src.boundingBox; g.boundingSphere = src.boundingSphere;
+      mesh.userData.gait.legLen = legs.legLen;
+      mesh.geometry = g;
+      mesh.material = patchGaitMaterial(model.material.clone());
+      mesh.customDepthMaterial = patchGaitMaterial(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }));
+    } else {
+      mesh.geometry = model.geometry;
+      mesh.material = model.material;
+    }
     if (mesh.instanceColor && tintBlend > 0) {
       const white = new THREE.Color(0xffffff), t = new THREE.Color();
       for (let i = 0; i < mesh.count; i++) { mesh.getColorAt(i, t); mesh.setColorAt(i, t.lerp(white, tintBlend)); }
