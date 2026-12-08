@@ -1,8 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 8 Dec, run 450 (no-op on game work, A3/A4 maintenance done: archived 17
-old handoff sections, 743->573 lines, see handoff.md top entry; fresh container, npm
-ci + build:unchecked exit 0 + missions-check 401/0/1 all re-verified same as run 449;
-CC0 network re-tested, still 403; gh Bash-denied so Actions not checked).
+Last updated: 8 Dec, run 451 (no-op: HEAD==origin/main 7cb9089; list unchanged, fronts decided 2 Dec, rest gated; gh denied, CI unconfirmed; no agents).
 ## Current state
 - GAME_COMPLETE.md says game is done. LOOKS LIST 1-8 (the prompt's standing list)
   settled ~run 140 - this run's firing re-describes that same list verbatim, nothing
