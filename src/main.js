@@ -387,6 +387,13 @@ async function main() {
     if (_postPlayMade) return; _postPlayMade = true;
     try { startWallPosters(scene).catch((e) => console.warn('[wall_posters]', e)); } catch (e) { console.warn('[wall_posters]', e); }
     try { roaming = createRoamingTraffic(scene, { getPlayer: () => player.position, groundAt: (x, z) => groundHeightAt(x, z, 0), getPeople: () => crowdMod.obstacles(), assetSlots }); } catch (e) { console.warn('[roaming_traffic]', e); }
+  }
+  // 9 Dec (load time): the six walker models (6.2 MB with their low-detail twins, 60 % of the pre-Play download) are fetched only once Play is pressed.
+  // Walkers always spawn 46+ m from the player and are shown at low detail beyond 22 m (src/crowd.js WALK / LOD), and a group appears only after its model
+  // has loaded anyway, so the first frame shows none either way; they join a few seconds later, unseen or fading in beyond 70 m (the same spawn rules).
+  let _bystandersMade = false;
+  function makeBystanders() {
+    if (_bystandersMade) return; _bystandersMade = true;
     try { women = createWomenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[women]', e); }
     try { men = createMenBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[men]', e); }
     try { kids = createKidsBystanders(scene, { getPlayer: () => player.position, getCamera: () => camera, groundAt: (x, z) => groundHeightAt(x, z, 0) }); } catch (e) { console.warn('[kids]', e); }
@@ -594,7 +601,7 @@ async function main() {
     .catch((err) => console.error('Failed to build the wayfinding signs', err));
 
   // 3 Dec road signs (src/roadSigns.js): a few bilingual warning boards at the school zone and the chowk, built lazily after boot.
-  farGo.then(() => import('./parkedOwners.js')).then((m) => m.releaseParkedOwners()).catch(() => {}); // 4 Dec: owner walker models (bys_m35/m55, 1.3 MB) only after the gate
+  farGo.then(() => import('./parkedOwners.js')).then((m) => m.releaseParkedOwners(gateSpawns)).catch(() => {}); // 9 Dec: before Play only owners within 60 m of a spawn load their model; the rest after the press (makeBystanders timer)
   farGo.then(() => { import('./birds.js').then((m) => m.createBirds(scene)).catch((err) => console.error('Failed to build the perched pigeons', err)); }); // 4 Dec perched pigeons (src/birds.js), model fetched ~4 s after boot
   farGo.then(() => import('./roadSigns.js')).then((m) => m.createRoadSigns()).then((g) => { scene.add(g); initStaticColliders(scene); }).catch((err) => console.error('Failed to build the road signs', err));
 
@@ -2404,6 +2411,7 @@ if (!DBG_OFF.has('props3d')) {
         if (sv === 'tractor') setTimeout(() => restoreSavedVehicle('tractor', player.position.x, player.position.z, contSpawn && contSpawn.yaw !== null ? contSpawn.yaw : undefined), 1500); // after the first frames, so colliders and the crowd are in place; refused (bicycle) when it would not fit
       }
       setTimeout(() => { startPlayerPet({ scene, player, groundAt: (x, z, y) => Math.max(groundHeightAt(x, z, y), moverSurfaceAt(scene, x, z, y || 0, 0.25)), resolveMove, personBoxes: (self) => otherVehicleBoxes(null).concat(crowdMod.personBoxes(self, self.position.x, self.position.z)) , isRiding: () => onCycle, getRide: () => ({ heading: cycleHeading, speed: cycleSpeed }) }).then((p) => { playerPet = p; }).catch((e) => console.warn('[player_pet]', e)); }, 2500); // lazy: after Play, after the first frames
+      setTimeout(() => { makeBystanders(); import('./parkedOwners.js').then((m) => m.releaseParkedOwners()).catch(() => {}); }, 3000); // 9 Dec: walker models download after the press, behind the first seconds of play
       makePostPlaySystems(); // 6 Dec: normally already built behind the title (setReadyGate), so Continue does not wait for their downloads; this is the fallback
       // D2 (6 Dec, second-loading-screen fix): the builders just above (posters, roaming traffic, bystanders) add new
       // materials to `scene` synchronously. Without a compile here, their shader programs compile inside the first

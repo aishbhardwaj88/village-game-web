@@ -34,7 +34,9 @@ let roads = null;
 export function initParkedOwners(s, ground, cam) { scene = s; if (ground) groundAt = ground; if (cam) camera = cam; start(); }
 export function setOwnersCamera(c) { camera = c; }
 let released = false; /** 4 Dec load time: the two ~650 KB walker models are fetched only after the Play gate opens (main.js farGo), never before */
-export function releaseParkedOwners() { released = true; }
+let nearPts = null; /** 9 Dec (load time): before Play only owners within 60 m of a gate spawn (the first frames' view + walking range) fetch their model; releaseParkedOwners() with no points opens it for all, after Play */
+export function releaseParkedOwners(pts) { if (pts && pts.length) nearPts = pts; else { nearPts = null; released = true; } }
+const nearGate = (r) => nearPts && nearPts.some((q) => Math.hypot(q.x - r.cx, q.z - r.cz) < 60);
 
 // ---- templates ----------------------------------------------------------------------------------------------------------------------------
 async function load(key) {
@@ -190,7 +192,7 @@ function frame(t) {
   if (!camera) camera = getSwapCamera(); if (camera) camera.getWorldPosition(camP);
   // 1 person built per frame (hidden), templates load on demand
   const need = new Set(); for (const r of list) if (!r.p && r.state !== 'dead' && (!r.holder || (r.holder.parent && r.holder.parent.parent))) need.add(r.base);
-  if (released) for (const b of need) if (!tpls[b]) load(b);
+  if (released) { for (const b of need) if (!tpls[b]) load(b); } else if (nearPts) { for (const r of list) if (!r.p && r.state !== 'dead' && !tpls[r.base] && nearGate(r) && (!r.holder || (r.holder.parent && r.holder.parent.parent))) load(r.base); }
   let built = 0;
   for (let li = list.length - 1; li >= 0; li--) {
     const rec = list[li];
