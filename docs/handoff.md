@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 458 (8 Dec): real code, BUG_BASH row 57 follow-up. HEAD matched origin/main
+(379d84e, clean), no fix needed. src/housePlants.js: relaxed last-resort earth-
+cluster fallback (drops the "road visible" test only, same hard wall/platform/
+paving/road-clearance gates, capped 3 plants) for houses whose strict pass found
+zero cluster. house-plants-check: bare pairs 16 -> 1, coverage 80.4% -> 98.5%,
+total 2080 -> 2478 (budget 2500). Residual pair is a wall-flush/road-adjacent
+spacing case in the CURRENT map (5a-MAP: parked, not a code bug). Tier 1 clean
+(licence-audit's pre-existing vehicles_baked fail is unrelated).
 ## Run 452 (8 Dec): no-op. Fresh container (npm ci, node_modules missing). HEAD unchanged
 at 4de1eac (==origin/main, nothing to pull/rebase). Re-verified rather than trusting
 STATE cold: build:unchecked exit 0 (only pre-existing advisory notes, 194.86 MB/90 MB

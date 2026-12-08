@@ -30,8 +30,12 @@ function visible(x, z, nx, nz) {
 }
 const legalPlant = (x, z) => plantWallOk(x, z) && platformDist(x, z) >= PLAT_MIN && !plantNearPaved(x, z) && drawnRoadClearance(x, z) >= ROAD_MIN;
 
-/** Candidate wall faces of an entry: side walls (lx = +-(hw+0.1)), back wall if it faces a road. */
-function wallClusters(e, rnd) {
+/** Candidate wall faces of an entry: side walls (lx = +-(hw+0.1)), back wall if it faces a road.
+ * relaxed: drop the road-visibility test (openness/road-within-12m) and accept a single plant,
+ * for a last-resort cluster on a house/compound (e.g. design F, walled angan, no platform) that would
+ * otherwise stay bare; the hard placement rules (legalPlant: wall gap, platform clearance, paving,
+ * drawn-road clearance) still apply either way, so a relaxed cluster can never violate those. */
+function wallClusters(e, rnd, relaxed) {
   const hw = e.w / 2, hd = e.d / 2, zf = hd - e.strip, out = [];
   const faces = [{ side: 1, nx: 1, nz: 0 }, { side: -1, nx: -1, nz: 0 }];
   const walls = [];
@@ -50,11 +54,13 @@ function wallClusters(e, rnd) {
         if (w.id !== 'b' && lz < zf - 2.6 - 1e-6) continue;
         if (Math.abs(lx) > hw + 0.2) continue;
         const p = toWorld(e, lx, lz), nl = w.n, nx = nl[0] * Math.cos(e.ry) + nl[1] * Math.sin(e.ry), nz = -nl[0] * Math.sin(e.ry) + nl[1] * Math.cos(e.ry);
-        if (!legalPlant(p.x, p.z) || !visible(p.x, p.z, nx, nz)) { if (legal.length >= 3) break; legal.length = 0; continue; }
+        if (!legalPlant(p.x, p.z) || (!relaxed && !visible(p.x, p.z, nx, nz))) { if (legal.length >= 3) break; legal.length = 0; continue; }
         legal.push({ x: p.x, z: p.z, lx, lz });
       }
-      if (legal.length >= 3) { out.push({ wall: w.id, plants: legal.slice(0, 5) }); break; }
+      const need = relaxed ? 1 : 3;
+      if (legal.length >= need) { out.push({ wall: w.id, plants: legal.slice(0, relaxed ? 3 : 5) }); break; }
     }
+    if (relaxed && out.length) break; // last resort: one small cluster is enough, don't scan the remaining walls
   }
   return out;
 }
@@ -70,7 +76,8 @@ export function housePlantPlan(opts = {}) {
     const rnd = (() => { let k = 0; return () => hash(idx * 17.3 + (k++) * 5.1 + 400); })();
     const rec = { id: e.id, kind: e.kind, idx, road: e.road ?? ('r' + Math.floor(e.x / 60) + '_' + Math.floor(e.z / 60)), pots: [], clusters: [], slots: [] };
     // ---- earth clusters (max 2 per building)
-    const cl = wallClusters(e, rnd).slice(0, 2);
+    let cl = wallClusters(e, rnd).slice(0, 2);
+    if (!cl.length) cl = wallClusters(e, rnd, true).slice(0, 1); // last resort: F/angan and other houses with no road-visible slot still get one small earth cluster
     houses.push(rec); if (isHouse) { const b = byRoad.get(rec.road) || byRoad.set(rec.road, []).get(rec.road); b.push({ rec, e }); }
     rec.clusters = cl; rec.e = e;
   });
