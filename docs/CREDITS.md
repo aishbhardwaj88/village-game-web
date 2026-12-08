@@ -657,3 +657,4 @@ Keys are the placed `key` values in `src/slimZoneMain.js`, `src/slimZoneLanes.js
 | zebu_bull | `public/assets/slim/animals_zebu_bull.glb` | [Sketchfab](https://sketchfab.com/3d-models/zebu-bull-8de29dda35fb4b4296a60908c9ff97c4) | CC BY 4.0 | Mily |
 
 | 5 Dec plant colour order: `models_nature/celandine.glb` and `models_nature/shrub_b.glb` are tools/shrink.js reductions (1500-3100 triangles) of the Poly Haven CC0 scans `ph:celandine_01` and `ph:shrub_04` already credited above; no new source. Also reused unchanged, now as per-instance tinted plant species: `slim/flowers_hibiscous_flower`, `slim/flowers_36_zinnias_white_gem`, `props_new/jasmine_climber`, `props_new/mango_tree`, `props_new/pot_plant_a`. |
+| 8 Dec plant shrink: every `*_s.glb` in models_nature, plants3d, props_new and slim is a tools/shrink.js reduction (textures 512 WebP) of the file of the same name without `_s`; same source, same licence, no new asset. Repointed in src/natureModels.js. |

@@ -642,7 +642,8 @@
   },
   {
    "match": [
-    "public/assets/plants3d/flower_gazania.glb"
+    "public/assets/plants3d/flower_gazania.glb",
+    "public/assets/plants3d/flower_gazania_s.glb"
    ],
    "category": "credited",
    "title": "Flower Gazania (plant model)",
@@ -656,7 +657,8 @@
   },
   {
    "match": [
-    "public/assets/plants3d/grass_medium_02.glb"
+    "public/assets/plants3d/grass_medium_02.glb",
+    "public/assets/plants3d/grass_medium_02_s.glb"
    ],
    "category": "credited",
    "title": "Grass Medium 02 (plant model)",
@@ -670,7 +672,8 @@
   },
   {
    "match": [
-    "public/assets/plants3d/shrub_01.glb"
+    "public/assets/plants3d/shrub_01.glb",
+    "public/assets/plants3d/shrub_01_s.glb"
    ],
    "category": "credited",
    "title": "Shrub 01 (plant model)",
@@ -3891,7 +3894,8 @@
   {
    "match": [
     "public/assets/props_ph/nature/celandine_01.glb",
-    "public/assets/models_nature/celandine.glb"
+    "public/assets/models_nature/celandine.glb",
+    "public/assets/models_nature/celandine_s.glb"
    ],
    "category": "credited",
    "title": "celandine_01 (Poly Haven model)",
@@ -4386,7 +4390,8 @@
   {
    "match": [
     "public/assets/props_ph/nature/shrub_04.glb",
-    "public/assets/models_nature/shrub_b.glb"
+    "public/assets/models_nature/shrub_b.glb",
+    "public/assets/models_nature/shrub_b_s.glb"
    ],
    "category": "credited",
    "title": "shrub_04 (Poly Haven model)",
@@ -4736,7 +4741,8 @@
   },
   {
    "match": [
-    "public/assets/props_new/jasmine_climber.glb"
+    "public/assets/props_new/jasmine_climber.glb",
+    "public/assets/props_new/jasmine_climber_s.glb"
    ],
    "category": "credited",
    "title": "Jasmine (model, props_new batch 26 Nov)",
@@ -4753,7 +4759,8 @@
     "public/assets/props_new/pot_plant_b.glb",
     "public/assets/props_new/planter_long.glb",
     "public/assets/props_new/pot_plant_c.glb",
-    "public/assets/props_new/pot_plant_d.glb"
+    "public/assets/props_new/pot_plant_d.glb",
+    "public/assets/props_new/pot_plant_a_s.glb"
    ],
    "category": "credited",
    "title": "Optimized Potted Plants (model, props_new batch 26 Nov)",
@@ -5874,7 +5881,8 @@
   },
   {
    "match": [
-    "public/assets/models_nature/zinnia_a.glb"
+    "public/assets/models_nature/zinnia_a.glb",
+    "public/assets/models_nature/zinnia_a_s.glb"
    ],
    "category": "credited",
    "title": "32 Zinnias California Giant",
@@ -5887,7 +5895,8 @@
   },
   {
    "match": [
-    "public/assets/models_nature/zinnia_b.glb"
+    "public/assets/models_nature/zinnia_b.glb",
+    "public/assets/models_nature/zinnia_b_s.glb"
    ],
    "category": "credited",
    "title": "33 Zinnia Lilliput Dark Ruby",
@@ -5900,7 +5909,8 @@
   },
   {
    "match": [
-    "public/assets/models_nature/zinnia_d.glb"
+    "public/assets/models_nature/zinnia_d.glb",
+    "public/assets/models_nature/zinnia_d_s.glb"
    ],
    "category": "credited",
    "title": "White zinnia angustifolia",
@@ -5965,7 +5975,8 @@
   },
   {
    "match": [
-    "public/assets/models_nature/pot_flower.glb"
+    "public/assets/models_nature/pot_flower.glb",
+    "public/assets/models_nature/pot_flower_s.glb"
    ],
    "category": "credited",
    "title": "Flower pot",
@@ -5978,7 +5989,8 @@
   },
   {
    "match": [
-    "public/assets/models_nature/pot_pothos.glb"
+    "public/assets/models_nature/pot_pothos.glb",
+    "public/assets/models_nature/pot_pothos_s.glb"
    ],
    "category": "credited",
    "title": "Pothos potted plant (money plant)",
@@ -5991,7 +6003,8 @@
   },
   {
    "match": [
-    "public/assets/models_nature/pot_one.glb"
+    "public/assets/models_nature/pot_one.glb",
+    "public/assets/models_nature/pot_one_s.glb"
    ],
    "category": "credited",
    "title": "Potted plant 1",
@@ -6004,7 +6017,8 @@
   },
   {
    "match": [
-    "public/assets/models_nature/pot_plain.glb"
+    "public/assets/models_nature/pot_plain.glb",
+    "public/assets/models_nature/pot_plain_s.glb"
    ],
    "category": "credited",
    "title": "Potted plant",
@@ -6017,7 +6031,8 @@
   },
   {
    "match": [
-    "public/assets/models_nature/pot_med.glb"
+    "public/assets/models_nature/pot_med.glb",
+    "public/assets/models_nature/pot_med_s.glb"
    ],
    "category": "credited",
    "title": "Potted plant mediterranean",
@@ -6030,7 +6045,8 @@
   },
   {
    "match": [
-    "public/assets/models_nature/snail_vine.glb"
+    "public/assets/models_nature/snail_vine.glb",
+    "public/assets/models_nature/snail_vine_s.glb"
    ],
    "category": "credited",
    "title": "Snail vine",
@@ -6760,7 +6776,8 @@
   },
   {
    "match": [
-    "public/assets/slim/flowers_36_zinnias_white_gem.glb"
+    "public/assets/slim/flowers_36_zinnias_white_gem.glb",
+    "public/assets/slim/flowers_36_zinnias_white_gem_s.glb"
    ],
    "category": "credited",
    "title": "36 Zinnias White Gem (model, slim batch 5 Dec)",
@@ -6773,7 +6790,8 @@
   },
   {
    "match": [
-    "public/assets/slim/flowers_hibiscous_flower.glb"
+    "public/assets/slim/flowers_hibiscous_flower.glb",
+    "public/assets/slim/flowers_hibiscous_flower_s.glb"
    ],
    "category": "credited",
    "title": "Hibiscous Flower (model, slim batch 5 Dec)",
