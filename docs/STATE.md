@@ -1,19 +1,18 @@
 # State - rewritten every run, max 40 lines
-Last updated: 8 Dec, run 438. gh still Bash-denied (auto-mode deny rule), polyhaven/
-ambientcg still proxy-403 (not re-checked, unchanged 30+ runs per A6). LOOKS LIST
-1-8 settled ~run 140, not re-audited. Temple/sabzi decided 2 Dec; moved places
-packed-driven; load cut is her look call. deploy.yml is workflow_dispatch only
-(her 8 Dec order) - no auto-CI to confirm anymore, don't phrase as pending.
+Last updated: 8 Dec, run 439. gh still Bash-denied (auto-mode deny rule), polyhaven/
+ambientcg still proxy-403 (re-checked this run, unchanged). LOOKS LIST 1-8 settled
+~run 140, not re-audited. Temple/sabzi decided 2 Dec; moved places packed-driven; load
+cut is her look call. deploy.yml is workflow_dispatch only (her 8 Dec order) - no auto-
+CI to confirm anymore, don't phrase as pending.
 ## Current state
-- Runs 429-437 (8 Dec): no-op, same HEAD each time (fresh container each time,
-  node_modules missing -> npm ci). missions-check 401/0/1 green. Nothing newly
-  unblocked. Run 434 confirmed her 8 Dec her-list (NEEDS_YOU line 155, 9 items) is
-  fully committed (dd8eef3/046202d/8d93d2e/056db90/d6c1132/360e552/8da8561) -
-  that NEEDS_YOU line just awaits her verdict, it is not open work. Runs 426-428
-  fixed BUG_BASH #1 (banana) and row 21 pulia-climb residue. Run 435 confirmed (code
-  read) the "two canals coexist" flag below was stale - already fixed 24 Nov,
-  removed from next-items. Run 437 re-read BACKLOG.md in full: every [ACTIVE] item
-  is gated on real-browser/GPU, CC0 network, or her taste/look call - none unblocked.
+- Runs 429-439 (8 Dec): no-op, same HEAD each time (fresh container each time,
+  node_modules missing -> npm ci). Nothing newly unblocked. Run 434 confirmed her 8 Dec
+  her-list (NEEDS_YOU line 155, 9 items) is fully committed (dd8eef3/046202d/8d93d2e/
+  056db90/d6c1132/360e552/8da8561) - that NEEDS_YOU line just awaits her verdict, it is
+  not open work. Runs 426-428 fixed BUG_BASH #1 (banana) and row 21 pulia-climb
+  residue. Run 437 re-read BACKLOG.md in full: every [ACTIVE] item is gated on real-
+  browser/GPU, CC0 network, or her taste/look call - none unblocked; run 439 confirmed
+  the two live blockers (gh, CC0 network) are both still in place, no change.
 - NEWEST, UNVERIFIED IN BROWSER (runs ~417-422): loading-screen fix, travel-switch,
   tractor driver+wheel-spin, bazaar cream-cap, vehicleEscape.js+groundFeel.js (0
   frozen starts in sweep). Sim-checked only, SwiftShader crashes on press - GPU-only.

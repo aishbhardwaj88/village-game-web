@@ -695,3 +695,8 @@ repo issue), polyhaven/ambientcg not re-checked (unchanged 30+ runs, A6). No cod
 change, no agents.
 - Run 436 (8 Dec): no-op. Same HEAD d643ff9, missions-check 401/0/1 green; list items settled/her call, nothing newly unblocked. No agents.
 - Run 438 (8 Dec): no-op, missions-check 401/0/1 green, build:unchecked clean, temple/sabzi/load/moved-places already settled, nothing newly unblocked.
+- Run 439 (8 Dec): no-op. Fresh container (npm ci), HEAD unchanged at defe692. Checked
+  gh (still Bash-denied, auto-mode) and polyhaven (still proxy 403) - both unchanged.
+  BACKLOG [ACTIVE] all still gated (her taste, real-browser/GPU, CC0 network,
+  PAUSED-MAP) per run 437's full re-read, nothing newly unblocked. No code change, no
+  agents.
