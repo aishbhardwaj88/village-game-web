@@ -714,3 +714,10 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   CC0 network, PAUSED-MAP) - re-read, nothing newly unblocked. gh still Bash-denied
   (auto-mode deny rule). Other lane branches on remote (s7-*, wip/kinematic-steering)
   exist but merging them is not my call. No code change, no agents.
+- Run 444 (8 Dec): no-op. Fresh container (npm ci), HEAD unchanged at 27ed117 (origin/main,
+  clean). Re-checked gh (still Bash-denied, auto-mode) and CC0 sites (polyhaven+ambientcg
+  still proxy 403, confirmed live not assumed). Other-lane branches (s7-*, wip/kinematic-
+  steering) are gone from origin now (git branch -r shows only main) and never merged
+  (no trace in log) - nothing recoverable, not this loop's call to chase further.
+  BACKLOG [ACTIVE] re-read: all still gated (her taste, real-browser/GPU, CC0 network,
+  PAUSED-MAP). No code change, no agents.
