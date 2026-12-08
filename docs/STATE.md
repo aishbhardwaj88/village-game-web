@@ -5,7 +5,7 @@ ambientcg still proxy-403 (not re-checked, unchanged 30+ runs per A6). LOOKS LIS
 packed-driven; load cut is her look call. deploy.yml is workflow_dispatch only
 (her 8 Dec order) - no auto-CI to confirm anymore, don't phrase as pending.
 ## Current state
-- Runs 429-432 (8 Dec): no-op, same HEAD each time. missions-check 401/0/1 green,
+- Runs 429-433 (8 Dec): no-op, same HEAD each time. missions-check 401/0/1 green,
   build:unchecked clean (same pre-existing advisories, 194.8MB vs 90MB cap).
   Nothing newly unblocked.
 - Runs 426-428: fixed BUG_BASH #1 for real (banana, run 426); closed row 21's
