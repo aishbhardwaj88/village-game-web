@@ -10,6 +10,7 @@ import { natureCropFor, addNatureCrops } from '../natureModels.js';
 import { pavedPolys, pavedGround, onPaved } from '../cropGuard.js';
 import { EXISTING_FOOTPRINTS } from '../layout/footprints.js';
 import { getLayout } from '../layout/layout.js';
+import { inWallCorridor } from '../plantSurface.js'; // 9 Dec row 42: no field crop in a lane / yard strip between walls
 
 /**
  * Fields, orchards floors and green strips of the approved map (?layout=new), as big painted ground patches:
@@ -256,7 +257,7 @@ export async function build(map, { camera = null } = {}) {
           const jx = x + (hash01(x, z) - 0.5) * nat.step * 0.7, jz = z + (hash01(z, x) - 0.5) * nat.step * 0.7;
           if (hash01(jx * 1.9, jz * 0.8) > nat.keep) continue;
           const cl = roads.clearance(jx, jz);
-          if (cl < 1.6 || cl > 12 || !inRing(ring, jx, jz) || inKhet(jx, jz) || onPaved(paved, jx, jz)) continue;
+          if (cl < 1.6 || cl > 12 || !inRing(ring, jx, jz) || inKhet(jx, jz) || onPaved(paved, jx, jz) || inWallCorridor(jx, jz)) continue;
           (natSpots[nat.key] || (natSpots[nat.key] = [])).push({ x: jx, z: jz, yaw: nat.rows ? Math.PI / 2 - angle + (hash01(jz, jx) - 0.5) * 0.2 : hash01(jx, jz) * 6.28, scale: hf });
         }
       }

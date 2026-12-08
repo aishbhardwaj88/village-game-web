@@ -24,6 +24,12 @@ export function plantOnPaved(x, z) {
   return null;
 }
 export const plantSoilFilter = (items) => items.filter((p) => !plantOnPaved(p.x, p.z));
+/** 9 Dec: like plantOnPaved but with a 0.15 m margin (a plant 3 mm inside the soil side of a forecourt edge still drew its leaves and pot over the slab: zinnia at 559.52, 11.5 in the live audit). */
+export function plantNearPaved(x, z, m = 0.15) { return plantOnPaved(x, z) || plantOnPaved(x + m, z) || plantOnPaved(x - m, z) || plantOnPaved(x, z + m) || plantOnPaved(x, z - m); }
+/** Ground pots (matka, cooking pot, urn, planter) stand within 0.15 m of a wall (or inside a shed) or are dropped: never loose on open ground (9 Dec rows 40/41). */
+export const GROUND_POT_KEY = /matka|cooking_pot|urn|planter/i;
+export const groundPotOk = (x, z) => plantWallDist(x, z) <= PLANT_WALL_MAX;
+export const groundPotFilter = (items) => items.filter((p) => groundPotOk(p.x, p.z));
 /** Slim model keys that are living plants (pots, planters excluded: a pot on a platform is allowed). */
 export const PLANT_KEY = /hibisc|zinnia|flower|plant|bush|shrub|marigold|(^|_)rose(_|$)|tulsi|grass|hedge|creeper|vine|jasmine|bougainv/i;
 export const isLivePlantKey = (k) => PLANT_KEY.test(k) && !/pot|planter/i.test(k);
@@ -54,10 +60,19 @@ export function plantWallDist(x, z) {
   return b;
 }
 export const plantWallOk = (x, z) => { const d = plantWallDist(x, z); return d >= PLANT_WALL_MIN && d <= PLANT_WALL_MAX; };
+/** 9 Dec row 42 (BUG_BASH): a FIELD crop (chilli, tomato, cabbage, maize, wheat bed) that stands in a lane or yard strip is not in a farm field: true when the spot is inside / against a building, or has a wall or building face within `reach` m on two sides roughly opposite each other (a lane between two walls). Callers drop such crops (never move them). */
+export function inWallCorridor(x, z, reach = 4.5) {
+  const d = plantWallDist(x, z);
+  if (d >= reach) return false;
+  if (d < 0.5) return true;
+  const hits = [];
+  for (let a = 0; a < 16; a++) { const t = a * Math.PI / 8; if (plantWallDist(x + Math.cos(t) * reach, z + Math.sin(t) * reach) < 0.4) hits.push(t); }
+  return hits.some((a) => hits.some((b) => { let q = Math.abs(a - b); q = Math.min(q, 2 * Math.PI - q); return q > 2.0; }));
+}
 /** Keeps only the {x, z} items stood against a wall (0.04-0.15 m off its surface). */
 export const plantWallFilter = (items) => items.filter((p) => plantWallOk(p.x, p.z));
 
 /** Read-only hook for tools/live-plant-audit.mjs (headless audit of the live scene): the same wall / paving / field data the placement code uses. */
 let FIELDS = null;
 const fieldRingsLive = () => FIELDS || (FIELDS = getObjects('crops').filter((o) => /new_field/.test(o.label) && o.rings && o.rings[0]).map((o) => o.rings[0]));
-if (typeof window !== 'undefined') window.__plantSurface = { plantWallDist, plantOnPaved, plantInField: (x, z) => fieldRingsLive().some((rg) => inRing(rg, x, z)) };
+if (typeof window !== 'undefined') window.__plantSurface = { plantWallDist, plantOnPaved, plantInField: (x, z) => fieldRingsLive().some((rg) => inRing(rg, x, z) || segDist(rg, true, x, z) <= 1.5) };
