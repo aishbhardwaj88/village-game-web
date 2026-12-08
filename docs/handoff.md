@@ -1,4 +1,10 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 429 (8 Dec): no-op. Same HEAD as run 428 (d2ef42b) - no other session pushed
+in between, so nothing newly unblocked: BACKLOG [ACTIVE] still all gated (her
+taste / real-browser-GPU / CC0 network / PAUSED-MAP), BUG_BASH #9/#10 still need
+her screenshot/exact lane, scheduled-task LOOKS LIST still settled per STATE. Per
+A6, did not re-run gh/polyhaven/missions-check (unchanged 30+ runs, nothing
+plausibly changed). No code change, no agents.
 ## Run 427 (7 Dec): docs-only, no code change. Scheduled-task LOOKS LIST (1-8, 24 Nov)
 still stale/settled; checked every BACKLOG [ACTIVE] item fresh (not from memory) - all
 still gated (her taste, real-browser/GPU, CC0 network reconfirmed 403, PAUSED-MAP).

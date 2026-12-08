@@ -1,20 +1,17 @@
 # State - rewritten every run, max 40 lines
-Last updated: 7 Dec, run 427. gh still Bash-denied, polyhaven/ambientcg still
-proxy-403 (reconfirmed this run). LOOKS LIST 1-8 settled ~run 140, not re-audited.
-Temple/sabzi decided 2 Dec; moved places packed-driven; load cut is her look call.
-deploy.yml is workflow_dispatch only (her 8 Dec order) - no auto-CI to confirm
-anymore, don't phrase as pending.
+Last updated: 8 Dec, run 429. gh still Bash-denied, polyhaven/ambientcg still
+proxy-403 (not re-checked run 429, unchanged 30+ runs per A6). LOOKS LIST 1-8
+settled ~run 140, not re-audited. Temple/sabzi decided 2 Dec; moved places
+packed-driven; load cut is her look call. deploy.yml is workflow_dispatch only
+(her 8 Dec order) - no auto-CI to confirm anymore, don't phrase as pending.
 ## Current state
-- Run 428 (7 Dec): no game work open. missions-check 401 PASS/0 FAIL/1 WARN; temple/sabzi/moved places/load already settled (NEEDS_YOU 121-122, BACKLOG line 3). Tier 0, nothing built.
-- Run 427: docs-only. Re-checked BUG_BASH row 21's open residue ("29 live climbs
-  near canal bridge ramps, unchecked") against current code: src/playerVehicleGuard.js
-  riseBlocked()'s MAX_Y=0.12 invariant (added 5-7 Dec, after the 29-climb number was
-  measured) blocks a cycle entering any raised ground past stepLimit outside a
-  declared src/noVehicle.js RAMPS rect; the old canal.js pulia (PULIA_X, x~783) is
-  not in RAMPS. tmp/pulia-climb-check.mjs (one-off, real riseBlocked/RAMPS calls):
-  10/10 approaches stop before the deck. Updated docs/BUG_BASH.md row 21 with this
-  evidence. No src/ change, nothing to build/verify (Tier 0).
-- Run 426: fixed BUG_BASH #1 for real (banana) - see prior entries/git log for detail.
+- Run 429 (8 Dec): no-op, same HEAD as run 428 (no other session pushed since).
+  Re-confirmed nothing newly unblocked: BACKLOG [ACTIVE] still all gated, BUG_BASH
+  #9/#10 still need her screenshot/exact lane, NEEDS_YOU still the open list from
+  5-8 Dec. No code change (docs only, this entry + STATE).
+- Runs 426-428: fixed BUG_BASH #1 for real (banana, run 426); closed row 21's
+  pulia-climb residue by re-testing current riseBlocked()/RAMPS, 10/10 stop (run
+  427); missions-check reconfirmed 401/0/1 (run 428). See git log for detail.
 - NEWEST, UNVERIFIED IN BROWSER (runs ~417-422): loading-screen fix, travel-switch,
   tractor driver+wheel-spin, bazaar cream-cap, vehicleEscape.js+groundFeel.js (0
   frozen starts in sweep). Sim-checked only, SwiftShader crashes on press - GPU-only
