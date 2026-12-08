@@ -43,10 +43,11 @@ function applyQuality(q) {
 // Character model files (public/assets/models/<file>.glb). Slots named gather_* or <key>#<n> count as characters too.
 // A new Tripo character wired some other way: add its file name here so it waits for Play instead of loading at boot.
 export const CHARACTER_FILES = new Set(['maa', 'dadi', 'pitaji', 'sarpanch', 'dada', 'postman', 'sister', 'brother', 'teacher', 'parlour_didi',
-  'halwai', 'doodhwala', 'kulfiwala', 'chaatwala', 'bantawala', 'shopkeeper', 'villager_aunty', 'kid_a', 'kid_b', 'kid_c', 'kid_d']);
+  'halwai', 'doodhwala', 'kulfiwala', 'chaatwala', 'bantawala', 'shopkeeper', 'villager_aunty', 'kid_a', 'kid_b', 'kid_c', 'kid_d',
+  'tvaunty', 'tvdaughter', 'tvuncle_sm', 'milkman', 'cyberboy', 'darzi', 'kirana', 'pehelwan', 'sabziwala', 'nai', 'bystander']); // 8 Dec (row 33): the placed hero cast, src/heroCastData.js
 /** Characters are PARKED (art director, until she unparks them): no character model downloads after Play, the capsule
  * stand-ins stay. Flip to true when she unparks them. Test and review pages (?chars=1, ?gather, ?lineup, ?face, ?play=) still load them. */
-export const CHARACTERS_UNPARKED = false;
+export const CHARACTERS_UNPARKED = true; // 8 Dec (row 33, her order: place the main characters in the village): the 29 Oct parking date has passed; false = capsule / baked stand-ins only
 const unparked = () => CHARACTERS_UNPARKED || (typeof window !== 'undefined' && ['chars', 'gather', 'lineup', 'face', 'play', 'compare'].some((k) => new URLSearchParams(window.location.search).has(k)));
 const FULL = 0, MID = 1, PAUSED = 2, HIDDEN = 3;
 const NAMES = ['full', 'mid', 'paused', 'hidden'];

@@ -82,3 +82,29 @@ v1 (see `docs/parked.md`). Remaining build order: school, halwai, tea stall, gen
 store, bazaar row (8 shops), temple complex, post office, ration shop, atta chakki,
 background houses, boundary walls, lanes/kerbs/drains, canal+bridge, then props.
 
+
+## Main (hero) characters in the village (8 Dec, BUG_BASH row 33)
+
+Data: `src/heroCastData.js` (HERO_CAST). Runtime: `src/heroCast.js` (empty group + asset slot per hero, loaded only within 50 m, 90 m load radius in `src/characterLOD.js`,
+idle clip via `src/characterAnim.js`, crowd-registered so walkers keep round them, hidden beyond 100 m only while unseen via `canSwap`). Name card (English larger, Hindi
+beneath, one role line) once per save when the player first comes within 6 m, kept in `quest.discovered` as `hero:<key>`. Check: `node tools/hero-placement-check.mjs` (0 fails).
+`CHARACTERS_UNPARKED` is now true (the 29 Oct parking date passed), so hero GLBs load near the player. Each hero GLB is 40-65k triangles: only the 3-4 nearest are ever loaded together in the bazaar.
+
+| Hero | Where (anchor) | World x, z | Source |
+|---|---|---|---|
+| Sarpanch | front of the Panchayat Bhawan (yard_panchayat) | 551.1, 10.0 | story place |
+| TV Uncle, Aunty ji, Aunty's daughter | in front of the TV house (yard_tvhouse) | 635.7 / 638.1 / 640.1, 14.6 | guess |
+| Doodhwala (milkman) | dairy yard (yard_dairy) | 440.4, -13.4 | guess |
+| Pehelwan | edge of the akhada (yard_akhada) | 672.0, 128.5 | story place |
+| Kulfiwala | behind the kulfi cart at the chowk | 586.4, 25.6 | story place (MISSIONS_PLAN side job 3) |
+| Sabziwala | vegetable cart, east arm | 678.4, 14.6 | guess |
+| Nai (barber) | beside the Barber Shop, bazaar | 627.9, -33.7 | story place |
+| Darzi (tailor) | beside the bazaar Tailor (M5) | 606.6, -100.7 | story place |
+| Kirana shopkeeper | bazaar unit 1, out from the counter (M3) | 595.8, -110.7 | story place |
+| Cyber boy | beside the Mobile shop, bazaar | 563.3, -41.2 | story place |
+| Parlour Didi | beside the Beauty parlour, bazaar | 596.1, -72.6 | story place |
+| Villager (bystander) | west edge of the chowk (M6 chase area) | 589.9, 27.5 | guess |
+| Maa, Dada, Pitaji, Dadi, Postman, Teacher, Sister, Halwai | already placed by `src/main.js` (scripted NPC slots) | n/a | existing |
+
+Not placed: Chowkidar (own agent, main gate), Brother (is the player), Thief / Rascal (carries a stolen mango sack: "No stealing"), hero_man and hero_woman (review references, licence UNKNOWN).
+A hero standing at a shop retires that shop's generic keeper figure (`retireKeeperNear` in `src/staticPeople.js`). Known: the bazaar row's own capsule shopkeepers (`src/bazaarLife.js`) are a separate system and are not retired.

@@ -100,6 +100,13 @@ export function addCapsuleList(tag, people, seed0 = 0) {
 }
 export const peopleStats = () => ({ spots: spots.length, tags: Object.fromEntries(tags), loaded: loaded.size });
 export const allSpots = () => spots;
+/** 8 Dec (row 33): a named hero now stands at this shop, so the generic keeper / vendor figure of the same shop is retired (never drawn again, never two shopkeepers). Returns true when one was retired. */
+export function retireKeeperNear(x, z, r = 7) {
+  let best = null, bd = r * r;
+  for (const s of spots) { if (s.gone || (s.role !== 'keeper' && s.role !== 'vendor')) continue; const d2 = (s.x - x) ** 2 + (s.z - z) ** 2; if (d2 < bd) { bd = d2; best = s; } }
+  if (!best) return false;
+  best.gone = true; dirty = true; return true;
+}
 
 // ------------------------------------------------------------------ shop plans (pure geometry, node-testable)
 /**
@@ -428,7 +435,7 @@ function makeMesh(i, p) {
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler(), _up = new THREE.Vector3(0, 1, 0);
 function rebuild(cx, cz) {
   const cand = [], R2 = RANGE * RANGE, K2 = KEEP_RANGE * KEEP_RANGE;
-  for (const s of spots) { const d2 = (s.x - cx) ** 2 + (s.z - cz) ** 2; if (d2 < R2 && loaded.has(s.base)) cand.push([d2 + ((s.role === 'keeper' || s.role === 'vendor') && d2 < K2 ? -1e6 : 0), s]); } // shop people close by sort ahead of everyone else
+  for (const s of spots) { if (s.gone) continue; const d2 = (s.x - cx) ** 2 + (s.z - cz) ** 2; if (d2 < R2 && loaded.has(s.base)) cand.push([d2 + ((s.role === 'keeper' || s.role === 'vendor') && d2 < K2 ? -1e6 : 0), s]); } // shop people close by sort ahead of everyone else
   cand.sort((a, b) => a[0] - b[0]);
   const n = new Array(meshes.length).fill(0);
   let nk = 0; while (nk < cand.length && cand[nk][0] < 0) nk++;

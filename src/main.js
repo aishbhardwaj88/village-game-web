@@ -193,6 +193,7 @@ import { registerRideNooks } from './rideNooks.js';
 import { createBellProp, createFlagpoleProp, createDonationBoard, createStreetLamps, createWaterTankProp, lampNight } from './props.js';
 import { createZeroMilestone } from './zeroMilestone.js'; // zero milestone + flag at the village square (docs/PARALLEL.md item 6)
 import { createBazaarLife } from './bazaarLife.js';
+import { createHeroCast } from './heroCast.js'; // 8 Dec (row 33): the main characters at their story places + the one-time name card
 import { createLifeScenes } from './lifeScenes.js';
 import { createLifeScenes2 } from './lifeScenes2.js';
 import { createChaurahaEdges } from './chaurahaEdges.js'; // houses, open shops and corner groups ringing the chauraha (docs/SPATIAL_SENSE.md section 1)
@@ -2507,6 +2508,9 @@ if (!DBG_OFF.has('props3d')) {
       return true;
     },
   });
+  // 8 Dec (row 33): the main characters not scripted above stand at their story places; a name card shows the first time the player comes within 6 m (src/heroCast.js)
+  let heroCast = null;
+  try { heroCast = createHeroCast({ scene, assetSlots, quest, getPlayerPos: () => (mountedVehicle ? mountedVehicle.group.position : player.position), crowd: crowdMod, onSeen: () => { if (started) saveGame({ questStep: quest.step, quality: currentQuality, roam: roamSnapshot() }); } }); } catch (e) { console.warn('[heroCast]', e); }
   const objectivePanel = document.getElementById('objective-panel');
   const objectiveHiEl = document.getElementById('objective-hi');
   const objectiveEnEl = document.getElementById('objective-en');
@@ -3915,6 +3919,7 @@ if (!DBG_OFF.has('props3d')) {
       if (bgHousesGroup) bgHousesGroup.userData.updateVisibility(listenerPos.x, listenerPos.z);
       if (villageHouses) villageHouses.update(listenerPos.x, listenerPos.z);
       { const _q = performance.now(); freeRoam.update(dt); pAdd('freeRoam', performance.now() - _q); }
+      if (heroCast) { try { heroCast.update(dt); } catch (e) { heroCast = null; console.warn('[heroCast]', e); } }
       { const _q = performance.now(); minimap.update(dt); pAdd('minimap', performance.now() - _q); }
       { const _q = performance.now(); ambientLife.update(dt, listenerPos.x, listenerPos.z); pAdd('ambientLife', performance.now() - _q); }
       ensureStoryBeats();
