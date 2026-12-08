@@ -666,3 +666,14 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
 - Agents (all Sonnet): near-only map gate (medium), nature bake (low), shop goods 30 m (low), gate-to-ready gap probe (medium, found it was test contention, no change), char prewarm (low), zone streaming (medium), lateBuild probe (medium, no change: contention), shader warm (medium), road index (medium), pre-Play CPU trim (medium), bystander/owner deferral (medium). Plus Fable medium x1 earlier (her explicit order). Max 2 at once; only one timing agent at a time after the contention lesson.
 - Next: shop stock build (~2 s CPU), late texture upload warm (~2.5 s), traffic bake after Play; skins 4096->2048 only with her side-by-side.
 - 8 Dec scheduled run: no code change. missions-check 401 PASS/0 FAIL/1 WARN, build:unchecked + dup/clone/visibility PASS (licence-audit pre-existing FAIL). Actions status not checkable (gh denied in auto mode).
+- Run (9 Dec, scheduled): real code change. Container ran clean this firing (no
+  page-crashes in sign-visibility-check, unusual) - used it to clear BUG_BASH row 9's
+  remaining 6 unchecked cells. 5 came back 0 fail (SH-004/cell 12,-3 now verified;
+  15,1/16,0/11,1/14,-2 clean). Cell 9,-1 found a real overlap: PB-yard_dairy-dairy
+  sign 0.12-0.15 m covered by its own yard wall - fixed (src/signageReplace.js PUSH
+  entry, same mechanism as SH-004), re-verified clean. Cell 8,-3 found new_sign#115
+  (railway station post board) 0.1-0.38 m covered by the station wall - left unfixed,
+  this is map-position/overlap work (CLAUDE.md 5a-MAP), logged not fixed. Tier 1
+  (build:unchecked, dup-models, material-clone, place-visibility-check, missions
+  401/0/1) all green on the new HEAD. gh Bash-denied, CC0 sites unchecked this run
+  (A6, no reason to re-test). No agents (small single-area fix, didn't warrant one).

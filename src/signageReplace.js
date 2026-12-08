@@ -9,7 +9,7 @@ const BASE = '/village-game-web/assets/signage-atlas/';
 const COMPASS = { N: Math.PI, S: 0, E: Math.PI / 2, W: -Math.PI / 2 };
 // 8 Dec (bug bash 9, tools/sign-visibility-check.mjs): per-board fixes. Y: board centre height (the juice stall's board sits below the Footwear board's zone, not inside it);
 // PUSH: metres the board stands proud of the old face (the bus shelter's roof lip crossed it); BZ-unit* boards are 8 % narrower so neighbours in the angled bazaar row do not overlap.
-const Y_FIX = { 'SH-053': 1.3 }, PUSH = { 'SH-004': 0.35 }, boardScale = (id) => (/^BZ-unit/.test(id) ? 0.92 : 1);
+const Y_FIX = { 'SH-053': 1.3 }, PUSH = { 'SH-004': 0.35, 'PB-yard_dairy-dairy': 0.25 }, boardScale = (id) => (/^BZ-unit/.test(id) ? 0.92 : 1); // PB-yard_dairy-dairy: 8 Dec row 9 cell 9,-1 recheck found it 0.12-0.15 m covered by the dairy yard's own wall (hb_main, place_batches) - pushed 0.25 m clear
 const DROP_EXTRA = new Set(['BZ-unit7_x2_side-board-right']); // unit 7's right side board hangs into unit 6's board zone: one board face per shop
 const KEEP_OLD = new Set([]); // 2 Dec 2: SH-130/131/132 were redone without the dry-fruit photo, so nothing is kept any more
 // Boards with no old board to replace: mounted flush on a free facade at the row position once the player is near enough for that area to exist.

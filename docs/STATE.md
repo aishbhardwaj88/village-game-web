@@ -1,40 +1,48 @@
 # State - rewritten every run, max 40 lines
-Last updated: 8 Dec 21:45 UTC, scheduled run. HEAD f9697f2, no code change (temple/sabzi fronts decided 2 Dec; moved-place coords in farmSites/furniture are anchor-relative; load already 6.4 MB per BUG_BASH 67).
-Checks all green (licence-audit's pre-existing 21-file FAIL excepted, unrelated).
+Last updated: 9 Dec, scheduled run. HEAD will be the new commit (real code change this
+run, see below). Checks all green (licence-audit's pre-existing 21-file FAIL excepted).
 LAST_FULL_PASS=dd8024f
-## This run
-- Fresh full re-read of BUG_BASH.md, BACKLOG.md: nothing newly unblocked. Only
-  genuinely open rows: #9 signboards (needs dist/+browser, container-limited,
-  don't re-chase per A7), #10 bicycle freeze (no repro without her lane), #39
-  Hindi line (her answer owed). BACKLOG [ACTIVE] all still gated (browser/GPU
-  limit, CC0 403, her taste verdict, PAUSED-MAP).
-- CC0 sourcing: tested polyhaven.com + ambientcg.com, both still proxy 403.
-- missions-check fresh: 401 PASS/0 FAIL/1 WARN (temple_bell ambient, kept by
-  design) - M1-M8/jobs/beats all green, confirms LOOKS LIST item 8 still settled.
-- Tier 1 re-verified on HEAD: build:unchecked exit 0 (same advisories),
-  dup-models/material-clone/place-visibility-check all PASS.
-## Last code change (run 466)
-- Row 66 residual fixed: wallPosterLayout.js guarantee pass now falls back to a
-  loose road-facing wall when no strict one exists (16 houses with posters but
-  none road-facing). Code-reasoned, not measured live yet - needs a real browser
-  or her live dump to confirm the count drop.
+## This run (real code change)
+- Container ran clean this firing (no page-crash on sign-visibility-check, unlike most
+  prior runs) - used the window to clear row 9's remaining unchecked cells.
+- Verified clean (0 fail): cell 12,-3 (SH-004 push, previously unverified), 15,1, 16,0,
+  11,1, 14,-2.
+- Cell 9,-1: found a real new overlap, PB-yard_dairy-dairy sign 8/60 rays covered
+  0.12-0.15 m by the dairy yard's own wall (hb_main). Fixed: src/signageReplace.js
+  PUSH['PB-yard_dairy-dairy']=0.25 (same mechanism as the existing SH-004/SH-053
+  fixes). Re-verified 0 fail.
+- Cell 8,-3: found new_sign#115 (railway station post board) 36/60 rays covered
+  0.1-0.38 m by the station building's own wall. NOT fixed - this is a map-coordinate
+  post sign vs a zone-built wall, i.e. position/overlap work under CLAUDE.md 5a-MAP
+  (map is being uprooted). Logged in BUG_BASH row 9 and here, left alone per standing
+  order ("note an overlap, never fix it").
+- Row 9 is now PARTIAL with exactly one known real overlap left (the parked railway
+  one above); every other cell in its list has been checked at least once.
+- Tier 1 re-verified on the new HEAD: build:unchecked exit 0 (same advisories),
+  dup-models/material-clone/place-visibility-check/missions-check (401/0/1) all pass.
 ## Current state
-- LOOKS LIST 1-8 all settled or correctly parked; NEEDS_YOU.md "Looks fixes
-  ready" line already carries the review links.
-- BUG_BASH: only #9/#10/#39 open (all gated as above); row 66 fix unconfirmed
-  live.
-- BACKLOG [ACTIVE]: all gated, see above.
+- LOOKS LIST 1-8 still all settled or correctly parked (unchanged this run).
+- BUG_BASH: #10 bicycle freeze (no repro) and #39 Hindi line (her answer owed) still
+  open and gated; #9 now down to the one parked railway overlap above.
+- BACKLOG [ACTIVE]: all still gated (her taste, real-browser/GPU limit, CC0 403,
+  PAUSED-MAP) - re-checked fresh, nothing newly unblocked.
 ## Next items
-1. Once a real browser/her live dump works: confirm row 66's 16-house count
-   dropped (expected 9-zero-poster bucket unchanged, a paused map/position item).
+1. If the container stays cooperative next run, do a full sign-visibility-check pass
+   across every cell (not just the previously-crashing ones) - this run only had
+   budget for the 6 that were unchecked, not a full re-sweep.
 2. Re-check BUG_BASH/BACKLOG/NEEDS_YOU fresh each run - another worker or her
    message may unblock something.
-3. If a real browser becomes reliable here, rows 9/10 are next.
+3. Row 66 (wallPosterLayout guarantee-pass fallback) still needs a live/browser count
+   confirmation, not yet available.
 ## Known about this container
-- Fresh/not fresh varies by firing (node_modules missing -> npm ci, needed
-  this run). Full-build browser steps miss the time budget on software-GL CPU -
-  container limit, not the diff. gh is Bash-denied by auto-mode (static).
+- Fresh/not fresh varies by firing (node_modules missing -> npm ci, needed this run:
+  no, present this run).
+- sign-visibility-check.mjs page-crash rate varies a lot by firing - this run had 0
+  crashes across 9 cells tried, most prior runs crashed on the same cells. Don't
+  assume a crash means "permanently broken" - just retry on a future firing.
 - HEAD can arrive detached with a stale local main - fix with git checkout -B
   main origin/main after confirming no local commits/changes.
 - tools/check-dup-models + place-visibility-check are .js; check-material-clone
   is .mjs - wrong extension gives a misleading MODULE_NOT_FOUND.
+- gh is Bash-denied by auto-mode (static); CC0 sites (polyhaven/ambientcg) still
+  proxy 403 as of recent checks.
