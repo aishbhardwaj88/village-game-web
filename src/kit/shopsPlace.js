@@ -134,7 +134,7 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
     const nearId = kit.add(near, { x: rect.x, z: rect.z, ry: rect.ry, colors, remap });
     const midId = kit.add(mid, { x: rect.x, z: rect.z, ry: rect.ry, colors, visible: false, remap });
     const farId = big ? kit.add(farKey, { x: rect.x, z: rect.z, ry: rect.ry, colors, visible: false, remap }) : -1;
-    lod.push({ x: rect.x, z: rect.z, ids: [nearId, midId, farId], tier: 0, gs: true });
+    lod.push({ x: rect.x, z: rect.z, ids: [nearId, midId, farId], tier: 0 });
     // signboard: a real shape (own row height, see shopsSigns.js SHAPES), not one box repainted 14 ways (her 22 Nov
     // note: "some boards are thin, some thick, some have more height, some less, text left, right or centred").
     const s = designSigns.get(near);
@@ -294,7 +294,7 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
   mats.goods = typeof document !== 'undefined' ? goodsMaterial() : new THREE.MeshStandardMaterial({ roughness: 0.5 }); // 2 Dec: the shared goods atlas = ONE extra batched mesh (+1 draw call) for every shop's real-shaped stock
   mats.goods3d = shopModelMaterial() || mats.goods; // only used when a model file replaced a kind: ONE more batched mesh for every shop together
   const bodies = kit.finalize(mats, { castShadow: true }); // 5 Dec (Q6): shop bodies had NO real shadow (finalize default false); the stock atlases stay out of the shadow pass
-  bodies.traverse((o) => { if (o.isBatchedMesh && /goods/.test(o.name)) o.castShadow = false; }); // 9 Dec: small stock never casts a shadow
+  bodies.traverse((o) => { if (o.isBatchedMesh && /goods/.test(o.name)) o.castShadow = false; });
   group.add(bodies);
 
   yield;
@@ -330,27 +330,6 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
       if (tier === e.tier) continue;
       e.tier = tier;
       e.ids.forEach((id, k) => { if (id >= 0) kit.setVisible(id, k === tier); });
-      e.gs = tier === 0; // setVisible switched every part of the near design on (stock included) or everything off: the goods pass below re-decides
-    }
-  };
-  // 9 Dec (play lighter, no visible change): shop stock (~320k tris, seen through open fronts) is drawn only within GOODS_ON_M of a shop and dropped past GOODS_OFF_M
-  // (hysteresis, so it never flickers). Per shop, not per big cell: each shop's goods ids sit in the shared goods batch, so draw calls stay the same. Checked at most
-  // every 0.25 s and only once the camera moved 1.5 m, on squared distance to the shop centre.
-  const GOODS_ON_M = 30, GOODS_OFF_M = 34, GOODS_PARTS = ['goods', 'goods3d'];
-  let gt = 0, gx = 1e9, gz = 1e9;
-  const goodsUpdate = (cam) => {
-    if (!cam) return;
-    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    if (gt && now - gt < 250) return;
-    const p = cam.position;
-    if (Math.abs(p.x - gx) + Math.abs(p.z - gz) < 1.5 && gt) return;
-    gt = now; gx = p.x; gz = p.z;
-    for (const e of lod) {
-      const d2 = (e.x - p.x) ** 2 + (e.z - p.z) ** 2;
-      const want = e.tier === 0 && d2 < (e.gs ? GOODS_OFF_M : GOODS_ON_M) ** 2;
-      if (want === e.gs) continue;
-      e.gs = want;
-      if (e.tier === 0) kit.setPartVisible(e.ids[0], GOODS_PARTS, want);
     }
   };
   // 3 Dec stage 1: the village-side model props (src/shopModels.js) are planned once the houses exist (NEW_HOUSES fills a little after the shops) and the model files have arrived,
@@ -373,9 +352,9 @@ function* buildShopsGen(map, { camera = null, waitModels = false } = {}) {
   };
   for (const b of kit.batches.values()) {
     const orig = b.bm.onBeforeRender.bind(b.bm);
-    b.bm.onBeforeRender = (renderer, scene, cam, geo, mat, grp) => { update(cam); goodsUpdate(cam); propsTick(cam); orig(renderer, scene, cam, geo, mat, grp); };
+    b.bm.onBeforeRender = (renderer, scene, cam, geo, mat, grp) => { update(cam); propsTick(cam); orig(renderer, scene, cam, geo, mat, grp); };
   }
-  if (camera) { update(camera); goodsUpdate(camera); }
+  if (camera) update(camera);
 
   SHOP_FRONTS.ready = true;
   group.userData.atlas = atlas;

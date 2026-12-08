@@ -86,7 +86,7 @@ export function addPlantInstances(group, file, height, items, { tint = 0.18, see
     chunks.forEach((ch) => {
       ch.insts = parts.map((part, pi) => {
         const inst = new THREE.InstancedMesh(part.geometry, part.material, ch.idx.length);
-        inst.castShadow = castShadow; // 9 Dec: every current caller passes false (default): pots and small plants never cast shadows, keep it so
+        inst.castShadow = castShadow;
         inst.receiveShadow = true;
         inst.name = `plant_${file}`;
         inst.userData.source = `src/realPlants.js addPlantInstances ${file}`; // tools/live-tree-audit.mjs traces every plant / tree back to its model file
