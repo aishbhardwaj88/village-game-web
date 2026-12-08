@@ -707,3 +707,10 @@ placed-props-new-check.mjs confirmed non-blocking (exit 0 at FAIL 8, unchanged s
 run 426), so it's not a stuck gate - correctly parked, left as-is (same-day, full
 context already given, no new info). gh still Bash-denied, CC0 network not re-checked
 (unchanged 30+ runs, A6). BACKLOG [ACTIVE] all still gated. No code change, no agents.
+- Run 443 (8 Dec): no-op. Fresh container (npm ci). missions-check 401/0/1 green,
+  build:unchecked clean (same pre-existing advisories: 194.82MB vs 90MB cap,
+  character/texture overages, unchanged). LOOKS LIST 1-8 settled ~run 140, not
+  re-audited (A6). BACKLOG [ACTIVE] all still gated (her taste, real-browser/GPU,
+  CC0 network, PAUSED-MAP) - re-read, nothing newly unblocked. gh still Bash-denied
+  (auto-mode deny rule). Other lane branches on remote (s7-*, wip/kinematic-steering)
+  exist but merging them is not my call. No code change, no agents.
