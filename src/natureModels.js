@@ -189,6 +189,7 @@ export async function initNature(scene) {
       }
     }
     { // 9 Dec 2026: wall clusters from the one planner (src/housePlants.js): exact planned scale, per-instance colour, one species per cluster
+      const P = await import('./kit/newHouseProps.js'), DIP = await import('./dips.js'); // 8 Dec late: these were only imported in a later block, so P was undefined here and initNature threw: NO nature models (trees, roaming goats/buffalo, flowers) were built since row 57
       const byKey = {}; for (const p of P.houseGreenery().plants) (byKey[p.key] || (byKey[p.key] = [])).push({ x: p.x, z: p.z, y: DIP.dipHeightRaw(p.x, p.z), yaw: p.yaw, scale: p.scale, col: p.col, sv: p.sv });
       const g = new THREE.Group(); g.name = 'house_plants'; root.add(g);
       for (const k of Object.keys(byKey)) { addNature(g, k, byKey[k], { tint: 0.25, exactScale: true }); report.flowers += byKey[k].length; }
