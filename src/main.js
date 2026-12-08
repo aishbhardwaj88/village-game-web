@@ -1216,7 +1216,8 @@ async function main() {
   const trolleyForShadows = tractorForShadows.trolley;
 
   const camRig = new ThirdPersonCamera(camera, player); camRig._raycaster.layers.enable(1); // meshes drawn through src/placeBatch.js sit on its hidden layer 1 but stay camera obstacles
-  camRig.yaw = OPENING_YAW; // see OPENING_SPAWN above — the camera's default yaw (Math.PI in the constructor) is what pointed the opening frame at the house's blind wall
+  camRig.yaw = (() => { const y = parseFloat(new URLSearchParams(window.location.search).get('yaw')); return Number.isFinite(y) ? y : OPENING_YAW; })(); // ?yaw= (radians) with ?at= aims a review link at the thing (8 Dec)
+  if (new URLSearchParams(window.location.search).has('flowers')) import('./flowerPicker.js').then((m) => m.showFlowerPicker()); // 8 Dec: her A/B/C flower review link // see OPENING_SPAWN above — the camera's default yaw (Math.PI in the constructor) is what pointed the opening frame at the house's blind wall
   // Buildings the camera should never clip through (item 1) — raycast against the
   // actual visual meshes (walls, roofs, pilasters), not the simplified collision
   // boxes below, since those also occlude the camera even where they don't block
