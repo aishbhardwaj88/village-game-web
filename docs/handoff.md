@@ -662,3 +662,11 @@ sweep work + BUG_BASH rows 10/21-25 with no handoff/STATE entry of its own - bac
 in STATE.md so it isn't lost. build:unchecked + 3 instant checks pass; licence-audit
 --check pre-existing fail only. gh still Bash-denied, not re-checked (unchanged 30+
 runs, A6). No agents (small, in-scope, no hard reasoning).
+
+## Run 432 (8 Dec): no-op. Fresh container (npm ci). build:unchecked ok (same
+pre-existing budget advisories: 194.8MB vs 90MB cap, pre-existing character/texture
+overages). missions-check 401/0/1, same as run 431. LOOKS LIST 1-8 settled ~run 140,
+not re-audited (A6). BACKLOG [ACTIVE] all still gated (her taste, real-browser/GPU,
+CC0 network, PAUSED-MAP), unchanged. gh still Bash-denied (auto-mode deny rule, not a
+repo issue), polyhaven/ambientcg not re-checked (unchanged 30+ runs, A6). No code
+change, no agents.
