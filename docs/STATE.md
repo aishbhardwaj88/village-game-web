@@ -1,4 +1,5 @@
 # State - rewritten every run, max 40 lines
+Latest firing (8 Dec, head-of-eng list): no code change. Temple/sabzi already decided 2 Dec; load size (10.7 MB) already her call in NEEDS_YOU; mandi/mela/khalihan/paani_tanki/bhatta follow the map via layout.js (default new); railway.js BED_X 392 and the wedding hall have no map coordinate, left alone. GitHub Actions status not readable here (gh is auto-mode denied). No node_modules, so no build run.
 Last updated: 9 Dec, scheduled run. HEAD will be the new commit (real code change this
 run, see below). Checks all green (licence-audit's pre-existing 21-file FAIL excepted).
 LAST_FULL_PASS=dd8024f
