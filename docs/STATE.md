@@ -1,5 +1,6 @@
 # State - rewritten every run, max 40 lines
-Last updated: 8 Dec, run 456. HEAD cd33415 at start (origin/main, clean, detached-HEAD
+Last updated: 8 Dec, run 457 (verify only: missions 401/0/1, build:unchecked clean, no code change since 456; handPumps/farmSites/mapObjects checked for row 42: no plants there, only produce props, so row 42 residual needs a render, not more code reading).
+Prev: run 456. HEAD cd33415 at start (origin/main, clean, detached-HEAD
 fixed via checkout -B main origin/main). Since last verify (974bd28/run453) ~20 src
 files changed (wall-greenery/flowers/platform-pots/livestock-gait, rows 43-55) by
 other work landed between firings - re-verified cold, not trusted: build:unchecked
