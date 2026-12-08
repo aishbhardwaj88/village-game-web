@@ -1,10 +1,12 @@
 # State - rewritten every run, max 40 lines
-Last updated: 8 Dec, run 429. gh still Bash-denied, polyhaven/ambientcg still
+Last updated: 8 Dec, run 430. gh still Bash-denied, polyhaven/ambientcg still
 proxy-403 (not re-checked run 429, unchanged 30+ runs per A6). LOOKS LIST 1-8
 settled ~run 140, not re-audited. Temple/sabzi decided 2 Dec; moved places
 packed-driven; load cut is her look call. deploy.yml is workflow_dispatch only
 (her 8 Dec order) - no auto-CI to confirm anymore, don't phrase as pending.
 ## Current state
+- Run 430 (8 Dec): no-op, same HEAD as 429. npm ci then missions-check 401/0/1 green.
+  List items all settled/gated per notes above; no code change.
 - Run 429 (8 Dec): no-op, same HEAD as run 428 (no other session pushed since).
   Re-confirmed nothing newly unblocked: BACKLOG [ACTIVE] still all gated, BUG_BASH
   #9/#10 still need her screenshot/exact lane, NEEDS_YOU still the open list from
