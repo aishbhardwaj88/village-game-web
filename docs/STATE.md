@@ -1,7 +1,7 @@
 # State - rewritten every run, max 40 lines
 Last updated: 8 Dec, run 442 (no-op, npm ci; missions-check 401/0/1 + build:unchecked clean). gh still Bash-denied, CC0 sites proxy-403 (unchanged, A6). LOOKS LIST 1-8 settled ~run 140. Temple/sabzi decided 2 Dec; moved places
 packed-driven; load cut is her call. deploy.yml is workflow_dispatch only (8 Dec order), no auto-CI to confirm.
-order) - no auto-CI to confirm, don't phrase as pending.
+## Current state
 - Run 441 checked placed-props-new-check.mjs (one of the 8-Dec "decide yourself?"
   asks, pot quota): confirmed non-blocking (exit 0 at FAIL count 8, same as run 426),
   so parking it for her is safe. Left both pot-quota and plant-floor asks as-is -
