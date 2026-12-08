@@ -73,12 +73,28 @@ function wallClusters(e, rnd, relaxed) {
  *  UNPOTTED plants and flowers go along the FRONT exterior of the houses that have NO raised platform at the front (E: stair strip; F: walled angan, outside its
  *  boundary wall). Nothing on side or back walls, nothing at a platform house's ground. Front runs leave the door / gate clear (0.5 m each side). */
 export const FRONT_DOOR_GAP = 0.5, FRONT_END = 0.35;
-function frontClusters(e, door) {
+/** her pick; until she answers it is B. A link with ?flowers=A or ?flowers=C previews the other two. */
+export const FLOWER_MODE = (() => { try { const v = new URLSearchParams(globalThis.location?.search || '').get('flowers'); return /^[ABC]$/.test(v || '') ? v : 'B'; } catch (e) { return 'B'; } })();
+/** mode (her A/B/C choice, 8 Dec late; preview with ?flowers=A|B|C): B = only where the front has earth clear of the road (default);
+ *  A = a thin strip along the front even where it touches the road edge (wall / platform / paving rules still hold); C = the side walls, the 3 slots nearest the front. */
+const legalA = (x, z) => plantWallOk(x, z) && platformDist(x, z) >= PLAT_MIN && !plantNearPaved(x, z);
+function sideFrontClusters(e) {
+  const hw = e.w / 2, hd = e.d / 2, out = [];
+  for (const side of [1, -1]) {
+    const pts = [];
+    for (const lz of [hd - 0.3, hd - 0.75, hd - 1.2]) { const p = toWorld(e, side * (hw + WALL_OFF), lz); if (legalPlant(p.x, p.z)) pts.push({ x: p.x, z: p.z, lx: side * (hw + WALL_OFF), lz }); }
+    if (pts.length >= 2) out.push({ wall: 's' + side, plants: pts });
+  }
+  return out;
+}
+function frontClusters(e, door, mode = 'B') {
+  if (mode === 'C') return sideFrontClusters(e);
+  const ok = mode === 'A' ? legalA : legalPlant;
   const hw = e.w / 2, hd = e.d / 2, lz = hd + WALL_OFF, runs = [[]];
   for (let lx = -hw + FRONT_END; lx <= hw - FRONT_END + 1e-6; lx += PLANT_SPACING) {
     if (lx > door.x0 - FRONT_DOOR_GAP && lx < door.x1 + FRONT_DOOR_GAP) { if (runs[runs.length - 1].length) runs.push([]); continue; }
     const p = toWorld(e, lx, lz);
-    if (!legalPlant(p.x, p.z)) { if (runs[runs.length - 1].length) runs.push([]); continue; }
+    if (!ok(p.x, p.z)) { if (runs[runs.length - 1].length) runs.push([]); continue; }
     runs[runs.length - 1].push({ x: p.x, z: p.z, lx, lz });
   }
   // one cluster per run (3-5 plants, centred in the run), at most 2 per house (one each side of the door)
@@ -93,7 +109,7 @@ export function housePlantPlan(opts = {}) {
   list.forEach((e, idx) => {
     if (e.kind !== 'house') return;
     const rec = { id: e.id, kind: e.kind, idx, road: e.road ?? ('r' + Math.floor(e.x / 60) + '_' + Math.floor(e.z / 60)), pots: [], clusters: [], slots: [], e };
-    if (!(e.otla && e.pots)) rec.clusters = frontClusters(e, doorFor(e)); // no raised platform at the front: flowers along the front
+    if (!(e.otla && e.pots)) rec.clusters = frontClusters(e, doorFor(e), opts.flowers || FLOWER_MODE); // no raised platform at the front: flowers along the front
     houses.push(rec);
     const b = byRoad.get(rec.road) || byRoad.set(rec.road, []).get(rec.road); b.push({ rec, e });
   });

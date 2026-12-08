@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { loadRealAnimal, realAnimalMesh, emptyMeshGeometry } from './realAnimals.js';
 import { stepGait } from './livestockGait.js';
-import { keepOnGround, markFigure, settleDy } from './standOn.js';
+import { keepOnGround, markFigure, settleDy, groundAt } from './standOn.js';
 import * as agents from './agents.js'; // 5 Dec: animals report to the shared registry; vehicles never hit them
 import { drawnRoadClearance, roadEmptyPush, ROAD_EMPTY_MARGIN } from './mapRoads.js';
 
@@ -262,8 +262,10 @@ function realHerd(list, kind) {
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   markFigure(mesh);
+  let herdScene = null;
   keepOnGround(mesh, (scene) => {
-    instances.forEach((inst, i) => { applyInstance(i, inst, 0); mesh.instanceMatrix.needsUpdate = true; const dy = settleDy(scene, mesh, i); if (Math.abs(dy) < 1.2) inst.y += dy; applyInstance(i, inst, 0); });
+    herdScene = scene;
+    instances.forEach((inst, i) => { applyInstance(i, inst, 0); mesh.instanceMatrix.needsUpdate = true; const dy = settleDy(scene, mesh, i); if (Math.abs(dy) < 1.2) inst.y += dy; applyInstance(i, inst, 0); inst.gx = inst.x; inst.gz = inst.z; });
   });
   initAgentIds(instances, buf ? 'buffalo' : 'cow');
   const roam = makeRoamer(mesh, instances, { radius: 1.6, speed: 0.3, pauseMin: 8, pauseMax: 20, bodyR: 1.1 });
@@ -273,6 +275,8 @@ function realHerd(list, kind) {
       const inst = instances[i];
       reportAnimal(inst, 'animal', inst.buf ? 0.9 : 0.8, dt);
       if (!near) continue; // beyond 30 m (or off screen): no animation, no matrix writes
+      // 8 Dec (row 64): follow the ground while walking. The pond pair stand on the dug bank: walking up the slope with a fixed height buried their legs in the bank (looked like gliding)
+      if (herdScene && inst.gx !== undefined && Math.abs(inst.x - inst.gx) + Math.abs(inst.z - inst.gz) > 0.12) { const y = groundAt(herdScene, inst.x, inst.z, inst.y, false); if (Number.isFinite(y) && Math.abs(y - inst.y) < 1.2) inst.y = y; inst.gx = inst.x; inst.gz = inst.z; }
       inst.t += dt * inst.rate;
       applyInstance(i, inst, Math.sin(inst.t));
       // 8 Dec row 50: legs swing while it walks (distance moved this frame), stand still when it does not
