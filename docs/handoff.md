@@ -588,3 +588,10 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   unchanged (standing rules / her-call, not new work). gh still Bash-denied
   (auto-mode), CI unconfirmable. No agents this run.
 - Run 453 (8 Dec): no-op. Stale 25 Nov prompt list (temple/sabzi decided 2 Dec, no hard-coded moved coords, load 3.74 MB pre-Play, land layers her call). HEAD==origin/main 974bd28, no code change, nothing re-run. gh denied, CI unconfirmable. No agents.
+- Run 454 (8 Dec): no-op (docs only). HEAD advanced to 13deb60 since run 453 (4 real
+  wall-greenery/row-43-44 commits landed in between). Re-ran build:unchecked, missions-
+  check, check-dup-models, place-visibility-check on new HEAD - all pass/clean, no
+  regression. licence-audit same known 32-file fail. Spot-checked (not re-audited) 2
+  LOOKS LIST items in code: haystack roughness=1 confirmed present, chauraha
+  road-buildings confirmed already fully investigated (her names still needed). gh
+  Bash-denied, CC0 sites (polyhaven/ambientcg) re-tried live, still proxy 403. No agents.
