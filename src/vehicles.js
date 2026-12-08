@@ -1120,7 +1120,8 @@ export class Vehicle {
     // row 61 (8 Dec): the real buffalo scans now swing their legs in step with the cart's own travel (src/livestockGait.js), offset a quarter stride apart
     const bb = this.bullockBody, gt = bb && bb.userData.gait;
     if (gt) {
-      const d = Math.abs(this.speed) * dt;
+      const gp = this.group.position, pv = this._bullPrev || (this._bullPrev = gp.clone()), moved = Math.hypot(gp.x - pv.x, gp.z - pv.z); pv.copy(gp);
+      const d = moved < 2 ? moved : 0; // real travel (a cart pushing into a wall does not stride); a teleport is not a stride
       for (let i = 0; i < 2; i++) { const g = this._bullGait[i]; stepGait(g, d, d > 1e-5, dt, 1, gt.legLen); gt.attr.array[i * 2] = g.gp; gt.attr.array[i * 2 + 1] = g.ga; }
       gt.attr.needsUpdate = true;
     }
