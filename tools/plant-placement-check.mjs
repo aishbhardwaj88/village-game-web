@@ -104,8 +104,10 @@ const bigClusters = civicCl.filter((c) => c.big).length, bigMin = Math.min(...Ob
 if (bigCount && bigClusters / bigCount < 3) fails.push(`big civic buildings average ${(bigClusters / bigCount).toFixed(2)} clusters < 3`);
 if (bigCount && (Object.keys(perBig).length < bigCount || bigMin < 2)) fails.push(`a big civic building has fewer than 2 clusters (min ${bigMin}, with clusters ${Object.keys(perBig).length}/${bigCount})`);
 const trees = stats.trees || [], treeKinds = new Set(trees.map((t) => t.kind));
-if (trees.length < houses.length * 0.2) fails.push(`yard trees ${trees.length} < 20% of houses (${Math.ceil(houses.length * 0.2)})`);
-if (treeKinds.size < 4) fails.push(`only ${treeKinds.size} yard-tree kinds (need 4+: neem, mango, guava, lemon)`);
+// 8 Dec row 36 (her order): the old yard-tree floors (>= 20% of houses, 4 kinds incl. mango, guava, lemon) are replaced: the ONLY yard tree is the procedural neem, at most the old big-tree count (84).
+if (trees.length > 84) fails.push(`yard neems ${trees.length} > 84 (the old neem + mango count)`);
+if (treeKinds.size !== 1 || !treeKinds.has('neem')) fails.push(`yard-tree kinds must be exactly neem, got ${[...treeKinds].join(', ') || 'none'}`);
+for (const t of trees) if (!(t.x === t.x)) fails.push('bad yard tree');
 const SV = (p) => p.sv || p.k;
 const svCount = {}; for (const p of cluster) svCount[SV(p)] = (svCount[SV(p)] || 0) + 1;
 const creepers = (svCount.bougain || 0) + (svCount.jasmine || 0), kitchen = (svCount.tomato || 0) + (svCount.chilli || 0) + (svCount.cabbage || 0);

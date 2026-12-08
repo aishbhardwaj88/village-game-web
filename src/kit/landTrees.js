@@ -4,6 +4,7 @@ import { ver } from '../assetUrl.js';
 import { treeParts, treeMaterials, CANOPIES } from '../trees.js';
 import { BatchKit, orientedBoxes } from './landInstancing.js';
 import { labelKey, labelName, ringCentre, ringRadius, hash01, inRing, makeRoadIndex } from './landLayout.js';
+import YARD_NEEMS from './yardNeems.json'; // 8 Dec row 36: the only yard tree (neem), planned by src/plantClusters.js, written by tools/gen-yard-neems.mjs
 import SHADE_TREES from './landShadeTrees.json'; // S7 fixes: one neem / peepal per "under a tree" spot (planned by src/kit/landShadeTrees.js)
 import { yieldToMain } from './lateBuild.js';
 import { BANYAN_SITES, TRUNK_CLUSTER_R } from '../banyanSites.js'; // 8 Dec row 25: the only banyans in the village
@@ -122,6 +123,8 @@ export async function build(map, { camera = null } = {}) {
   // S7 fixes: the map's "under a tree" spots (2 barbers, the carrom, 9 resting spots) draw no tree of their own; each gets one
   // shade tree, trunk on the sun side of the seat and clear of the seat, roads and buildings (rule: docs/s7/fixes.md).
   for (const t of SHADE_TREES) trees.push({ kind: t.kind === 'peepal' ? 'neem' : t.kind, x: t.x, z: t.z, d: t.d, h: t.h, seed: Math.floor(hash01(t.z, t.x) * VARIANTS), ry: hash01(t.x * 3.1, t.z) * Math.PI * 2, shade: true });
+
+  for (const t of YARD_NEEMS) trees.push({ kind: 'neem', x: t.x, z: t.z, d: t.d, h: t.h, seed: Math.floor(hash01(t.z, t.x) * VARIANTS), ry: hash01(t.x * 3.1, t.z) * Math.PI * 2, shade: true });
 
   // 8 Dec row 25: banyans (the peepal species grown to banyan size) only at the approved sites, nowhere else (tools/banyan-check.mjs).
   for (const b of BANYAN_SITES) trees.push({ kind: 'peepal', x: b.x, z: b.z, d: 0, h: 0, seed: b.seed, ry: hash01(b.x * 3.1, b.z) * Math.PI * 2, banyan: b.scale });

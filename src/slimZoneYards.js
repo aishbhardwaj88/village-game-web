@@ -275,10 +275,7 @@ export const SLIM_ZONE_YARDS = [
   ] },
   // Q4 (5 Dec, her bug): the 5 'acaciatree' placements (trees_acaciatree.glb, leaf material M_Leaf11K has no alpha mask, so every leaf card
   // drew as an opaque white paper shard) are removed; one stood at 613,70 beside the bangle shop. Asset file kept, nothing places it.
-  { key: "crops_mango_tree", zone: "yards", items: [
-    { x: 522.75, z: 57.62, yaw: 3.24, scale: 1 },
-    { x: 459.86, z: 112.24, yaw: 6.01, scale: 1 },
-  ] },
+  // 8 Dec row 36: the 2 'crops_mango_tree' placements (522.75,57.62 and 459.86,112.24) are removed with the other dark leaf-card mango blobs. Asset file kept, nothing places it.
   { key: "butterfly", zone: "life", items: [
     { x: 676.34, z: 80.89, yaw: 2.04, scale: 1.05, y: 0.9067258230452675 },
     { x: 503.96, z: -19.15, yaw: 3.27, scale: 0.94, y: 0.9266803840877915 },
