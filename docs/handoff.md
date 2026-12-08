@@ -655,3 +655,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   LOOKS LIST 1-8 and BACKLOG [ACTIVE] unchanged, all still gated (her taste,
   real-browser/GPU limit, CC0 403, PAUSED-MAP). BUG_BASH rows 9/10/39 unchanged
   (container limit, no repro, her answer). gh Bash-denied, CI unconfirmable. No agents.
+- Agents 9 Dec: Fable medium x1 (load-time advisor, read-only, 87 s). Fable conditions NOT met (Opus not tried first); used because she explicitly ordered a Fable 5.2 agent. Findings: loader now waits for all 129 normal/roughness/ao maps (16.6 MB) before Continue; character skins 4096 JPEG uploaded on first draw (in-play hitch); zoneManager worst frame 23.6 ms. Plan: gate only start-ring maps, pre-upload character skins, slice zoneManager; skins 4096->2048 needs her side-by-side.
