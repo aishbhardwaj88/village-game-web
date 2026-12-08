@@ -729,3 +729,9 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   BACKLOG [ACTIVE] re-read: all still gated (her taste, real-browser/GPU, CC0 network,
   PAUSED-MAP). No code change, no agents.
 - Run 447 (8 Dec): no-op. Stored list settled (temple/sabzi decided 2 Dec, load 3.74 MB, no hard-coded moved coords, land layers her call). missions 401/0/1, build:unchecked ok. gh denied, CI unconfirmable. No agents.
+
+## 8 Dec agents (bug bash rows 26-35)
+- Sonnet, default effort: tractors, clothes, followers, row 7 gas cylinders, Chowkidar gate, hero placement, walker ghosting, duplicates and gate shrubs, hero budget check, hero cap (build work).
+- Haiku: claim checkers (banana claim, verifier); the last verifier was stopped by a server restart.
+- Opus, medium: signboards (rows 9, 29, 31), runtime-faithful check needed hard reasoning. Resumed once after restart.
+- Fable: not used.
