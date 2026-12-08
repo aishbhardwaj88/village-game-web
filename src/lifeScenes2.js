@@ -1,4 +1,5 @@
 import { addPeople } from './staticPeople.js';
+import { pingPong, turnToward } from './personMotion.js'; // 8 Dec (row 35): ping-pong with a limited turn rate, never a flip
 import * as THREE from 'three';
 import { onNewRoad } from './layout/roadClear.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -383,15 +384,18 @@ export function createLifeScenes2(scene) {
       if (p.hop) { y = p.h / 2 + Math.abs(Math.sin(elapsed * 3.4)) * 0.22; lean = 0.06; }
       if (p.lying) { y = 0.42 + 0.25; lean = 0; }
       if (p.tyre) {
-        const L = p.lane, span = L.x1 - L.x0, t = (elapsed * 1.5) % (2 * (span + 1.2));
-        const fwd = t < span + 0.6; const u = fwd ? Math.min(t, span) : Math.min(2 * span + 1.2 - t, span);
-        const lx = L.x0 + u, dir = fwd ? 1 : -1;
-        const w = localToWorld(p.site, lx, L.z), tw = localToWorld(p.site, lx + dir * 0.6, L.z);
-        p.x = w.x; p.z = w.z; yaw = Math.atan2(tw.x - w.x, tw.z - w.z);
+        // 8 Dec (row 35): ping-pong with a real turn-round at each end (src/personMotion.js): walk to the end, turn on the spot at <= 4 rad/s, walk back. Position is continuous for every t; heading never flips.
+        const L = p.lane, span = L.x1 - L.x0, s = pingPong(elapsed, span, 1.5, 0.9);
+        const lx = L.x0 + s.u, w = localToWorld(p.site, lx, L.z), tw0 = localToWorld(p.site, lx + s.dir * 0.6, L.z);
+        const want = Math.atan2(tw0.x - w.x, tw0.z - w.z);
+        p.yawS = p.yawS === undefined ? want : turnToward(p.yawS, want, dt);
+        yaw = p.yawS; p.x = w.x; p.z = w.z;
+        const tw = { x: w.x + Math.sin(yaw) * 0.6, z: w.z + Math.cos(yaw) * 0.6 }; // the tyre stays 0.6 m ahead of where he FACES, so it swings round with him in the turn
         p.gy = followGround(p, scene, p.x, p.z, p.gy || 0); // G3: rolls along the lane on its surface, not at y 0
         const tg = followGround(p.tyreG || (p.tyreG = {}), scene, tw.x, tw.z, p.gy);
+        if (s.walking) p.spin = (p.spin || 0) + dt * 1.5 / 0.34; // rolls forward on both legs, only while he walks
         p.tyre.position.set(tw.x, tg + 0.34, tw.z); p.tyre.rotation.set(0, yaw, 0);
-        p.tyre.rotation.order = 'YXZ'; p.tyre.rotation.x = -(elapsed * 1.5 / 0.34) * dir; p.tyre.rotation.y = yaw;
+        p.tyre.rotation.order = 'YXZ'; p.tyre.rotation.x = -(p.spin || 0); p.tyre.rotation.y = yaw;
         lean = 0.12;
       }
       _p.set(p.x + ox, y + (p.gy || 0), p.z + oz);

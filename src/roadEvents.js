@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { turnToward } from './personMotion.js';
 import { batchLiveMesh } from './placeBatch.js';
 import { figureMesh } from './staticPeople.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -391,7 +392,7 @@ export function createRoadEvents(scene) {
       if (first) { o.x = tx; o.z = tz; o.yaw = Math.atan2(f.nx * c.dir, f.nz * c.dir); return 0; }
       if (d > 1e-4) resolveMove(o, vx / d * stepLen, vz / d * stepLen, radius);
       const sp = dt > 0 ? stepLen / dt : 0;
-      if (sp > 0.06) { let dy = Math.atan2(vx, vz) - o.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); o.yaw += dy * Math.min(1, dt * 3); }
+      if (sp > 0.06) o.yaw = turnToward(o.yaw, Math.atan2(vx, vz), dt); // 8 Dec (row 35): capped at 4 rad/s (was an exponential, 9 rad/s at a 180 degree turn)
       return sp;
     };
     herd.forEach((g, i) => {
@@ -427,7 +428,8 @@ export function createRoadEvents(scene) {
     const back = c.u - c.dir * (grazing ? 5.5 : 4.2);
     const hs = ease(c.herder || (c.herder = { x: 0, z: 0, yaw: 0 }), f.x + f.nx * back + f.dx * 1.2, f.z + f.nz * back + f.dz * 1.2, 1.1, HERDER_FOOTPRINT_RADIUS);
     const h = c.herder;
-    const hyaw = hs > 0.1 ? h.yaw : Math.atan2(f.nx * c.dir, f.nz * c.dir) + (grazing ? Math.sin(elapsed * 0.2) * 0.8 : 0);
+    if (hs <= 0.1) h.yaw = turnToward(h.yaw, Math.atan2(f.nx * c.dir, f.nz * c.dir) + (grazing ? Math.sin(elapsed * 0.2) * 0.8 : 0), dt); // 8 Dec (row 35): stopped, he turns to face the herd at <= 4 rad/s, never snaps
+    const hyaw = h.yaw;
     _e.set(hs > 0.1 ? Math.sin(elapsed * 4.5) * 0.05 : 0, hyaw, 0);
     if (h.px === undefined || Math.abs(h.x - h.px) + Math.abs(h.z - h.pz) > 0.15) { h.y = groundAt(scene, h.x, h.z, h.y ?? 0, false); h.px = h.x; h.pz = h.z; }
     _q.setFromEuler(_e); _p.set(h.x, h.y + (hs > 0.1 ? Math.abs(Math.sin(elapsed * 4.5)) * 0.02 : 0), h.z); _s.set(1, 1, 1);

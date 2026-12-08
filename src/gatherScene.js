@@ -4,6 +4,7 @@
  * who stands with whom, who walks up to whom. Faces don't animate (Tripo has no face rig).
  */
 import * as THREE from 'three';
+import { pingPong, turnToward } from './personMotion.js'; // 8 Dec (row 35): limited turn rate, ping-pong with a real turn-round
 
 const CAST = { maa: 1.65, dadi: 1.57, pitaji: 1.85, sarpanch: 1.73, dada: 1.73, postman: 1.88, sister: 1.47, brother: 1.12, teacher: 1.68, didi: 1.70 };
 const FILE = { didi: 'parlour_didi' }; // 21 Nov: cast key -> model file when they differ
@@ -21,7 +22,7 @@ export function setupGather({ scene, assetSlots, groundAt, getCenter }) {
   }
   const put = (g, x, z) => g.position.set(cx + x, groundAt(cx + x, cz + z, 0), cz + z);
   const face = (g, x, z) => { g.rotation.y = Math.atan2(cx + x - g.position.x, cz + z - g.position.z); };
-  const turnTo = (g, want, dt) => { g.rotation.y += Math.atan2(Math.sin(want - g.rotation.y), Math.cos(want - g.rotation.y)) * Math.min(1, dt * 6); };
+  const turnTo = (g, want, dt) => { g.rotation.y = turnToward(g.rotation.y, want, dt); }; // 8 Dec (row 35): was an exponential (19 rad/s at a 180 degree flip); now at most 4 rad/s
   // 21 Nov: Pitaji turns like a heavy, deliberate man: he ignores small angles, then turns at a steady 75 deg/s with
   // his feet stepping (characterAnim steps the walk clip while a standing character turns), instead of swivelling
   // smoothly after every move (that continuous swivel read as feminine).
@@ -124,28 +125,29 @@ export function setupGather({ scene, assetSlots, groundAt, getCenter }) {
     if (!(dt > 0)) return;
     if (!ready) { init(); ready = true; }
     if (LINEUP) { lineupUpdate(dt); return; }
-    // postman cycle: 7 s in, 6 s at Pitaji, 7 s out, 3 s off-stage pause
+    // postman cycle: 7 s in, 6 s at Pitaji, 0.9 s turning round, 6.1 s out, 3 s off-stage pause (turning back toward the road end). 8 Dec (row 35): he turns round at each end before he walks, never flips
     postT = (postT + dt) % 23;
     const p = actors.postman;
     const [a, b] = postPath;
     let x, z, walking = true, dir = 1;
+    const TURN = 0.9;
     if (postT < 7) { const k = postT / 7; x = a[0] + (b[0] - a[0]) * k; z = a[1] + (b[1] - a[1]) * k; }
-    else if (postT < 13) { x = b[0]; z = b[1]; walking = false; }
-    else if (postT < 20) { const k = (postT - 13) / 7; x = b[0] + (a[0] - b[0]) * k; z = b[1] + (a[1] - b[1]) * k; dir = -1; }
-    else { x = a[0]; z = a[1]; walking = false; dir = -1; }
+    else if (postT < 13 + TURN) { x = b[0]; z = b[1]; walking = false; dir = postT < 13 ? 1 : -1; }
+    else if (postT < 20) { const k = (postT - 13 - TURN) / (7 - TURN); x = b[0] + (a[0] - b[0]) * k; z = b[1] + (a[1] - b[1]) * k; dir = -1; }
+    else { x = a[0]; z = a[1]; walking = false; dir = 1; }
     put(p, x, z);
-    if (walking) turnTo(p, Math.atan2((b[0] - a[0]) * dir, (b[1] - a[1]) * dir), dt);
+    if (walking || postT >= 13) turnTo(p, Math.atan2((b[0] - a[0]) * dir, (b[1] - a[1]) * dir), dt);
     else if (postT < 20) turnTo(p, Math.atan2(cx + 2.2 - p.position.x, cz - 1.2 - p.position.z), dt);
     // Pitaji turns to the postman while he's there, back to the huddle when he leaves
     const pit = actors.pitaji;
     const atPit = postT > 6 && postT < 13.5;
     heavyTurn(pit, atPit ? Math.atan2(cx + x - pit.position.x, cz + z - pit.position.z) : Math.atan2(cx + 3.0 - pit.position.x, cz - 0.4 - pit.position.z), dt);
-    // siblings walk side by side across the front of the square and back (about 1.1 m/s), Brother a step beside her
-    loopA += dt * 1.1;
-    const span = 9, ph = loopA % (2 * span), fwd = ph < span, sx = -4 + (fwd ? ph : 2 * span - ph);
+    // siblings walk side by side across the front of the square and back (about 1.1 m/s), Brother a step beside her; at each end they turn round (0.9 s) before walking back
+    loopA += dt;
+    const sp = pingPong(loopA, 9, 1.1, 0.9), sx = -4 + sp.u;
     for (const [g, off] of [[actors.sister, 0], [actors.brother, 0.75]]) {
       put(g, sx, 4.2 + off);
-      turnTo(g, fwd ? Math.PI / 2 : -Math.PI / 2, dt);
+      turnTo(g, sp.dir > 0 ? Math.PI / 2 : -Math.PI / 2, dt);
     }
   };
 }
