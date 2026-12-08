@@ -1,3 +1,4 @@
+import { stepGait } from './livestockGait.js';
 import * as THREE from 'three';
 import { vehicleSpawns } from './missionsLayout.js'; // S7 (missions)
 import { registerVehicleModels, TRAILER_DRAWBAR_M } from './vehicleModels.js';
@@ -744,7 +745,7 @@ export function buildCartGroup() {
   const bullocksStatic = new THREE.Group();
   group.add(bullocksStatic);
   const bullocks = [{ userData: { legs: [] } }, { userData: { legs: [] } }];
-  const bullockBody = realAnimalMesh('buffalo', 2, { name: 'bullock_bodies', tintBlend: 0.85 });
+  const bullockBody = realAnimalMesh('buffalo', 2, { name: 'bullock_bodies', tintBlend: 0.85, gait: true }); // row 61: the pair step as the cart moves
   const _bm = new THREE.Matrix4(), _bq = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI), _bc = new THREE.Color();
   [-1, 1].forEach((side, i) => {
     const offsetZ = -C.platformLen / 2 - C.yokeForward + 0.4; // shoulders at the yoke tip, head forward of it
@@ -762,7 +763,7 @@ export function buildCartGroup() {
   group.add(legMesh);
   const syncLegs = () => {};
 
-  return { group, bodyPivot, wheels, bullocks, legMesh, syncLegs };
+  return { group, bodyPivot, wheels, bullocks, legMesh, syncLegs, bullockBody };
 }
 
 // ---------------------------------------------------------------------------
@@ -976,6 +977,7 @@ export class Vehicle {
       this.bullocks = built.bullocks;
       this.syncLegs = built.syncLegs;
       this.legMesh = built.legMesh;
+      this.bullockBody = built.bullockBody; this._bullGait = [{ gp: 0, ga: 0 }, { gp: Math.PI * 0.5, ga: 0 }];
     }
 
     this.speed = 0;
@@ -1110,11 +1112,18 @@ export class Vehicle {
       const pitchTarget = THREE.MathUtils.clamp(-accelSigned * 0.06, -0.05, 0.05);
       this.bodyPivot.rotation.x = THREE.MathUtils.damp(this.bodyPivot.rotation.x, pitchTarget, 3.5, dt);
       for (const w of this.wheels) updateWheel(w, { linearSpeed: this.speed, radius: C.wheelDia / 2, dt });
-      this._updateBullockLegs();
+      this._updateBullockLegs(dt);
     }
   }
 
-  _updateBullockLegs() {
+  _updateBullockLegs(dt = 0) {
+    // row 61 (8 Dec): the real buffalo scans now swing their legs in step with the cart's own travel (src/livestockGait.js), offset a quarter stride apart
+    const bb = this.bullockBody, gt = bb && bb.userData.gait;
+    if (gt) {
+      const d = Math.abs(this.speed) * dt;
+      for (let i = 0; i < 2; i++) { const g = this._bullGait[i]; stepGait(g, d, d > 1e-5, dt, 1, gt.legLen); gt.attr.array[i * 2] = g.gp; gt.attr.array[i * 2 + 1] = g.ga; }
+      gt.attr.needsUpdate = true;
+    }
     const strideSpeed = 6 + Math.abs(this.speed) * 4;
     for (let i = 0; i < this.bullocks.length; i++) {
       const legs = this.bullocks[i].userData.legs;

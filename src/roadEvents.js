@@ -416,7 +416,7 @@ export function createRoadEvents(scene) {
       const sp = ease(g, tx, tz, grazing ? 0.45 : 0.9, GOAT_FOOTPRINT_RADIUS);
       g.graze += ((grazing && sp < 0.2 ? 0.35 + Math.sin(elapsed * 0.7 + g.ph) * 0.12 : 0.02) - g.graze) * Math.min(1, dt * 1.5);
       const walking = sp > 0.1;
-      if (g.gp === undefined) { g.gp = i * 1.9; g.ga = 0; } stepGait(g, walking ? sp * dt : 0, walking, dt, g.s, goats.userData.gait.legLen); goats.userData.gait.attr.array[i * 2] = g.gp; goats.userData.gait.attr.array[i * 2 + 1] = g.ga; // 8 Dec row 50: legs swing while it walks
+      if (g.gp === undefined) { g.gp = i * 1.9; g.ga = 0; } const tr = Math.atan2(Math.sin(g.yaw - (g.pr ?? g.yaw)), Math.cos(g.yaw - (g.pr ?? g.yaw))); g.pr = g.yaw; stepGait(g, walking ? sp * dt : 0, walking, dt, g.s, goats.userData.gait.legLen, tr); goats.userData.gait.attr.array[i * 2] = g.gp; goats.userData.gait.attr.array[i * 2 + 1] = g.ga; // 8 Dec row 50: legs swing while it walks
       // no head-down pitch: the goat is one rigid piece, and pitching it about its middle buried the forelegs (G1).
       // Grazing reads as a slow turn of the whole goat; walking keeps a small roll and a 2 cm step lift.
       _e.set(0, g.yaw + g.graze * Math.sin(elapsed * 0.6 + g.ph) * 0.25, walking ? Math.sin(elapsed * 9 + g.ph) * 0.03 : 0);

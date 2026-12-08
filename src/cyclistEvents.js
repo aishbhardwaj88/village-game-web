@@ -1,3 +1,4 @@
+import { stepGait } from './livestockGait.js';
 import { buzz } from './groundFeel.js';
 import * as THREE from 'three';
 import { batchLiveMesh } from './placeBatch.js';
@@ -124,7 +125,7 @@ export function createCyclistEvents(scene, { getPlayer, isOnCycle }) {
     if (hf) {
       dog.hx = dog.x = hf.x + hf.nx * DOG_HOME.lat; dog.hz = dog.z = hf.z + hf.nz * DOG_HOME.lat;
       dog.yaw = Math.atan2(hf.dx, hf.dz);
-      dogMesh = realAnimalMesh('dog', 1, { name: 'cyclist_events_dog', tintBlend: 0.5 }); // 5 Dec: the real dog scan
+      dogMesh = realAnimalMesh('dog', 1, { name: 'cyclist_events_dog', tintBlend: 0.5, gait: true }); // row 61: legs step // 5 Dec: the real dog scan
       dogMesh.name = 'cyclist_events_dog';
       dogMesh.setColorAt(0, _c.setHex(0xb08a5c));
       dogMesh.frustumCulled = false;
@@ -192,6 +193,12 @@ export function createCyclistEvents(scene, { getPlayer, isOnCycle }) {
     _s.set(S, S * (lie + 0.025 * (pose.pantAmp || 0)), S);
     dogMesh.setMatrixAt(0, _m.compose(_p, _q, _s));
     dogMesh.instanceMatrix.needsUpdate = true;
+    // row 61 (8 Dec): the legs step with the distance the dog really covers (and when it turns); asleep = still
+    const dg = dog.gait || (dog.gait = { gp: 0, ga: 0, px: dog.x, pz: dog.z, pr: dog.yaw });
+    const dd = Math.hypot(dog.x - dg.px, dog.z - dg.pz), tr = Math.atan2(Math.sin(dog.yaw - dg.pr), Math.cos(dog.yaw - dg.pr)); dg.px = dog.x; dg.pz = dog.z; dg.pr = dog.yaw;
+    const awake = dog.state !== 'sleep' && dd < 3; // a teleport is not a stride
+    stepGait(dg, awake ? dd : 0, awake && dd > 1e-5, dt, S, dogMesh.userData.gait.legLen, awake ? tr : 0);
+    dogMesh.userData.gait.attr.array[0] = dg.gp; dogMesh.userData.gait.attr.array[1] = dg.ga; dogMesh.userData.gait.attr.needsUpdate = true;
   }
 
   const prev = scene.onBeforeRender;

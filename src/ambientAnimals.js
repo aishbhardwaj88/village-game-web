@@ -61,7 +61,8 @@ export function createAmbientAnimals(group, scene, spec) {
           const w = set.list[i];
           if ((w.x - cx) ** 2 + (w.z - cz) ** 2 > near2) continue;
           stepWander(w, dt, set.gate);
-          stepGait(w, Math.hypot(w.vx, w.vz) * dt, w.walking, dt, w.s, set.mesh.userData.gait.legLen);
+          const tr = Math.atan2(Math.sin(w.yaw - (w.pr ?? w.yaw)), Math.cos(w.yaw - (w.pr ?? w.yaw))); w.pr = w.yaw; // row 61: turning steps too
+          stepGait(w, Math.hypot(w.vx, w.vz) * dt, w.walking, dt, w.s, set.mesh.userData.gait.legLen, tr);
           const ga = set.mesh.userData.gait.attr.array; ga[i * 2] = w.gp; ga[i * 2 + 1] = w.ga; gaitDirty = true;
           if (clock > w.nextG) { w.nextG = clock + 0.5; w.gy = groundAt(scene, w.x, w.z, 0, false); }
           w.y += (w.gy - w.y) * Math.min(1, dt * 6);

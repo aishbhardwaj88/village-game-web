@@ -40,8 +40,12 @@ export function computeLegs(pos) {
 /** swing angle (rad) of a vertex with sign-weight `sw` for gait state (phase, amp): exactly what the vertex shader computes. */
 export const legAngle = (sw, phase, amp) => amp * Math.sin(phase) * sw;
 
-/** Advance one animal's gait. g = { gp, ga } (phase, amplitude), dist = metres walked this frame, walking = wants to stride, scale = instance scale, legLen = model leg length. */
-export function stepGait(g, dist, walking, dt, scale, legLen) {
+/** Advance one animal's gait. g = { gp, ga } (phase, amplitude), dist = metres walked this frame, walking = wants to stride, scale = instance scale, legLen = model leg length.
+ *  turn (optional) = radians turned this frame: a quadruped turning on the spot steps its feet round too (8 Dec, her row 61: feet stayed planted while the body swung),
+ *  so the feet's arc (about one leg length from the body centre) counts as distance walked. */
+export function stepGait(g, dist, walking, dt, scale, legLen, turn = 0) {
+  const arc = Math.abs(turn) > 2e-4 ? Math.abs(turn) * legLen * scale * 1.6 : 0;
+  if (arc > 0) { dist += arc; walking = true; }
   const target = walking && dist > 1e-5 ? GAIT_AMP : 0;
   g.ga += (target - g.ga) * Math.min(1, dt * 6);
   if (g.ga < 0.004 && target === 0) g.ga = 0;

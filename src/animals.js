@@ -277,7 +277,8 @@ function realHerd(list, kind) {
       applyInstance(i, inst, Math.sin(inst.t));
       // 8 Dec row 50: legs swing while it walks (distance moved this frame), stand still when it does not
       const gt = mesh.userData.gait, d = Math.hypot(inst.x - inst.px, inst.z - inst.pz); inst.px = inst.x; inst.pz = inst.z;
-      stepGait(inst, d, d > 1e-5, dt, inst.scale.x, gt.legLen); gt.attr.array[i * 2] = inst.gp; gt.attr.array[i * 2 + 1] = inst.ga;
+      const tr = Math.atan2(Math.sin(inst.rotY - (inst.pr ?? inst.rotY)), Math.cos(inst.rotY - (inst.pr ?? inst.rotY))); inst.pr = inst.rotY; // row 61: turning steps too
+      stepGait(inst, d, d > 1e-5, dt, inst.scale.x, gt.legLen, tr); gt.attr.array[i * 2] = inst.gp; gt.attr.array[i * 2 + 1] = inst.ga;
     }
     if (near) { mesh.instanceMatrix.needsUpdate = true; mesh.userData.gait.attr.needsUpdate = true; }
   }
@@ -306,7 +307,7 @@ export function createCattleHerd(placements) {
 /** A pack of stationary street dogs: the real dog scan, one InstancedMesh, slow roam and idle sway within 30 m. Returns `{ mesh, update(dt) }`. */
 export function createDogPack(placements) {
   placements = roadEmptyPlacements(placements, 0.84, 0.4, 'dog');
-  const mesh = realAnimalMesh('dog', placements.length, { name: 'dog_pack', tintBlend: 0.5 });
+  const mesh = realAnimalMesh('dog', placements.length, { name: 'dog_pack', tintBlend: 0.5, gait: true }); // row 61: legs step while it roams
   mesh.userData.colliderBoxes = placements.map((p) => animalColliderBox(p.x, p.z, p.rotationY ?? 0, 0.84, 0.4));
   ANIMAL_MESHES.push({ mesh, placements, radius: DOG_FOOTPRINT_RADIUS });
   mesh.castShadow = true;
@@ -315,7 +316,7 @@ export function createDogPack(placements) {
   const instances = placements.map((p, i) => {
     const h1 = animalHash(p.x, p.z), h2 = animalHash(p.z + 3.1, p.x);
     mesh.setColorAt(i, color.setHex(DOG_TINTS[Math.floor(h2 * DOG_TINTS.length) % DOG_TINTS.length]).multiplyScalar(0.88 + 0.24 * h1));
-    return { x: p.x, y: p.y ?? 0, z: p.z, rotY: p.rotationY ?? 0, size: 0.9 + 0.2 * h1, t: i * 2.1, rate: 0.5 + (i % 2) * 0.1 };
+    return { x: p.x, y: p.y ?? 0, z: p.z, rotY: p.rotationY ?? 0, size: 0.9 + 0.2 * h1, t: i * 2.1, rate: 0.5 + (i % 2) * 0.1, gp: i * 1.7, ga: 0, px: p.x, pz: p.z, pr: p.rotationY ?? 0 };
   });
   function applyInstance(i, inst, sniff) {
     _herdEuler.set(0, inst.rotY + sniff * 0.12, 0);
@@ -342,8 +343,11 @@ export function createDogPack(placements) {
       if (!near) continue;
       inst.t += dt * inst.rate;
       applyInstance(i, inst, Math.sin(inst.t));
+      const gt = mesh.userData.gait, d = Math.hypot(inst.x - inst.px, inst.z - inst.pz); inst.px = inst.x; inst.pz = inst.z;
+      const tr = Math.atan2(Math.sin(inst.rotY - inst.pr), Math.cos(inst.rotY - inst.pr)); inst.pr = inst.rotY;
+      stepGait(inst, d, d > 1e-5, dt, inst.size, gt.legLen, tr); gt.attr.array[i * 2] = inst.gp; gt.attr.array[i * 2 + 1] = inst.ga;
     }
-    if (near) mesh.instanceMatrix.needsUpdate = true;
+    if (near) { mesh.instanceMatrix.needsUpdate = true; mesh.userData.gait.attr.needsUpdate = true; }
   }
   return { mesh, update };
 }
