@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Last updated: 8 Dec, run 439. gh still Bash-denied (auto-mode deny rule), polyhaven/
+Last updated: 8 Dec, run 440 (no-op, missions-check 401/0/1, build:unchecked clean). gh still Bash-denied (auto-mode deny rule), polyhaven/
 ambientcg still proxy-403 (re-checked this run, unchanged). LOOKS LIST 1-8 settled
 ~run 140, not re-audited. Temple/sabzi decided 2 Dec; moved places packed-driven; load
 cut is her look call. deploy.yml is workflow_dispatch only (her 8 Dec order) - no auto-
