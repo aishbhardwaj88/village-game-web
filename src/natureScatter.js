@@ -226,3 +226,17 @@ export function planScatter(env) {
   stats.total = Object.values(stats.counts).reduce((a, b) => a + b, 0);
   return { byKey, stats };
 }
+
+/**
+ * 9 Dec row 42: the lone scattered weeds, shrubs, grass tufts and flowers of planScatter (items without a cluster id) ignored the wall gate and stood across open
+ * lawns and lane strips. Same rule as every other plant: centre 0.04-0.15 m off a wall surface (`wallOk`), never within `laneMin` of a drawn road / lane / path
+ * (`roadClear`), dropped otherwise, never moved. Trees, reeds (water edge) and cluster items (already gated in plantClusters.js) pass untouched. Mutates byKey, returns it.
+ */
+export const SCATTER_WALL_EXEMPT = /tree|^neem|^peepal|^mango|^banyan|^cattail$|^pot_/i;
+export function gateScatterPlants(byKey, wallOk, roadClear, laneMin = 1.5) {
+  for (const k of Object.keys(byKey)) {
+    if (SCATTER_WALL_EXEMPT.test(k)) continue;
+    byKey[k] = byKey[k].filter((p) => p.cl != null || p.sp === 'tree' || (wallOk(p.x, p.z) && roadClear(p.x, p.z) >= laneMin));
+  }
+  return byKey;
+}

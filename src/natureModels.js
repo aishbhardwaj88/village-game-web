@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { addPlantInstances } from './realPlants.js';
 import { createAmbientAnimals } from './ambientAnimals.js';
 import { texturedBox } from './materials.js';
-import { planScatter, envFromWorld, ROAD_MIN, housePotLocal, houseYardPotLocal, POT_KEYS, OTLA_Y, TULSI_BASE_H } from './natureScatter.js';
+import { planScatter, gateScatterPlants, envFromWorld, ROAD_MIN, housePotLocal, houseYardPotLocal, POT_KEYS, OTLA_Y, TULSI_BASE_H } from './natureScatter.js';
 
 /** key -> { f: file in models_nature, h: real height in metres of an unscaled copy, r: draw radius in metres }. */
 export const NATURE = {
@@ -247,6 +247,7 @@ export async function initNature(scene) {
     const plan0 = (await import('./kit/housesPlanData.json')).default;
     const houses = plan0.rows.map((r) => ({ x: r[1], z: r[2], ry: r[3], w: r[4], d: r[5] }));
     const { byKey, stats } = planScatter(mkEnv(houses));
+    gateScatterPlants(byKey, (await import('./plantSurface.js')).plantWallOk, M.drawnRoadClearance); // 9 Dec row 42: lone scatter plants only against a wall, never in a lane
     const g = new THREE.Group(); g.name = 'nature_scatter'; root.add(g);
     for (const k of Object.keys(byKey)) { for (const it of byKey[k]) it.y = D.dipHeightRaw(it.x, it.z) + (it.dy || 0); addNature(g, k, byKey[k], { tint: 0.25 }); }
     // tulsi chabutra: one small textured brick base per tulsi pot (ONE InstancedMesh = one draw call, the only draw call these species add)
