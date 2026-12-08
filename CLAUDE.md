@@ -297,7 +297,7 @@ span of play when a visual check runs at all.
   at least), then confirm the GitHub Actions run goes green for that commit.
 - Never touch `../Village nostalgia` or the reference folders.
 
-## 13. End every reply with this exact line
+## 13. End every reply with this exact line (plain text, never in a code box: her rule 8 Dec, code boxes are only for things she pastes; any test ask = a clickable game link with bullets of what to test)
 
 ```
 LINK: <url or 'not yet'>. YOU: <exactly what I must do, or 'nothing'>. NEXT: <what I will do next>.
