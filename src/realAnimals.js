@@ -16,7 +16,7 @@ import { mipBiasMaterial } from './characterLight.js';
 export const REAL_ANIMALS = {
   cow: { file: 'animals/cow', largestOnly: true, yaw: 0, len: 2.0 },
   buffalo: { file: 'animals/buffalo', yaw: 0, len: 2.35 },
-  goat: { file: 'models_nature/goat', yaw: 0, len: 1.0 },
+  goat: { file: 'models_nature/goat', yaw: 0, len: 0.78 } /* 8 Dec row 37: measured shoulder 0.70 m (tools/animal-proportion-check.mjs; cow 1.03, 2x dog 0.82), was len 1.0 = 0.90 m */,
   dog: { file: 'animals/dog', yaw: 0, len: 1.8 } /* 7 Dec: doubled (was 0.9) */,
   monkey: { file: 'animals/monkey', yaw: 0, height: 0.55 },
 };

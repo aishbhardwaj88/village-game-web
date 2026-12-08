@@ -199,7 +199,7 @@ export const DOG_FOOTPRINT_RADIUS = 0.8; // 7 Dec: dogs doubled in size (was 0.4
 // Slow roaming (visual only; the static collider box stays at the animal's home, so the roam radius is kept small).
 // Each animal picks a point inside its radius, turns toward it and walks, then stands a while. Only runs while the mesh was
 // actually rendered in the last ~0.25 s and its camera is within ROAM_NEAR metres, so off-screen and far herds cost nothing.
-const ROAM_NEAR = 30; // 5 Dec: animals only move and sway within 30 m of the camera
+const ROAM_NEAR = 60; // 8 Dec (row 38): animals only move and sway within 60 m of the camera (was 30)
 function makeRoamer(mesh, instances, { radius, speed, pauseMin, pauseMax, bodyR = 1 }) {
   if (!instances.length) return () => false; // every animal of this herd may have been removed off a road (25 Nov)
   const cam = new THREE.Vector3();

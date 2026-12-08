@@ -275,7 +275,7 @@ export function createRoadEvents(scene) {
       const n = 9;
       const tints = [0x2e2a28, 0x34302c, 0x6a4a32, 0xd6cec0, 0x2a2624, 0x8a6a4a, 0x3a3430, 0xcfc4b0, 0x5a4434];
       for (let i = 0; i < n; i++) {
-        herd.push({ along: 2.4 - i * 0.55 - rnd(i) * 0.6, lat: (rnd(i + 30) - 0.5) * 2.4, s: 0.85 + rnd(i + 60) * 0.3, tint: tints[i], ph: rnd(i + 90) * 6.28, x: 0, z: 0, yaw: 0, dodge: new THREE.Vector2(), graze: 0 });
+        herd.push({ along: 2.4 - i * 0.55 - rnd(i) * 0.6, lat: (rnd(i + 30) - 0.5) * 2.4, s: (0.85 + rnd(i + 60) * 0.3) * (i % 4 === 3 ? 0.6 : 1), tint: tints[i], ph: rnd(i + 90) * 6.28, x: 0, z: 0, yaw: 0, dodge: new THREE.Vector2(), graze: 0 });
       }
       crossing.u = -crossing.half; crossing.dir = 1; crossing.wait = 6; crossing.speed = 0;
       info.placed.goats = { x: +crossing.f.x.toFixed(2), z: +crossing.f.z.toFixed(2), road: GOAT_SITE.road, span: crossing.half * 2 };

@@ -12,6 +12,7 @@
  */
 import * as THREE from 'three';
 import { addPlantInstances } from './realPlants.js';
+import { createAmbientAnimals } from './ambientAnimals.js';
 import { texturedBox } from './materials.js';
 import { planScatter, envFromWorld, ROAD_MIN, housePotLocal, houseYardPotLocal, POT_KEYS, OTLA_Y, TULSI_BASE_H } from './natureScatter.js';
 
@@ -206,7 +207,11 @@ export async function initNature(scene) {
     // pond banks: the dry rim between the bank ring and the water ring
     for (const o of patch(/Cattle pond bank|Buffalo pond bank/)) { const w = L.getObjects('ground').find((q) => /pond$/.test(q.label.split('|')[1].trim()) && q.label.split('|')[0] === o.label.split('|')[0] && !/bank/.test(q.label)); A2.buffalo.push(...spotsIn(o, 2, 2, 41, w ? [w] : null)); A2.goat.push(...spotsIn(o, 3, 2, 43, w ? [w] : null)); }
     for (const o of patch(/Gher yard|Dung cake yard/)) { A2.chicken.push(...spotsIn(o, 5, 1.5, 51)); A2.goat.push(...spotsIn(o, 2, 1.5, 53)); }
-    for (const k of Object.keys(A2)) { addNature(root, k, A2[k], { radius: NATURE[k].r }); report.animals[k] = A2[k].length; report.at[k] = A2[k].slice(0, 3).map((p) => [Math.round(p.x), Math.round(p.z)]); }
+    // 8 Dec (rows 37-38): goats and buffalo are no longer static instances; they roam (src/ambientAnimals.js), real scan size, one goat in four a kid at 60%
+    A2.goat.forEach((g, i) => { if (i % 4 === 3) g.kid = true; });
+    const roamers = { goat: A2.goat, buffalo: A2.buffalo };
+    createAmbientAnimals(root, scene, roamers); // runs its own frame loop, steps only animals within 60 m of the camera
+    for (const k of Object.keys(A2)) { if (!roamers[k]) addNature(root, k, A2[k], { radius: NATURE[k].r }); report.animals[k] = A2[k].length; report.at[k] = A2[k].slice(0, 3).map((p) => [Math.round(p.x), Math.round(p.z)]); }
   }
 
   // ---- houses: potted plants and a few zinnias in the front yards, once the map houses exist
