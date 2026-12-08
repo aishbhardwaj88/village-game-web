@@ -644,3 +644,14 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   unchanged. CC0 sites re-tried, still unreachable. gh Bash-denied. No agents.
 
 - Run 463 (8 Dec): no-op. Stored prompt list is the stale 25 Nov one (temple/sabzi decided 2 Dec, no hard-coded moved coords, load/land layers her call). Re-verified row 64 HEAD 09da61e: missions 401/0/1, build:unchecked + 3 instant checks exit 0. gh denied, CI unconfirmable. No agents.
+
+- Run 464 (8 Dec): no-op, real re-verify. HEAD had moved to 0f73705 since run 463
+  (a live session landed row 65: her pick A for no-platform-house flowers, src/housePlants.js).
+  Re-ran Tier 1 on the new HEAD: build:unchecked exit 0 (same budget advisories,
+  195.83MB/90MB), check-dup-models/check-material-clone/place-visibility-check all
+  PASS, house-plants-check still fails but bare-pairs dropped 19->10 (expected
+  partial coverage of the new rule, already logged in BUG_BASH row 65, not a bug).
+  licence-audit same pre-existing FAIL (21 unowned-source files, unchanged).
+  LOOKS LIST 1-8 and BACKLOG [ACTIVE] unchanged, all still gated (her taste,
+  real-browser/GPU limit, CC0 403, PAUSED-MAP). BUG_BASH rows 9/10/39 unchanged
+  (container limit, no repro, her answer). gh Bash-denied, CI unconfirmable. No agents.

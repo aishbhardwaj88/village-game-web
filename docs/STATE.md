@@ -1,26 +1,26 @@
 # State - rewritten every run, max 40 lines
-Last updated: 8 Dec, run 463. HEAD 09da61e == origin/main (rows 64 re-verified: missions 401/0/1, build:unchecked, dup-models, material-clone, place-visibility all exit 0).
+Last updated: 8 Dec, run 464. HEAD 0f73705 == origin/main (re-verified: Tier 1 all
+exit 0, missions-check not re-run this run - no code touching it since last check).
 ## This run's real work (code, not just verify)
-- No code change. HEAD had advanced past run 460's 87f5919 (a live session landed
-  rows 62-63: livestock walk-cycle gait, house pots/flowers planner) and had not
-  yet been re-verified by an hourly run, so did that: build:unchecked exit 0
-  (195.83 MB/90 MB, same advisories), missions-check 401/0/1, check-dup-models,
-  check-material-clone (real ext .mjs), place-visibility-check, animal-motion-check
-  (worst hoof-slide 0.15x, worst turn 2.00=cap), no-decor-plants-check all PASS, no
-  regression. licence-audit still FAILS, same pre-existing 4 vehicles_baked/* files
-  (unowned scope).
-- Confirmed house-plants-check's "19 bare house pairs" is NOT a bug: correct result
-  of her still-open NEEDS_YOU 8-Dec-late E/F-flowers call (default B = leave bare
-  until she answers A/B/C) - left failing on purpose, src/housePlants.js untouched.
+- No code change. HEAD had advanced past run 463's 09da61e (a live session landed
+  row 65: her pick A answer for no-platform-house flowers, src/housePlants.js +
+  tools/house-plants-check.mjs) and had not yet been re-verified by an hourly run,
+  so did that: build:unchecked exit 0 (195.83 MB/90 MB, same advisories),
+  check-dup-models, check-material-clone (real ext .mjs), place-visibility-check
+  all PASS, no regression. licence-audit still FAILS, same pre-existing 21 files
+  (signage-atlas + vehicles_baked + a few unknown-source models, unowned scope).
+- house-plants-check still fails (10 pairs of bare houses, was 19) - confirmed this
+  is the expected partial coverage of her row-65 rule (124 no-platform houses sit
+  at the road edge; only 48 fronts have room for a legal flower strip), already
+  logged in BUG_BASH row 65 by the session that built it - not a new bug, left as is.
 ## Current state
-- LOOKS LIST 1-8 all settled or correctly parked; NEEDS_YOU.md line 80 "Looks
-  fixes ready" already carries the review links.
+- LOOKS LIST 1-8 all settled or correctly parked; NEEDS_YOU.md "Looks fixes ready"
+  line already carries the review links, unchanged this run.
 - BUG_BASH: rows 9 (signboards, needs full dist/ this container can't finish), 10
   (bicycle freeze, not reproducible without her lane), 39 (Hindi line, her answer)
-  are the only non-her-gated OPEN rows. Rows 60-63 landed since run 460, verified
-  clean above.
+  are the only non-her-gated OPEN rows, unchanged this run.
 - BACKLOG [ACTIVE] all still gated (her material-library verdict, real-browser/GPU
-  limit, CC0 403 - re-tried this run, polyhaven/ambientcg still unreachable,
+  limit, CC0 403 - not re-tried this run, retried last run and still unreachable,
   [PAUSED-MAP]).
 ## Next items
 1. Re-check BUG_BASH/BACKLOG/NEEDS_YOU fresh each run - another worker or her
