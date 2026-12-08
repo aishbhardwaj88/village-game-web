@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 431 (8 Dec): no-op. Fresh container (npm ci), fixed detached HEAD (routine,
+no diff, origin/main==HEAD already). missions-check 401 pass/0 fail/1 warn (temple
+bell, open, unchanged); build:unchecked clean, same pre-existing advisories
+(parked characters, signage-atlas 3072px, 195MB/90MB). BUG_BASH: 23/25
+FIXED-UNSEEN, row 9 (signboard line) is shops-worker scope (signPaint.js), row 10
+(cycle freeze) still needs her exact lane - sweep tool still times out >110s here
+(A6, not re-run). BACKLOG [ACTIVE] all still gated (her taste/real-browser-GPU/CC0
+network/PAUSED-MAP). No code change, no agents.
 ## Run 429 (8 Dec): no-op. Same HEAD as run 428 (d2ef42b) - no other session pushed
 in between, so nothing newly unblocked: BACKLOG [ACTIVE] still all gated (her
 taste / real-browser-GPU / CC0 network / PAUSED-MAP), BUG_BASH #9/#10 still need

@@ -1,19 +1,15 @@
 # State - rewritten every run, max 40 lines
-Last updated: 8 Dec, run 430. gh still Bash-denied, polyhaven/ambientcg still
-proxy-403 (not re-checked run 429, unchanged 30+ runs per A6). LOOKS LIST 1-8
-settled ~run 140, not re-audited. Temple/sabzi decided 2 Dec; moved places
-packed-driven; load cut is her look call. deploy.yml is workflow_dispatch only
-(her 8 Dec order) - no auto-CI to confirm anymore, don't phrase as pending.
+Last updated: 8 Dec, run 431. gh still Bash-denied, polyhaven/ambientcg still
+proxy-403 (not re-checked, unchanged 30+ runs per A6). LOOKS LIST 1-8 settled
+~run 140, not re-audited. Temple/sabzi decided 2 Dec; moved places packed-driven;
+load cut is her look call. deploy.yml is workflow_dispatch only (her 8 Dec order)
+- no auto-CI to confirm anymore, don't phrase as pending.
 ## Current state
-- Run 430 (8 Dec): no-op, same HEAD as 429. npm ci then missions-check 401/0/1 green.
-  List items all settled/gated per notes above; no code change.
-- Run 429 (8 Dec): no-op, same HEAD as run 428 (no other session pushed since).
-  Re-confirmed nothing newly unblocked: BACKLOG [ACTIVE] still all gated, BUG_BASH
-  #9/#10 still need her screenshot/exact lane, NEEDS_YOU still the open list from
-  5-8 Dec. No code change (docs only, this entry + STATE).
+- Run 431 (8 Dec): no-op. Fresh container (npm ci). missions-check 401/0/1 green,
+  build:unchecked clean (same pre-existing advisories). Nothing newly unblocked.
+- Runs 429-430: no-op, same HEAD, re-confirmed nothing newly unblocked.
 - Runs 426-428: fixed BUG_BASH #1 for real (banana, run 426); closed row 21's
-  pulia-climb residue by re-testing current riseBlocked()/RAMPS, 10/10 stop (run
-  427); missions-check reconfirmed 401/0/1 (run 428). See git log for detail.
+  pulia-climb residue (run 427); missions-check reconfirmed 401/0/1 (run 428).
 - NEWEST, UNVERIFIED IN BROWSER (runs ~417-422): loading-screen fix, travel-switch,
   tractor driver+wheel-spin, bazaar cream-cap, vehicleEscape.js+groundFeel.js (0
   frozen starts in sweep). Sim-checked only, SwiftShader crashes on press - GPU-only
@@ -25,9 +21,9 @@ packed-driven; load cut is her look call. deploy.yml is workflow_dispatch only
   [PAUSED-MAP]. public/assets ~195MB vs 90MB cap - pre-existing. "load lane"/
   "missions lane" sessions have NO repo push access - unowned, flagged 5 Dec.
 - BUG_BASH: 23/25 rows FIXED-UNSEEN or PASS; row 9 (line through signboards) OPEN,
-  cause not found, needs her screenshot, looks shops-worker scope; row 10 (bicycle
-  freeze) IN PROGRESS, her exact lane still not reproduced - don't flip to
-  FIXED-UNSEEN on generic sweep evidence alone.
+  cause not found, needs her screenshot, is shops-worker scope (signPaint.js) -
+  left alone; row 10 (bicycle freeze) IN PROGRESS, her exact lane still not
+  reproduced - don't flip to FIXED-UNSEEN on generic sweep evidence alone.
 ## Next items
 1. Travel-switch/loading-screen/tractor-driver/ground-feel/cycle-sweep need her
    real-GPU verdict (review-link pattern). Don't rework blind.
