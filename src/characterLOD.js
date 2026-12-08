@@ -32,6 +32,40 @@ import { getQuality, getQualityPreset } from './edition.js';
 // edition): 25 m / 12 / 50 m / 12 Hz / 55 m. `?quality=light` in the address switches, for testing (edition.js).
 // HYST (boundary margin) and LOAD_AT_ONCE (parallel downloads) are this module's own.
 export const LOD = { NEAR: 40, FAR: 80, MAX_FULL: 24, MID_HZ: 20, HYST: 2, LOAD_RADIUS: 90, LOAD_AT_ONCE: 2 };
+/** 8 Dec hero budget stopgap: at most this many high-poly hero GLBs are drawn / loaded at once (tools/hero-budget-check.mjs reads this line). Reversible: set to 99 to switch off. */
+export const HERO_MAX_LOADED = 4;
+const HERO_NEAR_M = 6; // a hero the player stands within this of (name card, dialogue, mission) always stays and counts first
+const HERO_SWAP_M = 25, HERO_SWAP_GAIN = 5; // swap out only when out of frustum or beyond 25 m; swap in only when a candidate is 5 m nearer than the farthest kept
+const HERO_RE = /(^|_)(hero|maa|dadi|pitaji|dada|postman|teacher|sister|halwai)(_|$|#)/i;
+function isHero(e) { for (let o = e.root, n = 0; o && n < 4; o = o.parent, n++) if (o.name && HERO_RE.test(o.name)) return true; return false; }
+let heroKept = [];
+const hsph = new THREE.Sphere();
+function heroOutOfSight(e) { // swap rule (same idea as canSwap.js): beyond 25 m, or outside the camera view
+  if (e.dist > HERO_SWAP_M) return true;
+  e.root.parent.getWorldPosition(pos); hsph.center.copy(pos); hsph.center.y += e.height * 0.5; hsph.radius = e.height * 0.75 + 1;
+  return !frustum.intersectsSphere(hsph);
+}
+function setCapped(e, cap) {
+  if (cap && !e.cappedByHero) { if (!heroOutOfSight(e)) return false; e.cappedByHero = true; e.root.visible = false; }
+  else if (!cap && e.cappedByHero) { e.cappedByHero = false; if (!e.hiddenByLod) e.root.visible = true; }
+  return true;
+}
+/** keep the HERO_MAX_LOADED nearest heroes drawn (anyone within 6 m always counts first); the rest are hidden, never mid-view */
+function applyHeroCap() {
+  const heroes = entries.filter((e) => (e.hero === undefined ? (e.hero = isHero(e)) : e.hero) && e.root.parent);
+  const kept = heroKept.filter((e) => heroes.includes(e));
+  for (const e of heroes.sort((a, b) => a.dist - b.dist)) {
+    if (kept.includes(e)) continue;
+    if (e.dist <= HERO_NEAR_M) { kept.push(e); continue; } // forced in, may exceed the cap
+    if (kept.length < HERO_MAX_LOADED) { kept.push(e); continue; }
+    const far = kept.filter((k) => k.dist > HERO_NEAR_M).sort((a, b) => b.dist - a.dist)[0];
+    if (far && e.dist + HERO_SWAP_GAIN < far.dist && heroOutOfSight(far)) kept[kept.indexOf(far)] = e; // hysteresis: only when 5 m nearer, and the loser is out of sight
+  }
+  heroKept = kept;
+  for (const e of heroes) setCapped(e, !kept.includes(e));
+}
+/** how many heroes may start downloading: loaded (kept) count below the cap, or the candidate is within 6 m */
+export function heroLoadAllowed(distToPlayer, isHeroFile) { return !isHeroFile || distToPlayer <= HERO_NEAR_M || heroKept.length < HERO_MAX_LOADED; }
 function applyQuality(q) {
   if (!q) return;
   if (q.charNear) LOD.NEAR = q.charNear;
@@ -132,6 +166,7 @@ function assign(camera) {
   }
   near.sort((a, b) => a.dist - b.dist);
   near.forEach((e, k) => { e.tier = k < LOD.MAX_FULL ? FULL : MID; });
+  applyHeroCap();
   for (const e of entries) stats[NAMES[e.tier]]++;
   stats.total = entries.length;
 }
@@ -165,7 +200,7 @@ function loadNearest(assetSlots, radius) {
     const c = pending[i].slot.placements[0].container;
     if (!inScene(c)) continue;
     const d = c.getWorldPosition(pos).distanceTo(camPos);
-    if (d <= radius && d < bestD) { bestD = d; best = i; }
+    if (d <= radius && d < bestD && heroLoadAllowed(d, HERO_RE.test(pending[i].name) || HERO_RE.test(c.name || ''))) { bestD = d; best = i; }
   }
   if (best < 0) return;
   const { name, slot } = pending.splice(best, 1)[0];

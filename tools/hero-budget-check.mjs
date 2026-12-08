@@ -10,6 +10,8 @@ import './missions-node-env.mjs';
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? Number(a.split('=')[1]) : d; };
 const LOAD = arg('load', 50), SCRIPT_LOAD = arg('scripted-load', 90), DRAW = arg('draw', 80);
 const BASE_TRIS = arg('base-tris', 394000), BASE_CALLS = arg('base-calls', 147);
+const HERO_MAX = Number(/export const HERO_MAX_LOADED = (\d+)/.exec(fs.readFileSync(new URL('../src/characterLOD.js', import.meta.url), 'utf8'))?.[1] ?? 99); // global cap on drawn hero GLBs (src/characterLOD.js); the 6 m rule can exceed it, modelled below
+const NEAR_FORCE = 6;
 const TRI_CAP = 400000, CALL_CAP = 150, ZONE_AIM = 120;
 globalThis.__DOPAHAR_LAYOUT = 'new';
 const { HERO_CAST, EXISTING_HEROES, heroSpot } = await import('../src/heroCastData.js');
@@ -59,7 +61,10 @@ for (let x = Math.min(...xs) - 5; x <= Math.max(...xs) + 5; x += 2) for (let z =
 let best = null;
 for (const [cx, cz] of cands) {
   const loaded = pts.filter((p) => Math.hypot(p.x - cx, p.z - cz) <= p.r + 1e-6);
-  const drawn = loaded.filter((p) => Math.hypot(p.x - cx, p.z - cz) <= DRAW);
+  const dd = (p) => Math.hypot(p.x - cx, p.z - cz);
+  const inDraw = loaded.filter((p) => dd(p) <= DRAW).sort((a, b) => dd(a) - dd(b));
+  const forced = inDraw.filter((p) => dd(p) <= NEAR_FORCE); // within 6 m: always loaded, count first
+  const drawn = [...forced, ...inDraw.filter((p) => dd(p) > NEAR_FORCE).slice(0, Math.max(0, HERO_MAX - forced.length))];
   const sum = (arr, f) => arr.reduce((s, p) => s + (stats.get(p.key)?.[f] || 0), 0);
   const score = sum(drawn, 'tris') * 1000 + sum(loaded, 'tris');
   if (!best || score > best.score) best = { score, cx, cz, loaded, drawn, tris: sum(drawn, 'tris'), calls: sum(drawn, 'calls'), loadedTris: sum(loaded, 'tris') };
@@ -68,6 +73,7 @@ console.log('key           tris  meshes  mats  calls  skinned  MB');
 for (const [k, s] of [...stats].sort((a, b) => (b[1]?.tris || 0) - (a[1]?.tris || 0))) console.log(k.padEnd(13), s ? `${String(s.tris).padStart(6)} ${String(s.meshes).padStart(7)} ${String(s.materials).padStart(5)} ${String(s.calls).padStart(6)} ${String(s.skinned).padStart(8)} ${String(s.mb).padStart(5)}` : 'NO GLB');
 const avg = [...stats.values()].filter(Boolean); const avgTris = avg.reduce((s, x) => s + x.tris, 0) / avg.length;
 console.log(`\nheroes total ${pts.length} (placed ${HERO_CAST.length}, scripted ${EXISTING_HEROES.length + 1}); average ${Math.round(avgTris)} tris each; load radius ${LOAD} m placed / ${SCRIPT_LOAD} m scripted; drawn within ${DRAW} m`);
+console.log(`HERO_MAX_LOADED = ${HERO_MAX} (src/characterLOD.js); heroes within ${NEAR_FORCE} m always count first`);
 console.log(`WORST CASE at (${best.cx.toFixed(0)}, ${best.cz.toFixed(0)}): ${best.loaded.length} loaded (${best.loaded.map((p) => p.key).join(', ')})`);
 console.log(`  drawn ${best.drawn.length}: +${best.tris} triangles, +${best.calls} draw calls (x2 if sun shadows on: +${best.calls} shadow calls); loaded-in-memory tris ${best.loadedTris}`);
 const totT = BASE_TRIS + best.tris, totC = BASE_CALLS + best.calls;
