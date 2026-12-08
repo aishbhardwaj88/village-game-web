@@ -165,3 +165,4 @@ bilingual signboard). Rule: before writing ANY place prompt, read
 3 Dec: never send the owner a download link without opening it and confirming the download button and licence first (two unverified links annoyed her).
 8 Dec: every test ask needs a link that drops her AT the thing (?at=x,z, facing it), verified live (player position + thing on screen) before sending. Sent a bare game link for the pond buffalo; she cannot roam to find things.
 8 Dec late: initNature threw (P used before its import, row 57) so no trees/roaming animals/flowers built for ~a day, and nobody saw it: after any planner change, read the live console for 'did not build' before saying it is done.
+9 Dec: compare load times only between builds made the SAME way (npm run build:unchecked = what deploys: char-diet, gz-models, service worker). A plain vite build loads ~8 s faster and made a neutral change look like a 10 s regression.
