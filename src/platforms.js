@@ -17,7 +17,8 @@ export function platformList() {
   if (LIST) return LIST;
   const plan = HOUSES_PLAN.rows.map(([i, x, z, ry, w, d, mud, road]) => ({ i, x, z, ry, w, d, mud: !!mud, road, front: [Math.sin(ry), Math.cos(ry)], corners: rectCorners(x, z, ry, w, d) }));
   LIST = [];
-  for (const e of assignHouses(plan)) LIST.push({ kind: 'house', id: e.i, x: e.x, z: e.z, ry: e.ry, w: e.w, d: e.d, strip: (STRIP[e.design] || 1.3) * (e.sz || 1) });
+  const roadOf = {}; for (const r of plan) roadOf[r.i] = r.road;
+  for (const e of assignHouses(plan)) LIST.push({ kind: 'house', id: e.i, design: e.design, road: roadOf[e.i], x: e.x, z: e.z, ry: e.ry, w: e.w, d: e.d, strip: (STRIP[e.design] || 1.3) * (e.sz || 1) });
   for (const o of getObjects()) if (o.rect && o.rect.w >= 2.5 && o.rect.d >= 2.5 && !/cart|shelter|stand|Signboard|flag|stone|pedestal|house|Mud house|kiosk|gumti|stall|shed/i.test(o.label)) LIST.push({ kind: 'rect', id: o.label, x: o.rect.cx, z: o.rect.cz, ry: o.rect.ry, w: o.rect.w, d: o.rect.d, strip: Math.min(1.1, 0.16 * o.rect.d) });
   return LIST;
 }

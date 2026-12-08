@@ -13,7 +13,10 @@ const PPD = await import(R + 'src/placedPropsNewData.js');
 const bad = [];
 const keys = Object.keys(byKey).filter((k) => D.DECOR_PLANT_KEY.test(k)); if (keys.length) bad.push('scatter still has decor keys: ' + keys.join(','));
 const left = Object.keys(byKey); 
-const sites = /DECOR_PLANTS \? plantSitesFor[^:]*: \[\]/.test(fs.readFileSync(R + 'src/kit/newHouseProps.js', 'utf8')) ? [] : [1]; if (sites.length) bad.push('doorstep/platform pot sites are not switched off');
+const nhp = fs.readFileSync(R + 'src/kit/newHouseProps.js', 'utf8'); // 9 Dec: the old doorstep logic stays off; the ONLY allowed source is the new planner (houseGreenery -> src/housePlants.js)
+const sites = /DECOR_PLANTS \? plantSitesFor[^:]*: (houseGreenery\(\)\.pots|\[\])/.test(nhp) ? [] : [1]; if (sites.length) bad.push('old doorstep/platform pot sites are not switched off (only houseGreenery() may feed them)');
+if (D.DECOR_PLANTS !== false) bad.push('DECOR_PLANTS must stay false (old sources); the new planner is opted in by HOUSE_PLANTS');
+if (!/HOUSE_PLANTS/.test(nhp) || !/housePlants\.js/.test(nhp)) bad.push('new planner not wired through newHouseProps.js');
 const slimLeft = SLIM_PLACEMENTS.filter((r) => !D.isDecorPlantKey(r.key) && D.DECOR_PLANT_KEY.test(r.key)); if (slimLeft.length) bad.push('slim rows leak');
 for (const f of ['placedPropsNew.js', 'placedPropsChowk.js', 'slimAssets.js'])  if (!/isDecorPlantKey/.test(fs.readFileSync(R + 'src/' + f, 'utf8'))) bad.push(f + ' is not filtered');
 console.log('scatter keys left (should be only grass/reeds):', left.join(','), '| doorstep pot sites', sites.length);
