@@ -472,12 +472,20 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
     // hand-pasted cluster of at least 2 on its most visible wall (road-facing first, then the widest); buildings already at 2+ are left alone.
     const have = new Map(); for (const p of out) have.set(p.bi, (have.get(p.bi) || 0) + 1);
     const onRoad = new Map(); for (const p of out) if (p.roadFacing) onRoad.set(p.bi, (onRoad.get(p.bi) || 0) + 1);
+    const looseByBox = new Map(); for (const wl of looseWalls) (looseByBox.get(wl.bi) || looseByBox.set(wl.bi, []).get(wl.bi)).push(wl);
     let boxesUp = 0, added = 0;
     for (const [bi, list0] of wallsOf) {
       const list = list0.slice().sort((a, b) => (b.roadFacing ? 1 : 0) - (a.roadFacing ? 1 : 0) || b.usable - a.usable);
       const hasRoadWall = list.some((wl) => wl.roadFacing);
-      let n = hasRoadWall ? (onRoad.get(bi) || 0) : (have.get(bi) || 0), got = 0;
-      for (const pass of [0, 1]) for (const wl of list) { if (n >= 2) break; if (pass === 0 && hasRoadWall && !wl.roadFacing) continue; for (let t = 0; t < 8 && n < 2; t++) if (addCover(wl, 1.6, 52)) { n++; got++; } } // the per-design cap is 52 (poster-visibility-check); quotas above were lowered to leave room // pass 1: a road wall too short for 2 -> the next most visible wall
+      // 9 Dec residual (16 houses, her playtest): a back-to-back row's ONLY road-facing wall can be a "loose" one (narrow
+      // gap, failed the strict 0.8 m test, so never in `walls`/`wallsOf`) - those boxes already have 2+ posters on a side
+      // wall and were invisible to the hasRoadWall check below, so the road requirement was silently skipped. Pull the
+      // loose road-facing wall in as a last resort (narrow notice only, same width cap as the row-57 loose fallback).
+      const looseRoad = !hasRoadWall ? (looseByBox.get(bi) || []).filter((wl) => wl.roadFacing) : [];
+      const useRoad = hasRoadWall || looseRoad.length > 0;
+      let n = useRoad ? (onRoad.get(bi) || 0) : (have.get(bi) || 0), got = 0;
+      for (const pass of [0, 1]) for (const wl of list) { if (n >= 2) break; if (pass === 0 && useRoad && !wl.roadFacing) continue; for (let t = 0; t < 8 && n < 2; t++) if (addCover(wl, 1.6, 52)) { n++; got++; } } // the per-design cap is 52 (poster-visibility-check); quotas above were lowered to leave room // pass 1: a road wall too short for 2 -> the next most visible wall
+      if (n < 1) for (const wl of looseRoad) { if (n >= 1) break; for (let t = 0; t < 8 && n < 1; t++) if (addCover(wl, 0.7, 52)) { n++; got++; } }
       if (got) { boxesUp++; added += got; }
     }
     stats.clusterBoxes = boxesUp; stats.clusterAdded = added;
@@ -509,6 +517,16 @@ export function layoutWallPosters(boxes, cells, ctx = {}) {
     }
     const kept = placements.filter((p, i) => keep.has(i)); placements.length = 0; kept.forEach((p) => placements.push(p));
     stats.droppedOverlap = dropped;
+  }
+
+  { // 9 Dec: of every box that has SOME road-facing wall option (strict or loose/back-to-back), how many still show no
+    // poster on it - the metric behind her "many houses show none on a road-facing wall" note (row 66).
+    const roadWallBoxes = new Set();
+    for (const wl of walls) if (wl.roadFacing) roadWallBoxes.add(wl.bi);
+    for (const wl of looseWalls) if (wl.roadFacing) roadWallBoxes.add(wl.bi);
+    const roadPostered = new Set(placements.filter((p) => p.roadFacing).map((p) => p.bi));
+    let noRoadPoster = 0; for (const bi of roadWallBoxes) if (!roadPostered.has(bi)) noRoadPoster++;
+    stats.roadWallBoxes = roadWallBoxes.size; stats.roadWallBoxesNoPoster = noRoadPoster;
   }
 
   { // coverage stats (after the overlap drop)

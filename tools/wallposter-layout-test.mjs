@@ -64,6 +64,7 @@ console.log(`boxes ${boxes.length} (houses ${boxes.length - nShop - civic.length
 console.log(`placed ${st.placed} (dropped for overlap ${st.droppedOverlap}); clusters ${st.clusters}; road-facing posters ${(100 * st.roadFacingPlaced / st.placed).toFixed(1)}%`);
 console.log('coverage by kind:', JSON.stringify(st.coverageByKind));
 console.log(`boxes covered ${st.boxesCovered}/${boxes.length} = ${st.coveragePct}%; 40 m cells with 3+ boxes ${st.cells3}, min coverage ${st.minCellCoverage}, below 40%: ${st.cellsBelow40}; multi-poster boxes ${st.multiBoxes} (+${st.multiExtra})`);
+console.log(`boxes with a road-facing wall option (strict or loose) ${st.roadWallBoxes}, of those with NO road-facing poster ${st.roadWallBoxesNoPoster}`);
 const v = Object.values(st.perId);
 console.log(`per id placed: min ${Math.min(...v)} avg ${(v.reduce((x, y) => x + y, 0) / v.length).toFixed(1)} max ${Math.max(...v)} over ${v.length} ids`);
 const civicRows = civic.map((c) => { const bi = boxes.indexOf(c); const ps = a.placements.filter((p) => p.bi === bi); return `${c.name}: ${ps.map((p) => p.id).join(',') || 'NONE'}`; });
