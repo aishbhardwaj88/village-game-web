@@ -29,12 +29,12 @@ export function plantSitesFor(NEW_HOUSES, roads) {
   NEW_HOUSES.forEach((h, i) => {
     if (h.noStrip || h.dx0 == null) return;
     const r = (k) => hash(i * 7.1 + k * 3.7 + 1000);
-    const n = r(0) < 0.2 ? 0 : r(0) < 0.7 ? 1 : 2;
+    const n = r(0) < 0.1 ? 0 : r(0) < 0.4 ? 1 : r(0) < 0.8 ? 2 : 3; // 8 Dec 8 PM, her rule: the raised front platform carries ONLY potted plants, and most houses show some (was 0-2, 20% none)
     // flank the door: one pot at each side of the opening, 0.35 m out from the jamb, on the ground at the step edge
     // (0.3 m beyond the step, so 0.5-1.2 m off the wall face and never in open grass)
     const lz = h.fz + 0.285; // 9 Dec row 44: pot (radius ~0.22 m) outer edge 0.065 m off the wall face, never out on the ground (was up to 1.0 m) // 7 Dec: capped at 1.0 m off the wall face (pot rule, tools/pot-guard-check.mjs)
-    const sides = r(2) < 0.5 ? [h.dx0 - 0.3, h.dx1 + 0.3] : [h.dx1 + 0.3, h.dx0 - 0.3];
-    for (let k = 0; k < n; k++) {
+    const sides = (r(2) < 0.5 ? [h.dx0 - 0.3, h.dx1 + 0.3] : [h.dx1 + 0.3, h.dx0 - 0.3]).concat(r(3) < 0.5 ? [h.dx0 - 1.0] : [h.dx1 + 1.0]).filter((lx) => Math.abs(lx) < h.w / 2 - 0.45);
+    for (let k = 0; k < Math.min(n, sides.length); k++) {
       const p = frontPoint(h, sides[k], lz);
       if (roads && roads.clearance(p.x, p.z) < PLANTER_MIN_ROAD) continue; // road rule: never within 1 m (0.6 m + the pot's 0.3 m radius, rounded up) of a road band
       out.push({ ...p, yaw: h.ry + (r(7 + k) - 0.5) * 0.6, pick: i * 13 + k * 7 });

@@ -16,7 +16,7 @@ import { getObjects } from './layout/layout.js';
 import { inRing as ringHas } from './cropGuard.js';
 
 export const WALL_GREEN_CAP = 3000; // new plants, world-wide
-export const WALL_GREEN_ROAD = 0.6; // m beyond the drawn road / lane edge: the 5 Dec rule (plantClusters ROAD_MIN, asserted by plant-placement-check). Lowering it is what opens lane-facing walls (art director's call).
+export const WALL_GREEN_ROAD = 0.6; // the 9 Dec margin the guards assert (flower-guard, wall-only, pot-guard). 0.3 m would lift ground-flower coverage of road-facing buildings from 30% to 56% (tools/house-coverage-check.mjs): needs her yes, see NEEDS_YOU.
 export const POT_GAP_MIN = 0.03, POT_GAP_MAX = 0.10;
 /** Estimated outer radius (m, unscaled) of each pot model: the pot edge is measured from this (models carry their plant, so the base is the outer width). */
 export const POT_RADIUS = { pot_urn: 0.2, pot_one: 0.17, pot_plain: 0.2, pot_med: 0.28, pot_pothos: 0.2 };
@@ -79,11 +79,15 @@ export function planWallGreenery({ env, ok, byKey, stats, inRing, rngFor }) {
   const nearGate = (x, z) => gates.some((g) => (g[0] - x) ** 2 + (g[1] - z) ** 2 < g[2] * g[2]);
   const site = (x, z, roadMin) => plantWallOk(x, z) && plantWallDist(x, z) >= 0.06 && ok(x, z, roadMin) && !plantNearPaved(x, z) && !inField(x, z) && !nearGate(x, z) && !nearAvoid(x, z);
 
+  /** Slides a point along the face normal until it stands 0.06-0.14 m off the real wall surface (rings and house rectangles differ by a few cm). */
+  const fit = (x, z, nx, nz) => { for (let o = 0; o <= 0.4; o += 0.01) { const px = x + nx * o, pz = z + nz * o, d = plantWallDist(px, pz); if (d >= 0.06 && d <= 0.14) return [px, pz]; } return null; };
+  const faceList = []; // road-facing faces of buildings: { f, bi, civic }
   // ---- candidate clusters: [{ s: {ax,az,ux,uz,nx,nz}, t, roadD, face, seq }]
   const cands = [], potSites = [];
   /** 9 Dec rows 45-47: only frontage a cyclist can see. March out along the face normal: the road / lane must be reached (within 9 m) before any wall or building blocks the line. */
   const facesRoad = (x, z, nx, nz) => wallFacesRoad(env, x, z, nx, nz);
   const walkFace = (f, rr, bi, civic, isYard) => {
+    if (!isYard && f.len >= 2.6 && facesRoad(f.ax + f.ux * f.len / 2 + f.nx * 0.1, f.az + f.uz * f.len / 2 + f.nz * 0.1, f.nx, f.nz)) faceList.push({ f, bi, civic, rr });
     let t = 1.3 + rr() * 0.6, seq = 0; // 1.3 m clear of either end: no building / wall corners
     for (; t < f.len - 1.3; t += 1.2 + rr() * 1.1, seq++) {
       if (f.front && Math.abs(t - f.len / 2) < f.half + 1.0) continue; // door strip and 1 m either side
@@ -126,7 +130,8 @@ export function planWallGreenery({ env, ok, byKey, stats, inRing, rngFor }) {
     for (let k = 0; k < n; k++) {
       const along = t + (k - (n - 1) / 2) * (0.34 + rr() * 0.12), off = 0.07 + rr() * (PLANT_WALL_MAX - 0.07 - 0.015);
       if (along < 0.9 || along > f.len - 0.9) continue;
-      const x = f.ax + f.ux * along + f.nx * off, z = f.az + f.uz * along + f.nz * off;
+      let x = f.ax + f.ux * along + f.nx * off, z = f.az + f.uz * along + f.nz * off;
+      if (!plantWallOk(x, z)) { const q = fit(f.ax + f.ux * along, f.az + f.uz * along, f.nx, f.nz); if (!q) continue; [x, z] = q; }
       const sp = sp0, S = SP0;
       if (!site(x, z, WALL_GREEN_ROAD) || near(x, z, 0.3) || mine.some((q) => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 0.09)) continue;
       const [cn, col] = S.cols[ci0], j = () => 0.94 + rr() * 0.12;
@@ -138,6 +143,34 @@ export function planWallGreenery({ env, ok, byKey, stats, inRing, rngFor }) {
     if (!heavy && rr() < 0.3) potSites.push({ f, alongAbs: t + (n / 2 + 0.55) * 0.4 }); // a pot at the end of about 1 cluster in 3 (road-facing frontage only)
     const lane = c.rd < 8; if (lane) { out.lane.clusters++; }
     stats.clusters.push({ x: mine[0][0], z: mine[0][1], kind: 'wallgreen', b: -3, n: mine.length, id: clusterId });
+  }
+  // ---- front guarantee (8 Dec 8 PM): every road-facing house / civic building shows at least one cluster on its longest road-facing face, whatever the random pass did
+  { const byB = new Map(); for (const e of faceList) (byB.get(e.bi) || byB.set(e.bi, []).get(e.bi)).push(e);
+    const wantShare = 1.0, rg = rngFor(44, 1);
+    for (const [bi, list] of byB) {
+      if (out.plants >= WALL_GREEN_CAP + 600) break;
+      if (list.some((e) => { for (let t = 0.5; t < e.f.len; t += 1) if (near(e.f.ax + e.f.ux * t + e.f.nx * 0.2, e.f.az + e.f.uz * t + e.f.nz * 0.2, 2.2)) return true; return false; })) continue;
+      if (rg() > wantShare) continue;
+      list.sort((a, b) => b.f.len - a.f.len);
+      let done = false;
+      for (const e of list) {
+        const { f } = e, pal = palette(f.ax, f.az), spn = pal[Math.floor(hash01(f.ax, f.az) * pal.length) % pal.length], sp1 = HEAVY_SWAP[spn] || spn, S = SPEC[sp1]; if (!S) continue;
+        const ts = []; for (let t = 1.0; t < f.len - 1.0; t += 0.6) if (!(f.front && Math.abs(t - f.len / 2) < f.half + 0.8)) ts.push(t);
+        ts.sort((a, b) => Math.abs(a - f.len * 0.3) - Math.abs(b - f.len * 0.3));
+        for (const t of ts) {
+          const mine = [];
+          for (let k = 0; k < 4; k++) {
+            const along = t + (k - 1.5) * 0.4; if (along < 0.7 || along > f.len - 0.7) continue;
+            const q = fit(f.ax + f.ux * along, f.az + f.uz * along, f.nx, f.nz); if (!q) continue;
+            if (!ok(q[0], q[1], WALL_GREEN_ROAD) || nearGate(q[0], q[1]) || nearAvoid(q[0], q[1]) || inField(q[0], q[1]) || near(q[0], q[1], 0.2) || mine.some((m) => (m[0] - q[0]) ** 2 + (m[1] - q[1]) ** 2 < 0.09)) continue;
+            const [cn, col] = S.cols[0]; clusterId++;
+            mine.push([q[0], q[1], { key: S.k, x: q[0], y: 0, z: q[1], yaw: rg() * 6.2832, scale: S.s[0] + rg() * (S.s[1] - S.s[0]), col: [col[0] * (0.94 + rg() * 0.12), col[1] * (0.94 + rg() * 0.12), col[2] * (0.94 + rg() * 0.12)], cn, sv: sp1, sp: 'bed', cl: clusterId, wg: 1 }]);
+          }
+          if (mine.length >= 2 || (sp1 === 'hibiscus' && mine.length >= 1)) { for (const m of mine) { remember(m[0], m[1]); delete m[2].y; items.push(m[2]); out.plants++; } out.clusters++; out.guaranteed = (out.guaranteed || 0) + 1; stats.clusters.push({ x: mine[0][0], z: mine[0][1], kind: 'wallgreen', b: -3, n: mine.length, id: clusterId }); done = true; break; }
+        }
+        if (done) break;
+      }
+    }
   }
   for (const it of items) { const { key, ...rest } = it; (byKey[key] || (byKey[key] = [])).push(rest); }
 
