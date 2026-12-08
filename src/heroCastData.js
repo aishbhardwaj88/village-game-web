@@ -33,6 +33,9 @@ export const HERO_CAST = [
   { key: 'bystander', en: 'Villager', hi: 'गाँव वाला', role: 'Watches the chowk', roleHi: 'चौक पर नज़र रखता है', h: 1.7, at: 'chowk', lx: -11, lz: 12, dry: 0, why: 'the chowk (STORY M6: a bystander along the chowk / frontage)', guess: true },
 ];
 
+/** a hero is the only figure within this many metres of his spot: generic people (any role) inside it are retired (src/staticPeople.js retirePeopleNear); tools/hero-placement-check.mjs fails on any within HERO_CLEAR_CHECK_M */
+export const HERO_CLEAR_M = 4, HERO_CLEAR_CHECK_M = 3;
+
 /** heroes that exist as a GLB but are deliberately not placed (reason shown in the report, docs/WORLD.md and the check) */
 export const NOT_PLACED = {
   chowkidar: 'owned by the Chowkidar agent (main gate)',

@@ -12,9 +12,9 @@
  */
 import * as THREE from 'three';
 import { keepOnGround, groundAt as surfaceAt } from './standOn.js';
-import { retireKeeperNear } from './staticPeople.js';
+import { retireKeeperNear, retirePeopleNear } from './staticPeople.js';
 import { canSwap, notePop } from './canSwap.js';
-import { HERO_CAST, heroSpot } from './heroCastData.js';
+import { HERO_CAST, heroSpot, HERO_CLEAR_M } from './heroCastData.js';
 
 export const INTRO_M = 6;
 const LOAD_M = 50; // a hero's slot is registered (so its ~45k-triangle GLB downloads) only once the player is this close: the bazaar heroes are 10-30 m apart, so 3-4 are loaded at the most
@@ -51,7 +51,7 @@ export function createHeroCast({ scene, assetSlots, quest, getPlayerPos, crowd =
     group.userData.hero = e.key;
     scene.add(group);
     keepOnGround(group, (sc) => { const y = surfaceAt(sc, s.x, s.z, 0); if (Number.isFinite(y) && Math.abs(y) < 3) group.position.y = y; });
-    return { e, s, group, slotted: false, cw: crowd ? crowd.person(3) : null, retired: !s.shop, tries: 0 };
+    return { e, s, group, slotted: false, cw: crowd ? crowd.person(3) : null, retired: false, tries: 0 };
   });
 
   let cardLeft = 0, acc = 0;
@@ -77,8 +77,10 @@ export function createHeroCast({ scene, assetSlots, quest, getPlayerPos, crowd =
       }
       if (h.slotted) { if (d > DROP_M && h.group.visible && canSwap(h.group.position, 1.5)) { notePop('hero:' + h.e.key, h.group.position, 1.5); h.group.visible = false; } else if (d < DROP_M - 10 && !h.group.visible) h.group.visible = true; }
       if (h.cw && crowd) { if (d < 70) { if (!h.cw.on) crowd.register(h.cw, h.s.x, h.s.z); else crowd.update(h.cw, h.s.x, h.s.z); } else if (h.cw.on) crowd.remove(h.cw); }
-      if (!h.retired && d < 120) { // the shop's generic keeper figure exists once its zone has been built; retire it as soon as it does, give up after the player has been close for a while
-        if (retireKeeperNear(h.s.shop.x, h.s.shop.z, h.s.shop.r)) h.retired = true; else if (d < 40 && ++h.tries > 20) h.retired = true;
+      if (!h.retired && d < 120) { // generic figures exist once their zone has been built (shops, bazaar and street scenes build at different times): retire the shop keeper, then everyone within HERO_CLEAR_M, on every pass until the player has been close for a while
+        if (h.s.shop) retireKeeperNear(h.s.shop.x, h.s.shop.z, h.s.shop.r);
+        retirePeopleNear(h.s.x, h.s.z, HERO_CLEAR_M);
+        if (d < 40 && ++h.tries > 20) h.retired = true;
       }
       if (cardLeft <= 0 && d < INTRO_M && h.group.children.length > 0 && !seen(h.e.key)) { showCard(h); break; } // loaded (its model is in the group) and not met yet in this save
     }

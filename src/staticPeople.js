@@ -107,6 +107,13 @@ export function retireKeeperNear(x, z, r = 7) {
   if (!best) return false;
   best.gone = true; dirty = true; return true;
 }
+/** 8 Dec (row 33): every generic figure of any role (keeper, vendor, customer, bystander) within r of a hero's spot is retired, so the hero is the only person there. Returns how many were retired. */
+export function retirePeopleNear(x, z, r = 4) {
+  let n = 0;
+  for (const s of spots) if (!s.gone && (s.x - x) ** 2 + (s.z - z) ** 2 < r * r) { s.gone = true; n++; }
+  if (n) dirty = true;
+  return n;
+}
 
 // ------------------------------------------------------------------ shop plans (pure geometry, node-testable)
 /**

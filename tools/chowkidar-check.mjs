@@ -8,6 +8,7 @@
  */
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
+import './missions-node-env.mjs';
 const U = (p) => new URL(p, import.meta.url);
 const R = (p) => fs.readFileSync(U('../' + p), 'utf8');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -69,6 +70,17 @@ ok(corners.every(([x, z]) => !spot.pillars.some((p) => Math.abs(x - p.x) < 0.75 
 const near = L.getObjects('solids').filter((o) => o.cx != null && !/new_gate/.test(o.id)).map((o) => Math.hypot(o.cx - spot.x, o.cz - spot.z)).sort((a, b) => a - b)[0];
 ok(near > 3, `nearest other map object is ${near.toFixed(1)} m away`);
 ok(/requestColliderRebuild\(\); compileLate\(g\)/.test(main) && /colliderBoxes/.test(G), 'collider is registered (tagged mesh) and the collider rebuild is requested');
+
+// gate plants (row 34, 8 Dec): the welcome-gate scatter (src/kit/mapObjects.js gatePlantScatter) keeps every tuft, shrub and flower 1.5 m clear of the chair and of his colliders
+{
+  const { gatePlantScatter, CHAIR_PLANT_CLEAR } = await import('../src/kit/mapObjects.js');
+  const none = (x, z) => true, sc = gatePlantScatter(spot.pillars, none), all = [...sc.flowers, ...sc.tufts, ...sc.shrubs];
+  const dBox = (x, z) => Math.min(...boxes.map((b) => Math.hypot(x - Math.max(b.minX, Math.min(x, b.maxX)), z - Math.max(b.minZ, Math.min(z, b.maxZ)))));
+  const nearC = all.filter((q) => Math.hypot(q.x - spot.x, q.z - spot.z) < 1.5).length, nearB = all.filter((q) => dBox(q.x, q.z) < 1.5).length;
+  ok(CHAIR_PLANT_CLEAR >= 1.5 && all.length > 0, `gate plant scatter: ${sc.shrubs.length} shrubs, ${sc.tufts.length} tufts, ${sc.flowers.length} flowers, exclusion radius ${CHAIR_PLANT_CLEAR} m`);
+  ok(sc.shrubs.every((q) => Math.hypot(q.x - spot.x, q.z - spot.z) >= 1.5) && nearC === 0, `zero gate plants (shrub, tuft, flower) within 1.5 m of the chair (found ${nearC})`);
+  ok(nearB === 0, `zero gate plants within 1.5 m of his collider boxes (found ${nearB})`);
+}
 
 // greeting
 ok(S.GREET_RADIUS === 8 && S.GREET_COOLDOWN === 20, 'greeting: 8 m radius, 20 s cooldown');

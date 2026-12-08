@@ -18,6 +18,25 @@ import { createCattleHerd } from '../animals.js';
 import { roadEmptyPush } from '../mapRoads.js';
 const ROAD_EMPTY_REMOVE = true; // 25 Nov (her order): an object that cannot be moved clear of a road is removed; false puts it back
 import { yieldToMain } from './lateBuild.js';
+import { chowkidarSpot, chowkidarBoxes } from '../chowkidarSpot.js';
+
+/** 8 Dec (row 34): no gate plant (tuft, shrub, flower) within this many metres of the Chowkidar's chair or of his collider boxes (src/chowkidarSpot.js) */
+export const CHAIR_PLANT_CLEAR = 1.5;
+/** the welcome-gate scatter, pure (node-testable by tools/chowkidar-check.mjs): 0.95..4.35 m round each pillar, kept off roads by `ok`, and out of the Chowkidar's chair zone */
+export function gatePlantScatter(pillars, ok) {
+  const flowers = [], tufts = [], shrubs = [], spot = chowkidarSpot(), boxes = spot ? chowkidarBoxes(spot) : [];
+  const nearChair = (x, z) => spot && (Math.hypot(x - spot.x, z - spot.z) < CHAIR_PLANT_CLEAR || boxes.some((b) => Math.hypot(x - Math.max(b.minX, Math.min(x, b.maxX)), z - Math.max(b.minZ, Math.min(z, b.maxZ))) < CHAIR_PLANT_CLEAR));
+  let i = 0;
+  for (const p of pillars) for (let k = 0; k < 90 && flowers.length < 70 * (p === pillars[0] ? 1 : 2); k++, i++) {
+    const a = hash01(i, 11) * Math.PI * 2, d = 0.95 + Math.pow(hash01(i, 12), 0.8) * 3.4, x = p.x + Math.cos(a) * d, zz = p.z + Math.sin(a) * d;
+    if (!ok(x, zz) || nearChair(x, zz)) continue;
+    const r = hash01(i, 13);
+    if (r < 0.55) continue; // 7 Dec order: no loose flowers round the gate pillars (flowers only within 1 ft of a wall)
+    else if (r < 0.9) tufts.push({ x, z: zz, scale: 0.8 + hash01(i, 15) * 0.8 });
+    else shrubs.push({ x, z: zz, scale: 0.7 + hash01(i, 16) * 0.6 });
+  }
+  return { flowers, tufts, shrubs };
+}
 
 /**
  * MAP OBJECTS layer (S7 sprint, map objects agent; ?layout=new only, loaded as its own chunk by src/kit/mapObjectsInit.js).
@@ -252,17 +271,8 @@ export async function buildMapObjects(scene, { map = null, camera = null } = {})
     // 2 Dec (her order): real scanned flowers, grass and shrubs scattered loose on the ground round both pillars, no beds, kept off the roads
     {
       const pg = new THREE.Group(); pg.name = 'gate_plants';
-      const flowers = [], tufts = [], shrubs = [];
       const ok = (x, zz) => { const n = nearestRoad(map.roads, x, zz); return !n || n.d - n.half > 0.9; };
-      let i = 0;
-      for (const p of [p1, p2]) for (let k = 0; k < 90 && flowers.length < 70 * (p === p1 ? 1 : 2); k++, i++) {
-        const a = hash01(i, 11) * Math.PI * 2, d = 0.95 + Math.pow(hash01(i, 12), 0.8) * 3.4, x = p.x + Math.cos(a) * d, zz = p.z + Math.sin(a) * d;
-        if (!ok(x, zz)) continue;
-        const r = hash01(i, 13);
-        if (r < 0.55) continue; // 7 Dec order: no loose flowers round the gate pillars (flowers only within 1 ft of a wall)
-        else if (r < 0.9) tufts.push({ x, z: zz, scale: 0.8 + hash01(i, 15) * 0.8 });
-        else shrubs.push({ x, z: zz, scale: 0.7 + hash01(i, 16) * 0.6 });
-      }
+      const { flowers, tufts, shrubs } = gatePlantScatter([p1, p2], ok);
       addPlantInstances(pg, 'flower_gazania', 0.35, flowers, { seed: 5, tint: 0.2, radius: 90 });
       addPlantInstances(pg, 'grass_medium_02', 0.5, plantSoilFilter(tufts), { seed: 6, tint: 0.1, radius: 90 });
       addPlantInstances(pg, 'shrub_01', 0.6, plantSoilFilter(shrubs), { seed: 7, tint: 0.12, radius: 90 });

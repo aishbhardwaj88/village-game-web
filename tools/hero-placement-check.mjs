@@ -3,13 +3,14 @@
 //   - a placed hero standing on a road band (0.6 m margin, same road model as tools/vehicle-spots.mjs), inside a building / wall footprint, in water, or inside a crop field
 //   - two heroes with the same key, or two heroes standing within 1.2 m of each other (a duplicate stack)
 //   - a hero within 20 m of a faith building (temple, masjid, gurudwara, Jain mandir): zero tasks there
+//   - a generic (non-hero) person spawn within 3 m of a hero spot after the runtime retire pass (staticPeople spots of the shops, bazaar and street scenes, built in node). `--before` runs only the old keeper-per-shop retire, to show the gap
 //   - a missing GLB file, a missing name card text (English, Hindi, role) or a missing height
 // Usage: node tools/hero-placement-check.mjs      -> prints the table, "FAIL count: N", exit code 1 on any fail
 import fs from 'node:fs';
 import './missions-node-env.mjs';
 import { roadInfo, nearestBuilding, approved } from './vehicle-spots.mjs';
 
-const { HERO_CAST, NOT_PLACED, EXISTING_HEROES, heroSpot } = await import('../src/heroCastData.js');
+const { HERO_CAST, NOT_PLACED, EXISTING_HEROES, heroSpot, HERO_CLEAR_M, HERO_CLEAR_CHECK_M } = await import('../src/heroCastData.js');
 const { ANCHORS } = await import('../src/anchors.js');
 const { HEROES } = await import('../src/outfitUnique.js');
 const { MAA_POSITION, HALWAI_NPC_POSITION, TEACHER_POSITION, SISTER_SCHOOL_POSITION } = await import('../src/interactions.js');
@@ -62,6 +63,28 @@ for (const e of HERO_CAST) {
 const others = [['maa', MAA_POSITION], ['halwai', HALWAI_NPC_POSITION], ['teacher', TEACHER_POSITION], ['sister', SISTER_SCHOOL_POSITION], ['pitaji', PITAJI_POSITION]].map(([k, p]) => ({ key: k, x: p.x, z: p.z }));
 const all = [...rows.map((r) => ({ key: r.key, x: r.s.x, z: r.s.z })), ...others];
 for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const d = Math.hypot(all[i].x - all[j].x, all[i].z - all[j].z); if (d < 1.2) fail(`${all[i].key} and ${all[j].key} stand ${d.toFixed(2)} m apart (duplicate / stacked)`); }
+
+// ---- generic people at hero spots: build every fixed-spot people source in node, apply the runtime retire pass, fail on any survivor
+{
+  globalThis.__DOPAHAR_LAYOUT = 'new';
+  const THREE = await import('three'), SP = await import('../src/staticPeople.js');
+  const map = JSON.parse(fs.readFileSync(new URL('../docs/layout/approved-map-2026-11-25.json', import.meta.url)));
+  const { buildShops } = await import('../src/kit/shopsPlace.js');
+  buildShops(map);
+  const loaded = ['shops'];
+  for (const [f, n] of [['bazaarLife', 'createBazaarLife'], ['lifeScenes', 'createLifeScenes'], ['lifeScenes2', 'createLifeScenes2'], ['mainRoadFrontage', 'createMainRoadFrontage'], ['armFrontage', 'createArmFrontage'], ['gullyLife', 'createGullyLife'], ['mainRoadLife', 'createMainRoadLife']]) {
+    try { (await import(`../src/${f}.js`))[n](new THREE.Scene()); loaded.push(f); } catch (e) { console.log(`note: people source ${f} not built in node: ${e.message.split('\n')[0]}`); }
+  }
+  const before = process.argv.includes('--before');
+  for (const r of rows) { // the runtime pass of src/heroCast.js update()
+    if (r.s.shop) SP.retireKeeperNear(r.s.shop.x, r.s.shop.z, r.s.shop.r);
+    if (!before) SP.retirePeopleNear(r.s.x, r.s.z, HERO_CLEAR_M);
+  }
+  const live = SP.allSpots().filter((p) => !p.gone);
+  let n = 0;
+  for (const r of rows) for (const p of live) { const d = Math.hypot(p.x - r.s.x, p.z - r.s.z); if (d < HERO_CLEAR_CHECK_M) { n++; fail(`${r.key}: generic person (${p.tag}, role ${p.role || 'none'}) stands ${d.toFixed(2)} m from the hero at ${p.x.toFixed(1)},${p.z.toFixed(1)}`); } }
+  console.log(`\ngeneric people check${before ? ' (--before: old keeper-only retire)' : ''}: sources ${loaded.join(', ')}; ${SP.allSpots().length} spots, ${live.length} live, ${n} within ${HERO_CLEAR_CHECK_M} m of a hero`);
+}
 
 // ---- table
 console.log('\nhero            x       z       yaw    road  bld   anchor');
