@@ -1,19 +1,19 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 22nd: no-op, no code diff since run 21, HEAD==
-origin/main at 3b61494, no drift). npm ci run (node_modules absent again, same
+Latest firing (9 Dec, scheduled, 23rd: no-op, no code diff since run 22, HEAD==
+origin/main at 2198f1f, no drift). npm ci run (node_modules absent again, same
 known container behaviour). missions-check 402: 401/0/1 clean. Tier 0 - no build
 re-run needed, nothing changed to check.
 LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 
 ## This run
 - Fresh container needed npm ci (node_modules absent - consistent across starts).
-- No code diff vs run 21 -> nothing to build or commit.
+- No code diff vs run 22 -> nothing to build or commit.
 - project_search not due (checked run 21, "nothing newer than 25 Nov"; next due
   in ~5-7 runs - skipped per A6, not re-running an audit same-day).
 - BACKLOG [ACTIVE]: all still gated by logged cause (CC0 403, browser-check
   container crash, draw-call budget, or standing rule, no new place pending).
-- gh Bash-denied by auto-mode (static, confirmed many runs) - CI unconfirmable
-  from here regardless; moot this run, no commit made.
+- NEEDS_YOU.md re-read fresh (174 lines): no new answer from her to act on.
+- gh Bash-denied by auto-mode (static) - CI unconfirmable; no commit made.
 
 ## Current state
 - Game complete (GAME_COMPLETE.md ticked); BACKLOG is optional polish, all gated
