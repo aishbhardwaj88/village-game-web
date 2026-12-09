@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 23rd: no-op, no code diff since run 22, HEAD==
+Latest firing (9 Dec, scheduled, 24th: no-op, no code diff, HEAD==origin/main at 62a5a0c). npm ci run. missions-check 402: 401/0/1 clean. Tier 0.
 origin/main at 2198f1f, no drift). npm ci run (node_modules absent again, same
 known container behaviour). missions-check 402: 401/0/1 clean. Tier 0 - no build
 re-run needed, nothing changed to check.

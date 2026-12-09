@@ -739,3 +739,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   BACKLOG [ACTIVE] unchanged, all genuinely gated (her taste/ID calls, container
   browser crash, CC0 403, no M7 headroom, landLayout.js PAUSED-MAP). NEEDS_YOU
   checked fresh, no new answer to act on. gh Bash-denied by auto-mode. No agents.
+- Run 9 Dec (scheduled 24th, same stale 25 Nov list): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her call. missions 401/0/1. gh denied, CI unconfirmable. No agents.
