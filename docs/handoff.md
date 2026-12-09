@@ -783,3 +783,11 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   (A7/Tier 0). gh Bash-denied. No agents.
 - Run 10 (9 Dec, scheduled): no-op. HEAD 24d510a == origin/main. Temple/sabzi fronts decided 2 Dec (NEEDS_YOU row 122); load 4.63 MB in target; land-layer item is [PAUSED-MAP]; no moved-place hard-code item open in BACKLOG. Fresh container needed npm ci; missions-check 0 fail (401 pass, 1 warn). gh Bash-denied, Actions unconfirmed. No agents.
 - Run 12 (9 Dec): no-op. Stored list all settled (temple/sabzi 2 Dec, load in target, no hard-coded moved coords, land layers her call). npm ci needed in fresh container; missions 401/0/1, build:unchecked ok. gh denied, CI unconfirmable. No agents.
+- Run 13 (9 Dec, scheduled): no-op, real re-check not a repeat audit. Fresh container
+  (npm ci), detached-HEAD quirk again (one-line fix, origin force-updated to ef60844,
+  no work lost). LOOKS LIST unchanged (1/3/4/5/6/7 shipped, item 2 her call, item 8
+  settled). BACKLOG [ACTIVE] re-read: no item unblocked (CC0 403 + gh denied are
+  structural/auto-mode, browser checks 5/6/9 still crash here, rest is PAUSED-MAP or
+  needs a reworked place that doesn't exist yet). NEEDS_YOU: 111 open, unchanged for
+  10+ runs straight - pushed her a notification this run flagging the stuck loop
+  (first one since the 1 Dec ask went unanswered). No code change, no agents.
