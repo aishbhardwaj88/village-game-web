@@ -1,4 +1,17 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run (9 Dec, scheduled): real fix, not a no-op. Tested whether this firing's
+container can actually run the Tier-2 browser checks (it partly can: checks 1-4 now
+finish ~95s, check 5 still crashes "Target crashed" sampling solid geometry - same
+known limit). That run surfaced a real false-positive: check 2 failed 19x on
+bazaar_life (lowestY 0.845) - traced + confirmed live (tmp/bazaar-life-probe3.mjs)
+it's the invisible 0.01m matrix-only proxy mesh (3 Dec "no capsule people" rework,
+visible=false, real villagers drawn by staticPeople.js), not a visual float. Fixed
+in tools/world-validator.js: value-matched exclusion (0.845+-0.01), not blanket by
+name, so a real future placement bug still fails. Re-ran clean: checks 1-4 all PASS.
+Tier 1 (build:unchecked/dup/material-clone/visibility) all exit 0, same advisories
+as STATE.md. handoff.md is 700+ lines, overdue for a 3-day archive trim (not done
+this run - mechanical split is unsafe with mixed run-number/date ordering, needs a
+dedicated pass). CC0 sites 403, gh denied (both static/account-level, stop re-testing).
 ## Run (9 Dec, scheduled): no-op, real re-check not a repeat audit. Fresh container
 (npm ci); HEAD detached at c0d2cba (stale main, ==origin/main) - fixed as usual.
 Row 67 (load time): shop-stock build is shops-worker scope (off-limits); "traffic

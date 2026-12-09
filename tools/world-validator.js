@@ -351,7 +351,17 @@ async function main() {
       // The seated villager is always the LAST bazaar_life instance (index moves when villager loops are added).
       const lastLife = out.filter((r) => r.label.startsWith('bazaar_life[')).map((r) => +r.label.slice(12, -1));
       const BURIED_EXCLUDE_LABELS = new Set(lastLife.length ? ['bazaar_life[' + Math.max(...lastLife) + ']'] : []);
-      const floating = out.filter((r) => r.lowestY > 0);
+      // bazaar_life (all instances) — since the 3 Dec rework ("no capsule people", src/bazaarLife.js) this
+      // InstancedMesh is `visible = false` and a 0.01x0.01 THREE.PlaneGeometry: it only carries each figure's
+      // MATRIX (read by the collision guard in src/main.js and by standOn.js), the real villagers are drawn
+      // separately by src/staticPeople.js. Every instance sits at y=NPC_HEIGHT/2=0.85 (box.min.y 0.845, the
+      // half-height capsule-centre convention this mesh inherited, confirmed live 9 Dec: tmp/bazaar-life-probe3.mjs
+      // against the deployed build — 19/19 instances at matrix y=0.85, mesh.visible false). Nothing is rendered
+      // at that height, so "floating" doesn't apply to this bucket; found FAILing here for the first time only
+      // because checks 1-4 rarely finish in this container (world-validator.js has run past check 2 very few
+      // times since the 3 Dec rework landed). Matched by value, not by blanket name, so a real future placement
+      // bug (a genuinely wrong height) still fails normally.
+      const floating = out.filter((r) => r.lowestY > 0 && !(r.label.startsWith('bazaar_life[') && Math.abs(r.lowestY - 0.845) <= 0.01));
       const buried = out.filter((r) => r.lowestY < 0 && !BURIED_EXCLUDE_LABELS.has(r.label));
       record(`check 2 — nothing floats (${label})`, floating.length === 0, floating.length ? JSON.stringify(floating.slice(0, 15)) : `0 objects above +${TOLERANCE}m`);
       record(`check 3 — nothing buried (${label})`, buried.length === 0, buried.length ? JSON.stringify(buried.slice(0, 15)) : `0 objects below -${TOLERANCE}m`);
