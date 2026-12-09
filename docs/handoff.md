@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 11 (9 Dec, scheduled): no code change, real git-integrity find and fix.
+HEAD arrived detached with 4 unpushed commits sharing NO merge-base with
+origin/main (stronger than the usual stale-root quirk) - the tip ones were real
+shop-signboard work (Opus 5.5 session). Pushed to origin/rescue-unpushed-
+signboards-9dec for safety, then confirmed origin/main's mapSignsSwapped.json
+already has the same 106-entry swap (shops-helper lane landed it independently) -
+nothing lost. Reset main to origin/main per SETUP step 1. LOOKS LIST/BACKLOG/
+NEEDS_YOU re-read fresh: nothing newly unblocked. gh denied. No agents.
 ## Run (9 Dec, scheduled): no code change, but a real question closed, not a repeat
 audit. Ran tools/regression-check.js standalone (not just world-validator): 5 of its
 6 stages (prompt-badge/grounding/draw-calls/triangles/asset-budget) PASS cleanly
