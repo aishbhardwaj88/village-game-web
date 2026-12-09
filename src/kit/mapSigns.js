@@ -1,3 +1,4 @@
+import NEW9 from './mapSignsNew9.json' with { type: 'json' };
 import SWAPPED from './mapSignsSwapped.json' with { type: 'json' };
 import * as THREE from 'three';
 import { drawBilingual } from '../signPaint.js';
@@ -197,14 +198,34 @@ export async function initMapSigns(scene, mapData) {
     g.setIndex(I); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = false; m.receiveShadow = true; m.userData.noAutoCollider = true; return m;
   };
+  // 9 Dec (her order): the 9 shops that had no new board get her new artwork (inbox/New 9 shop signboards, atlas public/assets/signage-new9/new9.webp).
+  // Only the face changes: the art plane (her plane size = board + 0.12 m see-through margin each side) sits 5 mm in front of the board face, same centre
+  // and facing; the board and posts stay. One merged mesh, one draw call; the margin stays transparent (her frame and shadow are in the art).
+  const aPos = [], aUv = [], aNor = [], aIdx = [], newArt = [];
+  for (const it of items) {
+    const a = NEW9[it.en]; if (!a) continue;
+    const r = it.rb || it.r, yaw = Math.atan2(r.front[0], r.front[1]), fx = Math.sin(yaw), fz = Math.cos(yaw);
+    const cx = r.cx + fx * (0.1 + 0.035 + 0.005), cz = r.cz + fz * (0.1 + 0.035 + 0.005), cy = 3.05 + (it.lift || 0) - it.bh / 2;
+    const g = new THREE.PlaneGeometry(a.pw, a.ph); g.applyMatrix4(new THREE.Matrix4().makeRotationY(yaw).setPosition(cx, cy, cz));
+    const base = aPos.length / 3, p = g.attributes.position, uv = g.attributes.uv;
+    for (let k = 0; k < p.count; k++) { aPos.push(p.getX(k), p.getY(k), p.getZ(k)); aNor.push(fx, 0, fz); aUv.push(a.u0 + uv.getX(k) * (a.u1 - a.u0), a.v0 + uv.getY(k) * (a.v1 - a.v0)); }
+    for (const k of g.index.array) aIdx.push(base + k);
+    g.dispose(); newArt.push({ id: it.o.id, en: it.en, x: +cx.toFixed(2), z: +cz.toFixed(2), w: a.pw, h: a.ph });
+  }
   const group = new THREE.Group(); group.name = 's7_map_signs';
   const boards = mk(bPos, bUv, bNor, bIdx, boardMat, 's7_map_signs_boards');
+  if (aIdx.length) {
+    const artTex = new THREE.TextureLoader().load(import.meta.env.BASE_URL + 'assets/signage-new9/new9.webp');
+    artTex.colorSpace = THREE.SRGBColorSpace; artTex.anisotropy = 4;
+    const artMat = new THREE.MeshStandardMaterial({ map: artTex, transparent: true, alphaTest: 0.02, depthWrite: false, roughness: 0.75, metalness: 0.03 }); artMat.name = 's7_map_signs_new9';
+    const art = mk(aPos, aUv, aNor, aIdx, artMat, 's7_map_signs_new9'); art.renderOrder = 1; group.add(art);
+  }
   const postMat = getTiledMaterial('wood', { tint: '#5a4636', roughness: 0.95 });
   const posts = mk(pPos, pUv, pNor, pIdx, postMat, 's7_map_signs_posts');
   posts.userData.colliderBoxes = colliders;
   group.add(boards, posts);
   scene.add(group);
-  const report = { built: items.length, skipped, drawCalls: 2, triangles: tris, atlas: [AW, AH], colliders: colliders.length, roadEmpty, pushed,
+  const report = { newArt, built: items.length, skipped, drawCalls: 2 + (aIdx.length ? 1 : 0), triangles: tris, atlas: [AW, AH], colliders: colliders.length, roadEmpty, pushed,
     boards: items.map((it) => ({ id: it.o.id, en: it.en, cx: (it.rb || it.r).cx + it.fx * 0.1, cy: 3.05 + (it.lift || 0) - it.bh / 2, cz: (it.rb || it.r).cz + it.fz * 0.1, ry: it.yaw, w: it.w, h: it.bh, front: 0.035 })) }; // board rectangles for tools/sign-visibility-check.mjs
   window.__s7mapsigns = report;
   return { group, report };
