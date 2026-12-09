@@ -724,3 +724,12 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   doesn't see real wall geometry, not a tool bug. build:unchecked clean. BACKLOG/
   BUG_BASH/NEEDS_YOU re-read, nothing newly unblocked. gh denied. No agents.
 - Run 9 Dec (scheduled, stale 25 Nov list): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her call. missions 401/0/1, build:unchecked + 3 instant checks ok (licence-audit pre-existing fail). gh denied, CI unconfirmable. No agents.
+- Run 9 Dec (scheduled, stale LOOKS LIST): no-op, real re-check not a repeat audit.
+  Fresh container (npm ci). Known quirk hit again: detached HEAD had its own commit
+  history vs local main; `git fetch + checkout -B main origin/main` resolved it, and
+  origin turned out to already be at 1b2afab (force-updated since last fetch, no
+  work lost). Row 67 (traffic-bake-after-Play) re-tested: ran world-validator.js
+  fresh (not read from a stale note) - check 5 crashed again ("Target crashed"),
+  confirming the container limit is still real this firing too, so the main.js-boot
+  change stays unattempted unverified (same call as every prior run). missions
+  401/0/1, build:unchecked clean (same advisories). gh denied. No agents.
