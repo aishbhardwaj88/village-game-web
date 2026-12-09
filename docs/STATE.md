@@ -1,8 +1,10 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 4th): no-op. Temple/sabzi fronts already DECIDED 2 Dec (NEEDS_YOU l.122, no code change); load size cut is her call (NEEDS_YOU l.93); moved-place coords and land layers are PAUSED-MAP (5a-MAP). No diff since green 6c5ca6d, gh Bash-denied.
-clean at origin/main (6c5ca6d), no code change since last green. gh still Bash-denied
-(static, account-level, stop re-testing).
-Last updated: 9 Dec, scheduled run 3.
+Latest firing (9 Dec, scheduled, 5th): no-op. Confirmed via `git log 6c5ca6d..1d4b4b5
+-- . ':!docs'` (empty) that only docs changed since last green build - nothing to
+re-verify. LOOKS LIST and BACKLOG [ACTIVE] re-read, unchanged from runs 3/4 today.
+clean at origin/main (1d4b4b5), no code change since last green (6c5ca6d). gh still
+Bash-denied (static, account-level, stop re-testing).
+Last updated: 9 Dec, scheduled run 5.
 LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 ## This run
 - Fresh container, npm ci run. Re-fetched/checked out main (known detached-HEAD quirk,

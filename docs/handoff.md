@@ -749,3 +749,10 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   re-confirmed gated (real-browser checks 5/6/9 crash here, CC0 403, her taste call,
   PAUSED-MAP). gh Bash-denied (static). No code change, no Tier 1 re-run (no diff
   since last green), no agents.
+- Run 9 Dec (scheduled, 5th): no-op. Fresh container (npm ci). Detached-HEAD quirk
+  again, same cause as every run: origin/main had moved (force-update note from a
+  prior fetch) past local HEAD; `fetch + checkout -B main origin/main` resolved it,
+  no work lost, confirmed `git log 6c5ca6d..1d4b4b5 -- . ':!docs'` empty (docs-only
+  since last green). LOOKS LIST 1-8 and BACKLOG [ACTIVE] re-read, unchanged from run
+  3/4's findings this same day - genuinely nothing newly unblocked (her taste calls
+  and container browser-check limit both static). gh Bash-denied. No agents.
