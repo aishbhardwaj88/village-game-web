@@ -727,3 +727,9 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   11 stale (3-5 Dec) handoff entries to docs/archive/handoff-pre-6dec.md (A3/A4, file
   was 825 lines). gh Bash-denied (static). No agents.
 - Run 21 (9 Dec): no-op. Temple/sabzi decided 2 Dec; load size, moved coords, land layers her call/gated. missions-check 401/0/1, build:unchecked ok. gh denied by auto-mode rule, CI unconfirmable.
+- Run 22 (9 Dec, scheduled): no-op, no code diff since run 21 (HEAD==origin/main at
+  3b61494, no drift, npm ci only). missions-check 402: 401/0/1 clean. Tier 0 (docs-only
+  diff would be none anyway) - no build needed. project_search not due (checked run 21,
+  next due in ~5-7 runs). BACKLOG [ACTIVE] all still gated same as run 21 (her taste/ID
+  calls, world-validator checks 5/6/9 crash in this container, CC0 403, no draw-call
+  headroom for M7, landLayout.js PAUSED-MAP). gh Bash-denied by auto-mode. No agents.
