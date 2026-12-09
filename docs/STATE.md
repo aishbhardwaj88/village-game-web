@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 18th): no-op. HEAD unchanged from run 17
+Latest firing (9 Dec, scheduled, 19th): no-op, same stale 25 Nov list, all settled. missions 401/0/1, build ok.
 (9f3fd78), already confirmed green - not re-proven. Stored LOOKS LIST and
 BACKLOG [ACTIVE] all re-read fresh, nothing newly unblocked.
 main == origin/main at 9f3fd78. HEAD was detached again on container start
