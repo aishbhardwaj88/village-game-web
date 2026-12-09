@@ -782,3 +782,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   BACKLOG [ACTIVE] unchanged, all genuinely gated. No code diff -> no build re-run
   (A7/Tier 0). gh Bash-denied. No agents.
 - Run 10 (9 Dec, scheduled): no-op. HEAD 24d510a == origin/main. Temple/sabzi fronts decided 2 Dec (NEEDS_YOU row 122); load 4.63 MB in target; land-layer item is [PAUSED-MAP]; no moved-place hard-code item open in BACKLOG. Fresh container needed npm ci; missions-check 0 fail (401 pass, 1 warn). gh Bash-denied, Actions unconfirmed. No agents.
+- Run 12 (9 Dec): no-op. Stored list all settled (temple/sabzi 2 Dec, load in target, no hard-coded moved coords, land layers her call). npm ci needed in fresh container; missions 401/0/1, build:unchecked ok. gh denied, CI unconfirmable. No agents.

@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 11th): no-op on game work; deep-checked a worse-
+Latest firing (9 Dec, scheduled, 12th): no-op; missions 401/0/1, build:unchecked ok (needed npm ci first).
 than-usual detached-HEAD quirk (0 shared commits with cached origin/main).
 Verdict: BENIGN, same as every prior run - content-checked, not just SHA
 (details + 2 safety branches in handoff.md Run 11). main == origin/main, HEAD
