@@ -763,3 +763,13 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   [ACTIVE] re-confirmed gated. CC0 sites live-tested this run (not skipped): polyhaven
   + ambientcg both still proxy-403. gh Bash-denied. No code change, no agents.
 - Run 9 Dec (scheduled 8th, same stale 25 Nov list): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her call. missions 401/0/1, build:unchecked, dup, material-clone, visibility exit 0. gh denied, CI unconfirmable. No agents.
+- Run 9 Dec (scheduled, 9th): no-op, real re-check not a repeat audit. Fresh container
+  (npm ci), detached-HEAD quirk again (one line, per SETUP) - origin force-updated to
+  166aa86, no commits lost. LOOKS LIST 1-8 spot-checked in code (not just read from
+  notes): cycle constants confirm item 6 live (CYCLE_PUSH_ACCEL/ROLL_ACCEL, ~1.9s to
+  cruise/~3s to sprint, legs pedal via riderLegs.js); NEEDS_YOU's own "Looks fixes
+  ready" line confirms 1/3/4/5/7 shipped, item 2 (chauraha buildings) stays open -
+  her call, repeatedly investigated, can't reproduce without building names.
+  NEEDS_YOU re-read fresh: 111 open, same as last 10+ runs - nothing flipped.
+  BACKLOG [ACTIVE] unchanged, all genuinely gated. No code diff -> no build re-run
+  (A7/Tier 0). gh Bash-denied. No agents.
