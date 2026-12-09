@@ -715,3 +715,11 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   re-confirmed gated by code read, not re-run (A6). Live-tested CC0 sites this run:
   still 403. gh still Bash-denied. Nothing unblocked -> one log line, no Tier 1
   re-run (no code change since last green), no agents, per STANDING RULES.
+- Run (9 Dec, scheduled): no-op, real re-verify. HEAD unchanged 779cb55. Re-ran
+  world-validator: checks 2/3 PASS, check 5 crashed again (container limit, not new).
+  NEW check-1 wall-overlap finds: parked tractor (missionsLayout.js:95, x637.4,z32.2,
+  fought over 3x already 22-30 Nov) and bike (missionsLayout.js:185) both now touch
+  a wall (-0.75m/-0.54m clearance) - position/overlap vs current map, 5a-MAP says
+  note not fix, left alone. vehicle-overlap-check.mjs (node-only) still 0 FAIL, it
+  doesn't see real wall geometry, not a tool bug. build:unchecked clean. BACKLOG/
+  BUG_BASH/NEEDS_YOU re-read, nothing newly unblocked. gh denied. No agents.
