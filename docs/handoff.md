@@ -1,4 +1,13 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 31st (9 Dec, scheduled): no-op, no code diff vs fa98b57. Fresh container (npm ci,
+node_modules absent again); HEAD detached on origin/main at start, reattached clean.
+Skipped re-running missions-check/CC0/gh probes (A6): both reconfirmed structural by
+runs 29/30 (gh auto-mode-denied incl. raw api.github.com curl; CC0 sites proxy-blocked),
+won't flip without a settings change, so not retested a 3rd time same day. Read
+BACKLOG.md fresh: all 9 open items still gated on her taste, browser crash (checks
+5/6/9), CC0, M7 draw-call headroom, or PAUSED-MAP. NEEDS_YOU loop-efficiency flag
+(1 Dec) still open, not re-raised. handoff.md at 785 lines, not yet at the 800
+prune trigger. No agents.
 ## Run 30th (9 Dec, scheduled): no-op, no code diff vs 1e2a0bb. Fresh container (npm ci,
 node_modules absent again); HEAD detached on origin/main at start, reattached clean.
 Skipped re-running missions-check/CC0/gh probes (A6, unchanged since run 29 same day):

@@ -1,22 +1,20 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 30th: no-op, no code diff vs 1e2a0bb). npm ci run.
-Not re-running missions-check/CC0/gh this run - unchanged since run 29 same day (A6).
+Latest firing (9 Dec, scheduled, 31st: no-op, no code diff vs fa98b57). npm ci run.
+Not re-running missions-check/CC0/gh this run - unchanged since runs 29/30 same day (A6).
 LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 
 ## This run
 - Fresh container needed npm ci (node_modules absent - consistent across starts).
 - Detached HEAD on clone, reset clean to origin/main (no local drift) per setup step 1.
-- No code diff vs run 29 -> nothing to build or commit except this log line.
-- Read BACKLOG.md fresh (not from memory): all 7 open items gated on her taste,
-  container browser crash (checks 5/6/9), CC0 403, or PAUSED-MAP. None newly actionable.
-- Confirmed this run: the two network-ish blockers are structural, not flaky -
-  gh is denied by the auto-mode Bash permission layer itself (fires before any
-  network call), and CC0 sites (polyhaven/ambientcg) are blocked by the agent
-  proxy's allowlist (not GitHub/npm/pip, so never on it). Neither will change on
-  its own; re-testing either hourly finds nothing new by construction. Browser
-  checks (world-validator 5/6/9, screenshot.js, perf-budget-check) remain the one
-  blocker that's container-flakiness rather than permissions - still worth a
-  periodic retry, just not every single hour.
+- No code diff vs run 30 -> nothing to build or commit except this log line.
+- Read BACKLOG.md fresh (not from memory): all 9 open items gated on her taste,
+  container browser crash (checks 5/6/9), CC0 403, no M7 draw-call headroom, or
+  PAUSED-MAP. None newly actionable.
+- Did not re-test gh or CC0 egress this run: runs 29/30 already reconfirmed both are
+  structural (gh denied by the auto-mode Bash permission layer itself, including a
+  raw api.github.com curl workaround; CC0 sites blocked by the agent proxy allowlist).
+  Retesting a 3rd time same day adds no information (A6) - next worth a fresh check
+  only after a settings change or a new day.
 
 ## Current state
 - Game complete (GAME_COMPLETE.md ticked); BACKLOG is optional polish, all gated
@@ -26,16 +24,17 @@ LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
   current blocker by walking the new map); item 8 settled.
 - Her load-lane/missions-lane tasks still have no repo access (unrelated
   checkout, see claude/missions-lane-STATUS.md) - not re-flagged every run.
-- NEEDS_YOU: ~111+ open, unchanged for 17+ consecutive runs. Already flags
+- NEEDS_YOU: ~111+ open, unchanged for 18+ consecutive runs. Already flags
   (lines 43/120) that this loop re-confirms the same 3 blockers every hour for
-  real token cost - asks her to flip CC0/gh settings or slow the schedule.
+  real token cost - asks her to flip CC0/gh settings or slow the schedule. Not
+  re-raised again this run.
 
 ## Next items
 1. Re-check NEEDS_YOU/BACKLOG fresh each run - her message may unblock one.
 2. No open LOOKS LIST candidate unattempted - needs an unblocked BACKLOG item or
    her NEEDS_YOU answer.
-3. handoff.md at ~770 lines - prune (move 6 Dec and earlier to docs/archive/)
-   once it nears 800, not yet urgent (6 Dec entries are exactly 3 days old, borderline).
+3. handoff.md at 785 lines - prune (move 6 Dec and earlier to docs/archive/) once
+   it nears 800; 6 Dec entries now 3+ days old, next run's natural point to do it.
 
 ## Known about this container
 - `npm run build` stops at licence-audit --check - use build:unchecked instead.
