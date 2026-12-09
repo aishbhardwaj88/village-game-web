@@ -740,3 +740,10 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   browser crash, CC0 403, no M7 headroom, landLayout.js PAUSED-MAP). NEEDS_YOU
   checked fresh, no new answer to act on. gh Bash-denied by auto-mode. No agents.
 - Run 9 Dec (scheduled 24th, same stale 25 Nov list): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her call. missions 401/0/1. gh denied, CI unconfirmable. No agents.
+- Run 9 Dec (scheduled, 25th firing): no-op, no code diff since run 24 (HEAD==
+  origin/main at 75d778a, no drift, npm ci only). missions-check 402: 401/0/1
+  clean. BACKLOG [ACTIVE] unchanged, all genuinely gated (her taste/ID calls,
+  container browser crash, CC0 403, no M7 headroom, landLayout.js PAUSED-MAP).
+  NEEDS_YOU already flags this exact no-op streak (lines 43, 120) asking her to
+  flip CC0/gh settings or slow the schedule - not re-raised, already open. gh
+  Bash-denied by auto-mode. No agents.

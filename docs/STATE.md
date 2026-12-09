@@ -1,15 +1,17 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 24th: no-op, no code diff, HEAD==origin/main at 62a5a0c). npm ci run. missions-check 402: 401/0/1 clean. Tier 0.
+Latest firing (9 Dec, scheduled, 25th: no-op, no code diff, HEAD==origin/main at 75d778a). npm ci run. missions-check 402: 401/0/1 clean. Tier 0.
 LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 
 ## This run
 - Fresh container needed npm ci (node_modules absent - consistent across starts).
-- No code diff vs run 22 -> nothing to build or commit.
-- project_search not due (checked run 21, "nothing newer than 25 Nov"; next due
-  in ~5-7 runs - skipped per A6, not re-running an audit same-day).
+- No code diff vs run 24 -> nothing to build or commit.
+- project_search not due (checked run 21; next due in ~5-7 runs - skipped per
+  A6, not re-running an audit same-day).
 - BACKLOG [ACTIVE]: all still gated by logged cause (CC0 403, browser-check
   container crash, draw-call budget, or standing rule, no new place pending).
-- NEEDS_YOU.md re-read fresh (174 lines): no new answer from her to act on.
+- NEEDS_YOU.md re-read fresh (174 lines, incl. lines 43/120 already flagging
+  this exact no-op streak and asking her to flip settings or slow the
+  schedule): no new answer from her to act on, not re-raised (already open).
 - gh Bash-denied by auto-mode (static) - CI unconfirmable; no commit made.
 
 ## Current state
