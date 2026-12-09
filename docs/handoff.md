@@ -756,3 +756,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   since last green). LOOKS LIST 1-8 and BACKLOG [ACTIVE] re-read, unchanged from run
   3/4's findings this same day - genuinely nothing newly unblocked (her taste calls
   and container browser-check limit both static). gh Bash-denied. No agents.
+- Run (9 Dec, scheduled 6th): no-op. Stale 25 Nov list settled (temple/sabzi decided 2 Dec, load 4.63 MB, no moved coords, land layers her call). Only new commit 1f9f1c9 (signs preview, flag-gated). missions 401/0/1, build:unchecked, dup, visibility pass. gh denied, CI unconfirmable. No agents.
