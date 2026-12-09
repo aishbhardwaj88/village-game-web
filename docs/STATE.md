@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 14th): no-op, independently re-verified (not a
+Latest firing (9 Dec, scheduled, 15th): no-op, missions-check 0 fail, list items still settled/gated.
 repeat of run 13's claim - re-checked LOOKS LIST/BACKLOG/NEEDS_YOU myself against
 the actual lines, plus a project_search for any fresh verdict from her).
 main == origin/main, HEAD 28399e4 before this commit. Detached-HEAD quirk again
