@@ -723,3 +723,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   note not fix, left alone. vehicle-overlap-check.mjs (node-only) still 0 FAIL, it
   doesn't see real wall geometry, not a tool bug. build:unchecked clean. BACKLOG/
   BUG_BASH/NEEDS_YOU re-read, nothing newly unblocked. gh denied. No agents.
+- Run 9 Dec (scheduled, stale 25 Nov list): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her call. missions 401/0/1, build:unchecked + 3 instant checks ok (licence-audit pre-existing fail). gh denied, CI unconfirmable. No agents.
