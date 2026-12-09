@@ -1,26 +1,25 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 17th): no-op. Stored list (temple/sabzi fronts, moved-place coords, load size, land layers) all settled earlier or her call. missions-check 401/0/1, build:unchecked ok.
-just checked each ACTIVE item's own gate still applies).
-main == origin/main, both at d7bfb00 before this commit. HEAD was detached
-again on container start (known quirk, origin force-updated past cached ref) -
-one-line fix (fetch + checkout -B main origin/main), no local work lost,
-content-checked.
-Last updated: 9 Dec, scheduled run 17.
+Latest firing (9 Dec, scheduled, 18th): no-op. HEAD unchanged from run 17
+(9f3fd78), already confirmed green - not re-proven. Stored LOOKS LIST and
+BACKLOG [ACTIVE] all re-read fresh, nothing newly unblocked.
+main == origin/main at 9f3fd78. HEAD was detached again on container start
+(known quirk, origin force-updated past cached ref) - one-line fix (fetch +
+checkout -B main origin/main), no local work lost, content-checked.
+Last updated: 9 Dec, scheduled run 18.
 LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 
 ## This run
 - Fresh container, needed npm ci.
-- Rebound detached HEAD to main (same quirk as runs 11-15, benign).
+- Rebound detached HEAD to main (same quirk as runs 11-17, benign).
+- HEAD == run 17's already-confirmed-green commit exactly -> no diff, no
+  re-build (A7: don't re-prove unchanged state).
 - BACKLOG [ACTIVE] items 21/25/28/31/40/43: each still gated by its own logged
   cause - CC0 network 403 (item 40), browser-check container crash on checks
-  5/6/9 (items 21/31/43's "real-browser look"), draw-call budget (item 59/M7),
-  or a standing rule (item 25/28) with no new/reworked place currently pending
-  to apply it to. Did not re-derive these from scratch; read each item's own
-  text only.
-- Skipped a fresh project_search for her verdict this run (material library /
-  chauraha) - runs 13-14 searched within the last few days and found nothing
-  newer than 25 Nov; repeating it every hour is the monitoring loop the
-  project rules say to avoid.
+  5/6/9 (items 21/31/43's "real-browser look"), draw-call budget (item 59/M7,
+  243-413 live vs 150 cap), or a standing rule (item 25/28) with no new/
+  reworked place currently pending to apply it to.
+- NEEDS_YOU: 111 open, unchanged since run 13's notification to her (not
+  re-pushed - nothing new, and re-notifying on an unchanged state is noise).
 - No code change -> Tier 0, no build. gh Bash-denied by auto-mode (static).
 
 ## Current state

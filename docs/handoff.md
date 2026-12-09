@@ -810,4 +810,15 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   her (material library / chauraha) - nothing newer than 25 Nov found. gh
   Bash-denied by auto-mode (confirmed in this session's own rules, not retested).
   No code change, no agents.
+- Run 18 (9 Dec, scheduled, stale 25 Nov LOOKS LIST): no-op. HEAD 9f3fd78 ==
+  origin/main, exactly the commit run 17 already confirmed green (missions
+  401/0/1, build:unchecked ok) - no diff, so not re-run (A7, no point re-proving
+  the same state). NEEDS_YOU still 111 open, same lines as run 13's notification
+  (not re-pushed, nothing new to say). BACKLOG [ACTIVE] unchanged: material
+  library + chauraha are her taste/identification calls, lane-continuity and NPC
+  path-validation need world-validator checks 5/6/9 which still crash in this
+  container, CC0 sourcing blocked on the standing proxy 403, M7 still has no
+  draw-call headroom, landLayout.js item stays PAUSED-MAP. No reworked place
+  exists right now for the architecture/texture-pipeline standing items to apply
+  to. gh Bash-denied (static, auto-mode). No code change, no agents.
 - Run 15 (9 Dec): no-op. Stale 25 Nov list: temple/sabzi decided 2 Dec, moved coords packed, load size + land layers her calls. missions-check 402: 401 pass, 0 fail, 1 warn. gh denied, CI unconfirmable. No agents.
