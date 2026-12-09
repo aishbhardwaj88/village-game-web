@@ -726,3 +726,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   nothing newer than 25 Nov; BACKLOG [ACTIVE] unchanged, all genuinely gated. Archived
   11 stale (3-5 Dec) handoff entries to docs/archive/handoff-pre-6dec.md (A3/A4, file
   was 825 lines). gh Bash-denied (static). No agents.
+- Run 21 (9 Dec): no-op. Temple/sabzi decided 2 Dec; load size, moved coords, land layers her call/gated. missions-check 401/0/1, build:unchecked ok. gh denied by auto-mode rule, CI unconfirmable.

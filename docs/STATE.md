@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 20th): no-op on game code. node_modules was
+Latest firing (9 Dec, scheduled, 21st: no-op, missions 401/0/1, build:unchecked ok, fronts decided 2 Dec; push via HEAD:main, local main stale). Prior: 20th: no-op on game code. node_modules was
 genuinely missing (npm ci run; missions-check 402: 401/0/1 clean after - the
 earlier error was a missing-package crash, not a regression). HEAD == origin/main
 at 489b327. Detached-HEAD-on-start quirk recurred, traced fully this time: a
