@@ -1,7 +1,7 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled): no code change, but a real open question CLOSED
+Latest firing (9 Dec, scheduled, 2nd): no code change. List items 2 all already settled (temple/sabzi fronts DECIDED 2 Dec, load 4.63 MB in target). Checks green.
 with evidence (not a repeat audit). HEAD clean at origin/main (670c730). gh denied.
-Last updated: 9 Dec, scheduled run.
+Last updated: 9 Dec, scheduled run 2.
 LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 ## This run
 - Ran `node tools/regression-check.js` standalone against a real build:unchecked

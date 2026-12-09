@@ -742,3 +742,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   change stays unattempted unverified (same call as every prior run). missions
   401/0/1, build:unchecked clean (same advisories). gh denied. No agents.
 - Run 9 Dec pm (scheduled, same stale 25 Nov list): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her call. missions 401/0/1, build:unchecked + 3 instant checks exit 0. gh denied, CI unconfirmable. No agents.
+- 9 Dec run 2: no-op. Fresh container needed npm ci. missions-check 401 pass/0 fail, build:unchecked exit 0. Nothing unblocked.
