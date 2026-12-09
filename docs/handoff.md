@@ -708,4 +708,10 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   401/0/1) all green on the new HEAD. gh Bash-denied, CC0 sites unchecked this run
   (A6, no reason to re-test). No agents (small single-area fix, didn't warrant one).
 - Run 8 Dec late (scheduled): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load 6.4 MB pre-Play (row 67), land layers her call. missions 401/0/1, build:unchecked + 3 checks ok (licence-audit pre-existing fail). gh denied, CI unconfirmable. No agents.
-- Run (9 Dec, scheduled): no-op. Stale 25 Nov list (temple/sabzi decided 2 Dec, load 4.63 MB, no moved coords, land layers her call). missions 401/0/1, build:unchecked + 3 checks pass. gh denied, CI unconfirmable. No agents.
+- Run (9 Dec, scheduled): no-op. Clean tree, HEAD==origin/main. Row 67's remaining
+  candidate (traffic bake after Play) is Tier 2 main.js-boot and plausibly caught by
+  regression-check.js (A7: real signal, don't wave it off) - still container-blocked
+  (check 5 crash), not attempted blind. BUG_BASH #9/#10/#39 + BACKLOG [ACTIVE] all
+  re-confirmed gated by code read, not re-run (A6). Live-tested CC0 sites this run:
+  still 403. gh still Bash-denied. Nothing unblocked -> one log line, no Tier 1
+  re-run (no code change since last green), no agents, per STANDING RULES.

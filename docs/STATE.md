@@ -1,7 +1,7 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, head-of-eng list): NO-OP. Temple/sabzi already decided 2 Dec (NEEDS_YOU); moved-place tracks already skipped (dirtTracks MOVED_TRACKS); load 6.4 MB per BUG_BASH 67. missions-check 0 fail, build:unchecked + 4 instant checks exit 0. Actions unreadable (gh denied).
-detached at 8e12d4a (==origin/main, no local commits) -> git checkout -B main
-origin/main, no push needed for that step. node_modules missing -> npm ci.
+Latest firing (9 Dec, scheduled, looks-list loop): NO-OP, no code change. Clean tree,
+HEAD==origin/main detached at 460993a -> git checkout -B main origin/main. node_modules
+missing -> npm ci. CC0 sites live-tested this run: still 403. gh still Bash-denied.
 Last updated: 9 Dec, scheduled run.
 LAST_FULL_PASS=dd8024f (unchanged - this run's Tier 2 attempt did not reach a full
 clean chain: check 5 still crashes; see below)
