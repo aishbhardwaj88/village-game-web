@@ -1,12 +1,11 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 16th): no-op, confirmed quickly not re-audited
-(efficiency.md A6 - didn't re-walk already-logged BACKLOG/NEEDS_YOU reasoning,
+Latest firing (9 Dec, scheduled, 17th): no-op. Stored list (temple/sabzi fronts, moved-place coords, load size, land layers) all settled earlier or her call. missions-check 401/0/1, build:unchecked ok.
 just checked each ACTIVE item's own gate still applies).
 main == origin/main, both at d7bfb00 before this commit. HEAD was detached
 again on container start (known quirk, origin force-updated past cached ref) -
 one-line fix (fetch + checkout -B main origin/main), no local work lost,
 content-checked.
-Last updated: 9 Dec, scheduled run 16.
+Last updated: 9 Dec, scheduled run 17.
 LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 
 ## This run
