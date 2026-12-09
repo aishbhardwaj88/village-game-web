@@ -1,6 +1,6 @@
 # State - rewritten every run, max 40 lines
 Latest firing (9 Dec, scheduled, 31st: no-op, no code diff vs fa98b57). npm ci run.
-Not re-running missions-check/CC0/gh this run - unchanged since runs 29/30 same day (A6).
+Latest firing (9 Dec, scheduled, 32nd): no-op, no code diff vs 5085c96. Stale 25 Nov list all settled. missions 401/0/1, build ok.
 LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 
 ## This run

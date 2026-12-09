@@ -784,3 +784,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   NEEDS_YOU re-read fresh, no new answer to act on. gh Bash-denied by auto-mode
   (static rule) - CI unconfirmable, no commit needed beyond this log line. No
   agents used.
+- Run 32 (9 Dec): no-op. Same stale 25 Nov list, all settled (temple/sabzi 2 Dec, load 4.63 MB, land layers her call). missions 401/0/1, build:unchecked ok. No agents.
