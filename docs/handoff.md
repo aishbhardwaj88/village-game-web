@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run (9 Dec, scheduled): no code change, but a real question closed, not a repeat
+audit. Ran tools/regression-check.js standalone (not just world-validator): 5 of its
+6 stages (prompt-badge/grounding/draw-calls/triangles/asset-budget) PASS cleanly
+here, only the full mission-by-mission walkthrough crashes ("Target crashed") -
+narrower container limit than previously logged. Used it to settle row 67's last
+candidate: measured createRoamingTraffic's lane/petrol-path build in Node at ~46ms
+vs a 26.7s Play-ready time (~0.2%) - RULED OUT as not worth the risk of undoing the
+6 Dec hitch-fix. Tier 1 clean. Flagged her 2 wasteful sibling scheduled tasks by push.
 ## Run (9 Dec, scheduled): real fix, not a no-op. Tested whether this firing's
 container can actually run the Tier-2 browser checks (it partly can: checks 1-4 now
 finish ~95s, check 5 still crashes "Target crashed" sampling solid geometry - same
