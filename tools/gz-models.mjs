@@ -24,7 +24,7 @@ function isSkinned(buf) {
 }
 function one(f) {
   const buf = fs.readFileSync(f);
-  if (isSkinned(buf)) return;
+  if (buf.readUInt32LE(0) !== 0x46546c67) return; // 9 Dec (Fable load plan #3): characters are gzipped too (same bytes once unpacked); only non-GLB files are skipped
   const gz = zlib.gzipSync(buf, { level: 9 });
   fs.writeFileSync(`${f}.gz`, gz); fs.unlinkSync(f);
   out.push(path.relative(dist, f).split(path.sep).join('/'));
