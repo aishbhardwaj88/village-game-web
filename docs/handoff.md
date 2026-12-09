@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 16 (9 Dec, scheduled): no-op, confirmed quickly not re-audited. BACKLOG
+[ACTIVE] items (21/25/28/31/40/43) checked against their own text only, no
+re-verification: all gated by causes already logged (CC0 403, browser-check
+container limit, draw-call budget) or a standing rule with no new/reworked
+place pending to apply it to. NEEDS_YOU 111 unchanged. Skipped project_search
+for a fresh her-verdict this run (runs 13-14 covered it within days - avoiding
+a monitoring loop per project rule). gh Bash-denied (static, not retested).
+No code change, no agents.
 ## Run 11 (9 Dec, scheduled): no code change, deep-checked a scary-looking
 detached-HEAD quirk (0 shared commits with cached origin/main). Pushed both
 sides to safety branches first: rescue-unpushed-signboards-9dec (4 local
