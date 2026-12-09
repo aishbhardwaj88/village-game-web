@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 7th): no-op. HEAD a1db39e (==origin/main, after
+Latest firing (9 Dec, scheduled, 8th): no-op, checks green on c92a5f7. Same as run 7.
 resolving detached-HEAD quirk again). NEEDS_YOU re-read fresh (111 open, 5 answered -
 same counts as run 5), nothing flipped since. CC0 sites live-tested this run: still
 403. gh still Bash-denied.

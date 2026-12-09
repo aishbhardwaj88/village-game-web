@@ -762,3 +762,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   NEEDS_YOU re-read fresh: 111 open/5 answered, nothing flipped since run 5. BACKLOG
   [ACTIVE] re-confirmed gated. CC0 sites live-tested this run (not skipped): polyhaven
   + ambientcg both still proxy-403. gh Bash-denied. No code change, no agents.
+- Run 9 Dec (scheduled 8th, same stale 25 Nov list): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her call. missions 401/0/1, build:unchecked, dup, material-clone, visibility exit 0. gh denied, CI unconfirmable. No agents.
