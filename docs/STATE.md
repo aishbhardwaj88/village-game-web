@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 9th): no-op, real re-check. Same conclusion as runs
+Latest firing (9 Dec, scheduled, 10th): no-op. missions-check 0 fail (needs npm ci in a fresh container). Nothing unblocked.
 5-8 but this time spot-checked LOOKS LIST items in code directly, not just re-read
 from notes - confirms the "settled" claim is real, not drift. HEAD 166aa86 ==
 origin/main (force-update note, no commits lost - the standing detached-HEAD quirk).
