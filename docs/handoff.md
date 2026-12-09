@@ -747,3 +747,14 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   NEEDS_YOU already flags this exact no-op streak (lines 43, 120) asking her to
   flip CC0/gh settings or slow the schedule - not re-raised, already open. gh
   Bash-denied by auto-mode. No agents.
+- Run 9 Dec (scheduled, 26th firing): no-op, no code diff since run 25 (HEAD==
+  origin/main at 1d5107f, detached HEAD reset to origin/main cleanly, npm ci
+  only). missions-check re-run fresh: 402 tests, 401/0/1 clean, same temple_bell
+  warn (already in NEEDS_YOU, her call). Re-tested CC0 egress this run (not
+  stale-trusted): ambientcg.com and polyhaven.com both still 403 at the agent
+  proxy - confirms the BACKLOG CC0-sourcing item is still genuinely blocked, not
+  just logged-and-assumed. BACKLOG [ACTIVE] otherwise unchanged (her taste/ID
+  calls, container browser crash, no M7 headroom, landLayout.js PAUSED-MAP).
+  NEEDS_YOU re-read fresh, no new answer to act on. gh Bash-denied by auto-mode
+  (static rule) - CI unconfirmable, no commit needed beyond this log line. No
+  agents used.
