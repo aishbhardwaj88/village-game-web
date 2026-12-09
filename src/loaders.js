@@ -142,6 +142,7 @@ const held = (url) => { if (!holdKeep || exemptModelUrls.has(url)) return false;
 export function getGLTFLoader() {
   if (!sharedLoader) {
     sharedLoader = new GLTFLoader();
+    try { if (typeof Worker !== 'undefined') MeshoptDecoder.useWorkers(2); } catch (e) { /* main-thread decode fallback */ } // 9 Dec (Fable load plan #2): decode model geometry off the main thread, same result
     sharedLoader.setMeshoptDecoder(MeshoptDecoder);
     if (ktx2) sharedLoader.setKTX2Loader(ktx2);
     sharedLoader.register(sharedTexturePlugin); // older models ship without their library textures (tools/strip-textures.mjs --relink)
