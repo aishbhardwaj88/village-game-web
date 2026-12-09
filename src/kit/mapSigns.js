@@ -47,9 +47,12 @@ const CELL_H = 128;
  *  The plan (which signs get built, where, after the road-empty slide) is pure data, so the shop kit (src/kit/shopsPlace.js) and the
  *  signage atlas pass (src/signageReplace.js) can skip their own board at the same shop at source. Cached. */
 let _plan = null;
+/** 9 Dec, her yes: shops whose new framed board already exists lose the old cream board on posts, and the new board is installed instead (signageReplace builds it
+ *  once mapSignAt stops matching). Review step first: only her 2 examples (cloth shop SH-108, gas cylinder godown SH-045), and only with ?signs=preview, until she approves. */
+export const SWAP_TO_NEW = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('signs') === 'preview' ? new Set(['new_sign#58', 'new_sign#27']) : new Set(); } catch (e) { return new Set(); } })();
 export function planMapSigns(data) {
   if (_plan) return _plan;
-  const signs = data.objects.filter((o) => o.prefix === 'new_sign' && o.rect).map((o) => ({ en: o.name.replace(/^Signboard:\s*/, ''), o }));
+  const signs = data.objects.filter((o) => o.prefix === 'new_sign' && o.rect && !SWAP_TO_NEW.has(o.id)).map((o) => ({ en: o.name.replace(/^Signboard:\s*/, ''), o }));
   const skipped = [];
   const items = [], roadEmpty = [];
   for (const s of signs) {
