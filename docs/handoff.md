@@ -791,3 +791,14 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   needs a reworked place that doesn't exist yet). NEEDS_YOU: 111 open, unchanged for
   10+ runs straight - pushed her a notification this run flagging the stuck loop
   (first one since the 1 Dec ask went unanswered). No code change, no agents.
+- Run 14 (9 Dec, scheduled): no-op, independently re-verified, not a rubber-stamp.
+  Detached-HEAD quirk again (fetch + checkout -B main origin/main, content-checked,
+  no work lost). LOOKS LIST re-checked against NEEDS_YOU/handoff lines directly:
+  items 1/3/4/5/6/7 genuinely shipped, item 2 (chauraha) genuinely needs her
+  building names (asked 3x already, map data shows no road-overlap), item 8
+  settled 26-27 Nov. BACKLOG [ACTIVE] re-read: M7 still has no draw-call headroom
+  (243-413 vs 150 cap live), rest needs CC0 (403, structural) or a reworked place
+  that doesn't exist yet, or PAUSED-MAP. Project-searched for a fresh verdict from
+  her (material library / chauraha) - nothing newer than 25 Nov found. gh
+  Bash-denied by auto-mode (confirmed in this session's own rules, not retested).
+  No code change, no agents.
