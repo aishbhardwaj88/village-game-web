@@ -1,5 +1,13 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
 ## Run (9 Dec, scheduled): no-op, real re-check not a repeat audit. Fresh container
+(npm ci); HEAD detached at c0d2cba (stale main, ==origin/main) - fixed as usual.
+Row 67 (load time): shop-stock build is shops-worker scope (off-limits); "traffic
+bake after Play" is a genuine Tier 2 main.js-boot + vehicle-timing change, risks
+the hitch the pre-Play warm pass prevents - not attempted unverified, left as the
+real next candidate in STATE.md (not parked). CC0 sites re-tested, still 403.
+Tier 1 fresh: build:unchecked/dup/material-clone/visibility/missions all exit 0;
+licence-audit same pre-existing 21-file FAIL. gh denied.
+## Run (9 Dec, scheduled): no-op, real re-check not a repeat audit. Fresh container
 (npm ci, node_modules missing); HEAD arrived detached with a stale local main -
 checked `git status` first (clean, no local work), then `git checkout -B main
 origin/main` to b11f346 (==origin/main). Fresh read of BUG_BASH/BACKLOG/NEEDS_YOU:
