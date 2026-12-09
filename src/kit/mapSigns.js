@@ -1,3 +1,4 @@
+import SWAPPED from './mapSignsSwapped.json' with { type: 'json' };
 import * as THREE from 'three';
 import { drawBilingual } from '../signPaint.js';
 import { getTiledMaterial } from '../materials.js';
@@ -48,8 +49,8 @@ const CELL_H = 128;
  *  signage atlas pass (src/signageReplace.js) can skip their own board at the same shop at source. Cached. */
 let _plan = null;
 /** 9 Dec, her yes: shops whose new framed board already exists lose the old cream board on posts, and the new board is installed instead (signageReplace builds it
- *  once mapSignAt stops matching). Review step first: only her 2 examples (cloth shop SH-108, gas cylinder godown SH-045), and only with ?signs=preview, until she approves. */
-export const SWAP_TO_NEW = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('signs') === 'preview' ? new Set(['new_sign#58', 'new_sign#27']) : new Set(); } catch (e) { return new Set(); } })();
+ *  once mapSignAt stops matching). Her 2 examples (cloth shop SH-108, gas cylinder godown SH-045) approved 9 Dec, then applied to all 104 (list: mapSignsSwapped.json, read from the live game's signageReplace skip list). */
+export const SWAP_TO_NEW = (() => { try { if (new URLSearchParams(globalThis.location?.search || '').get('signs') === 'old') return new Set(); } catch (e) { /* node */ } return new Set(SWAPPED); })(); // her yes 9 Dec: all shops whose new board exists (?signs=old shows the old cream boards again)
 export function planMapSigns(data) {
   if (_plan) return _plan;
   const signs = data.objects.filter((o) => o.prefix === 'new_sign' && o.rect && !SWAP_TO_NEW.has(o.id)).map((o) => ({ en: o.name.replace(/^Signboard:\s*/, ''), o }));
