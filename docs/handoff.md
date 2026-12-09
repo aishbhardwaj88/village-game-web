@@ -1,4 +1,11 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 30th (9 Dec, scheduled): no-op, no code diff vs 1e2a0bb. Fresh container (npm ci,
+node_modules absent again); HEAD detached on origin/main at start, reattached clean.
+Skipped re-running missions-check/CC0/gh probes (A6, unchanged since run 29 same day):
+both blockers are structural (gh auto-mode-denied regardless of network; CC0 sites
+proxy-blocked regardless of site status), won't flip without a settings change. Read
+BACKLOG.md fresh: all 7 open items still gated on her taste, browser, CC0, or
+PAUSED-MAP. NEEDS_YOU 1 Dec loop-efficiency flag still open, not re-raised. No agents.
 ## Run 29th (9 Dec, scheduled): no-op, no code diff vs c20d7bf (HEAD was detached on
 origin/main at container start - reattached clean via checkout -B main origin/main,
 npm ci only, node_modules absent again). Skipped re-running missions-check/CC0/gh
