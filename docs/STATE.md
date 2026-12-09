@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled): REAL FIX (not a no-op). HEAD arrived clean,
+Latest firing (9 Dec, scheduled, head-of-eng list): NO-OP. Temple/sabzi already decided 2 Dec (NEEDS_YOU); moved-place tracks already skipped (dirtTracks MOVED_TRACKS); load 6.4 MB per BUG_BASH 67. missions-check 0 fail, build:unchecked + 4 instant checks exit 0. Actions unreadable (gh denied).
 detached at 8e12d4a (==origin/main, no local commits) -> git checkout -B main
 origin/main, no push needed for that step. node_modules missing -> npm ci.
 Last updated: 9 Dec, scheduled run.
