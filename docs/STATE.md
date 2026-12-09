@@ -1,31 +1,34 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 2nd): no code change. List items 2 all already settled (temple/sabzi fronts DECIDED 2 Dec, load 4.63 MB in target). Checks green.
-with evidence (not a repeat audit). HEAD clean at origin/main (670c730). gh denied.
-Last updated: 9 Dec, scheduled run 2.
+Latest firing (9 Dec, scheduled, 3rd): no-op, real re-check not a repeat audit. HEAD
+clean at origin/main (6c5ca6d), no code change since last green. gh still Bash-denied
+(static, account-level, stop re-testing).
+Last updated: 9 Dec, scheduled run 3.
 LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 ## This run
-- Ran `node tools/regression-check.js` standalone against a real build:unchecked
-  dist (first time this week). prompt-badge/grounding/draw-calls(80)/triangles
-  (152012)/asset-budget all PASS (~20s); only the full mission-by-mission walkthrough
-  crashes ("Target crashed"). Narrower container limit than previously stated.
-- Used that to settle row 67's last candidate (defer createRoamingTraffic's
-  lane/petrol-path build past Play): measured in Node (buildLaneGraph+buildPetrolPath
-  ~46ms) vs 26.7s Play-ready = ~0.2%. Not worth the real risk of reintroducing the
-  6 Dec hitch-fix (makePostPlaySystems deliberately runs pre-Play so traffic is warm).
-  RULED OUT - stop re-proposing this one.
-- Tier 1 re-verified: build:unchecked exit 0, same advisories/budget (196.30 MB).
+- Fresh container, npm ci run. Re-fetched/checked out main (known detached-HEAD quirk,
+  one log line, no investigation per SETUP step 1).
+- Read NEEDS_YOU.md fresh (111 "status: open" lines) and BUG_BASH.md fresh: no line
+  flipped to answered/done since last run's read. Rows #9 (map-position overlap,
+  parked 5a-MAP), #39 (her Hindi-line answer owed) unchanged. Row 40/41/42/54 etc
+  still FIXED-UNSEEN pending her live look - not re-opened, not re-worked.
+- BACKLOG.md re-read: all [ACTIVE] items genuinely blocked this firing (real-browser
+  checks 5/6/9 crash here; CC0 sites 403 via proxy, both confirmed many runs running,
+  not re-tested this run per A6). [GATED-HER] material board still pending her verdict.
+  [PAUSED-MAP] landLayout item untouched.
+- LOOKS LIST 1-8: all settled/parked/ruled-out per prior runs, nothing newly
+  unblocked. No new BACKLOG item surfaced.
+- Conclusion: nothing unblocked this firing -> one log line only, no code change, no
+  Tier 1 re-run (no diff since last green build), no agents, per STANDING RULES.
 ## Current state
-- LOOKS LIST 1-6 settled/parked, item 8 settled. Item 7: map-shipped-twice
-  [PAUSED-MAP], shader-warm-up (real-browser blocked), traffic-bake (RULED OUT above)
-  - nothing left to attempt until the map lands or a GPU context exists here.
-- BUG_BASH: #9 (parked overlap, 5a-MAP), #10 (no repro), #39 (her answer owed) open;
-  rest FIXED/DONE. BACKLOG [ACTIVE] all still gated. GAME_COMPLETE.md fully ticked.
+- Game is complete (GAME_COMPLETE.md fully ticked); everything in BACKLOG is optional
+  polish, all currently gated (her taste, container GPU/browser limit, or CC0 403).
 - Her two OTHER scheduled tasks ("load lane"/"missions lane") still have no repo
-  access, still firing hourly doing zero work (4+ days, logged 5 Dec, still true per
-  today's project docs) - pushed a notification to her this run, it's pure waste.
-- docs/handoff.md 700+ lines, 3-day trim overdue (not done, A6/A10).
+  access per project docs - already flagged to her (NEEDS_YOU + notification), not
+  re-flagged every run.
+- docs/handoff.md 745+ lines, 3-day trim still overdue (A3/A4) - real task, not done
+  as filler this run; do it as its own dedicated pass when no game item is open.
 ## Next items
-1. Re-check BUG_BASH/BACKLOG/NEEDS_YOU fresh each run - her message may unblock.
+1. Re-check NEEDS_YOU/BUG_BASH/BACKLOG fresh each run - her message may unblock one.
 2. handoff.md archive trim: mechanical, needs date-sorted care; own task, not filler.
 3. No open LOOKS LIST/row-67 candidate remains unattempted - next game-code work
    needs a genuinely-unblocked BACKLOG item or her answer to a NEEDS_YOU ask.
@@ -35,3 +38,5 @@ LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 - world-validator checks 1-4 finish here; check 5 ("solid geometry") crashes.
 - regression-check.js: all stages but the full live walkthrough PASS here.
 - gh Bash-denied by auto-mode (static, account-level - stop re-testing).
+- CC0 sites (Poly Haven/ambientCG) proxy 403 - confirmed many runs, stop re-testing
+  unless something about network access changes.

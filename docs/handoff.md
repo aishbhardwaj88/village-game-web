@@ -743,3 +743,9 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   401/0/1, build:unchecked clean (same advisories). gh denied. No agents.
 - Run 9 Dec pm (scheduled, same stale 25 Nov list): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her call. missions 401/0/1, build:unchecked + 3 instant checks exit 0. gh denied, CI unconfirmable. No agents.
 - 9 Dec run 2: no-op. Fresh container needed npm ci. missions-check 401 pass/0 fail, build:unchecked exit 0. Nothing unblocked.
+- Run 9 Dec (scheduled, 3rd): no-op, real re-check. Fresh container (npm ci), known
+  detached-HEAD quirk resolved (one line, per SETUP). NEEDS_YOU (111 open) and
+  BUG_BASH re-read fresh: nothing flipped to answered/done. BACKLOG [ACTIVE] all
+  re-confirmed gated (real-browser checks 5/6/9 crash here, CC0 403, her taste call,
+  PAUSED-MAP). gh Bash-denied (static). No code change, no Tier 1 re-run (no diff
+  since last green), no agents.
