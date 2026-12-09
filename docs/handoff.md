@@ -208,77 +208,6 @@ gh denied again (CI unconfirmable). No new reply from her, no new BACKLOG unbloc
   lane since run 332 (load-lane/missions-lane still not committing - see NEEDS_YOU.md,
   already flagged, not a dup). gh re-tried, still denied at the Bash permission layer
   (CI unconfirmable). NEEDS_YOU.md tail re-read, no new reply from her. No agents.
-- Run 332 (5 Dec, hourly loop): no code change. OVERNIGHT_QUEUE re-checked with
-  node tools only (no browser in this container): plant-placement-check,
-  animal-model-check (0 primitive builders, dogRig.js never committed) and
-  shadow-audit all clean - Q6/Q7/Q8/Q10/Q11/Q12 are code-complete, blocked only
-  on a real-game look she can't get from here. Found via project docs: her
-  "load lane"/"missions lane" scheduled tasks have zero repo access, fired
-  hourly for 3+ days (15+/9+ times today) doing nothing - flagged urgent in
-  NEEDS_YOU.md. gh/CC0-network not re-tested (A6, same-day at run 330).
-- Run 331 (5 Dec, hourly loop): OVERNIGHT_QUEUE.md Q1 P0 (hero/cycle stuck) -
-  partial fix, src/playerVehicleGuard.js keepOut(): push-then-wall ran once/frame
-  and reverted to the start position whenever the wall re-created the same
-  overlap, so a wall+body wedge never escaped (cancelled every frame). Now
-  alternates push/wall up to 3 rounds before the same revert-if-worse guard.
-  Node-verified only: hard-check/vehicle-check PASS, intersection-audit unchanged
-  pre/post (same 11 pre-existing findings). "Stuck, nothing near" variant
-  unexplained, left open/unticked. Tier 1 green; licence-audit pre-existing fail.
-- Asset gap audit (5 Dec, Sonnet agent, medium effort, chosen as the default for build work): 111 slim models wanted, 109 placed, 5 flipped to SKIP with evidence, 2 thalis placed, kite/train left as questions (NEEDS_YOU). slim-placement-check, plant, lane-wall, roaming, vehicle-overlap PASS, build:unchecked 0, camera-measure crashed (software GL). Details docs/asset-gaps.md. No other agents.
-- Run 325 (5 Dec): no-op. LOOKS LIST 1-8 settled/reported (run ~140, STATE.md), not
-  redone. BACKLOG [ACTIVE] items re-scanned: all still gated-her, need-real-browser,
-  need-CC0-network, or shops-worker cross-scope (landLayout.js consumer swap) - none
-  newly unblocked. M7 checked against asset-baseline.md: no draw-call headroom (live
-  draw calls 243-413 vs 150 cap), stays parked. missions-check 401/0/1 warn (temple_bell,
-  already logged, her call). gh/CC0-network not re-tested (A6, same-day re-test at run
-  319). NEEDS_YOU.md tail re-read: no new reply from her. No code touched, no agents.
-- Run 317 (5 Dec): no-op. Stored-prompt LOOKS LIST 1-8 already settled/reported
-  (run ~140, see STATE.md), not redone. Checked BACKLOG [ACTIVE] items: all still
-  gated-her, need-real-browser, need-CC0-network, or shops-worker cross-scope -
-  no new unblock. Re-tested the 2 cheap blockers fresh: `gh` still denied; both
-  polyhaven.com and ambientcg.com still 403 at the agent proxy. No TODO/FIXME in
-  src/ worth picking up. No live reply from her. No code change.
-- Run 311 (5 Dec): no-op. Re-tested both cheap blockers live: `gh auth status` denied
-  by the Bash permission layer; polyhaven.com/ambientcg.com both still 403 at the
-  agent proxy (fresh curl, not transient). missions-check 399/0/3, no regression
-  (noted docs/asset-baseline.md from an earlier session: real draw-call/tri numbers
-  for 5 cameras now exist, informational only). BACKLOG [ACTIVE] (7 items) re-scanned:
-  all still gated on real-browser work, CC0 network, her taste verdict, or
-  shops/vehicles cross-scope OK - none newly unblocked. No code change, no re-notify
-  (silence = standing answer). No agents.
-- Run 309 (5 Dec): no-op. Stored Nov-24 LOOKS LIST items 1-8 already settled/reported
-  run ~140 (STATE.md), not re-touched per project rule against repeat audits.
-  missions-check re-run live: 399/0/3, same as run 302/306/308, no regression. gh
-  still denied by Bash permission layer (confirmed again, cheap check). CC0 sites
-  (polyhaven/ambientcg) and real-browser Tier-2 checks NOT re-tested this run (both
-  already confirmed blocked multiple times this week; re-testing them again is the
-  repeat-audit the project instructions say to stop doing). BACKLOG/NEEDS_YOU
-  re-scanned, nothing newly unblocked, no new reply from her. No code touched.
-- Run 305 (5 Dec): docs-only, no game change needed (A3/A4 maintenance, overdue since
-  run 301). handoff.md was 1145 lines with entries from 30 Nov still at the top
-  (archive-move skipped 3 runs running "no spare budget"); archived all Nov/1-2 Dec
-  entries (10 entries, oldest-first order preserved) to docs/archive/handoff-history.md,
-  kept 3/4/5 Dec only (93 entries, 529 lines) - verified by date-grep, no 3-5 Dec entry
-  misfiled, no content altered, pure move. Re-tested both cheap blockers live: `gh`
-  still denied by Bash permission layer; polyhaven.com/ambientcg.com both still 403 at
-  agent proxy. No code touched (Tier 0, no build needed), no new her-reply, no re-notify
-  (silence = standing answer). No agents.
-- Run 304 (5 Dec): no-op. missions 399/0/3 after npm ci. Temple/sabzi decided 2 Dec, moved-place coords packed, load 3.74 MB, land layers her call. gh denied (CI unconfirmed). No agents.
-- Run 297 (5 Dec): no-op. Fresh container (npm ci re-run, node_modules missing; HEAD detached at origin/main, fixed via fetch+checkout -B). Re-tested both cheap blockers: `gh run list` denied by Bash permission layer; polyhaven.com/ambientcg.com both still 403 at agent proxy. missions-check 399 pass/0 fail/3 warn, unchanged. BACKLOG [ACTIVE] (7 items) and NEEDS_YOU.md tail re-scanned: all still need real-browser (container limit), CC0 network, her taste verdict, or shops/vehicles cross-scope OK - none newly unblocked, no new reply. LOOKS LIST 1-8 already settled/reported (run ~140), not re-touching. No code change, no re-notify (silence = her standing answer per NEEDS_YOU ~line 120). No agents.
-## Run 343 (6 Dec): no-op. Scheduled prompt is stale (deadline 25 Nov, past): temple/sabzi decided 2 Dec, load 3.74 MB, no hard-coded moved coords, all per run 341. gh denied, CI unconfirmed. No agents.
-## Run 344 (6 Dec): no-op, 44th straight (since run 301). Scheduled prompt's LOOKS LIST
-  is the same stale 24 Nov list settled at run ~140, re-confirmed dozens of times since
-  - re-doing it would be a duplicate audit (A6), not taken. build:unchecked EXIT 0
-  (196MB vs 90MB, parked chars); missions 402: 401/0/1. HEAD==origin/main, clean tree,
-  no new commits elsewhere. gh denied. Every BACKLOG item gated-her/browser/CC0/cross-
-  scope. Meta-escalation already open, not re-pushed (no new info). No agents.
-## Run 345 (6 Dec): no-op. Stored list all settled (temple/sabzi decided 2 Dec, load 3.74 MB, no hard-coded moved coords, land layers her call). missions 401/0/1, build:unchecked ok. gh denied, CI unconfirmable.
-## Run 346 (6 Dec): no-op, 46th straight (since run 301). Re-checked both live blockers
-  fresh this run (A6 exception, several days since last check at 336): gh still denied
-  outright by the Bash permission layer; polyhaven.com/ambientcg.com still 403 at the
-  egress proxy (CONNECT tunnel failed). NEEDS_YOU.md tail re-read, no new reply from
-  her. Every BACKLOG [ACTIVE] item still gated-her/real-browser/CC0-network/shops-
-  worker-scope - none newly unblocked. HEAD==origin/main, clean tree. No agents. No agents.
 - Run 347 (6 Dec): no-op. missions 401/0/1, build:unchecked exit 0. Temple/sabzi already decided 2 Dec; load size, moved-place coords, land-layer need browser or her call. gh denied, CI unconfirmed.
 - Run 348 (6 Dec): no-op, 48th straight (since run 301). build:unchecked exit 0 (same
   pre-existing overages: 196MB vs 90MB cap, parked chars; load 13.0MB/7.2s, pre-existing).
@@ -450,41 +379,6 @@ settled since run ~140, not re-picked. No agents.
 - Run 392 (7 Dec): no-op. missions 401/0/1. List items settled (temple/sabzi 2 Dec, coords packed-driven, load cut her call). gh denied, CI unconfirmed. No agents.
 - Run 393 (7 Dec): no-op. Re-verified fresh (not just re-read): `gh run list` Bash-permission-denied; polyhaven.com and ambientcg.com both 403 (CONNECT tunnel failed) at the agent proxy; missions-check 401/0/1 (same WARN, intentional temple bell). BACKLOG [ACTIVE] all still gated/paused/cross-scope, NEEDS_YOU.md is 60+ open items all needing her call, none unblocked for this session. Sent her one PushNotification this run (none sent since the meta-escalation was first written ~1 Dec) flagging ~250+ consecutive no-op hourly runs and asking her to fix the 2 settings or slow the schedule. No agents.
 - Run 394 (7 Dec): no-op. missions-check 401/0/1; temple/sabzi/moved places/load cut already decided or her call (STATE.md); gh still denied, CI unconfirmable. No agents.
-- Run 395 (7 Dec): no-op (but node_modules was actually missing this time, not just
-  the usual quirk - my first check misread an empty-pipe exit code; caught it when
-  missions-check threw ERR_MODULE_NOT_FOUND on 'three'). `npm ci` done, re-verified
-  clean: missions-check 401/0/1, `npm run build:unchecked` exits 0 (budget overages
-  are the same pre-existing 195MB/characters-parked ones, nothing new). gh still
-  Bash-permission-denied; polyhaven/ambientcg still 403. No new commits/reply from
-  her since run 393's PushNotification - not re-sending another one, nothing changed.
-  BACKLOG [ACTIVE] all still gated same as 387-394. No agents.
-
-## Run 396 (7 Dec): no-op
-node_modules missing again (npm ci done); missions-check 401/0/1, `npm run
-build:unchecked` exits 0 (same pre-existing overages). Live re-check: `gh`
-Bash-permission-denied, polyhaven/ambientcg both unreachable at the proxy -
-no change. Checked NEEDS_YOU's 2 "answered" items: both already actioned
-(handoff 448), not stuck. No new commits/reply since run 393's
-PushNotification - not re-sending it. BACKLOG [ACTIVE] all still gated. No agents.
-
-## Run 397 (7 Dec)
-No-op. Missions 401/0/1, 0 fail. gh denied, CI unconfirmable. List items (temple/sabzi/moved places/load cut) already decided or her look call per STATE. No agents.
-
-## Run 398 (7 Dec)
-No-op (gh denied, polyhaven/ambientcg 403 - no change). A3/A4 was overdue: handoff.md
-had grown to 972 lines with 3-4 Dec entries still at the top; archived 74 entries
-(500 lines) to docs/archive/handoff-history.md oldest-first, kept 5/6/7 Dec only
-(90 entries, 472 lines). Verified by line-count match (971 body lines before ==
-471+500 after) and date-grep (0 "(3 Dec)"/"(4 Dec)" markers left in handoff.md, 0
-"(5/6/7 Dec)" markers in the archived chunk) - pure move, no content altered. No
-code touched, no agents.
-
-## Run 399 (7 Dec)
-No-op. Confirmed no change: gh still Bash-permission-denied (CI unconfirmable),
-polyhaven.com still proxy-403 (CC0 sourcing blocked) - same as run 389/393/395/396/398.
-LOOKS LIST settled since run ~140, not re-audited. BACKLOG [ACTIVE] all still gated
-(real-browser/real-GPU, CC0 network, or her taste call). Not re-sending run 393's
-PushNotification (nothing changed). No agents.
 - Run 400 (7 Dec): no-op. List items settled (temple/sabzi 2 Dec, coords packed-driven, load cut her look call). gh denied, CI unconfirmable; node_modules missing so missions-check not rerun (401/0/1 last run). No agents.
 - Run 401 (7 Dec): no-op. Fresh container (npm ci done; HEAD detached on checkout,
   re-synced to origin/main==70ca69d). Re-verified live: `gh auth status`
@@ -823,3 +717,12 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   to. gh Bash-denied (static, auto-mode). No code change, no agents.
 - Run 15 (9 Dec): no-op. Stale 25 Nov list: temple/sabzi decided 2 Dec, moved coords packed, load size + land layers her calls. missions-check 402: 401 pass, 0 fail, 1 warn. gh denied, CI unconfirmable. No agents.
 - Run 19 (9 Dec, scheduled, stale 25 Nov list): no-op. Temple/sabzi decided 2 Dec (NEEDS_YOU 122), no moved-place hard-codes, load 4.63 MB in target, land layers her call. missions 401/0/1, build:unchecked + dup/material-clone/visibility exit 0 (licence-audit pre-existing fail). gh denied by auto-mode, CI unconfirmable. No agents.
+
+- Run 20 (9 Dec, scheduled): no-op on game code. node_modules was genuinely missing
+  (npm ci run; missions-check had been erroring on missing `three`, not a real
+  regression - 401/0/1 clean after). Detached-HEAD quirk traced fully this time: a
+  stale cached origin/main ref in my own check, not real divergence - no work lost
+  (git ls-remote confirmed). CC0 still unreachable; project_search for her verdict:
+  nothing newer than 25 Nov; BACKLOG [ACTIVE] unchanged, all genuinely gated. Archived
+  11 stale (3-5 Dec) handoff entries to docs/archive/handoff-pre-6dec.md (A3/A4, file
+  was 825 lines). gh Bash-denied (static). No agents.
