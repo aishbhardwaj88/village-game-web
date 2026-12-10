@@ -773,3 +773,10 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   tested run 61, still blocked). No code change; gh Bash-denied so CI
   unconfirmable.
 - Run 10 Dec (scheduled, 66th, stale 25 Nov list): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her call. missions 401/0/1, build:unchecked + 3 instant checks exit 0. gh denied, CI unconfirmable. No agents.
+- Run 10 Dec (scheduled, 67th): no-op. LOOKS LIST 1,3,4,5,6,7 shipped,
+  item 2 and 8 her call (already settled/parked). BACKLOG's 7 ACTIVE/[!]
+  lines re-read fresh: all still genuinely gated (her taste/ID verdicts,
+  container browser-check budget, CC0 403, draw-call headroom, PAUSED-MAP).
+  NEEDS_YOU.md tail re-checked: no new "done" answer since run 66, ~25
+  items still open awaiting her. gh Bash-denied, CI unconfirmable. No code
+  change, no agents.
