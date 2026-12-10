@@ -1,17 +1,15 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 55th): no-op, upstream unchanged, nothing newly actionable; 25 Nov deadline passed.
-NEEDS_YOU 111 open/5 done, unchanged for 31+ consecutive runs - all 9 BACKLOG
-[ACTIVE]/[!] items re-read fresh at run 51, still genuinely gated (her taste/ID
-calls, container browser-check crash, CC0 403 at proxy, no M7 draw-call
-headroom, PAUSED-MAP); not re-walked line-by-line again this run (A6: no
-re-verifying already-logged work with nothing changed since). CC0 403 was
-actually re-tested this run (curl to ambientcg.com + polyhaven.com), both
-still 403 at the agent proxy - confirmed live, not assumed from prior notes.
-Cadence flag (run ~109, 1 Dec, docs/NEEDS_YOU.md line ~120) is still open and
-unanswered - not re-flagged every run, just noted here so it isn't lost.
+Latest firing (10 Dec, scheduled, 56th): no-op, upstream unchanged, nothing newly actionable; 25 Nov deadline passed.
+NEEDS_YOU 111 open/5 done, unchanged for 32+ consecutive runs - all BACKLOG
+[ACTIVE]/[!] items still genuinely gated (her taste/ID calls, container
+browser-check crash, CC0 403 at proxy, no M7 draw-call headroom, PAUSED-MAP);
+not re-walked line-by-line this run (A6: no re-verifying already-logged work
+with nothing changed since run 54). Cadence flag (run ~109, 1 Dec,
+docs/NEEDS_YOU.md line ~120) is still open and unanswered - not re-flagged
+every run, just noted here so it isn't lost.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1, not a new
 issue; full errand walkthrough still crashes in-container regardless).
-HEAD was detached (=origin/main) on start this run; reset to track main.
+main was already tracking origin/main on start this run, no detached HEAD.
 
 ## Current state
 - Game complete (GAME_COMPLETE.md ticked); BACKLOG is optional polish, all gated
