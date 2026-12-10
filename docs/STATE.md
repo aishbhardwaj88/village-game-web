@@ -1,12 +1,13 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 56th): no-op, upstream unchanged, nothing newly actionable; 25 Nov deadline passed.
-NEEDS_YOU 111 open/5 done, unchanged for 32+ consecutive runs - all BACKLOG
-[ACTIVE]/[!] items still genuinely gated (her taste/ID calls, container
-browser-check crash, CC0 403 at proxy, no M7 draw-call headroom, PAUSED-MAP);
-not re-walked line-by-line this run (A6: no re-verifying already-logged work
-with nothing changed since run 54). Cadence flag (run ~109, 1 Dec,
-docs/NEEDS_YOU.md line ~120) is still open and unanswered - not re-flagged
-every run, just noted here so it isn't lost.
+Latest firing (10 Dec, scheduled, 57th): no-op, upstream unchanged, nothing newly actionable; 25 Nov deadline passed.
+NEEDS_YOU 111 open/5 done, unchanged for 33+ consecutive runs - confirmed via
+git log on the file itself this run (last real edit was run 9, 9 Dec), not
+just restated from STATE.md. All BACKLOG [ACTIVE]/[!] items still genuinely
+gated (her taste/ID calls, container browser-check crash, CC0 403 at proxy,
+no M7 draw-call headroom, PAUSED-MAP); not re-walked line-by-line this run
+(A6: no re-verifying already-logged work with nothing changed since run 56).
+Cadence flag (run ~109, 1 Dec, docs/NEEDS_YOU.md line ~120) is still open and
+unanswered - not re-flagged every run, just noted here so it isn't lost.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1, not a new
 issue; full errand walkthrough still crashes in-container regardless).
 main was already tracking origin/main on start this run, no detached HEAD.
