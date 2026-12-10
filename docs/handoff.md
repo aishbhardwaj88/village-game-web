@@ -629,3 +629,10 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   again. gh Bash-denied by this session's own auto-mode rule (static). No agents,
   no commit beyond this log line.
 - Run 38 (10 Dec, scheduled, stale 25 Nov list): no-op. Temple/sabzi decided 2 Dec, load 4.63 MB, moved coords packed, land layers her call. missions 401/0/1, build:unchecked ok. gh denied, CI unconfirmable. No agents.
+- Run 40 (10 Dec, scheduled): no-op. Reset to origin/main (0644f0c) clean, no
+  external commit since run 39 - nothing plausibly changed, so per run 39's
+  policy change did not re-run missions-check/CC0-egress/gh. BACKLOG's 7
+  [ACTIVE] items individually re-read: all still gated (her taste verdict,
+  container browser-check crash on checks 5/6/9, CC0 sites 403 at proxy, no M7
+  draw-call headroom, PAUSED-MAP). NEEDS_YOU 111 open, unchanged, her call only.
+  No agents, no commit beyond this log line.
