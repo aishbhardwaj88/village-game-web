@@ -1,11 +1,12 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 59th): no-op, upstream unchanged, nothing newly actionable; 25 Nov deadline passed.
-NEEDS_YOU 111 open/5 done, unchanged for 35+ consecutive runs - confirmed via
-git log on the file itself this run (last real edit was run 9, 9 Dec), not
-just restated from STATE.md. All 9 BACKLOG [ACTIVE]/[!] items still genuinely
-gated (her taste/ID calls, container browser-check time budget, CC0 403 at
-proxy, no M7 draw-call headroom, PAUSED-MAP); not re-walked line-by-line this
-run (A6: no re-verifying already-logged work with nothing changed since run 56).
+Latest firing (10 Dec, scheduled, 60th): no-op, upstream unchanged, nothing newly actionable; 25 Nov deadline passed.
+NEEDS_YOU 111 open/5 done, unchanged for 36+ consecutive runs - confirmed via
+grep count on the file itself this run (last real edit still run 9, 9 Dec per
+run 57/59's git-log check, not re-run this run per A6). All 9 BACKLOG
+[ACTIVE]/[!] items still genuinely gated (her taste/ID calls, container
+browser-check time budget, CC0 403 at proxy, no M7 draw-call headroom,
+PAUSED-MAP); not re-walked line-by-line this run (A6: no re-verifying
+already-logged work with nothing changed since run 56).
 Cadence flag (run ~109, 1 Dec, docs/NEEDS_YOU.md line ~120) is still open and
 unanswered - not re-flagged every run, just noted here so it isn't lost.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1, not a new
