@@ -1,7 +1,9 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 41st): no-op, HEAD==origin/main (6f027a3). Temple/sabzi facing already DECIDED 2 Dec (NEEDS_YOU l.122); load size, start-area gate, late pop-ins all her calls (NEEDS_YOU l.88-97); no open item for moved-place coords or land-layer in BACKLOG. gh denied by auto-mode rule, so Actions not checked.
-NEEDS_YOU 111 open/5 done, unchanged for 23+ consecutive runs - still flags the
-same handful of blockers; her call, not re-raised again here.
+Latest firing (10 Dec, scheduled, 43rd): no-op, HEAD==origin/main (3b8af04).
+NEEDS_YOU 111 open/5 done, unchanged for 25+ consecutive runs - all 9 BACKLOG
+[ACTIVE]/[!] items individually re-read, still genuinely gated (her taste/ID
+calls, container browser-check crash, CC0 403 at proxy, no M7 draw-call
+headroom, PAUSED-MAP). gh denied by auto-mode rule, so Actions not checked.
 LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 
 ## Current state

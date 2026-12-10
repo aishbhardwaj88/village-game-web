@@ -636,3 +636,11 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   container browser-check crash on checks 5/6/9, CC0 sites 403 at proxy, no M7
   draw-call headroom, PAUSED-MAP). NEEDS_YOU 111 open, unchanged, her call only.
   No agents, no commit beyond this log line.
+- Run 43 (10 Dec, scheduled): no-op, no code diff since run 41/42 (HEAD==
+  origin/main at 3b8af04, clean, npm ci only - node_modules absent again).
+  NEEDS_YOU 111/5 unchanged, no new answer from her. All 9 BACKLOG items
+  re-read fresh: material library + chauraha are her taste/ID calls,
+  lane-continuity/NPC-path need world-validator checks 5/6/9 (container
+  browser crash), CC0 sourcing blocked (proxy 403), M7 has no draw-call
+  headroom, landLayout.js stays PAUSED-MAP. gh Bash-denied by auto-mode
+  (static). No agents, no code change.
