@@ -1,4 +1,11 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 39th (10 Dec, scheduled): no-op, HEAD==origin/main (594c999), clean reset, no
+drift, no code diff. LOOKS LIST 1/3/4/5/6/7 shipped, item 2 her call, item 8 settled.
+BACKLOG [ACTIVE] unchanged, all genuinely gated (her taste/ID, container browser
+crash 5/6/9, CC0 403, no M7 headroom, PAUSED-MAP). Did NOT re-run missions-check,
+CC0 egress or gh this run (39 identical confirms in a row = the repeat-audit the
+project rules say to stop; re-run only if something here changes). gh still
+Bash-denied by auto-mode (static). No agents used.
 ## Run 37th (10 Dec, scheduled): no-op, no code diff vs a5fc9ba. LOOKS LIST 1/3/4/5/6/7
 shipped+reviewable, item 2 her call (chauraha buildings), item 8 settled. BACKLOG
 [ACTIVE] items re-read fresh, all still genuinely gated (her taste/ID calls, container

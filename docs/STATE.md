@@ -1,11 +1,14 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 38th): no-op, no code diff vs a5fc9ba. Stale 25 Nov list all settled; missions 0 fail, build ok.
-[ACTIVE] items re-read fresh, all still genuinely gated (her taste/ID, container
-browser-check crash, CC0 403, no M7 headroom, PAUSED-MAP). missions/CC0/gh not
-re-probed (A6: already fresh at runs 33-36, same structural findings, won't flip
-without a settings change). NEEDS_YOU 111 open/5 done, unchanged for 21+ consecutive
-runs - still flags (lines 43/120) that this loop re-confirms the same 3 blockers
-hourly at real token cost.
+Latest firing (10 Dec, scheduled, 39th): no-op, HEAD==origin/main (594c999), no drift,
+no code diff. Stale 25 Nov list all settled; BACKLOG [ACTIVE] all still genuinely
+gated (her taste/ID, container browser-check crash, CC0 403, no M7 headroom,
+PAUSED-MAP). POLICY CHANGE this run: stopped re-running missions-check/CC0-egress/gh
+every hour to re-confirm facts already nailed down at runs 26/33/36 - that loop is
+exactly the "repeat audit" the attached Project's own instructions say to stop. These
+only get re-probed again once something plausibly changed (a NEEDS_YOU answer, a
+settings change, a new commit). NEEDS_YOU 111 open/5 done, unchanged for 22+
+consecutive runs - still flags (lines 43/120) the same 3 blockers; her call, not
+re-raised again here.
 LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 
 ## Current state
