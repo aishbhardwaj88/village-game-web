@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 52nd): no-op, no new commits or NEEDS_YOU change; list items settled 2-4 Dec; 25 Nov deadline passed.
+Latest firing (10 Dec, scheduled, 53rd): no-op, no new commits or NEEDS_YOU change; list items settled 2-4 Dec; 25 Nov deadline passed.
 NEEDS_YOU 111 open/5 done, unchanged for 30+ consecutive runs - all 9 BACKLOG
 [ACTIVE]/[!] items re-read fresh at run 51, still genuinely gated (her taste/ID
 calls, container browser-check crash, CC0 403 at proxy, no M7 draw-call

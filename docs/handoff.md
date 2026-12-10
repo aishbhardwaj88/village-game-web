@@ -684,3 +684,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   taste/ID calls, container browser crash on checks 5/6/9, CC0 403 at proxy,
   no M7 draw-call headroom, PAUSED-MAP). No agent, no code change; gh
   Bash-denied so CI unchecked.
+- Run 10 Dec (scheduled, stale 25 Nov list, 53rd): no-op. No new commits or NEEDS_YOU change since e3f5cc8. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her call. gh denied, CI unconfirmable. No agents.
