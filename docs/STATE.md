@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 65th): no-op, upstream unchanged, nothing newly actionable.
+Latest firing (10 Dec, scheduled, 66th): no-op, stale 25 Nov list, all items already settled (temple/sabzi decided 2 Dec, load size and land layers her call). missions 401/0/1, build:unchecked + dup + clone + visibility exit 0.
 HEAD was detached at start (35-commit gap vs cached origin/main ref was
 stale - `git fetch origin main` showed 0 gap, HEAD == origin/main exactly;
 reset to track main, nothing lost, nothing to push).

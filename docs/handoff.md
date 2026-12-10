@@ -772,3 +772,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   efficiency.md A6, did not re-run a full audit or re-test CC0/gh (last
   tested run 61, still blocked). No code change; gh Bash-denied so CI
   unconfirmable.
+- Run 10 Dec (scheduled, 66th, stale 25 Nov list): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her call. missions 401/0/1, build:unchecked + 3 instant checks exit 0. gh denied, CI unconfirmable. No agents.
