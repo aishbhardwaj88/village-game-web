@@ -1,6 +1,7 @@
 # State - rewritten every run, max 40 lines
 Latest firing (9 Dec, scheduled, 32nd): no-op, no code diff vs 5085c96. Stale 25 Nov list all settled. missions 401/0/1, build ok.
 Latest firing (10 Dec, scheduled, 33rd, new day): no-op, no code diff vs cafd3ff. CC0 egress re-tested fresh (new day) - still 403, structural.
+Latest firing (10 Dec, scheduled, 34th): no-op, no code diff vs 0a8c663. missions 401/0/1, build ok. Prompt list is the stale 25 Nov list, all settled.
 LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 
 ## This run
