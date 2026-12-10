@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 10 Dec run 68: no-op. HEAD detached at start (=origin/main exactly), re-synced
+  to tracking main, nothing lost. BACKLOG's 9 open [ACTIVE]/[!] lines and
+  NEEDS_YOU re-checked fresh: all still gated (her taste/ID verdicts, CC0
+  403 at proxy, draw-call headroom unmeasurable here, PAUSED-MAP, container
+  browser-check limit). Confirmed draw-call-audit.mjs/perf-budget need the
+  same headless-browser path already logged as broken here - didn't re-run
+  it. No new work surfaced, no code change, no agents. gh Bash-denied by
+  auto-mode this run, CI unconfirmable.
 - 10 Dec run 62: no-op. HEAD detached (=origin/main, 4f34301) on start, AND
   local main stale at 1e2a0bb (run 29) - both re-synced to origin/main, nothing
   lost. NEEDS_YOU grep-confirmed 111 open, unchanged since run 61. CC0 access
