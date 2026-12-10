@@ -751,3 +751,15 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   gated on container browser-check limits, CC0 proxy block, her taste/ID
   calls, draw-call headroom, or PAUSED-MAP. No agent, no code change; gh
   Bash-denied by auto-mode so CI unconfirmable.
+- 10 Dec run 64 (scheduled, hourly): no-op. HEAD detached (=origin/main) on
+  start, reset to track main, nothing lost. Checked LOOKS LIST items against
+  code directly (not just STATE's word): item 6 (cycle feel) confirmed
+  matching the shipped claim - CYCLE_PUSH_ACCEL/ROLL_ACCEL give ~1.9s to 25
+  km/h cruise, 32 km/h sprint, pedal-synced legs (riderLegs.js) and lean
+  (playerCycle.js) all present. Item 2 (chauraha buildings) re-confirmed
+  still open on her - NEEDS_YOU.md line 91 asks her to name the building by
+  walking the new map, no reply since. BACKLOG's ACTIVE items re-read in
+  full (not grep counts): all 7 still gated on the same things as run 63 (her
+  taste/ID calls, container browser-check limits, CC0 proxy 403, draw-call
+  headroom, PAUSED-MAP code-comment verdict). No new work surfaced. No
+  agent, no code change; gh Bash-denied by auto-mode so CI unconfirmable.
