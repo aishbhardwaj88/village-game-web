@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 37th (10 Dec, scheduled): no-op, no code diff vs a5fc9ba. LOOKS LIST 1/3/4/5/6/7
+shipped+reviewable, item 2 her call (chauraha buildings), item 8 settled. BACKLOG
+[ACTIVE] items re-read fresh, all still genuinely gated (her taste/ID calls, container
+browser-check crash on checks 5/6/9, CC0 403 at proxy, no M7 draw-call headroom,
+PAUSED-MAP on landLayout.js) - nothing newly unblocked. NEEDS_YOU: 111 open / 5 done,
+unchanged, no new answer to act on. Skipped re-running missions-check/CC0/gh probes
+(A6: already reconfirmed fresh at runs 33-36, same structural findings). No agents,
+no commit beyond this log line.
 ## Run 36th (10 Dec, scheduled): no-op. Stored 25 Nov list settled (temple/sabzi decided 2 Dec, no moved-place hard-coded coords, load and land layers her call). No code diff vs b8ccf25, nothing re-run (A6). No agents.
 ## Run 35 (10 Dec, scheduled): no-op on game code, no diff vs 6ea3caf. Fresh container
 (npm ci, node_modules absent again, consistent). Skipped re-running missions-check/

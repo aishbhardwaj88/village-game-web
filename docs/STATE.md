@@ -1,11 +1,11 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 35th): no-op on game code vs 6ea3caf. missions/CC0/gh
-not re-probed (A6: already fresh same-day at runs 33/34). NEEDS_YOU 111 open/5 done,
-unchanged. Did the flagged doc task instead of a 4th no-op-only log line: split
-docs/handoff.md (795 lines, newest-on-top but non-monotonic) by each entry's own date,
-not line position - moved 36 entries dated 6 Dec-or-earlier to new
-docs/archive/handoff-pre-7dec.md, kept 103 entries dated 7-10 Dec. Verified exact
-line-count conservation (794 in = 605 kept + 189 archived), no entry truncated.
+Latest firing (10 Dec, scheduled, 37th): no-op, no code diff vs a5fc9ba. BACKLOG
+[ACTIVE] items re-read fresh, all still genuinely gated (her taste/ID, container
+browser-check crash, CC0 403, no M7 headroom, PAUSED-MAP). missions/CC0/gh not
+re-probed (A6: already fresh at runs 33-36, same structural findings, won't flip
+without a settings change). NEEDS_YOU 111 open/5 done, unchanged for 21+ consecutive
+runs - still flags (lines 43/120) that this loop re-confirms the same 3 blockers
+hourly at real token cost.
 LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 
 ## Current state
@@ -17,10 +17,7 @@ LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
   current blocker by walking the new map); item 8 settled.
 - Her load-lane/missions-lane tasks still have no repo access (unrelated
   checkout, see claude/missions-lane-STATUS.md) - not re-flagged every run.
-- NEEDS_YOU: 111 open / 5 done, unchanged for 19+ consecutive runs. Already flags
-  (lines 43/120) that this loop re-confirms the same 3 blockers every hour for
-  real token cost - asks her to flip CC0/gh settings or slow the schedule.
-- handoff.md now 614 lines (was 795) after this run's split - headroom restored.
+- handoff.md ~623 lines (was 614 at run 36) - well under the 800 prune trigger.
 
 ## Next items
 1. Re-check NEEDS_YOU/BACKLOG fresh each run - her message may unblock one.
