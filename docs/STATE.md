@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 43rd): no-op, HEAD==origin/main (3b8af04).
+Latest firing (10 Dec, scheduled, 44th): no-op, list items (temple, sabzi, load 4.63 MB, coords) settled 2-4 Dec; 25 Nov deadline passed.
 NEEDS_YOU 111 open/5 done, unchanged for 25+ consecutive runs - all 9 BACKLOG
 [ACTIVE]/[!] items individually re-read, still genuinely gated (her taste/ID
 calls, container browser-check crash, CC0 403 at proxy, no M7 draw-call
