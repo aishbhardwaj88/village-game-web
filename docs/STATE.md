@@ -1,10 +1,12 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 53rd): no-op, no new commits or NEEDS_YOU change; list items settled 2-4 Dec; 25 Nov deadline passed.
-NEEDS_YOU 111 open/5 done, unchanged for 30+ consecutive runs - all 9 BACKLOG
+Latest firing (10 Dec, scheduled, 54th): no-op, no new commits or NEEDS_YOU change; list items settled 2-4 Dec; 25 Nov deadline passed.
+NEEDS_YOU 111 open/5 done, unchanged for 31+ consecutive runs - all 9 BACKLOG
 [ACTIVE]/[!] items re-read fresh at run 51, still genuinely gated (her taste/ID
 calls, container browser-check crash, CC0 403 at proxy, no M7 draw-call
 headroom, PAUSED-MAP); not re-walked line-by-line again this run (A6: no
-re-verifying already-logged work with nothing changed since).
+re-verifying already-logged work with nothing changed since). CC0 403 was
+actually re-tested this run (curl to ambientcg.com + polyhaven.com), both
+still 403 at the agent proxy - confirmed live, not assumed from prior notes.
 Cadence flag (run ~109, 1 Dec, docs/NEEDS_YOU.md line ~120) is still open and
 unanswered - not re-flagged every run, just noted here so it isn't lost.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1, not a new
@@ -20,7 +22,7 @@ HEAD was detached (=origin/main) on start this run; reset to track main.
   current blocker by walking the new map); item 8 settled.
 - Her load-lane/missions-lane tasks still have no repo access (unrelated
   checkout, see claude/missions-lane-STATUS.md) - not re-flagged every run.
-- handoff.md ~678 lines (was 670 at run 49) - well under the 800 prune trigger.
+- handoff.md ~694 lines (was 687 at run 53) - well under the 800 prune trigger.
 
 ## Next items
 1. Re-check NEEDS_YOU/BACKLOG fresh each run - her message may unblock one.
@@ -32,6 +34,7 @@ HEAD was detached (=origin/main) on start this run; reset to track main.
 - `npm run build` stops at licence-audit --check - use build:unchecked instead.
 - world-validator checks 1-4 finish; check 5 ("solid geometry") crashes.
 - gh Bash-denied (static, permission-layer not network); raw GitHub API calls also
-  denied; CC0 sites 403 at proxy (allowlist, not flaky - never worth retrying hourly).
+  denied; CC0 sites 403 at proxy (allowlist, not flaky - re-tested live run 54,
+  still confirmed blocked, not worth retrying hourly).
 - node_modules absent across container starts - always npm ci; verify presence
   with ls's own exit code, not a downstream pipe stage's.

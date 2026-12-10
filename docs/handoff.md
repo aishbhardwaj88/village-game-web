@@ -685,3 +685,13 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   no M7 draw-call headroom, PAUSED-MAP). No agent, no code change; gh
   Bash-denied so CI unchecked.
 - Run 10 Dec (scheduled, stale 25 Nov list, 53rd): no-op. No new commits or NEEDS_YOU change since e3f5cc8. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her call. gh denied, CI unconfirmable. No agents.
+- Run 10 Dec (scheduled, 54th): no-op. HEAD detached (=origin/main) on start,
+  reset to track main, nothing lost. LOOKS LIST items 1,3,4,5,6,7 still
+  shipped+reviewable, item 2 still her call (new map has no chauraha
+  buildings to move), item 8 settled - re-confirmed from STATE.md, not
+  re-walked line by line (A6). Actually re-tested CC0 access this run (not
+  just read from STATE): ambientcg.com and polyhaven.com both still 403 at
+  the agent proxy - genuinely still blocked, not stale info. No other
+  BACKLOG [ACTIVE] item unblocked (browser-check crash and no new/reworked
+  place both standing). No agent, no code change; gh Bash-denied so CI
+  unconfirmable.
