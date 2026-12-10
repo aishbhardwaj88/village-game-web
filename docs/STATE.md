@@ -1,18 +1,17 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 61st): no-op, upstream unchanged, nothing newly actionable; 25 Nov deadline passed.
-NEEDS_YOU 111 open/5 done, unchanged - confirmed via git log on the file itself
-this run (last real edit still run 9, 9 Dec). All 9 BACKLOG [ACTIVE]/[!] items
-still genuinely gated (her taste/ID calls, container browser-check time
-budget, CC0 403 at proxy - actually re-tested live this run with curl, still
-403 connect_rejected on both polyhaven.com and ambientcg.com, no M7
-draw-call headroom, PAUSED-MAP). gh still Bash-denied by auto-mode so CI
-unconfirmable.
+Latest firing (10 Dec, scheduled, 62nd): no-op, upstream unchanged, nothing newly actionable; 25 Nov deadline passed.
+NEEDS_YOU grep-confirmed 111 open / 15 "status:" lines done+decided (unchanged
+from run 61). All 9 BACKLOG [ACTIVE]/[!] items still genuinely gated (her
+taste/ID calls, container browser-check time budget, CC0 403 at proxy -
+re-tested live this run with curl, still 403 connect_rejected on both
+polyhaven.com and ambientcg.com, no M7 draw-call headroom, PAUSED-MAP). gh
+still Bash-denied by auto-mode so CI unconfirmable.
 Cadence flag (run ~109, 1 Dec, docs/NEEDS_YOU.md line ~120) is still open and
 unanswered - not re-flagged every run, just noted here so it isn't lost.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1, not a new
 issue; full errand walkthrough still crashes in-container regardless).
-HEAD was detached on start this run (=origin/main), reset to track main,
-nothing lost.
+HEAD was detached on start this run (=origin/main, 4f34301); local main was
+also stale (1e2a0bb, run 29) - reset main to track origin/main, nothing lost.
 
 ## Current state
 - Game complete (GAME_COMPLETE.md ticked); BACKLOG is optional polish, all gated

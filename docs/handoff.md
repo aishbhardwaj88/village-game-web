@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 10 Dec run 62: no-op. HEAD detached (=origin/main, 4f34301) on start, AND
+  local main stale at 1e2a0bb (run 29) - both re-synced to origin/main, nothing
+  lost. NEEDS_YOU grep-confirmed 111 open, unchanged since run 61. CC0 access
+  re-tested live (curl): polyhaven.com and ambientcg.com both still 403
+  connect_rejected at the agent proxy. All 9 BACKLOG [ACTIVE]/[!] items still
+  gated (her taste/ID calls, container browser-check crash, CC0 403, no M7
+  headroom, PAUSED-MAP). No agent, no code change; gh Bash-denied so CI
+  unconfirmable.
 ## Run 39th (10 Dec, scheduled): no-op, HEAD==origin/main (594c999), clean reset, no
 drift, no code diff. LOOKS LIST 1/3/4/5/6/7 shipped, item 2 her call, item 8 settled.
 BACKLOG [ACTIVE] unchanged, all genuinely gated (her taste/ID, container browser
