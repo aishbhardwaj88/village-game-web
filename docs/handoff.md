@@ -654,3 +654,11 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   new/reworked place to apply them to this run; M7 has no draw-call headroom.
   Tea-stall/anganwadi-wall identity calls are hers (NEEDS_YOU, open). No agent,
   no code change; gh Bash-denied by auto-mode so CI unchecked.
+- 10 Dec run 47: no-op. HEAD was detached at f931d71 (= origin/main) on start;
+  reset local main to track it, no lost work. NEEDS_YOU still 111/5, no new
+  answer (last 2 open lines are her flower-margin and no-greenery-pairs
+  decisions). All BACKLOG [ACTIVE]/[!] items re-read fresh, same verdicts as
+  run 45/46 (her taste/ID calls, container browser-check crash, CC0 403,
+  no M7 headroom, PAUSED-MAP). LAST_FULL_PASS=dd8024f unreachable (shallow
+  clone, depth 1) - known, not a new problem. No agent, no code change;
+  gh Bash-denied by auto-mode so CI unchecked.

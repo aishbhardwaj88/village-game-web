@@ -1,10 +1,13 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 46th): no-op, list items settled 2-4 Dec; 25 Nov deadline passed.
-NEEDS_YOU 111 open/5 done, unchanged for 26+ consecutive runs - all 9 BACKLOG
+Latest firing (10 Dec, scheduled, 47th): no-op, list items settled 2-4 Dec; 25 Nov deadline passed.
+NEEDS_YOU 111 open/5 done, unchanged for 27+ consecutive runs - all 9 BACKLOG
 [ACTIVE]/[!] items individually re-read, still genuinely gated (her taste/ID
 calls, container browser-check crash, CC0 403 at proxy, no M7 draw-call
 headroom, PAUSED-MAP). gh denied by auto-mode rule, so Actions not checked.
-LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
+LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1, not a new
+issue; full errand walkthrough still crashes in-container regardless).
+HEAD was detached on start this run (= origin/main); reset to track main,
+no work lost - routine, not a flag for future runs.
 
 ## Current state
 - Game complete (GAME_COMPLETE.md ticked); BACKLOG is optional polish, all gated
