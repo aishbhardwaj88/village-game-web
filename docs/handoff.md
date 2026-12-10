@@ -662,3 +662,9 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   no M7 headroom, PAUSED-MAP). LAST_FULL_PASS=dd8024f unreachable (shallow
   clone, depth 1) - known, not a new problem. No agent, no code change;
   gh Bash-denied by auto-mode so CI unchecked.
+- 10 Dec run 49: no-op. Detached HEAD on start (= origin/main), reset to track
+  main, nothing lost. NEEDS_YOU still 111/5 open/done, no new answer. All
+  BACKLOG [ACTIVE]/[!] items re-read fresh: same verdicts (her taste/ID calls,
+  container browser-check crash, CC0 403 confirmed again live, no M7 headroom,
+  PAUSED-MAP). LAST_FULL_PASS=dd8024f unreachable (shallow clone) - known.
+  No agent, no code change; gh Bash-denied by auto-mode so CI unchecked.

@@ -1,9 +1,10 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 48th): no-op, no new commits or NEEDS_YOU change; list items settled 2-4 Dec; 25 Nov deadline passed.
-NEEDS_YOU 111 open/5 done, unchanged for 27+ consecutive runs - all 9 BACKLOG
+Latest firing (10 Dec, scheduled, 49th): no-op, no new commits or NEEDS_YOU change; list items settled 2-4 Dec; 25 Nov deadline passed.
+NEEDS_YOU 111 open/5 done, unchanged for 28+ consecutive runs - all 9 BACKLOG
 [ACTIVE]/[!] items individually re-read, still genuinely gated (her taste/ID
-calls, container browser-check crash, CC0 403 at proxy, no M7 draw-call
-headroom, PAUSED-MAP). gh denied by auto-mode rule, so Actions not checked.
+calls, container browser-check crash, CC0 403 at proxy - re-tested live this
+run, still 403 on all 3 hosts, no M7 draw-call headroom, PAUSED-MAP). gh
+denied by auto-mode rule, so Actions not checked.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1, not a new
 issue; full errand walkthrough still crashes in-container regardless).
 HEAD was detached on start this run (= origin/main); reset to track main,
