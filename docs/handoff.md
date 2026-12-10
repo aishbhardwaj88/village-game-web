@@ -785,3 +785,11 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   (static rule) - CI unconfirmable, no commit needed beyond this log line. No
   agents used.
 - Run 32 (9 Dec): no-op. Same stale 25 Nov list, all settled (temple/sabzi 2 Dec, load 4.63 MB, land layers her call). missions 401/0/1, build:unchecked ok. No agents.
+- Run 33 (10 Dec, scheduled, new day): no-op, no code diff vs origin/main (cafd3ff,
+  clean reset, npm ci run - node_modules absent again, consistent). LOOKS LIST
+  1/3/4/5/6/7 shipped, item 2 needs her building names, item 8 settled. BACKLOG
+  all [ACTIVE] gated (her taste/ID, container browser crash, no M7 headroom,
+  PAUSED-MAP). Fresh new-day re-check: CC0 egress re-tested, ambientcg/polyhaven
+  both still 403 at the proxy (org Capabilities setting) - structural, confirmed
+  again. gh Bash-denied by this session's own auto-mode rule (static). No agents,
+  no commit beyond this log line.

@@ -1,20 +1,20 @@
 # State - rewritten every run, max 40 lines
-Latest firing (9 Dec, scheduled, 31st: no-op, no code diff vs fa98b57). npm ci run.
 Latest firing (9 Dec, scheduled, 32nd): no-op, no code diff vs 5085c96. Stale 25 Nov list all settled. missions 401/0/1, build ok.
+Latest firing (10 Dec, scheduled, 33rd, new day): no-op, no code diff vs cafd3ff. CC0 egress re-tested fresh (new day) - still 403, structural.
 LAST_FULL_PASS=dd8024f (full errand walkthrough still crashes here)
 
 ## This run
 - Fresh container needed npm ci (node_modules absent - consistent across starts).
 - Detached HEAD on clone, reset clean to origin/main (no local drift) per setup step 1.
-- No code diff vs run 30 -> nothing to build or commit except this log line.
-- Read BACKLOG.md fresh (not from memory): all 9 open items gated on her taste,
-  container browser crash (checks 5/6/9), CC0 403, no M7 draw-call headroom, or
-  PAUSED-MAP. None newly actionable.
-- Did not re-test gh or CC0 egress this run: runs 29/30 already reconfirmed both are
-  structural (gh denied by the auto-mode Bash permission layer itself, including a
-  raw api.github.com curl workaround; CC0 sites blocked by the agent proxy allowlist).
-  Retesting a 3rd time same day adds no information (A6) - next worth a fresh check
-  only after a settings change or a new day.
+- No code diff vs run 32 -> nothing to build or commit except this log line.
+- Read BACKLOG.md fresh: all open items gated on her taste, container browser crash
+  (checks 5/6/9), CC0 403, no M7 draw-call headroom, or PAUSED-MAP. None newly
+  actionable.
+- New-day re-check (per A6 "worth a fresh check after a new day"): CC0 egress
+  re-tested (ambientcg.com, polyhaven.com) - both still 403 at the agent proxy,
+  connect_rejected, org Capabilities setting. gh Bash-denied by this session's own
+  auto-mode rule (static, listed in the system rules themselves - not worth testing,
+  it will always deny).
 
 ## Current state
 - Game complete (GAME_COMPLETE.md ticked); BACKLOG is optional polish, all gated
