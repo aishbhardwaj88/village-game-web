@@ -1,14 +1,14 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 49th): no-op, no new commits or NEEDS_YOU change; list items settled 2-4 Dec; 25 Nov deadline passed.
-NEEDS_YOU 111 open/5 done, unchanged for 28+ consecutive runs - all 9 BACKLOG
+Latest firing (10 Dec, scheduled, 50th): no-op, no new commits or NEEDS_YOU change; list items settled 2-4 Dec; 25 Nov deadline passed.
+NEEDS_YOU 111 open/5 done, unchanged for 29+ consecutive runs - all 9 BACKLOG
 [ACTIVE]/[!] items individually re-read, still genuinely gated (her taste/ID
-calls, container browser-check crash, CC0 403 at proxy - re-tested live this
-run, still 403 on all 3 hosts, no M7 draw-call headroom, PAUSED-MAP). gh
-denied by auto-mode rule, so Actions not checked.
+calls, container browser-check crash, CC0 403 at proxy, no M7 draw-call
+headroom, PAUSED-MAP). gh denied by auto-mode rule, so Actions not checked.
+Cadence flag (run ~109, 1 Dec, docs/NEEDS_YOU.md line ~120) is still open and
+unanswered - not re-flagged every run, just noted here so it isn't lost.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1, not a new
 issue; full errand walkthrough still crashes in-container regardless).
-HEAD was detached on start this run (= origin/main); reset to track main,
-no work lost - routine, not a flag for future runs.
+main was already on origin/main this run (no detached HEAD, nothing to reset).
 
 ## Current state
 - Game complete (GAME_COMPLETE.md ticked); BACKLOG is optional polish, all gated
@@ -19,7 +19,7 @@ no work lost - routine, not a flag for future runs.
   current blocker by walking the new map); item 8 settled.
 - Her load-lane/missions-lane tasks still have no repo access (unrelated
   checkout, see claude/missions-lane-STATUS.md) - not re-flagged every run.
-- handoff.md ~638 lines (was 631 at run 39) - well under the 800 prune trigger.
+- handoff.md ~678 lines (was 670 at run 49) - well under the 800 prune trigger.
 
 ## Next items
 1. Re-check NEEDS_YOU/BACKLOG fresh each run - her message may unblock one.
