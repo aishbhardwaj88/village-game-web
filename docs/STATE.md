@@ -1,14 +1,15 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 51st): no-op, no new commits or NEEDS_YOU change; list items settled 2-4 Dec; 25 Nov deadline passed.
-NEEDS_YOU 111 open/5 done, unchanged for 29+ consecutive runs - all 9 BACKLOG
-[ACTIVE]/[!] items individually re-read, still genuinely gated (her taste/ID
+Latest firing (10 Dec, scheduled, 52nd): no-op, no new commits or NEEDS_YOU change; list items settled 2-4 Dec; 25 Nov deadline passed.
+NEEDS_YOU 111 open/5 done, unchanged for 30+ consecutive runs - all 9 BACKLOG
+[ACTIVE]/[!] items re-read fresh at run 51, still genuinely gated (her taste/ID
 calls, container browser-check crash, CC0 403 at proxy, no M7 draw-call
-headroom, PAUSED-MAP). gh denied by auto-mode rule, so Actions not checked.
+headroom, PAUSED-MAP); not re-walked line-by-line again this run (A6: no
+re-verifying already-logged work with nothing changed since).
 Cadence flag (run ~109, 1 Dec, docs/NEEDS_YOU.md line ~120) is still open and
 unanswered - not re-flagged every run, just noted here so it isn't lost.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1, not a new
 issue; full errand walkthrough still crashes in-container regardless).
-main was already on origin/main this run (no detached HEAD, nothing to reset).
+HEAD was detached (=origin/main) on start this run; reset to track main.
 
 ## Current state
 - Game complete (GAME_COMPLETE.md ticked); BACKLOG is optional polish, all gated

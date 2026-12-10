@@ -677,3 +677,10 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   run; CC0 sourcing still 403 (not re-tested, per A6 - already standing).
   No agent, no code change; gh Bash-denied so CI unchecked.
 - 10 Dec run 51: no-op, stale 25 Nov list already settled (temple/sabzi 2 Dec, load 4.63 MB, land layers her call); no new commits; gh denied, CI unconfirmable.
+- 10 Dec run 52: no-op. HEAD was detached (=origin/main) on start, reset to
+  track main, nothing lost. NEEDS_YOU still 111/5, no new answer - cadence flag
+  (run ~109, 1 Dec) still open and unanswered. Per A6, did not re-walk every
+  BACKLOG line again (just done fresh at run 51): same standing blockers (her
+  taste/ID calls, container browser crash on checks 5/6/9, CC0 403 at proxy,
+  no M7 draw-call headroom, PAUSED-MAP). No agent, no code change; gh
+  Bash-denied so CI unchecked.
