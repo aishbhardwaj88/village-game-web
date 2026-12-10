@@ -1,6 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 40th): no-op, HEAD==origin/main (0644f0c), no
-drift, no code diff, no external commit since run 39. Continuing run 39's policy:
+Latest firing (10 Dec, scheduled, 41st): no-op, HEAD==origin/main (6f027a3). Temple/sabzi facing already DECIDED 2 Dec (NEEDS_YOU l.122); load size, start-area gate, late pop-ins all her calls (NEEDS_YOU l.88-97); no open item for moved-place coords or land-layer in BACKLOG. gh denied by auto-mode rule, so Actions not checked.
 not re-running missions-check/CC0-egress/gh hourly since nothing plausibly
 changed (no new NEEDS_YOU answer, no settings change, no new commit). BACKLOG's
 7 [ACTIVE] items re-read fresh, each individually still genuinely gated (her
