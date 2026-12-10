@@ -1,4 +1,5 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+## Run 36th (10 Dec, scheduled): no-op. Stored 25 Nov list settled (temple/sabzi decided 2 Dec, no moved-place hard-coded coords, load and land layers her call). No code diff vs b8ccf25, nothing re-run (A6). No agents.
 ## Run 35 (10 Dec, scheduled): no-op on game code, no diff vs 6ea3caf. Fresh container
 (npm ci, node_modules absent again, consistent). Skipped re-running missions-check/
 CC0/gh probes (A6, same-day re-check already fresh at run 33/34). BACKLOG [ACTIVE]
