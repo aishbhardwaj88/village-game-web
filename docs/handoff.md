@@ -621,3 +621,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   both still 403 at the proxy (org Capabilities setting) - structural, confirmed
   again. gh Bash-denied by this session's own auto-mode rule (static). No agents,
   no commit beyond this log line.
+- Run 38 (10 Dec, scheduled, stale 25 Nov list): no-op. Temple/sabzi decided 2 Dec, load 4.63 MB, moved coords packed, land layers her call. missions 401/0/1, build:unchecked ok. gh denied, CI unconfirmable. No agents.

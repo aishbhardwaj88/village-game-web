@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 37th): no-op, no code diff vs a5fc9ba. BACKLOG
+Latest firing (10 Dec, scheduled, 38th): no-op, no code diff vs a5fc9ba. Stale 25 Nov list all settled; missions 0 fail, build ok.
 [ACTIVE] items re-read fresh, all still genuinely gated (her taste/ID, container
 browser-check crash, CC0 403, no M7 headroom, PAUSED-MAP). missions/CC0/gh not
 re-probed (A6: already fresh at runs 33-36, same structural findings, won't flip
