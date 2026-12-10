@@ -724,3 +724,13 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   container browser-check time budget, CC0 403, draw-call headroom,
   PAUSED-MAP); no re-walk of each per A6. No agent, no code change; gh
   Bash-denied by auto-mode so CI unchecked.
+- 10 Dec run 61: no-op. HEAD detached (=origin/main) on start, reset to track
+  main, nothing lost. NEEDS_YOU.md/BACKLOG.md git-log confirmed unchanged
+  since run 9 - no new answer from her. Actually re-tested CC0 access live
+  this run (curl, not just read from STATE): polyhaven.com and
+  ambientcg.com both still 403 connect_rejected at the agent proxy -
+  genuinely still blocked. Read BACKLOG.md's ACTIVE/[!] lines fresh (not
+  just grep counts): PAUSED-MAP item's own code-comment verdict still
+  stands, M7 still needs draw-call headroom that doesn't exist, rest are
+  her taste/ID calls or container browser-check crashes - no change. No
+  agent, no code change; gh Bash-denied by auto-mode so CI unconfirmable.
