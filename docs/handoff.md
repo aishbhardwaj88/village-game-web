@@ -646,3 +646,11 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   (static). No agents, no code change.
 
 - 10 Dec run 44: no-op, stored list already settled (BACKLOG line 3), no new unblocked item; gh denied so CI unchecked.
+- 10 Dec run 45: no-op, fresh re-check (not a prior copy): NEEDS_YOU still 111/5,
+  no new answer. Re-read all 6 non-[!] [ACTIVE] BACKLOG lines individually:
+  lane-continuity + NPC-path need world-validator checks 5/6/9 (container
+  browser crash, confirmed standing); CC0 prop sourcing blocked (proxy 403,
+  standing); architecture/texture-pipeline items are standing rules with no
+  new/reworked place to apply them to this run; M7 has no draw-call headroom.
+  Tea-stall/anganwadi-wall identity calls are hers (NEEDS_YOU, open). No agent,
+  no code change; gh Bash-denied by auto-mode so CI unchecked.
