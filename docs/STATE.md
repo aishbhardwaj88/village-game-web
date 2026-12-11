@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (11 Dec, scheduled, 70th): no-op. Synced clean to origin/main
+Latest firing (11 Dec, scheduled, 71st): no-op. Synced to origin/main. 25 Nov list all settled (temple/sabzi 2 Dec, coords packed-driven, load/land her call). missions-check 401/0/1, build:unchecked ok. gh denied, CI unconfirmed.
 (detached HEAD at start, matched exactly, re-pointed to tracking main,
 nothing lost). Read docs/BACKLOG.md in full (not just grep counts) and
 docs/NEEDS_YOU.md tail fresh: all 9 open [ACTIVE]/[!] lines still genuinely

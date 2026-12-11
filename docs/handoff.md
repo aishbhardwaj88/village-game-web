@@ -804,3 +804,5 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   answer since run 68. LOOKS LIST unchanged (1,3,4,5,6,7 shipped, 2/8
   settled/her call). gh Bash-denied (confirmed again, static), CI
   unconfirmable from here. No code change, no agents.
+
+- Run 71 (11 Dec): no-op. Stored list settled. missions 401/0/1, build:unchecked ok. gh denied, CI unconfirmed. No agents.
