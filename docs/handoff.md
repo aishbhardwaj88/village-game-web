@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 11 Dec run 72: no-op. HEAD detached at start (=origin/main exactly, 84c5250),
+  re-synced to tracking main, nothing lost. npm ci (node_modules absent, as
+  usual for a fresh container). Read BACKLOG.md in full and NEEDS_YOU.md tail
+  fresh myself (not trusting prior runs' claim): all 8 open [ACTIVE]/[!]
+  BACKLOG lines genuinely gated (her taste/ID verdicts, CC0 403, broken
+  headless-browser path, PAUSED-MAP); NEEDS_YOU's "answered" lines are all
+  already built, nothing new to act on. LOOKS LIST 1,3,4,5,6,7 shipped, item 2
+  needs her to name the chauraha blocker, item 8 settled. No code change.
 - 11 Dec run 70: no-op. HEAD detached at start (=origin/main exactly, 9aed512),
   re-synced to tracking main, nothing lost. Read BACKLOG.md in full (not grep
   counts) and NEEDS_YOU.md tail fresh: all 9 ACTIVE/[!] items still genuinely

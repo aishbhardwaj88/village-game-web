@@ -1,13 +1,13 @@
 # State - rewritten every run, max 40 lines
-Latest firing (11 Dec, scheduled, 71st): no-op. Synced to origin/main. 25 Nov list all settled (temple/sabzi 2 Dec, coords packed-driven, load/land her call). missions-check 401/0/1, build:unchecked ok. gh denied, CI unconfirmed.
-(detached HEAD at start, matched exactly, re-pointed to tracking main,
-nothing lost). Read docs/BACKLOG.md in full (not just grep counts) and
-docs/NEEDS_YOU.md tail fresh: all 9 open [ACTIVE]/[!] lines still genuinely
-gated (her taste/ID calls, container browser-check budget, CC0 403, M7
-draw-call headroom, PAUSED-MAP verdict). No new "done" answer from her
-since run 69. Did not re-test gh/CC0 (A6: gh denial is a static auto-mode
-permission rule, not network; CC0 403 re-tested live as recently as run 62).
-LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
+Latest firing (11 Dec, scheduled, 72nd): no-op. Synced to origin/main (84c5250).
+Fresh npm ci. Independently re-read docs/BACKLOG.md in full and
+docs/NEEDS_YOU.md tail (not trusting prior runs' claim): all 8 open
+[ACTIVE]/[!] BACKLOG lines still genuinely gated (her taste/ID calls,
+container browser-check budget, CC0 403, PAUSED-MAP verdict). NEEDS_YOU's
+"answered" lines all already reflect built work - nothing unactioned.
+Did not re-test gh/CC0 (A6: gh denial is a static auto-mode permission rule,
+not network; CC0 403 confirmed blocked repeatedly, not worth retrying
+hourly). LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
 - Game complete (GAME_COMPLETE.md ticked); BACKLOG is optional polish, all gated
