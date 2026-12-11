@@ -1,4 +1,13 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 11 Dec run 70: no-op. HEAD detached at start (=origin/main exactly, 9aed512),
+  re-synced to tracking main, nothing lost. Read BACKLOG.md in full (not grep
+  counts) and NEEDS_YOU.md tail fresh: all 9 ACTIVE/[!] items still genuinely
+  gated (her taste/ID verdicts, CC0 403, container browser-check budget,
+  PAUSED-MAP); no new answer since run 69. gh Bash-denied by auto-mode (static
+  permission rule, not network - confirmed structurally, not re-tested).
+  handoff.md at 797 lines, scrambled date order (not strictly newest-first
+  past line ~190) - deferred a risky mechanical split; needs a proper
+  date-parse pass, not a blind line-range cut. No code change, no agents.
 - 10 Dec run 68: no-op. HEAD detached at start (=origin/main exactly), re-synced
   to tracking main, nothing lost. BACKLOG's 9 open [ACTIVE]/[!] lines and
   NEEDS_YOU re-checked fresh: all still gated (her taste/ID verdicts, CC0

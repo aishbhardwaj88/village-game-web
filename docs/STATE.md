@@ -1,12 +1,12 @@
 # State - rewritten every run, max 40 lines
-Latest firing (10 Dec, scheduled, 69th): no-op. Synced clean to origin/main
+Latest firing (11 Dec, scheduled, 70th): no-op. Synced clean to origin/main
 (detached HEAD at start, matched exactly, re-pointed to tracking main,
-nothing lost). BACKLOG.md's 7 open [ACTIVE]/[!] lines and NEEDS_YOU.md
-re-read fresh: all still genuinely gated (her taste/ID calls, container
-browser-check budget, CC0 403, M7 draw-call headroom, PAUSED-MAP verdict).
-No new "done" answer from her since run 68. Did not re-run
-draw-call-audit.mjs/perf-budget-check.js (A6: don't chase a logged
-container bug, already confirmed broken multiple runs).
+nothing lost). Read docs/BACKLOG.md in full (not just grep counts) and
+docs/NEEDS_YOU.md tail fresh: all 9 open [ACTIVE]/[!] lines still genuinely
+gated (her taste/ID calls, container browser-check budget, CC0 403, M7
+draw-call headroom, PAUSED-MAP verdict). No new "done" answer from her
+since run 69. Did not re-test gh/CC0 (A6: gh denial is a static auto-mode
+permission rule, not network; CC0 403 re-tested live as recently as run 62).
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
@@ -18,15 +18,20 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
   current blocker by walking the new map); item 8 settled.
 - NEEDS_YOU.md has 111 open lines (5 answered) awaiting her decisions
   (greenery/wall margins, hero budget choices, pot quotas, licence sourcing,
-  tractor feel-check, scheduling cleanup for the other 2 loops). None
-  newly answered this run.
+  tractor feel-check, scheduling cleanup for the other 2 loops, and this
+  loop's own hourly cadence - flagged line 120, still open). None newly
+  answered this run.
 - Her load-lane/missions-lane tasks still have no repo access - not re-flagged
   (already told her in NEEDS_YOU, status: open).
-- handoff.md 797 lines - crosses the 800 prune trigger next run; prune then
-  (move entries older than 3 days to docs/archive/, append-only).
+- handoff.md at 797 lines but NOT in clean newest-first date order past
+  ~line 190 (interleaved 7/8/9/10 Dec blocks from different runs' edits) -
+  a blind line-range archive split risks mis-cutting an entry. Needs a
+  script that parses each entry's own date, not a manual cut. Deferred,
+  not attempted this run.
 
 ## Next items
-1. Prune handoff.md to docs/archive/ next run (>800 lines, A3).
+1. Write (don't run ad hoc) a small date-parsing script before the next
+   handoff.md prune attempt - the file's order can't be trusted as sorted.
 2. Re-check NEEDS_YOU/BACKLOG fresh each run - her message may unblock one.
 3. No open LOOKS LIST candidate unattempted - needs an unblocked BACKLOG item or
    her NEEDS_YOU answer.
