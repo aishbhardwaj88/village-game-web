@@ -1,4 +1,11 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 11 Dec run 73: no-op. HEAD detached at start (=origin/main exactly, b5449b1),
+  re-synced to tracking main, nothing lost. npm ci (node_modules absent, as
+  usual for a fresh container). Read BACKLOG.md in full and NEEDS_YOU.md tail
+  fresh myself: no new human commits since run 72 (checked git log), no new
+  CC0/network capability (not re-tested, per A6 - confirmed blocked repeatedly
+  already). All ACTIVE/[!] BACKLOG items still gated (her taste/ID verdicts,
+  CC0 403, broken headless-browser path, PAUSED-MAP). No code change.
 - 11 Dec run 72: no-op. HEAD detached at start (=origin/main exactly, 84c5250),
   re-synced to tracking main, nothing lost. npm ci (node_modules absent, as
   usual for a fresh container). Read BACKLOG.md in full and NEEDS_YOU.md tail
