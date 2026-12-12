@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (12 Dec, scheduled, 76th): no-op, 30th in a row (git log shows
+Latest firing (12 Dec, scheduled, 77th): no-op, 31st in a row. List settled; missions 401/0/1, build:unchecked ok. gh denied, CI unconfirmed.
 no-op for every commit back through run 47). no human commits since run 75.
 Fresh npm ci (node_modules absent at container start, as always). Re-read
 docs/BACKLOG.md in full and docs/NEEDS_YOU.md tail fresh: all open [ACTIVE]/[!]
