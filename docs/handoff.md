@@ -856,3 +856,13 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   since run 79. LOOKS LIST unchanged. No agents, no push notification
   (nothing changed since run 76's).
 - Run 81 (12 Dec, scheduled): no-op. List settled in NEEDS_YOU/BACKLOG (temple decided 2 Dec, load 4.63 MB). missions-check 401/0/1 after npm ci. gh Bash-denied, CI unconfirmed. No agents.
+- Run 82 (12 Dec, scheduled): no-op, 36th in a row. Synced clean to
+  origin/main (bdb0d45). New this run: npm ci actually completed (three/
+  vite/postprocessing all present, unlike prior runs' "absent" note) and
+  `npm run build:unchecked` passed clean (exit 0) - only pre-existing,
+  already-parked character/texture budget advisories (characters frozen
+  per CLAUDE.md s3). NEEDS_YOU still 111 open/9 answered, no new reply;
+  BACKLOG's 7 [ACTIVE] lines all genuinely blocked (her taste calls,
+  browser-check time budget, CC0 403, or no place currently being built to
+  apply the standing rules to). No code change, no agents, no notification
+  (nothing new to report).
