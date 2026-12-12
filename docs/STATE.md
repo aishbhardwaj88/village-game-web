@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (12 Dec, scheduled, 74th): no-op. Synced to origin/main (ed23726).
+Latest firing (12 Dec, scheduled, 75th): no-op. List items (temple/sabzi fronts, load 4.63 MB) settled 2-4 Dec; missions-check 401/0/1; no human commits.
 Fresh npm ci (node_modules absent at container start, as always). Re-read
 docs/BACKLOG.md in full and docs/NEEDS_YOU.md tail fresh; checked git log for
 any non-loop (human) commit since run 73 - none. All open [ACTIVE]/[!]
