@@ -1,4 +1,8 @@
-Latest firing (12 Dec, scheduled, 85th): no-op, 39th in a row. node_modules absent, npm ci ok. List re-checked: temple/sabzi fronts DECIDED 2 Dec (NEEDS_YOU l.122, no change); load 10.7 MB and moved-place coords still gated on her call/MAP.md (not in cloud). missions 401/0/1, build:unchecked ok. gh Actions query denied here.
+Latest firing (12 Dec, scheduled, 86th): no-op, 40th in a row. Tier 0 (docs
+only) - no code touched, build skipped per A7. node_modules absent. List
+re-checked: temple/sabzi fronts DECIDED 2 Dec (NEEDS_YOU l.122, no change);
+load 10.7 MB and moved-place coords still gated on her call/MAP.md (not in
+cloud). gh Actions query denied here.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
@@ -14,11 +18,10 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 - Her load-lane/missions-lane tasks still have no repo access - not
   re-flagged (already told her in NEEDS_YOU, status: open, escalated once
   via PushNotification at run 76).
-- handoff.md at ~870 lines, not clean date-sorted past ~line 190. Needs a
+- handoff.md at ~880 lines, not clean date-sorted past ~line 190. Needs a
   date-parsing script before pruning. Deferred (A6: not escaped-bug-driven).
-- node_modules presence varies by container: present this run and run 82,
-  absent other runs - always check with `ls node_modules/three` before
-  assuming either way.
+- node_modules presence varies by container (absent run 86, present run 82) -
+  always check with `ls node_modules/three` before assuming either way.
 
 ## Next items
 1. Re-check NEEDS_YOU/BACKLOG fresh each run - her message may unblock one.
@@ -34,5 +37,3 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 - gh Bash-denied (static, permission-layer not network); raw GitHub API
   calls also denied; CC0 sites 403 at proxy (allowlist, confirmed blocked
   repeatedly, retested run 80, not worth retrying every run).
-- node_modules: present or absent depending on container instance - check
-  before assuming either state.

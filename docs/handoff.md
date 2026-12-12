@@ -1,4 +1,11 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 12 Dec run 86 (scheduled): no-op, 40th in a row (runs 47-86). Synced clean
+  to origin/main (1c5303e), no human commits. BACKLOG re-read fresh: all 7
+  [ACTIVE]/[!] lines still genuinely gated (her taste/ID calls, browser-check
+  time budget, CC0 403, no in-progress place to apply standing rules to).
+  NEEDS_YOU still 100+ open, no new reply since last run. Tier 0 (docs only,
+  no code touched) - skipped build per A7, node_modules absent this
+  container. No agents, no notification (nothing new to report).
 - 12 Dec run 84 (scheduled): no-op, 38th in a row (runs 47-84). Synced clean
   to origin/main (8f6bc82), no human commits, no new npm/build issue. Re-read
   BACKLOG.md ACTIVE/[!] lines fresh: all 7 still genuinely gated (her taste/ID
