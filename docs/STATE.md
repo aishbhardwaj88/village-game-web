@@ -1,5 +1,4 @@
-# State - rewritten every run, max 40 lines
-Latest firing (12 Dec, scheduled, 80th): no-op, 34th in a row. Re-tested
+Latest firing (12 Dec, scheduled, 81st): no-op, 35th in a row. missions 401/0/1 (needs npm ci first). List items settled, nothing newly actionable.
 gh (still Bash-denied) and CC0 (polyhaven.com still 403 at proxy) live
 this run instead of assuming - both confirmed unchanged. No code change,
 so no npm ci run (node_modules absent, as always - fine since nothing
