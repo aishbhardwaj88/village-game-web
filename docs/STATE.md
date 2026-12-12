@@ -1,8 +1,9 @@
-Latest firing (12 Dec, scheduled, 90th): no-op, 43rd in a row. npm ci clean,
-missions-check 401/0/1, build:unchecked exit 0 (only pre-existing parked
-character/texture advisories). List re-checked, nothing newly actionable.
-No push notification this run (already re-escalated at run 87; nothing
-changed, so silence per that run's own note).
+Latest firing (12 Dec, scheduled, 91st): no-op, 44th in a row. Sync confirmed
+fresh (fetch clean, no human commits). NEEDS_YOU count unchanged (111 open,
+8 answered/decided). Skipped npm ci/build this run - no code diff to verify,
+re-running it on an unchanged tree is the repeat-audit A6 forbids. List
+re-checked, nothing newly actionable. No push notification (nothing new
+since run 87's escalation).
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
@@ -11,17 +12,22 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 - LOOKS LIST: 1,3,4,5,6,7 shipped+reviewable; item 2 her call (chauraha
   buildings - old map's version no longer exists, needs her to name any
   current blocker by walking the new map); item 8 settled.
-- NEEDS_YOU.md has 111 open lines (9 answered) awaiting her decisions
+- NEEDS_YOU.md has 111 open lines (8 answered/decided) awaiting her decisions
   (greenery/wall margins, hero budget choices, pot quotas, licence sourcing,
   tractor feel-check, scheduling cleanup for the other 2 loops, and this
   loop's own hourly cadence - still open).
 - Her load-lane/missions-lane tasks still have no repo access - escalated
   via PushNotification at run 76 and 87 (NEEDS_YOU: open). Don't
   re-escalate again until she replies or something changes.
-- handoff.md at ~910 lines, not clean date-sorted past ~line 190. Needs a
+- 44 straight no-op runs: every remaining ACTIVE/BACKLOG item is genuinely
+  blocked (her call, container browser-check budget, or CC0 403), not a
+  process failure. Re-running npm ci/build/missions-check on an unchanged
+  tree every hour is itself the repeat-audit the project rules forbid -
+  skip it when nothing changed; only verify when there's a diff or a reply.
+- handoff.md at ~920 lines, not clean date-sorted past ~line 190. Needs a
   date-parsing script before pruning. Deferred (A6: not escaped-bug-driven).
-- node_modules presence varies by container (absent run 88 and 90) -
-  always check with `ls node_modules/three` before assuming either way.
+- node_modules presence varies by container - check `ls node_modules/three`
+  before assuming either way; not re-installed this run (no build needed).
 
 ## Next items
 1. Re-check NEEDS_YOU/BACKLOG fresh each run - her message may unblock one.
