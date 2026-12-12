@@ -1,9 +1,7 @@
-Latest firing (12 Dec, scheduled, 91st): no-op, 44th in a row. Sync confirmed
+Latest firing (12 Dec, scheduled, 92nd): no-op, 45th in a row. Sync confirmed
 fresh (fetch clean, no human commits). NEEDS_YOU count unchanged (111 open,
-8 answered/decided). Skipped npm ci/build this run - no code diff to verify,
-re-running it on an unchanged tree is the repeat-audit A6 forbids. List
-re-checked, nothing newly actionable. No push notification (nothing new
-since run 87's escalation).
+8 answered/decided). node_modules was missing this container, ran npm ci
+(setup step 2, only-if-missing) - no build run, no code diff to verify.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
@@ -19,15 +17,15 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 - Her load-lane/missions-lane tasks still have no repo access - escalated
   via PushNotification at run 76 and 87 (NEEDS_YOU: open). Don't
   re-escalate again until she replies or something changes.
-- 44 straight no-op runs: every remaining ACTIVE/BACKLOG item is genuinely
+- 45 straight no-op runs: every remaining ACTIVE/BACKLOG item is genuinely
   blocked (her call, container browser-check budget, or CC0 403), not a
   process failure. Re-running npm ci/build/missions-check on an unchanged
   tree every hour is itself the repeat-audit the project rules forbid -
   skip it when nothing changed; only verify when there's a diff or a reply.
-- handoff.md at ~920 lines, not clean date-sorted past ~line 190. Needs a
+- handoff.md at ~925 lines, not clean date-sorted past ~line 190. Needs a
   date-parsing script before pruning. Deferred (A6: not escaped-bug-driven).
 - node_modules presence varies by container - check `ls node_modules/three`
-  before assuming either way; not re-installed this run (no build needed).
+  before assuming either way; installed this run (was missing).
 
 ## Next items
 1. Re-check NEEDS_YOU/BACKLOG fresh each run - her message may unblock one.
