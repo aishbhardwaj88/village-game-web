@@ -1,4 +1,11 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 12 Dec run 84 (scheduled): no-op, 38th in a row (runs 47-84). Synced clean
+  to origin/main (8f6bc82), no human commits, no new npm/build issue. Re-read
+  BACKLOG.md ACTIVE/[!] lines fresh: all 7 still genuinely gated (her taste/ID
+  calls, browser-check time budget, CC0 403, no in-progress place). NEEDS_YOU
+  tail re-read fresh: still 111 open / 8 answered-or-decided, no new reply
+  since run 74's answer. Did not repeat the run-76 PushNotification (same
+  facts, would be noise). No code change, no agents.
 - 12 Dec run 76 (scheduled): no-op, 30th in a row (runs 47-76 per git log, spanning
   Dec 10-12). Synced clean to origin/main (f510f68), no human commits. BACKLOG
   ACTIVE/[!] lines and NEEDS_YOU tail re-read fresh: still all genuinely gated,
