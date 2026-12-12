@@ -1,5 +1,5 @@
 # State - rewritten every run, max 40 lines
-Latest firing (12 Dec, scheduled, 78th): no-op, 32nd in a row. List settled;
+Latest firing (12 Dec, scheduled, 79th): no-op, 33rd in a row. Prompt list already settled (temple/sabzi 2 Dec, load 4.63 MB); missions 402/401 pass/0 fail/1 warn.
 missions 401/0/1, build:unchecked not re-run (no code change). gh denied,
 CI unconfirmed. Fresh npm ci (node_modules absent at container start, as
 always). Re-read docs/BACKLOG.md in full and docs/NEEDS_YOU.md tail fresh:
