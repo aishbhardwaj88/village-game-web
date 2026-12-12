@@ -1,4 +1,4 @@
-Latest firing (12 Dec, scheduled, 88th): no-op, 42nd in a row. npm ci clean,
+Latest firing (12 Dec, scheduled, 90th): no-op, 43rd in a row. npm ci clean,
 missions-check 401/0/1, build:unchecked exit 0 (only pre-existing parked
 character/texture advisories). List re-checked, nothing newly actionable.
 No push notification this run (already re-escalated at run 87; nothing
@@ -18,9 +18,9 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 - Her load-lane/missions-lane tasks still have no repo access - escalated
   via PushNotification at run 76 and 87 (NEEDS_YOU: open). Don't
   re-escalate again until she replies or something changes.
-- handoff.md at ~900 lines, not clean date-sorted past ~line 190. Needs a
+- handoff.md at ~910 lines, not clean date-sorted past ~line 190. Needs a
   date-parsing script before pruning. Deferred (A6: not escaped-bug-driven).
-- node_modules presence varies by container (absent run 88, present run 82) -
+- node_modules presence varies by container (absent run 88 and 90) -
   always check with `ls node_modules/three` before assuming either way.
 
 ## Next items
