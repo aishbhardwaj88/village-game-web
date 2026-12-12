@@ -1,11 +1,15 @@
 # State - rewritten every run, max 40 lines
-Latest firing (12 Dec, scheduled, 75th): no-op. List items (temple/sabzi fronts, load 4.63 MB) settled 2-4 Dec; missions-check 401/0/1; no human commits.
+Latest firing (12 Dec, scheduled, 76th): no-op, 30th in a row (git log shows
+no-op for every commit back through run 47). no human commits since run 75.
 Fresh npm ci (node_modules absent at container start, as always). Re-read
-docs/BACKLOG.md in full and docs/NEEDS_YOU.md tail fresh; checked git log for
-any non-loop (human) commit since run 73 - none. All open [ACTIVE]/[!]
+docs/BACKLOG.md in full and docs/NEEDS_YOU.md tail fresh: all open [ACTIVE]/[!]
 BACKLOG lines still genuinely gated (her taste/ID calls, container
-browser-check budget, CC0 403, PAUSED-MAP verdict). NEEDS_YOU's open lines
-are all awaiting her answer, nothing newly actionable.
+browser-check budget, CC0 403, PAUSED-MAP verdict). NEEDS_YOU now 111 open / 5
+done, nothing newly actionable.
+Sent her a PushNotification this run (first time, not a recurring thing to
+repeat every hour): sustained 30-run no-op streak, 111 unanswered NEEDS_YOU
+items, and the still-open 5 Dec flag that the load-lane and missions-lane
+scheduled tasks have zero repo access and keep firing hourly for nothing.
 Did not re-test gh/CC0 (A6: gh denial is a static auto-mode permission rule,
 not network; CC0 403 confirmed blocked repeatedly, not worth retrying
 hourly). LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).

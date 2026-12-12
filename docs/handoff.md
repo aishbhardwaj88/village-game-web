@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 12 Dec run 76 (scheduled): no-op, 30th in a row (runs 47-76 per git log, spanning
+  Dec 10-12). Synced clean to origin/main (f510f68), no human commits. BACKLOG
+  ACTIVE/[!] lines and NEEDS_YOU tail re-read fresh: still all genuinely gated,
+  no new answer since run 74. NEEDS_YOU now 111 open / 5 done. Escalated via
+  PushNotification: sustained no-op streak + 111 unanswered questions + the
+  5 Dec flag that the other 2 scheduled loops (load-lane, missions-lane) still
+  have zero repo access and are still firing hourly for nothing, still open.
+  No code change, no agents.
 - 11 Dec run 73: no-op. HEAD detached at start (=origin/main exactly, b5449b1),
   re-synced to tracking main, nothing lost. npm ci (node_modules absent, as
   usual for a fresh container). Read BACKLOG.md in full and NEEDS_YOU.md tail
