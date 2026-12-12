@@ -899,3 +899,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   run 87. No repeat push notification (already re-escalated at run 87;
   nothing new to report - per STATE.md's own note, silence is correct
   here). No code change, no agents.
+- Run 12 Dec (scheduled, 89th, 25 Nov list): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load and land layers her call. npm ci needed; missions 401/0/1, build:unchecked exit 0. gh denied, CI unconfirmable. No agents.
