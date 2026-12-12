@@ -1,4 +1,5 @@
-Latest firing (12 Dec, scheduled, 92nd): no-op, 45th in a row. Sync confirmed
+Latest firing (12 Dec, scheduled, 93rd): no-op, 46th in a row. Stale prompt (25 Nov deadline): temple/sabzi fronts decided 2 Dec, load 4.63 MB in target, leftover hard-coded coords are route data (5a-MAP, not fixed). No diff, no build.
+Previous firing (92nd): no-op, 45th in a row. Sync confirmed
 fresh (fetch clean, no human commits). NEEDS_YOU count unchanged (111 open,
 8 answered/decided). node_modules was missing this container, ran npm ci
 (setup step 2, only-if-missing) - no build run, no code diff to verify.
