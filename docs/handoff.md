@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 12 Dec run 87 (scheduled): no-op, 41st in a row. Synced clean to
+  origin/main (7e22852), no human commits since run 86. npm ci completed;
+  missions-check 401/0/1; build:unchecked exit 0 (only pre-existing
+  parked character/texture advisories). BACKLOG's 7 ACTIVE/[!] lines and
+  NEEDS_YOU tail (111 open) re-read fresh: no new "done"/"answered" line
+  since run 86, nothing newly actionable. Sent one push notification
+  (not a repeat of run 76's wording): 41 no-ops + the other 2 loops'
+  7+ day repo-access waste, both still open, nothing else to add.
 - 12 Dec run 86 (scheduled): no-op, 40th in a row (runs 47-86). Synced clean
   to origin/main (1c5303e), no human commits. BACKLOG re-read fresh: all 7
   [ACTIVE]/[!] lines still genuinely gated (her taste/ID calls, browser-check

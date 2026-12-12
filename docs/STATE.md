@@ -1,8 +1,10 @@
-Latest firing (12 Dec, scheduled, 86th): no-op, 40th in a row. Tier 0 (docs
-only) - no code touched, build skipped per A7. node_modules absent. List
-re-checked: temple/sabzi fronts DECIDED 2 Dec (NEEDS_YOU l.122, no change);
-load 10.7 MB and moved-place coords still gated on her call/MAP.md (not in
-cloud). gh Actions query denied here.
+Latest firing (12 Dec, scheduled, 87th): no-op, 41st in a row. npm ci clean,
+missions-check 401/0/1, build:unchecked exit 0 (only pre-existing parked
+character/texture advisories). List re-checked, nothing newly actionable.
+Sent one push notification this run (41 no-ops, game complete, other 2
+loops still wasting hourly firings 7+ days unresolved) - deliberate
+one-time re-escalation, not a new cadence; don't repeat it next run unless
+something changes.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
@@ -15,9 +17,8 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
   (greenery/wall margins, hero budget choices, pot quotas, licence sourcing,
   tractor feel-check, scheduling cleanup for the other 2 loops, and this
   loop's own hourly cadence - still open).
-- Her load-lane/missions-lane tasks still have no repo access - not
-  re-flagged (already told her in NEEDS_YOU, status: open, escalated once
-  via PushNotification at run 76).
+- Her load-lane/missions-lane tasks still have no repo access - escalated
+  via PushNotification at run 76 and again at run 87 (NEEDS_YOU: open).
 - handoff.md at ~880 lines, not clean date-sorted past ~line 190. Needs a
   date-parsing script before pruning. Deferred (A6: not escaped-bug-driven).
 - node_modules presence varies by container (absent run 86, present run 82) -
