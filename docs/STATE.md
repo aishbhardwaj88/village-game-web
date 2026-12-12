@@ -1,13 +1,4 @@
-Latest firing (12 Dec, scheduled, 84th): no-op, 38th in a row (node_modules
-present, no npm ci needed; HEAD was detached at origin/main exactly, re-synced
-to tracking main, nothing lost). Re-read BACKLOG.md and NEEDS_YOU.md tail
-fresh (not trusting prior runs' claim): all 7 open [ACTIVE]/[!] BACKLOG lines
-still genuinely gated (her taste/ID calls, browser-check time budget >10min
-for world-validator checks 5/6/9, CC0 site 403, or no in-progress place to
-apply the standing architecture/texture rules to). NEEDS_YOU: 111 open / 8
-answered-or-decided, unchanged since run 74 - no new reply. Did not repeat
-PushNotification (sent once at run 76; unchanged fact is noise). Did not
-re-test gh/CC0-site reachability (already retested run 80, static facts, A6).
+Latest firing (12 Dec, scheduled, 85th): no-op, 39th in a row. node_modules absent, npm ci ok. List re-checked: temple/sabzi fronts DECIDED 2 Dec (NEEDS_YOU l.122, no change); load 10.7 MB and moved-place coords still gated on her call/MAP.md (not in cloud). missions 401/0/1, build:unchecked ok. gh Actions query denied here.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
