@@ -1,4 +1,4 @@
-Latest firing (12 Dec, scheduled, 82nd): no-op, 36th in a row. missions
+Latest firing (12 Dec, scheduled, 83rd): no-op, 37th in a row (fresh container needed npm ci; missions 401/0/1, build:unchecked ok). missions
 list settled, nothing newly actionable. New measurement this run: npm ci
 completed fully (node_modules has three/vite/postprocessing - not absent
 as prior runs assumed) and `npm run build:unchecked` passed clean (exit 0,

@@ -866,3 +866,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   browser-check time budget, CC0 403, or no place currently being built to
   apply the standing rules to). No code change, no agents, no notification
   (nothing new to report).
+- Run 83 (12 Dec, scheduled): no-op. List settled (temple/sabzi 2 Dec, coords packed, load+land = her calls). npm ci needed; missions 401/0/1, build:unchecked ok. No agents.
