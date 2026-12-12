@@ -821,3 +821,10 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   unconfirmable from here. No code change, no agents.
 
 - Run 71 (11 Dec): no-op. Stored list settled. missions 401/0/1, build:unchecked ok. gh denied, CI unconfirmed. No agents.
+- Run 74 (12 Dec, scheduled): no-op. Synced clean to origin/main (ed23726),
+  no human commits since run 73. BACKLOG's ACTIVE/[!] lines and NEEDS_YOU
+  tail re-read fresh: all still genuinely gated (her taste/ID verdicts,
+  container browser-check budget, CC0 403, PAUSED-MAP) - no item newly
+  actionable, no new "done"/"answered" line since run 73. LOOKS LIST
+  unchanged (1,3,4,5,6,7 shipped, 2/8 her call/settled). No code change,
+  no agents, gh denial not re-tested (static, A6).

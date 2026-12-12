@@ -1,10 +1,11 @@
 # State - rewritten every run, max 40 lines
-Latest firing (11 Dec, scheduled, 73rd): no-op. Synced to origin/main (b5449b1).
-Fresh npm ci. Re-read docs/BACKLOG.md in full and docs/NEEDS_YOU.md tail fresh;
-checked git log for any non-loop (human) commit since run 72 - none. All open
-[ACTIVE]/[!] BACKLOG lines still genuinely gated (her taste/ID calls,
-container browser-check budget, CC0 403, PAUSED-MAP verdict). NEEDS_YOU's
-open lines are all awaiting her answer, nothing newly actionable.
+Latest firing (12 Dec, scheduled, 74th): no-op. Synced to origin/main (ed23726).
+Fresh npm ci (node_modules absent at container start, as always). Re-read
+docs/BACKLOG.md in full and docs/NEEDS_YOU.md tail fresh; checked git log for
+any non-loop (human) commit since run 73 - none. All open [ACTIVE]/[!]
+BACKLOG lines still genuinely gated (her taste/ID calls, container
+browser-check budget, CC0 403, PAUSED-MAP verdict). NEEDS_YOU's open lines
+are all awaiting her answer, nothing newly actionable.
 Did not re-test gh/CC0 (A6: gh denial is a static auto-mode permission rule,
 not network; CC0 403 confirmed blocked repeatedly, not worth retrying
 hourly). LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
@@ -19,22 +20,20 @@ hourly). LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 - NEEDS_YOU.md has 111 open lines (5 answered) awaiting her decisions
   (greenery/wall margins, hero budget choices, pot quotas, licence sourcing,
   tractor feel-check, scheduling cleanup for the other 2 loops, and this
-  loop's own hourly cadence - flagged line 120, still open). None newly
-  answered this run.
+  loop's own hourly cadence - still open). None newly answered this run.
 - Her load-lane/missions-lane tasks still have no repo access - not re-flagged
   (already told her in NEEDS_YOU, status: open).
-- handoff.md at 797 lines but NOT in clean newest-first date order past
-  ~line 190 (interleaved 7/8/9/10 Dec blocks from different runs' edits) -
-  a blind line-range archive split risks mis-cutting an entry. Needs a
-  script that parses each entry's own date, not a manual cut. Deferred,
-  not attempted this run.
+- handoff.md at ~830 lines, not clean date-sorted past ~line 190 - a blind
+  line-range archive split risks mis-cutting an entry. Needs a date-parsing
+  script before pruning. Deferred (A6: not an escaped-bug-driven tool, no
+  reason to spend a run building it while nothing else is blocked on it).
 
 ## Next items
-1. Write (don't run ad hoc) a small date-parsing script before the next
-   handoff.md prune attempt - the file's order can't be trusted as sorted.
-2. Re-check NEEDS_YOU/BACKLOG fresh each run - her message may unblock one.
-3. No open LOOKS LIST candidate unattempted - needs an unblocked BACKLOG item or
-   her NEEDS_YOU answer.
+1. Re-check NEEDS_YOU/BACKLOG fresh each run - her message may unblock one.
+2. No open LOOKS LIST candidate unattempted - needs an unblocked BACKLOG item
+   or her NEEDS_YOU answer.
+3. If handoff.md pruning is ever picked up, write the date-parsing script
+   first rather than a manual line-range cut.
 
 ## Known about this container
 - `npm run build` stops at licence-audit --check - use build:unchecked instead.
