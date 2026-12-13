@@ -1,4 +1,4 @@
-Latest firing (13 Dec, scheduled, 122nd): no-op, 73rd in a row. No human commits since run 94, no NEEDS_YOU reply since 9-10 Dec. All list items settled (temple/sabzi 2 Dec, load 4.63 MB). gh denied, CI unconfirmed. Checked the 5 lane-*.mjs tools don't already cover the open "lane continuity" BACKLOG item - they don't, still browser-gated.
+Latest firing (13 Dec, scheduled, 123rd): no-op, 74th in a row, missions-check 0 fail (needs npm ci first in fresh container). No human commits since run 94, no NEEDS_YOU reply since 9-10 Dec. All list items settled (temple/sabzi 2 Dec, load 4.63 MB). gh denied, CI unconfirmed. Checked the 5 lane-*.mjs tools don't already cover the open "lane continuity" BACKLOG item - they don't, still browser-gated.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
