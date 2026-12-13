@@ -1,4 +1,5 @@
-Latest firing (13 Dec, scheduled, 95th): no-op, 48th in a row. Local `main`
+Latest firing (13 Dec, scheduled, 96th): no-op, 49th in a row. Origin unchanged since run 95. Prompt items already settled: temple/sabzi fronts decided 2 Dec (NEEDS_YOU 122), load 4.63 MB in target (BACKLOG line 3); other list items gated. gh denied, CI unconfirmed. No build run (no diff).
+Previous firing (95th): no-op, 48th in a row. Local `main`
 branch ref was stale (ed23726) vs detached HEAD/origin (f95806f) - no real
 divergence, fixed with checkout -B. No human commits since run 94.
 NEEDS_YOU/BACKLOG re-read: same 7 ACTIVE/[!] lines, same 111 open NEEDS_YOU
