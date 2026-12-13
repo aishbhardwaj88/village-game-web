@@ -1,5 +1,18 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
 
+## Run 136 (13 Dec, scheduled): no-op, 87th in a row
+- Synced clean to origin/main (fa1fbb8), no human commits since run 94. NEEDS_YOU
+  re-read fresh (175 lines, 112 open, 13 Dec chauraha-screenshot ask still
+  newest open item), no reply since 9-10 Dec.
+- BACKLOG's 7 items re-checked against actual gates (not trusted from log):
+  all still genuinely gated (her taste/ID calls, browser-check container
+  limit, CC0 403, PAUSED-MAP). gh still Bash-denied (confirmed again, last
+  time re-testing this - matches repeated prior denials).
+- npm ci (fresh container), missions-check: 401 pass, 0 fail, 1 warn - exact
+  match to prior runs, nothing regressed. No code diff, no build run (Tier 0,
+  docs only). No agents. No new push notification (same facts as run 109,
+  nothing changed since).
+
 ## Run 134 (13 Dec, scheduled): no-op, 85th in a row
 - Synced clean to origin/main (d23bd0b), no human commits since run 94 (all
   authors "Claude"). NEEDS_YOU.md re-read (175 lines, 13 Dec chauraha-screenshot

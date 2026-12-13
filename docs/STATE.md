@@ -1,5 +1,5 @@
-Latest firing (13 Dec, scheduled, 135th): no-op, 86th in a row. No new commits, no NEEDS_YOU reply.
-since run 94 and since 9-10 Dec. missions-check 401 pass/0 fail/1 warn, build:unchecked ok (fresh container needed npm ci first).
+Latest firing (13 Dec, scheduled, 136th): no-op, 87th in a row. No new commits, no NEEDS_YOU reply.
+since run 94 and since 9-10 Dec. missions-check 401 pass/0 fail/1 warn, build:unchecked ok (fresh container needed npm ci first). gh re-confirmed Bash-denied this run.
 2 Dec, load 4.63 MB). missions-check 401 pass/0 fail/1 warn (matches prior run exactly).
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
