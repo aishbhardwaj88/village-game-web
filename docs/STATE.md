@@ -1,8 +1,13 @@
-Latest firing (12 Dec, scheduled, 93rd): no-op, 46th in a row. Stale prompt (25 Nov deadline): temple/sabzi fronts decided 2 Dec, load 4.63 MB in target, leftover hard-coded coords are route data (5a-MAP, not fixed). No diff, no build.
-Previous firing (92nd): no-op, 45th in a row. Sync confirmed
-fresh (fetch clean, no human commits). NEEDS_YOU count unchanged (111 open,
-8 answered/decided). node_modules was missing this container, ran npm ci
-(setup step 2, only-if-missing) - no build run, no code diff to verify.
+Latest firing (13 Dec, scheduled, 94th): no-op, 47th in a row. Sync confirmed
+fresh (fetch clean, no human commits since run 93). NEEDS_YOU/BACKLOG re-read:
+same 7 ACTIVE/[!] lines, still genuinely gated. Checked item 2 (chauraha
+buildings) and CC0-sourcing specifically against the stale prompt text - both
+already fully investigated and parked (NEEDS_YOU lines 73/84/91), not a fresh
+gap. node_modules missing this container (rotated), ran npm ci only - no code
+diff, no build run.
+Previous firing (93rd): no-op, 46th in a row. Stale prompt (25 Nov deadline):
+temple/sabzi fronts decided 2 Dec, load 4.63 MB in target, leftover hard-coded
+coords are route data (5a-MAP, not fixed). No diff, no build.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
@@ -18,7 +23,7 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 - Her load-lane/missions-lane tasks still have no repo access - escalated
   via PushNotification at run 76 and 87 (NEEDS_YOU: open). Don't
   re-escalate again until she replies or something changes.
-- 45 straight no-op runs: every remaining ACTIVE/BACKLOG item is genuinely
+- 47 straight no-op runs: every remaining ACTIVE/BACKLOG item is genuinely
   blocked (her call, container browser-check budget, or CC0 403), not a
   process failure. Re-running npm ci/build/missions-check on an unchanged
   tree every hour is itself the repeat-audit the project rules forbid -
