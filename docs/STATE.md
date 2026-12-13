@@ -1,11 +1,9 @@
-Latest firing (13 Dec, scheduled, 102nd): no-op, 55th in a row. Prompt list (temple/sabzi fronts, moved-place coords, load, land layer) all settled 2-9 Dec, see NEEDS_YOU row 122; origin/main unchanged, no diff, no build.
-Prev (101st): no-op, 54th in a row. Checkout was
-detached again (fresh container, expected) - fixed via checkout -B vs
-origin, matched d84eb8e, no divergence. No human commits since run 94.
-BACKLOG re-checked against its own legend (not just restated): each of the
-7 open items is individually blocked or inapplicable this cycle, not just
-labelled "gated" - see line below. NEEDS_YOU re-read fresh: 111 open, no
-new replies. No code diff, no build run (A5/A6).
+Latest firing (13 Dec, scheduled, 103rd): no-op, 56th in a row. Prompt list (temple/sabzi
+fronts, moved-place coords, load, land layer) all settled 2-9 Dec, see NEEDS_YOU row 122;
+origin/main unchanged, no diff, no build.
+Prev (102nd): no-op, 55th in a row. Checkout was detached again (fresh container,
+expected) - fixed via checkout -B vs origin, matched 5753a8f, no divergence. No human
+commits since run 94.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
@@ -20,19 +18,19 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 - LOOKS LIST: 1,3,4,5,6,7 shipped+reviewable; item 2 her call (chauraha
   buildings - old map's version no longer exists, needs her to name any
   current blocker by walking the new map); item 8 settled.
-- NEEDS_YOU.md has 111 open lines (8 answered/decided) awaiting her decisions
-  (greenery/wall margins, hero budget choices, pot quotas, licence sourcing,
-  tractor feel-check, scheduling cleanup for the other 2 loops, and this
-  loop's own hourly cadence - still open).
+- NEEDS_YOU.md has 174 lines, ~111+ open awaiting her decisions (greenery/wall
+  margins, hero budget choices, pot quotas, licence sourcing, tractor
+  feel-check, scheduling cleanup for the other 2 loops, and this loop's own
+  hourly cadence - still open). No new replies since 9 Dec.
 - Her load-lane/missions-lane tasks still have no repo access - escalated
   via PushNotification at run 76 and 87 (NEEDS_YOU: open). Don't
   re-escalate again until she replies or something changes.
-- 54 straight no-op runs: every remaining item is genuinely blocked or
+- 56 straight no-op runs: every remaining item is genuinely blocked or
   inapplicable, not a process failure. Re-running npm ci/build/missions-check
   on an unchanged tree every hour is itself the repeat-audit the project
   rules forbid - skip it when nothing changed; only verify when there's a
   diff or a reply.
-- handoff.md at ~975 lines, not clean date-sorted past ~line 190. Needs a
+- handoff.md at ~985 lines, not clean date-sorted past ~line 190. Needs a
   date-parsing script before pruning. Deferred (A6: not escaped-bug-driven).
 
 ## Next items
