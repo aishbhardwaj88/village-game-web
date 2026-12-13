@@ -55,7 +55,13 @@ export const QUEST_STEPS = {
 
   // After the credits (docs/MISSIONS_PLAN.md section 2) — the village stays open: no clock, no main objective, side jobs + pocket money.
   FREE_ROAM: 'free_roam',
+
+  // 14 Dec (her call): the release story is the morning paper round (src/paperRound.js). The eight errands above stay, hidden;
+  // ?story=errands brings them back.
+  PAPER_ROUND: 'paper_round',
 };
+
+export const ERRANDS_ON = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('story') === 'errands'; } catch (e) { return false; } })();
 
 const SACK_TARGET = 3;
 const MANGO_TARGET = 5;
@@ -92,12 +98,14 @@ export const OBJECTIVE_TEXT = {
   [QUEST_STEPS.ERRAND7_COMPLETE]: { hi: 'पिताजी से बात करो', en: 'Talk to Pitaji' },
   [QUEST_STEPS.GOING_TO_ROOF]: { hi: 'छत पर जाओ — सब इंतज़ार कर रहे हैं', en: 'Go up to the roof — everyone is waiting' },
   [QUEST_STEPS.ALL_COMPLETE]: { hi: 'आज का सारा काम हो गया', en: "Today's work is all done" },
+  [QUEST_STEPS.PAPER_ROUND]: (quest) => quest.paperText || { hi: 'अख़बार बाँटो', en: 'Deliver the papers' },
   [QUEST_STEPS.FREE_ROAM]: { hi: 'दोपहर तुम्हारी है — गाँव में घूमो', en: 'The afternoon is yours — wander the village' },
 };
 
 export function createQuestState() {
   return {
-    step: QUEST_STEPS.NOT_STARTED,
+    step: ERRANDS_ON ? QUEST_STEPS.NOT_STARTED : QUEST_STEPS.PAPER_ROUND,
+    paperNext: 0, // paper round: index of the current stop (src/paperRound.js)
     sacksCollected: 0,
     sacksDelivered: 0,
     money: 0,

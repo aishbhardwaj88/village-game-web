@@ -236,10 +236,12 @@ import { createSteam } from './steam.js';
 import { createHalwaiFire } from './halwaiFire.js';
 import { updateWater } from './water.js';
 import { Dialogue } from './dialogue.js';
-import { createQuestState, QUEST_STEPS, OBJECTIVE_TEXT } from './quest.js';
+import { createQuestState, QUEST_STEPS, OBJECTIVE_TEXT, ERRANDS_ON } from './quest.js';
+import { createPaperRound } from './paperRound.js'; // 14 Dec: the release story
+import { chowkidarSpot as paperChowkidarSpot } from './chowkidarSpot.js';
 import { createWaypointGlow, updateWaypoint } from './waypoint.js';
 import { applyQuality, loadSavedQuality, saveQuality, loadSavedVolume, saveVolume } from './quality.js';
-import { loadSavedGame, saveGame, getCharacter, setCharacter, getTravel, setTravel, setPositionProvider, savedSpawn, setVehicleProvider, savedVehicle } from './save.js';
+import { inBuilding as paperInBuilding, loadSavedGame, saveGame, getCharacter, setCharacter, getTravel, setTravel, setPositionProvider, savedSpawn, setVehicleProvider, savedVehicle } from './save.js';
 import { startPlayerPet } from './playerPet.js'; // 5 Dec: the family dog follows the player (lazy, after Play)
 import { initLayoutWiring } from './layout/layout-wiring-entry.js'; import { isNewLayout } from './layout/layout.js'; // S7 WIRING (layout): the approved map behind ?layout=new, docs/s7/layout.md
 import { setupPauseMenu } from './pause.js';
@@ -2519,7 +2521,7 @@ if (!DBG_OFF.has('props3d')) {
   const quest = createQuestState();
   createAmbientBeds(audio, () => ({ day: dayProgressForQuestStep(quest.step), night: night.mix })); // afternoon cicada drone (src/ambientBeds.js)
   // Free roam (docs/MISSIONS_PLAN.md): the part of the quest state that survives the story and is saved with it.
-  const roamSnapshot = () => ({ storyDone: quest.storyDone, pocket: quest.pocket, discovered: quest.discovered, jobsDone: quest.jobsDone, marbles: quest.marbles, kites: quest.kites, mangoVarieties: quest.mangoVarieties, records: quest.records });
+  const roamSnapshot = () => ({ paperNext: quest.paperNext | 0, storyDone: quest.storyDone, pocket: quest.pocket, discovered: quest.discovered, jobsDone: quest.jobsDone, marbles: quest.marbles, kites: quest.kites, mangoVarieties: quest.mangoVarieties, records: quest.records });
   const freeRoam = createFreeRoam({
     quest,
     getPlayerPos: () => (mountedVehicle ? mountedVehicle.group.position : player.position),
@@ -2550,6 +2552,31 @@ if (!DBG_OFF.has('props3d')) {
   // 8 Dec (row 33): the main characters not scripted above stand at their story places; a name card shows the first time the player comes within 6 m (src/heroCast.js)
   let heroCast = null;
   try { heroCast = createHeroCast({ scene, assetSlots, quest, getPlayerPos: () => (mountedVehicle ? mountedVehicle.group.position : player.position), crowd: crowdMod, onSeen: () => { if (started) saveGame({ questStep: quest.step, quality: currentQuality, roam: roamSnapshot() }); } }); } catch (e) { console.warn('[heroCast]', e); }
+
+  // 14 Dec (her call): the morning paper round is the release story (src/paperRound.js); the eight errands are hidden (?story=errands).
+  let paperRound = null;
+  try {
+    const heroAt = (key, anchor) => () => { const h = heroCast && heroCast.heroes && heroCast.heroes.find((x) => x.e && x.e.key === key); if (h && h.group) { const v = new THREE.Vector3(); h.group.getWorldPosition(v); return { x: v.x, z: v.z }; } const a = ANCHORS[anchor]; return a ? { x: a.x, z: a.z } : null; };
+    paperRound = createPaperRound({
+      scene, quest, dialogue,
+      getPlayerPos: () => (mountedVehicle ? mountedVehicle.group.position : player.position),
+      getYaw: () => (mountedVehicle ? mountedVehicle.group.rotation.y : player.rotation.y),
+      groundAt: (x, z) => groundHeightAt(x, z, 0),
+      inBuilding: (x, z, pad) => paperInBuilding(x, z, pad),
+      get: {
+        chowkidar: () => { try { const c = paperChowkidarSpot(); return c ? { x: c.x + Math.sin(c.yaw || 0) * 1.6, z: c.z + Math.cos(c.yaw || 0) * 1.6 } : null; } catch (e) { return null; } },
+        hero: heroAt,
+        postman: () => ({ x: postmanNpc.position.x, z: postmanNpc.position.z }),
+        teacher: () => ({ x: TEACHER_POSITION.x, z: TEACHER_POSITION.z }),
+        maa: () => ({ x: MAA_POSITION.x, z: MAA_POSITION.z }),
+      },
+      onChange: () => updateObjective(),
+      onFinish: () => { quest.paperDone = true; quest.step = QUEST_STEPS.ALL_COMPLETE; updateObjective(); showEndCard(QUEST_STEPS.ALL_COMPLETE); },
+      canAct: () => { try { return !dialogue.isOpen && !pauseMenu.isOpen(); } catch (e) { return !dialogue.isOpen; } },
+    });
+    window.__paper = paperRound; // tests and ?at checks
+    paperRound.setToast((en, hi) => { try { freeRoam.toast(en, hi); } catch (e) { /* toast not ready */ } });
+  } catch (e) { console.warn('[paperRound]', e); }
   const objectivePanel = document.getElementById('objective-panel');
   const objectiveHiEl = document.getElementById('objective-hi');
   const objectiveEnEl = document.getElementById('objective-en');
@@ -2565,6 +2592,7 @@ if (!DBG_OFF.has('props3d')) {
   const endRoamBtn = document.getElementById('end-roam-btn');
 
   function updateObjective() {
+    if (quest.step === QUEST_STEPS.PAPER_ROUND && paperRound) quest.paperText = paperRound.objective();
     const entry = OBJECTIVE_TEXT[quest.step];
     const text = typeof entry === 'function' ? entry(quest) : entry;
     objectiveHiEl.textContent = text.hi;
@@ -2604,6 +2632,9 @@ if (!DBG_OFF.has('props3d')) {
     if (!saved || !Object.values(QUEST_STEPS).includes(saved.questStep)) return;
     quest.step = saved.questStep;
     const roam = saved.roam || {};
+    // 14 Dec: errands are hidden for the release; an old errand save restarts at the paper round (free roam saves stay).
+    if (!ERRANDS_ON && ![QUEST_STEPS.PAPER_ROUND, QUEST_STEPS.FREE_ROAM, QUEST_STEPS.ALL_COMPLETE].includes(quest.step)) quest.step = QUEST_STEPS.PAPER_ROUND;
+    quest.paperNext = quest.step === QUEST_STEPS.PAPER_ROUND ? (roam.paperNext | 0) : 0;
     quest.storyDone = !!roam.storyDone || quest.step === QUEST_STEPS.ALL_COMPLETE || quest.step === QUEST_STEPS.FREE_ROAM;
     quest.pocket = roam.pocket || 0;
     quest.discovered = Array.isArray(roam.discovered) ? roam.discovered : [];
@@ -2744,7 +2775,10 @@ if (!DBG_OFF.has('props3d')) {
   function showEndCard(step) {
     const isFinal = step === QUEST_STEPS.ALL_COMPLETE;
     if (isFinal) quest.storyDone = true; // saved by updateObjective/onChange: the title offers "Continue roaming" even if the tab closes at the credits
-    if (isFinal) {
+    if (isFinal && quest.paperDone) {
+      endEnEl.textContent = 'Every paper delivered, and Bua\'s letter is home. The village is yours.';
+      endHiEl.textContent = 'सारे अख़बार पहुँच गए, और बुआ की चिट्ठी घर आ गई। अब गाँव तुम्हारा है।';
+    } else if (isFinal) {
       endEnEl.textContent = 'All eight errands are done. Happy birthday, Dada.';
       endHiEl.textContent = 'आठों काम हो गए। जन्मदिन मुबारक हो, दादा।';
     } else if (MID_END_CARD_TEXT[step]) {
@@ -2773,6 +2807,7 @@ if (!DBG_OFF.has('props3d')) {
       if (quest.step !== QUEST_STEPS.FREE_ROAM || Math.hypot(pp.x - pinnedTask.x, pp.z - pinnedTask.z) < 6) pinnedTask = null;
       else return pinnedTask;
     }
+    if (quest.step === QUEST_STEPS.PAPER_ROUND) return paperRound ? paperRound.target() : null;
     if (quest.step === QUEST_STEPS.NOT_STARTED) return MAA_POSITION;
     if (quest.step === QUEST_STEPS.HAVE_MONEY) return HALWAI_NPC_POSITION;
     if (quest.step === QUEST_STEPS.HAVE_JALEBI) return MAA_POSITION;
@@ -2804,7 +2839,8 @@ if (!DBG_OFF.has('props3d')) {
   // errand" button (task 2) — resets both errands at once (one continuous quest.step,
   // see src/quest.js), including the sister's following state/position (task 4).
   function restartErrand() {
-    quest.step = QUEST_STEPS.NOT_STARTED;
+    quest.step = ERRANDS_ON ? QUEST_STEPS.NOT_STARTED : QUEST_STEPS.PAPER_ROUND;
+    quest.paperNext = 0; quest.paperDone = false;
     endingSceneActive = false;
     dadaNpc.position.set(DADA_POSITION.x, 0, DADA_POSITION.z);
     dadiNpc.visible = false;
@@ -3958,6 +3994,7 @@ if (!DBG_OFF.has('props3d')) {
       if (bgHousesGroup) bgHousesGroup.userData.updateVisibility(listenerPos.x, listenerPos.z);
       if (villageHouses) villageHouses.update(listenerPos.x, listenerPos.z);
       { const _q = performance.now(); freeRoam.update(dt); pAdd('freeRoam', performance.now() - _q); }
+      if (paperRound) { try { paperRound.update(dt); } catch (e) { console.warn('[paperRound]', e); } }
       if (heroCast) { try { heroCast.update(dt); } catch (e) { heroCast = null; console.warn('[heroCast]', e); } }
       if (chowkidarGate) chowkidarGate.update(dt); // 8 Dec (row 34): seated watchman at the welcome gate, greets once per 20 s
       { const _q = performance.now(); minimap.update(dt); pAdd('minimap', performance.now() - _q); }

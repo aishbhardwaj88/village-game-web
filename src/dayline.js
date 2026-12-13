@@ -76,6 +76,7 @@ const STEP_PROGRESS = {
   all_complete: 1,
   // free roam after the credits: the same warm afternoon as the middle of the story, not the sunset
   free_roam: 0.5,
+  paper_round: 0.3, // 14 Dec: the paper round, a bright late morning
 };
 
 export function dayProgressForQuestStep(step) {

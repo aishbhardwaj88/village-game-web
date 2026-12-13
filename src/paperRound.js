@@ -1,0 +1,204 @@
+/**
+ * 14 Dec 2026 (her call: "one story, the newspaper person; let people explore the village while doing a task").
+ * THE MORNING PAPER ROUND. The release story. The old eight errands stay in the code, hidden (?story=errands brings them back).
+ * One route through every big place in the village. Two kinds of stop:
+ *  - throw: a glowing ring on the ground at the place; get within THROW_RANGE m and press Q (or the on-screen button):
+ *    the paper flies in an arc and lands. Inside HIT_M of the ring = delivered. Works on foot and on the cycle.
+ *  - meet: ride or walk up to the person (MEET_M m) and a short talk starts by itself; some hand you something.
+ * Papers never fly at people or animals: the aim point is always the ring on the ground. No stop at the four faith buildings.
+ * State: quest.step = PAPER_ROUND, quest.paperNext = index of the current stop (saved with the roam snapshot).
+ */
+import * as THREE from 'three';
+import { ANCHORS } from './anchors.js';
+import { waterAt } from './waterZones.js';
+
+export const THROW_RANGE = 16, HIT_M = 2.6, MEET_M = 3.6;
+
+const A = (k, dx = 0, dz = 0) => () => { const a = ANCHORS[k]; return a ? { x: a.x + dx, z: a.z + dz } : null; };
+
+/** the route, in order. at(): {x,z} (may be live, e.g. the postman on his round). */
+export function paperStops(get) {
+  return [
+    { kind: 'meet', id: 'gate', en: 'Chowkidar at the main gate', hi: 'मुख्य द्वार पर चौकीदार', at: get.chowkidar,
+      lines: [
+        { en: 'Chowkidar: The papers came on the early bus. Here is your bundle.', hi: 'चौकीदार: अख़बार सुबह की बस से आ गए। ये लो तुम्हारा बंडल।' },
+        { en: 'Chowkidar: Every big place in the village gets one. Ride carefully!', hi: 'चौकीदार: गाँव की हर बड़ी जगह पर एक जाएगा। ध्यान से चलाना!' },
+        { en: 'Press C to get on your cycle. Follow the arrow; near a glowing ring, press Q (or tap Throw).', hi: 'C दबाकर साइकिल पर बैठो। तीर के पीछे चलो; चमकते घेरे के पास Q दबाओ (या फेंको बटन)।' },
+      ] },
+    { kind: 'throw', id: 'bazaar', en: 'the bazaar', hi: 'बाज़ार', at: A('bazaar') },
+    { kind: 'throw', id: 'kanta', en: 'the dharam kanta', hi: 'धर्म कांटा', at: A('yard_dharam_kanta') },
+    { kind: 'throw', id: 'bhatta', en: 'the bhatta', hi: 'भट्टा', at: A('yard_bhatta') },
+    { kind: 'throw', id: 'fields', en: "the farmer's hut in the fields", hi: 'खेत में किसान की झोंपड़ी', at: A('field') },
+    { kind: 'throw', id: 'khalihan', en: 'the khalihan', hi: 'खलिहान', at: A('yard_khalihan') },
+    { kind: 'throw', id: 'mandi', en: 'the mandi', hi: 'मंडी', at: A('mandi') },
+    { kind: 'throw', id: 'busadda', en: 'the bus adda', hi: 'बस अड्डा', at: A('yard_bus_adda') },
+    { kind: 'throw', id: 'petrol', en: 'the petrol pump', hi: 'पेट्रोल पंप', at: A('yard_petrol') },
+    { kind: 'throw', id: 'station', en: 'the railway station', hi: 'रेलवे स्टेशन', at: () => ({ x: 400, z: -92 }) },
+    { kind: 'throw', id: 'cane', en: 'the farmhouse by the cane field', hi: 'गन्ने के खेत वाला घर', at: A('cane') },
+    { kind: 'meet', id: 'dairy', en: 'Doodhwala at the dairy', hi: 'डेयरी पर दूधवाला', at: get.hero('milkman', 'yard_dairy'),
+      lines: [
+        { en: "Doodhwala: Today's news, already? Take a glass of fresh milk for the road.", hi: 'दूधवाला: आज की ख़बर, इतनी जल्दी? रास्ते के लिए एक गिलास ताज़ा दूध लो।' },
+      ] },
+    { kind: 'throw', id: 'gaushala', en: 'the gaushala', hi: 'गौशाला', at: A('gaushala') },
+    { kind: 'throw', id: 'pond', en: 'the pond ghat', hi: 'तालाब का घाट', at: A('pond') },
+    { kind: 'meet', id: 'panchayat', en: 'Sarpanch at the panchayat', hi: 'पंचायत पर सरपंच', at: get.hero('sarpanch', 'yard_panchayat'),
+      lines: [
+        { en: 'Sarpanch: Good, my paper. Will you take this notice to the postman?', hi: 'सरपंच: बढ़िया, मेरा अख़बार। ये सूचना डाकिये तक पहुँचा दोगे?' },
+      ] },
+    { kind: 'meet', id: 'postman', r: 7, en: 'the postman (he is on his cycle round)', hi: 'डाकिया (वो साइकिल पर चक्कर लगा रहा है)', at: get.postman,
+      lines: [
+        { en: "Postman: The Sarpanch's notice, thank you. And this letter is for your family. Take it home.", hi: 'डाकिया: सरपंच की सूचना, शुक्रिया। और ये चिट्ठी तुम्हारे घर की है। घर ले जाना।' },
+      ] },
+    { kind: 'throw', id: 'post', en: 'the dak ghar', hi: 'डाक घर', at: A('post') },
+    { kind: 'throw', id: 'health', en: 'the health centre', hi: 'स्वास्थ्य केंद्र', at: A('health') },
+    { kind: 'meet', id: 'school', en: 'the teacher at the school', hi: 'स्कूल में मास्टर जी', at: get.teacher,
+      lines: [
+        { en: 'Teacher: Perfect, the children will read the news in class today.', hi: 'मास्टर जी: बढ़िया, आज बच्चे कक्षा में अख़बार पढ़ेंगे।' },
+      ] },
+    { kind: 'throw', id: 'anganwadi', en: 'the anganwadi', hi: 'आंगनवाड़ी', at: A('anganwadi') },
+    { kind: 'throw', id: 'gurukul', en: 'the gurukul', hi: 'गुरुकुल', at: A('yard_gurukul') },
+    { kind: 'throw', id: 'maidan', en: 'the maidan', hi: 'मैदान', at: A('maidan') },
+    { kind: 'meet', id: 'akhada', en: 'Pehelwan at the akhada', hi: 'अखाड़े पर पहलवान', at: get.hero('pehelwan', 'yard_akhada'),
+      lines: [
+        { en: 'Pehelwan: Caught it! I read the sports page first, always.', hi: 'पहलवान: पकड़ लिया! मैं हमेशा पहले खेल का पन्ना पढ़ता हूँ।' },
+      ] },
+    { kind: 'throw', id: 'baagh', en: 'the mango baagh', hi: 'आम का बाग़', at: A('baagh') },
+    { kind: 'throw', id: 'canal', en: 'the canal', hi: 'नहर', at: A('canal') },
+    { kind: 'throw', id: 'tubewell', en: 'the tubewell', hi: 'ट्यूबवेल', at: A('tubewell') },
+    { kind: 'throw', id: 'haveli', en: 'the haveli', hi: 'हवेली', at: A('haveli') },
+    { kind: 'throw', id: 'chai', en: 'the chai stall', hi: 'चाय की दुकान', at: A('teastall') },
+    { kind: 'meet', id: 'home', en: 'Maa at home, with the letter', hi: 'घर पर माँ, चिट्ठी लेकर', at: get.maa,
+      lines: [
+        { en: 'Maa: A letter from Bua! And every paper delivered? Well done, beta.', hi: 'माँ: बुआ की चिट्ठी! और सारे अख़बार पहुँच गए? शाबाश, बेटा।' },
+        { en: 'Maa: Go on, the village is yours for the afternoon.', hi: 'माँ: जाओ, दोपहर भर गाँव तुम्हारा है।' },
+      ] },
+  ];
+}
+
+function paperTexture() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 96;
+  const g = c.getContext('2d');
+  g.fillStyle = '#e9e2cf'; g.fillRect(0, 0, 128, 96);
+  g.fillStyle = '#3a3530'; g.fillRect(8, 8, 112, 12); // masthead block (no real paper name)
+  g.fillStyle = '#7d766a';
+  for (let y = 28; y < 90; y += 6) { g.fillRect(8, y, 52, 2); g.fillRect(68, y, 52, 2); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/**
+ * opts: scene, quest, getPlayerPos(): Vector3-like, groundAt(x,z), dialogue (src/dialogue.js), inBuilding(x,z),
+ * get: { chowkidar(), hero(key, fallbackAnchor)() , postman(), teacher(), maa() } (each returns {x,z} or null),
+ * onChange() (objective changed, save), onFinish(), canAct() (false while paused / a dialogue is open).
+ */
+export function createPaperRound(opts) {
+  const { scene, quest, getPlayerPos, groundAt = () => 0, dialogue, inBuilding = () => false, get, onChange = () => {}, onFinish = () => {}, canAct = () => true } = opts;
+  const stops = paperStops(get);
+  const total = stops.filter((s) => s.kind === 'throw').length;
+  const fixed = new Map(); // throw targets nudged out of buildings once
+  const spot = (s) => {
+    if (s.kind === 'throw' && fixed.has(s.id)) return fixed.get(s.id);
+    const p = s.at(); if (!p) return null;
+    if (s.kind !== 'throw') return p;
+    let best = p;
+    const bad = (x, z) => inBuilding(x, z, 1) || !!waterAt(x, z, 1.5); // never inside a building or in the water
+    if (bad(p.x, p.z)) {
+      search: for (let r = 1; r <= 40; r++) for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;
+        if (!bad(x, z)) { best = { x, z }; break search; }
+      }
+    }
+    fixed.set(s.id, best); return best;
+  };
+  const cur = () => stops[quest.paperNext | 0] || null;
+  const delivered = () => stops.slice(0, quest.paperNext | 0).filter((s) => s.kind === 'throw').length;
+
+  // ring on the ground at the current throw stop
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.6, HIT_M, 40), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; ring.renderOrder = 2; ring.visible = false; ring.name = 'paper_ring'; scene.add(ring);
+  const paperGeo = new THREE.BoxGeometry(0.34, 0.06, 0.24), paperMat = new THREE.MeshStandardMaterial({ map: paperTexture(), roughness: 0.9 });
+  const flying = [], landed = [];
+
+  // on-screen throw button (always shown during the round; tap or click)
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.id = 'paper-throw-btn';
+  btn.innerHTML = '<span style="display:block;font-size:15px;font-weight:700">Throw</span><span style="display:block;font-size:13px">फेंको</span>';
+  Object.assign(btn.style, { position: 'fixed', right: '22px', bottom: '120px', width: '84px', height: '84px', borderRadius: '50%', border: '2px solid rgba(255,255,255,.7)', background: 'rgba(196,97,42,.88)', color: '#fff', zIndex: 40, display: 'none', cursor: 'pointer', touchAction: 'manipulation', fontFamily: 'inherit' });
+  document.body.appendChild(btn);
+  btn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); throwPaper(); });
+  window.addEventListener('keydown', (e) => { if (e.code === 'KeyQ' && !e.repeat && active()) throwPaper(); });
+
+  let toastFn = () => {};
+  const active = () => quest.step === 'paper_round';
+  let talking = false;
+
+  function throwPaper() {
+    if (!active() || talking || !canAct()) return;
+    const s = cur(); const p = getPlayerPos();
+    let tx, tz, hit = false;
+    const t = s && s.kind === 'throw' ? spot(s) : null;
+    if (t && Math.hypot(t.x - p.x, t.z - p.z) <= THROW_RANGE) {
+      const d = Math.hypot(t.x - p.x, t.z - p.z), err = Math.min(1.2, d * 0.06), a = Math.random() * Math.PI * 2;
+      tx = t.x + Math.cos(a) * err * Math.random(); tz = t.z + Math.sin(a) * err * Math.random(); hit = true;
+    } else {
+      const yaw = opts.getYaw ? opts.getYaw() : 0; tx = p.x + Math.sin(yaw) * 8; tz = p.z + Math.cos(yaw) * 8;
+      toastFn(t ? 'Get closer to the glowing ring.' : 'No paper due here. Follow the arrow.', t ? 'चमकते घेरे के और पास जाओ।' : 'यहाँ अख़बार नहीं देना। तीर के पीछे चलो।');
+    }
+    const m = new THREE.Mesh(paperGeo, paperMat); m.castShadow = true;
+    const y0 = (p.y || groundAt(p.x, p.z)) + 1.4; m.position.set(p.x, y0, p.z); scene.add(m);
+    const dist = Math.hypot(tx - p.x, tz - p.z), dur = 0.45 + dist * 0.035;
+    flying.push({ m, x0: p.x, z0: p.z, y0, tx, tz, ty: groundAt(tx, tz) + 0.04, t: 0, dur, hit, s });
+  }
+
+  function landedPaper(f) {
+    landed.push(f.m); if (landed.length > 40) scene.remove(landed.shift());
+    if (!f.hit || cur() !== f.s) return;
+    quest.paperNext = (quest.paperNext | 0) + 1;
+    toastFn(`Delivered at ${f.s.en}! (${delivered()} / ${total})`, `${f.s.hi} पर अख़बार पहुँचा! (${delivered()} / ${total})`);
+    onChange();
+  }
+
+  function meet(s) {
+    talking = true;
+    dialogue.say(s.lines, () => {
+      talking = false;
+      quest.paperNext = (quest.paperNext | 0) + 1;
+      if (quest.paperNext >= stops.length) { onFinish(); return; }
+      onChange();
+    });
+  }
+
+  return {
+    stops, total,
+    debugSpots() { return stops.map((s) => ({ id: s.id, kind: s.kind, raw: s.at(), spot: spot(s) })); },
+    setToast(fn) { toastFn = fn; },
+    start() { quest.step = 'paper_round'; quest.paperNext = 0; onChange(); },
+    target() { const s = cur(); const p = s && spot(s); return p ? new THREE.Vector3(p.x, groundAt(p.x, p.z), p.z) : null; },
+    objective() {
+      const s = cur(); if (!s) return { en: 'All papers delivered', hi: 'सारे अख़बार पहुँच गए' };
+      const n = ` (${delivered()} / ${total})`;
+      if (s.kind === 'throw') return { en: `Deliver a paper at ${s.en}${n}`, hi: `${s.hi} पर अख़बार पहुँचाओ${n}` };
+      return { en: `Meet ${s.en}${n}`, hi: `${s.hi} से मिलो${n}` };
+    },
+    update(dt) {
+      const on = active();
+      btn.style.display = on ? 'block' : 'none';
+      for (let i = flying.length - 1; i >= 0; i--) {
+        const f = flying[i]; f.t += dt; const k = Math.min(1, f.t / f.dur);
+        f.m.position.set(f.x0 + (f.tx - f.x0) * k, f.y0 + (f.ty - f.y0) * k + Math.sin(k * Math.PI) * (1.2 + f.dur), f.z0 + (f.tz - f.z0) * k);
+        f.m.rotation.y += dt * 9; f.m.rotation.x = k < 1 ? f.m.rotation.x + dt * 4 : 0;
+        if (k >= 1) { f.m.rotation.x = 0; flying.splice(i, 1); landedPaper(f); }
+      }
+      if (!on) { ring.visible = false; return; }
+      const s = cur(); if (!s) { ring.visible = false; return; }
+      const p = spot(s);
+      if (s.kind === 'throw' && p) {
+        ring.visible = true; ring.position.set(p.x, groundAt(p.x, p.z) + 0.05, p.z);
+        ring.material.opacity = 0.4 + 0.25 * Math.sin(performance.now() / 300);
+      } else ring.visible = false;
+      if (s.kind === 'meet' && p && !talking && canAct()) {
+        const pp = getPlayerPos();
+        if (Math.hypot(pp.x - p.x, pp.z - p.z) < (s.r || MEET_M)) meet(s);
+      }
+    },
+  };
+}
