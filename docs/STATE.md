@@ -1,13 +1,9 @@
-Latest firing (13 Dec, scheduled, 107th): real diagnostic work, no code change.
-First-ever geometric overlap check of housesPlanData.json's 455 background
-houses (rotated rects) against real road polylines - prior 58 no-ops only
-checked mapData.json `places` (shops/carts), missing these houses entirely.
-Result: 0 real overlaps in her chauraha box; one 0.14 m graze at i53 (x618,
-z69.7) just outside her z-range, too small to count. Also tried a live headless
-screenshot at ?at=607,42 (new angle, never tried for this item): chooser flow
-worked, full-scene load then OOM-crashed before any frame rendered (reconfirms
-known container limit). Sharper question logged in NEEDS_YOU: geometry is
-clean, so need her screenshot/description to find the actual two buildings.
+Latest firing (13 Dec, scheduled, 109th): no-op, 60th in a row. NEEDS_YOU and
+BACKLOG re-checked fresh - nothing newly unblocked, same gates as runs 94-108.
+Sent a push notification this run (first since run 87): the no-op streak
+itself is now worth her attention, plus the still-open 5 Dec ask to delete or
+fix the two no-repo-access scheduled tasks (load-lane, missions-lane), which
+have burned an hourly run each for 8+ days with zero work possible.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
@@ -18,8 +14,9 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
   evidence (geometry clear in both data sources), needs her screenshot; item 8
   settled.
 - NEEDS_YOU.md 175+ lines, 111+ open awaiting her - no reply since 9-10 Dec.
-- Load-lane/missions-lane: no repo access, escalated runs 76 & 87. Don't
-  re-escalate until she replies or something changes.
+- Load-lane/missions-lane: no repo access, escalated runs 76 & 87, flagged
+  again run 109. Don't re-escalate again until she replies or something
+  changes.
 - handoff.md ~1000 lines, not date-sorted past ~line 190; needs a parsing
   script before pruning. Deferred (A6: not escaped-bug-driven).
 
