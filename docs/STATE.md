@@ -1,4 +1,4 @@
-Latest firing (13 Dec, scheduled, 113th): no-op, 64th in a row. All list items already settled (temple/sabzi 2 Dec, load 4.63 MB). missions-check 0 fail, build:unchecked ok (needed npm ci in fresh container). gh denied, CI unconfirmed.
+Latest firing (13 Dec, scheduled, 114th): no-op, 65th in a row. origin/main unchanged since 113th. All list items already settled (temple/sabzi 2 Dec, load 4.63 MB). gh denied, CI unconfirmed.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
@@ -9,9 +9,11 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
   evidence (geometry clear in both data sources), needs her screenshot; item 8
   settled.
 - NEEDS_YOU.md 175+ lines, 111+ open awaiting her - no reply since 9-10 Dec.
-- Load-lane/missions-lane: no repo access, escalated runs 76 & 87, flagged
-  again run 109. Don't re-escalate again until she replies or something
-  changes.
+- Load-lane/missions-lane: still firing hourly with no repo access (confirmed
+  still enabled via list_triggers run 114, deadline for their 24h push passed
+  18 days ago - Nov 25). Escalated runs 76, 87, 109 (push notification sent).
+  Not mine to delete (delete_trigger: only on her ask); don't re-notify again,
+  same facts as run 109, until she replies or something changes.
 - handoff.md ~1000 lines, not date-sorted past ~line 190; needs a parsing
   script before pruning. Deferred (A6: not escaped-bug-driven).
 
