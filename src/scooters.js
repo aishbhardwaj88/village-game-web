@@ -85,8 +85,17 @@ export function createScooters(scene) {
       const k = 0.93 + rnd(i + 7) * 0.1, warm = (rnd(i + 13) - 0.5) * 0.06;
       const tint = [k * (1 + warm), k, k * (1 - warm)];
       const bb = new THREE.Box3();
-      for (const p of parts) {
+      // 10 Nov (ground-check G7): the machine rests on its tyres / stand, so the lowest non-cover vertex of the baked spot must be at y 0
+      // (the covered scooter stood 6 cm up). The draped tarp is left out of this: its hem hangs wherever the drape puts it.
+      let footY = Infinity;
+      const placed = parts.map((p) => {
         const g = p.geo.clone().applyMatrix4(M);
+        if (p.mat.name !== 'hb_thatch') { const a = g.attributes.position; for (let v = 0; v < a.count; v++) if (a.getY(v) < footY) footY = a.getY(v); }
+        return { g, mat: p.mat };
+      });
+      const lower = isFinite(footY) && Math.abs(footY) > 0.005 && Math.abs(footY) < 0.3 ? footY : 0;
+      for (const p of placed) {
+        const g = p.g; if (lower) g.translate(0, -lower, 0);
         const col = g.attributes.color;
         if (col) for (let v = 0; v < col.count; v++) col.setXYZ(v, Math.min(0.92, col.getX(v) * tint[0]), Math.min(0.92, col.getY(v) * tint[1]), Math.min(0.92, col.getZ(v) * tint[2]));
         g.computeBoundingBox(); bb.union(g.boundingBox);

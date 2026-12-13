@@ -278,7 +278,7 @@ function install(cfg) {
   }
 
   // ---------- static props, cursor ----------
-  let pCur = 0; const staticOut = []; let elevated = 0;
+  let pCur = 0; const staticOut = []; let elevated = 0; const vehDone = new Set();
   function measureStatic(ms) {
     const tEnd = performance.now() + ms;
     while (pCur < staticObjs.length && performance.now() < tEnd) {
@@ -287,6 +287,45 @@ function install(cfg) {
       mw.copy(o.matrixWorld);
       const path = pathOf(o), sub0 = subOf(path + '/' + matName(o)), type = typeOfSub(sub0);
       const sub = sub0 === 'other' && /_v2(_wrap)?\//.test(path) && /\/hb_\w+$/.test(path) ? 'place model part' : sub0;
+      if ((sub0 === 'vehicle' || sub0 === 'cart') && o.parent) {
+        // a parked scooter is several materials (frame, seat cover, tyres): measure the WHOLE machine, not each material's pieces
+        if (vehDone.has(o.parent)) continue;
+        vehDone.add(o.parent);
+        const PAD = 0.10; // parts of one machine within 10 cm of each other (tarp hem over a wheel, spokes in a rim) are one machine
+        const meshes = o.parent.children.filter((q) => q.isMesh && q.geometry && q.geometry.attributes.position && subOf(pathOf(q) + '/' + matName(q)) === sub0);
+        const ps = []; // [x0,x1,y0,y1,z0,z1, points]
+        for (const q of meshes) {
+          mw.copy(q.matrixWorld);
+          const qp = q.geometry.attributes.position;
+          for (const part of islands(q.geometry)) {
+            const pts = new Float32Array(part.length * 3);
+            let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+            for (let k = 0; k < part.length; k++) {
+              v.fromBufferAttribute(qp, part[k]).applyMatrix4(mw); pts[k * 3] = v.x; pts[k * 3 + 1] = v.y; pts[k * 3 + 2] = v.z;
+              if (v.x < x0) x0 = v.x; if (v.x > x1) x1 = v.x; if (v.y < y0) y0 = v.y; if (v.y > y1) y1 = v.y; if (v.z < z0) z0 = v.z; if (v.z > z1) z1 = v.z;
+            }
+            ps.push({ b: [x0 - PAD, x1 + PAD, y0 - PAD, y1 + PAD, z0 - PAD, z1 + PAD], pts });
+          }
+        }
+        const par = ps.map((_, i) => i);
+        const fnd = (a) => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+        for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+          const A = ps[i].b, B = ps[j].b;
+          if (B[0] > A[1] || B[1] < A[0] || B[2] > A[3] || B[3] < A[2] || B[4] > A[5] || B[5] < A[4]) continue;
+          par[fnd(i)] = fnd(j);
+        }
+        const grp = new Map();
+        ps.forEach((p, i) => { const r = fnd(i); (grp.get(r) || grp.set(r, []).get(r)).push(p.pts); });
+        for (const list of grp.values()) {
+          let n = 0; for (const a of list) n += a.length; const pts = new Float32Array(n); let off = 0;
+          for (const a of list) { pts.set(a, off); off += a.length; }
+          const c = clearanceOf(pts, n / 3, 0.3, false, placeRootOf(path));
+          if (!c) continue;
+          if (c.clear > 0.25 || c.clear < -0.6) { elevated++; continue; }
+          staticOut.push(rec(type, sub, 'static', path, c, { verts: n / 3 }));
+        }
+        continue;
+      }
       const parts = pos.count > 40 ? clusters(islands(geo), pos) : [Array.from({ length: pos.count }, (_, i) => i)];
       for (const part of parts) {
         const pts = new Float32Array(part.length * 3);
