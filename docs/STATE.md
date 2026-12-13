@@ -1,4 +1,5 @@
-Latest firing (13 Dec, scheduled, 101st): no-op, 54th in a row. Checkout was
+Latest firing (13 Dec, scheduled, 102nd): no-op, 55th in a row. Prompt list (temple/sabzi fronts, moved-place coords, load, land layer) all settled 2-9 Dec, see NEEDS_YOU row 122; origin/main unchanged, no diff, no build.
+Prev (101st): no-op, 54th in a row. Checkout was
 detached again (fresh container, expected) - fixed via checkout -B vs
 origin, matched d84eb8e, no divergence. No human commits since run 94.
 BACKLOG re-checked against its own legend (not just restated): each of the
