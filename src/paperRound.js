@@ -16,6 +16,9 @@ export const THROW_RANGE = 16, HIT_M = 2.6, MEET_M = 3.6;
 
 const A = (k, dx = 0, dz = 0) => () => { const a = ANCHORS[k]; return a ? { x: a.x + dx, z: a.z + dz } : null; };
 
+// 14 Dec: literal ring spots where the anchor's ring was under a roof, wall or crop. A map move needs these re-measured.
+const XZ = (x, z) => () => ({ x, z });
+
 /** the route, in order. at(): {x,z} (may be live, e.g. the postman on his round). */
 export function paperStops(get) {
   return [
@@ -25,21 +28,21 @@ export function paperStops(get) {
         { en: 'Chowkidar: Every big place in the village gets one. Ride carefully!', hi: 'चौकीदार: गाँव की हर बड़ी जगह पर एक जाएगा। ध्यान से चलाना!' },
         { en: 'Press C to get on your cycle. Follow the arrow; near a glowing ring, press Q (or tap Throw).', hi: 'C दबाकर साइकिल पर बैठो। तीर के पीछे चलो; चमकते घेरे के पास Q दबाओ (या फेंको बटन)।' },
       ] },
-    { kind: 'throw', id: 'bazaar', en: 'the bazaar', hi: 'बाज़ार', at: A('bazaar') },
+    { kind: 'throw', id: 'bazaar', en: 'the bazaar', hi: 'बाज़ार', at: XZ(595.2, -96.1) },
     { kind: 'throw', id: 'kanta', en: 'the dharam kanta', hi: 'धर्म कांटा', at: A('yard_dharam_kanta') },
-    { kind: 'throw', id: 'bhatta', en: 'the bhatta', hi: 'भट्टा', at: A('yard_bhatta') },
-    { kind: 'throw', id: 'fields', en: "the farmer's hut in the fields", hi: 'खेत में किसान की झोंपड़ी', at: A('field') },
-    { kind: 'throw', id: 'khalihan', en: 'the khalihan', hi: 'खलिहान', at: A('yard_khalihan') },
-    { kind: 'throw', id: 'mandi', en: 'the mandi', hi: 'मंडी', at: A('mandi') },
-    { kind: 'throw', id: 'busadda', en: 'the bus adda', hi: 'बस अड्डा', at: A('yard_bus_adda') },
+    { kind: 'throw', id: 'bhatta', en: 'the bhatta', hi: 'भट्टा', at: XZ(667.5, -147.8) },
+    { kind: 'throw', id: 'fields', en: "the farmer's hut in the fields", hi: 'खेत में किसान की झोंपड़ी', at: XZ(607, -215.5) },
+    { kind: 'throw', id: 'khalihan', en: 'the khalihan', hi: 'खलिहान', at: XZ(551.1, -147.3) },
+    { kind: 'throw', id: 'mandi', en: 'the mandi', hi: 'मंडी', at: XZ(538, -171.9) },
+    { kind: 'throw', id: 'busadda', en: 'the bus adda', hi: 'बस अड्डा', at: XZ(519.1, -96.3) },
     { kind: 'throw', id: 'petrol', en: 'the petrol pump', hi: 'पेट्रोल पंप', at: A('yard_petrol') },
-    { kind: 'throw', id: 'station', en: 'the railway station', hi: 'रेलवे स्टेशन', at: () => ({ x: 400, z: -92 }) },
-    { kind: 'throw', id: 'cane', en: 'the farmhouse by the cane field', hi: 'गन्ने के खेत वाला घर', at: A('cane') },
+    { kind: 'throw', id: 'station', en: 'the railway station', hi: 'रेलवे स्टेशन', at: XZ(401, -104) },
+    { kind: 'throw', id: 'cane', en: 'the farmhouse by the cane field', hi: 'गन्ने के खेत वाला घर', at: XZ(410, 8.5) },
     { kind: 'meet', id: 'dairy', en: 'Doodhwala at the dairy', hi: 'डेयरी पर दूधवाला', at: get.hero('milkman', 'yard_dairy'),
       lines: [
         { en: "Doodhwala: Today's news, already? Take a glass of fresh milk for the road.", hi: 'दूधवाला: आज की ख़बर, इतनी जल्दी? रास्ते के लिए एक गिलास ताज़ा दूध लो।' },
       ] },
-    { kind: 'throw', id: 'gaushala', en: 'the gaushala', hi: 'गौशाला', at: A('gaushala') },
+    { kind: 'throw', id: 'gaushala', en: 'the gaushala', hi: 'गौशाला', at: XZ(469.3, -36.6) },
     { kind: 'throw', id: 'pond', en: 'the pond ghat', hi: 'तालाब का घाट', at: A('pond') },
     { kind: 'meet', id: 'panchayat', en: 'Sarpanch at the panchayat', hi: 'पंचायत पर सरपंच', at: get.hero('sarpanch', 'yard_panchayat'),
       lines: [
@@ -49,14 +52,14 @@ export function paperStops(get) {
       lines: [
         { en: "Postman: The Sarpanch's notice, thank you. And this letter is for your family. Take it home.", hi: 'डाकिया: सरपंच की सूचना, शुक्रिया। और ये चिट्ठी तुम्हारे घर की है। घर ले जाना।' },
       ] },
-    { kind: 'throw', id: 'post', en: 'the dak ghar', hi: 'डाक घर', at: A('post') },
-    { kind: 'throw', id: 'health', en: 'the health centre', hi: 'स्वास्थ्य केंद्र', at: A('health') },
+    { kind: 'throw', id: 'post', en: 'the dak ghar', hi: 'डाक घर', at: XZ(559.4, 71.6) },
+    { kind: 'throw', id: 'health', en: 'the health centre', hi: 'स्वास्थ्य केंद्र', at: XZ(585.5, 52) },
     { kind: 'meet', id: 'school', en: 'the teacher at the school', hi: 'स्कूल में मास्टर जी', at: get.teacher,
       lines: [
         { en: 'Teacher: Perfect, the children will read the news in class today.', hi: 'मास्टर जी: बढ़िया, आज बच्चे कक्षा में अख़बार पढ़ेंगे।' },
       ] },
     { kind: 'throw', id: 'anganwadi', en: 'the anganwadi', hi: 'आंगनवाड़ी', at: A('anganwadi') },
-    { kind: 'throw', id: 'gurukul', en: 'the gurukul', hi: 'गुरुकुल', at: A('yard_gurukul') },
+    { kind: 'throw', id: 'gurukul', en: 'the gurukul', hi: 'गुरुकुल', at: XZ(644.4, 132.4) },
     { kind: 'throw', id: 'maidan', en: 'the maidan', hi: 'मैदान', at: A('maidan') },
     { kind: 'meet', id: 'akhada', en: 'Pehelwan at the akhada', hi: 'अखाड़े पर पहलवान', at: get.hero('pehelwan', 'yard_akhada'),
       lines: [
@@ -64,9 +67,9 @@ export function paperStops(get) {
       ] },
     { kind: 'throw', id: 'baagh', en: 'the mango baagh', hi: 'आम का बाग़', at: A('baagh') },
     { kind: 'throw', id: 'canal', en: 'the canal', hi: 'नहर', at: A('canal') },
-    { kind: 'throw', id: 'tubewell', en: 'the tubewell', hi: 'ट्यूबवेल', at: A('tubewell') },
-    { kind: 'throw', id: 'haveli', en: 'the haveli', hi: 'हवेली', at: A('haveli') },
-    { kind: 'throw', id: 'chai', en: 'the chai stall', hi: 'चाय की दुकान', at: A('teastall') },
+    { kind: 'throw', id: 'tubewell', en: 'the tubewell', hi: 'ट्यूबवेल', at: XZ(711.2, 15.2) },
+    { kind: 'throw', id: 'haveli', en: 'the haveli', hi: 'हवेली', at: XZ(670.4, -36.8) },
+    { kind: 'throw', id: 'chai', en: 'the chai stall', hi: 'चाय की दुकान', at: XZ(596.6, 11.5) },
     { kind: 'meet', id: 'home', en: 'Maa at home, with the letter', hi: 'घर पर माँ, चिट्ठी लेकर', at: get.maa,
       lines: [
         { en: 'Maa: A letter from Bua! And every paper delivered? Well done, beta.', hi: 'माँ: बुआ की चिट्ठी! और सारे अख़बार पहुँच गए? शाबाश, बेटा।' },
@@ -192,7 +195,7 @@ export function createPaperRound(opts) {
       const s = cur(); if (!s) { ring.visible = false; return; }
       const p = spot(s);
       if (s.kind === 'throw' && p) {
-        ring.visible = true; ring.position.set(p.x, groundAt(p.x, p.z) + 0.05, p.z);
+        ring.visible = true; ring.position.set(p.x, groundAt(p.x, p.z) + 0.12, p.z); // above road/lane surfaces, which stand up to 8 cm proud
         ring.material.opacity = 0.4 + 0.25 * Math.sin(performance.now() / 300);
       } else ring.visible = false;
       if (s.kind === 'meet' && p && !talking && canAct()) {
