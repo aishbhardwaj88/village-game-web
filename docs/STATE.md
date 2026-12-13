@@ -1,5 +1,5 @@
-Latest firing (13 Dec, scheduled, 105th): no-op, 58th in a row. Prompt list settled
-2-9 Dec (NEEDS_YOU row 122); origin/main unchanged, no diff, no build. gh re-tested
+Latest firing (13 Dec, scheduled, 106th): no-op, 59th in a row. Prompt list (temple/sabzi fronts, load, coords)
+already settled 2-4 Dec (NEEDS_YOU rows 93,122); origin/main unchanged, no diff, no build. gh still denied.
 this run: still Bash-denied (static permission layer, not network).
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
