@@ -1,4 +1,4 @@
-Latest firing (13 Dec, scheduled, 115th): no-op, 66th in a row. origin/main only no-op commits since 113th. All list items settled (temple/sabzi 2 Dec, load 4.63 MB). missions-check 401 pass, 0 fail. gh denied, CI unconfirmed.
+Latest firing (13 Dec, scheduled, 116th): no-op, 67th in a row. origin/main only no-op commits since 113th. All list items settled (temple/sabzi 2 Dec, load 4.63 MB). missions-check 401 pass, 0 fail. gh denied, CI unconfirmed.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
@@ -8,13 +8,13 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 - LOOKS LIST: 1,3,4,5,6,7 shipped+reviewable; item 2 now has stronger negative
   evidence (geometry clear in both data sources), needs her screenshot; item 8
   settled.
-- NEEDS_YOU.md 175+ lines, 111+ open awaiting her - no reply since 9-10 Dec.
+- NEEDS_YOU.md 176 lines, 111+ open awaiting her - no reply since 9-10 Dec.
 - Load-lane/missions-lane: still firing hourly with no repo access (confirmed
   still enabled via list_triggers run 114, deadline for their 24h push passed
-  18 days ago - Nov 25). Escalated runs 76, 87, 109 (push notification sent).
+  19 days ago - Nov 25). Escalated runs 76, 87, 109 (push notification sent).
   Not mine to delete (delete_trigger: only on her ask); don't re-notify again,
   same facts as run 109, until she replies or something changes.
-- handoff.md ~1000 lines, not date-sorted past ~line 190; needs a parsing
+- handoff.md ~1050 lines, not date-sorted past ~line 190; needs a parsing
   script before pruning. Deferred (A6: not escaped-bug-driven).
 
 ## Next items
