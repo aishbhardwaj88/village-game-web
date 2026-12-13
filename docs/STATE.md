@@ -1,4 +1,4 @@
-Latest firing (13 Dec, scheduled, 128th): no-op, 79th in a row. No human commits
+Latest firing (13 Dec, scheduled, 129th): no-op, 80th in a row. No human commits
 since run 94, no NEEDS_YOU reply since 9-10 Dec. All list items settled (temple/sabzi
 2 Dec, load 4.63 MB). missions-check 0 fail (needed npm ci first). gh denied, CI unconfirmed.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
