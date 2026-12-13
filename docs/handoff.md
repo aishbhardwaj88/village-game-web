@@ -1092,3 +1092,20 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   prior run, nothing regressed.
 - No code diff, no build run (Tier 0, docs only). No agents. No new push
   notification (same facts as run 109, nothing changed).
+
+## Run 125 (13 Dec 17:10 UTC, scheduled): no-op, 76th in a row
+- Checked for human activity independently (not just trusting last STATE.md):
+  `git log` shows every commit authored "Claude", none since run 94 from her.
+  NEEDS_YOU tail re-read, no new reply since 9-10 Dec.
+- BACKLOG's 7 open items re-checked one by one, none newly unblocked:
+  material-library verdict (GATED-HER), lane continuity + NPC wall-trace
+  (both need world-validator checks 5/6/9, confirmed still needing a headless
+  browser that hangs/OOMs here - draw-call-audit.mjs and friends all launch
+  chromium, same container limit), CC0 prop sourcing (sites 403 at proxy),
+  M7 flavour NPC draw-call headroom (also needs the same crashing
+  browser-based audit, so can't check cheaply either), landLayout.js dup
+  download (PAUSED-MAP, code comment stands).
+- npm ci (fresh container), missions-check: 401 pass, 0 fail, 1 warn - matches
+  prior run exactly, nothing regressed.
+- No code diff, no build run (Tier 0, docs only). No agents. No push
+  notification (same facts as run 109, nothing new to report).

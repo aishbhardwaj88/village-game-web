@@ -1,4 +1,4 @@
-Latest firing (13 Dec, scheduled, 124th): no-op, 75th in a row, missions-check 401 pass/0 fail/1 warn (needs npm ci first in fresh container). No human commits since run 94, no NEEDS_YOU reply since 9-10 Dec. All list items settled (temple/sabzi 2 Dec, load 4.63 MB). gh denied, CI unconfirmed.
+Latest firing (13 Dec, scheduled, 125th): no-op, 76th in a row, missions-check 401 pass/0 fail/1 warn (needs npm ci first in fresh container). No human commits since run 94 (verified via git log authors, not just prior STATE.md), no NEEDS_YOU reply since 9-10 Dec. All list items settled (temple/sabzi 2 Dec, load 4.63 MB). gh denied, CI unconfirmed.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
