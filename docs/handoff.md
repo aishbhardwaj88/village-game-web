@@ -1,4 +1,16 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+
+## Run 122 (13 Dec, scheduled): no-op, 73rd in a row
+- origin/main == HEAD dc686c1, no new commits since 121st. NEEDS_YOU re-read
+  fresh (175 lines, same 13 Dec chauraha-screenshot ask still newest open),
+  no reply since 9-10 Dec. BACKLOG's 7 items re-checked against their actual
+  gates (not trusted from log): lane-continuity/CC0-sourcing/architecture/
+  texture-pipeline have no new place to apply to; material library still
+  needs her taste verdict; PAUSED-MAP item untouched (correct per 5a-MAP).
+  Checked for an existing script covering "lane continuity to where it leads"
+  (lane-wall/-graph/-plant/-clearance/-drive-test all exist but check
+  different things, none close this item) - still genuinely browser-gated.
+- gh re-tested: Bash-denied again (consistent). No code diff, no agents.
 - 13 Dec run 105 (scheduled): no-op, 58th in a row. Synced clean to
   origin/main (a1d146f), no human commits since run 94. Re-read BACKLOG's 7
   ACTIVE/[!] lines and NEEDS_YOU tail (111+ open) fresh: all still gated
