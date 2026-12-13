@@ -1,4 +1,4 @@
-Latest firing (13 Dec, scheduled, 97th): no-op, 50th in a row. Fixed
+Latest firing (13 Dec, scheduled, 98th): no-op, 51st in a row. Prompt list (temple/sabzi fronts, load, hard-coded coords) already settled in NEEDS_YOU/BACKLOG; no diff. Fixed
 detached HEAD/stale local `main` ref again (checkout -B vs origin) - fresh
 clone each run re-detaches, this is now expected, not a fault. No human
 commits since run 94. BACKLOG/NEEDS_YOU re-read fresh: unchanged, all 7
