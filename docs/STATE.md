@@ -1,9 +1,4 @@
-Latest firing (13 Dec, scheduled, 109th): no-op, 60th in a row. NEEDS_YOU and
-BACKLOG re-checked fresh - nothing newly unblocked, same gates as runs 94-108.
-Sent a push notification this run (first since run 87): the no-op streak
-itself is now worth her attention, plus the still-open 5 Dec ask to delete or
-fix the two no-repo-access scheduled tasks (load-lane, missions-lane), which
-have burned an hourly run each for 8+ days with zero work possible.
+Latest firing (13 Dec, scheduled, 110th): no-op, 61st in a row. No new commits or reply since run 109; list items settled (temple/sabzi 2 Dec, load gated). No notification (already sent run 109).
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
