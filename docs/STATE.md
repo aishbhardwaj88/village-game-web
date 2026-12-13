@@ -1,4 +1,4 @@
-Latest firing (13 Dec, scheduled, 119th): no-op, 70th in a row. missions-check 0 fail (401 pass, 1 warn). All list items settled (temple/sabzi 2 Dec, load 4.63 MB). gh denied, CI unconfirmed.
+Latest firing (13 Dec, scheduled, 120th): no-op, 71st in a row. No human commits since run 94, no NEEDS_YOU reply since 9-10 Dec. All list items settled (temple/sabzi 2 Dec, load 4.63 MB). gh denied, CI unconfirmed.
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
@@ -8,7 +8,7 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 - LOOKS LIST: 1,3,4,5,6,7 shipped+reviewable; item 2 now has stronger negative
   evidence (geometry clear in both data sources), needs her screenshot; item 8
   settled.
-- NEEDS_YOU.md 176 lines, 111+ open awaiting her - no reply since 9-10 Dec.
+- NEEDS_YOU.md 175 lines, 112 open awaiting her - no reply since 9-10 Dec.
 - Load-lane/missions-lane: still firing hourly with no repo access (confirmed
   still enabled via list_triggers run 114, deadline for their 24h push passed
   19 days ago - Nov 25). Escalated runs 76, 87, 109 (push notification sent).

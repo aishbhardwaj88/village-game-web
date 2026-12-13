@@ -1048,6 +1048,17 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   no new notification (nothing changed since last push).
 - No code diff, no build run (Tier 0, docs only). No agents.
 
+## Run 120 (13 Dec, scheduled): no-op, 71st in a row
+- origin/main unchanged since 119th (9ed9123), no human commits since run 94.
+  NEEDS_YOU re-read (175 lines, 112 open, 13 Dec chauraha follow-up still
+  newest), no reply since 9-10 Dec. BACKLOG's gated items re-checked at a
+  glance (no full re-audit, A6): same gates hold - none of the standing rules
+  (architecture/texture-pipeline/CC0-sourcing) have a new place to apply to,
+  lane-continuity and NPC-path checks still blocked on the browser-check
+  container limit, material library still blocked on her taste verdict.
+- No code diff, no build run (Tier 0, docs only). No agents. No new push
+  notification (same facts as run 109, nothing changed).
+
 ## Run 117 (13 Dec, scheduled): no-op, 69th in a row
 - origin/main unchanged since 116th (ca20b2f), no human commits since run 94.
   NEEDS_YOU re-read (176 lines, 13 Dec chauraha follow-up still the newest open
