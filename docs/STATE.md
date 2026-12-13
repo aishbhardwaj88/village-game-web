@@ -1,37 +1,31 @@
-Latest firing (13 Dec, scheduled, 104th): no-op, 57th in a row. Prompt list (temple/sabzi
-fronts, moved-place coords, load, land layer) all settled 2-9 Dec, see NEEDS_YOU row 122;
-origin/main unchanged, no diff, no build.
-Prev (102nd): no-op, 55th in a row. Checkout was detached again (fresh container,
-expected) - fixed via checkout -B vs origin, matched 5753a8f, no divergence. No human
-commits since run 94.
+Latest firing (13 Dec, scheduled, 105th): no-op, 58th in a row. Prompt list settled
+2-9 Dec (NEEDS_YOU row 122); origin/main unchanged, no diff, no build. gh re-tested
+this run: still Bash-denied (static permission layer, not network).
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
 - Game complete (GAME_COMPLETE.md ticked); BACKLOG is optional polish.
   Per-item: material freeze [!] = her taste verdict; lane continuity + MAP.md
-  coverage = need a real-browser look, container's browser checks don't
-  finish here (confirmed repeatedly, not re-tested this run); architecture
-  self-contained-unit + texture pipeline = standing rules with nothing to
-  apply them to (no place reworked this cycle, not blocked); CC0 prop
-  sourcing = proxy 403; M7 NPC = out of scope this prompt (no character
-  changes without her say-so); landLayout dup-download [!] = PAUSED-MAP.
+  coverage = need a real-browser look (container can't finish one, confirmed
+  repeatedly, not re-tested this run); architecture self-contained-unit +
+  texture pipeline = standing rules, nothing in progress to apply them to;
+  CC0 prop sourcing = proxy 403; M7 NPC = out of scope this prompt;
+  landLayout dup-download [!] = PAUSED-MAP.
 - LOOKS LIST: 1,3,4,5,6,7 shipped+reviewable; item 2 her call (chauraha
-  buildings - old map's version no longer exists, needs her to name any
-  current blocker by walking the new map); item 8 settled.
-- NEEDS_YOU.md has 174 lines, ~111+ open awaiting her decisions (greenery/wall
-  margins, hero budget choices, pot quotas, licence sourcing, tractor
-  feel-check, scheduling cleanup for the other 2 loops, and this loop's own
-  hourly cadence - still open). No new replies since 9 Dec.
-- Her load-lane/missions-lane tasks still have no repo access - escalated
-  via PushNotification at run 76 and 87 (NEEDS_YOU: open). Don't
-  re-escalate again until she replies or something changes.
-- 56 straight no-op runs: every remaining item is genuinely blocked or
-  inapplicable, not a process failure. Re-running npm ci/build/missions-check
-  on an unchanged tree every hour is itself the repeat-audit the project
-  rules forbid - skip it when nothing changed; only verify when there's a
-  diff or a reply.
-- handoff.md at ~985 lines, not clean date-sorted past ~line 190. Needs a
-  date-parsing script before pruning. Deferred (A6: not escaped-bug-driven).
+  buildings - re-checked mapData.json this run, still 0 footprints overlap
+  the road at x600-615/z25-60; needs her to name the two buildings); item 8
+  settled.
+- NEEDS_YOU.md 180+ lines, 111+ open awaiting her (greenery/wall margins,
+  hero budget, pot quotas, licence sourcing, tractor feel-check, free-props
+  review row, both other loops' hourly cadence) - no reply since 9-10 Dec.
+- Load-lane/missions-lane: no repo access, escalated runs 76 & 87, open in
+  NEEDS_YOU. Don't re-escalate until she replies or something changes.
+- 58 straight no-ops: everything left is genuinely blocked/inapplicable,
+  not a process failure. Don't re-run npm ci/build/missions-check on an
+  unchanged tree - that's the repeat-audit the project rules forbid; only
+  verify on a real diff or reply.
+- handoff.md ~990 lines, not date-sorted past ~line 190; needs a parsing
+  script before pruning. Deferred (A6: not escaped-bug-driven).
 
 ## Next items
 1. Re-check NEEDS_YOU/BACKLOG fresh each run - her message may unblock one.
@@ -40,8 +34,7 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Known about this container
 - `npm run build` stops at licence-audit --check - use build:unchecked.
-- world-validator checks 1-4 finish; checks 5/6/9 need 10min+ (SwiftShader
-  software rendering) - don't run them per-cycle, that's an audit re-run.
-- gh Bash-denied (static, permission-layer not network); raw GitHub API
-  calls also denied; CC0 sites 403 at proxy (allowlist, confirmed blocked
-  repeatedly, retested run 80, not worth retrying every run).
+- world-validator checks 1-4 finish; checks 5/6/9 need 10min+ (SwiftShader) -
+  don't run per-cycle, that's an audit re-run.
+- gh Bash-denied; raw GitHub API also denied; CC0 sites 403 at proxy
+  (confirmed repeatedly, not worth retrying every run).

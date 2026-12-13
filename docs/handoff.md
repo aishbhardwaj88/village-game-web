@@ -1,4 +1,12 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
+- 13 Dec run 105 (scheduled): no-op, 58th in a row. Synced clean to
+  origin/main (a1d146f), no human commits since run 94. Re-read BACKLOG's 7
+  ACTIVE/[!] lines and NEEDS_YOU tail (111+ open) fresh: all still gated
+  (her taste/ID calls, browser-check budget, CC0 403, no in-progress place).
+  Re-checked mapData.json for item 2 (chauraha buildings): still 0 road
+  overlaps. gh re-tested: still Bash-denied (confirmed, not retrying again).
+  No new push notification (same open state as run 87's escalation,
+  nothing to add).
 - 12 Dec run 87 (scheduled): no-op, 41st in a row. Synced clean to
   origin/main (7e22852), no human commits since run 86. npm ci completed;
   missions-check 401/0/1; build:unchecked exit 0 (only pre-existing
