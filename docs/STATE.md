@@ -1,4 +1,4 @@
-Latest firing (13 Dec, scheduled, 131st): no-op, 82nd in a row. No human commits
+Latest firing (13 Dec, scheduled, 132nd): no-op, 83rd in a row. No human commits
 since run 94, no NEEDS_YOU reply since 9-10 Dec. All list items settled (temple/sabzi
 2 Dec, load 4.63 MB). missions-check 401 pass/0 fail/1 warn (matches prior run exactly).
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
@@ -11,13 +11,13 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
   re-confirmed clean in the real background-house dataset (455 houses) vs
   actual road polylines - not a position-data bug. Waiting on her screenshot
   or closer coordinate (asked 13 Dec, still open). Item 8 settled.
-- NEEDS_YOU.md 175 lines, 112+ open awaiting her - no reply since 9-10 Dec.
+- NEEDS_YOU.md 175+ lines, 112+ open awaiting her - no reply since 9-10 Dec.
 - Load-lane/missions-lane: still firing hourly with no repo access (confirmed
   still enabled via list_triggers run 114, deadline for their 24h push passed
-  24 days ago - Nov 25). Escalated runs 76, 87, 109 (push notification sent).
+  24+ days ago - Nov 25). Escalated runs 76, 87, 109 (push notification sent).
   Not mine to delete (delete_trigger: only on her ask); don't re-notify again,
   same facts as run 109, until she replies or something changes.
-- handoff.md ~1060 lines, not date-sorted past ~line 190; needs a parsing
+- handoff.md ~1150 lines, not date-sorted past ~line 190; needs a parsing
   script before pruning. Deferred (A6: not escaped-bug-driven).
 
 ## Next items
