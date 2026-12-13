@@ -1,4 +1,4 @@
-Latest firing (13 Dec, scheduled, 103rd): no-op, 56th in a row. Prompt list (temple/sabzi
+Latest firing (13 Dec, scheduled, 104th): no-op, 57th in a row. Prompt list (temple/sabzi
 fronts, moved-place coords, load, land layer) all settled 2-9 Dec, see NEEDS_YOU row 122;
 origin/main unchanged, no diff, no build.
 Prev (102nd): no-op, 55th in a row. Checkout was detached again (fresh container,
