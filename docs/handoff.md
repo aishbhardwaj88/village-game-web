@@ -1004,3 +1004,4 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
   before first frame (reconfirms known container limit from a new angle).
 - Logged a sharper NEEDS_YOU ask: geometry is clean, need her screenshot to
   find the actual two buildings. No code diff, so no build run (A5).
+- Run 13 Dec (scheduled, 108th, 25 Nov list): no-op. Temple/sabzi decided 2 Dec, no hard-coded moved coords, load 10.7 MB and land layers her call. npm ci needed; missions 401/0/1, build:unchecked + instant checks run. gh denied, CI unconfirmable. No agents.
