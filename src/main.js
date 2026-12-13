@@ -258,7 +258,7 @@ import { createAmbientBeds } from './ambientBeds.js';
 import { createPlayerCycle } from './playerCycle.js';
 import { createRiderLegs } from './riderLegs.js';
 import { initPerfS7 } from './renderer.js'; // S7 WIRING (perf)
-import { initEdition, getQuality } from './edition.js'; // S7 WIRING (desktop)
+import { initEdition, getQuality, getEdition } from './edition.js'; // S7 WIRING (desktop)
 // S7 WIRING (shops-land)
 import { initShopsLand } from './kit/landInit.js';
 import { initMapObjects } from './kit/mapObjectsInit.js'; // S7 WIRING (mapobjects)
@@ -525,7 +525,7 @@ async function main() {
   // Pause menu quality setting (task 2) — default Medium on touch / High on desktop,
   // overridden by whatever was last saved. Applied immediately so the very first
   // frame already reflects it, not just future ones.
-  let currentQuality = loadSavedQuality(touch ? 'medium' : 'high');
+  let currentQuality = loadSavedQuality(touch || getEdition() !== 'desktop' ? 'medium' : 'high'); // 13 Dec, her call: Medium is the web default (lighter, smoother); a player's own saved choice still wins
   let { enableBloom, enableGrain } = applyQuality(currentQuality, { renderer, sun, isTouch: touch });
 
   // Fill light for shadow-side surfaces: cool sky above, warm ground-bounce below.
