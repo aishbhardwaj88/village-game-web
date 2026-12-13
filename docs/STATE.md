@@ -1,9 +1,8 @@
-Latest firing (13 Dec, scheduled, 98th): no-op, 51st in a row. Prompt list (temple/sabzi fronts, load, hard-coded coords) already settled in NEEDS_YOU/BACKLOG; no diff. Fixed
-detached HEAD/stale local `main` ref again (checkout -B vs origin) - fresh
-clone each run re-detaches, this is now expected, not a fault. No human
-commits since run 94. BACKLOG/NEEDS_YOU re-read fresh: unchanged, all 7
-ACTIVE/[!] items + 111 NEEDS_YOU lines still genuinely gated. No code diff,
-no build run (A5/A6). gh denied, CI unconfirmed.
+Latest firing (13 Dec, scheduled, 99th): no-op, 52nd in a row. Checkout was
+detached again (fresh container, expected) - fixed via checkout -B vs
+origin, matched 147b4d9, no divergence. No human commits since run 94.
+BACKLOG/NEEDS_YOU re-read fresh: unchanged, all 7 ACTIVE/[!] items + 111
+NEEDS_YOU lines still genuinely gated. No code diff, no build run (A5/A6).
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
@@ -19,13 +18,14 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 - Her load-lane/missions-lane tasks still have no repo access - escalated
   via PushNotification at run 76 and 87 (NEEDS_YOU: open). Don't
   re-escalate again until she replies or something changes.
-- 50 straight no-op runs: every remaining ACTIVE/BACKLOG item is genuinely
+- 52 straight no-op runs: every remaining ACTIVE/BACKLOG item is genuinely
   blocked (her call, container browser-check budget, or CC0 403), not a
   process failure. Re-running npm ci/build/missions-check on an unchanged
   tree every hour is itself the repeat-audit the project rules forbid -
   skip it when nothing changed; only verify when there's a diff or a reply.
-- handoff.md at ~950 lines, not clean date-sorted past ~line 190. Needs a
+- handoff.md at ~960 lines, not clean date-sorted past ~line 190. Needs a
   date-parsing script before pruning. Deferred (A6: not escaped-bug-driven).
+
 ## Next items
 1. Re-check NEEDS_YOU/BACKLOG fresh each run - her message may unblock one.
 2. No open LOOKS LIST candidate unattempted - needs an unblocked BACKLOG
