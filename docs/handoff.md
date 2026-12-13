@@ -993,3 +993,14 @@ context already given, no new info). gh still Bash-denied, CC0 network not re-ch
 - No code diff, no build run (A5/A6). Checkout detached again (fresh container,
   expected) - fixed via `checkout -B main origin/main`, matched origin exactly.
   No agents, no push notification (nothing new since run 87's escalation).
+
+## Run 107 (13 Dec, scheduled): real diagnostic work, no code change
+- Ran the first-ever geometric check of housesPlanData.json's 455 background
+  houses (rotated rects) against actual road polylines - all 58 prior no-ops
+  only checked mapData.json `places` (shops/carts), never this data source.
+  0 real overlaps in her chauraha box; one 0.14 m graze outside her z-range.
+- Tried a live headless screenshot at ?at=607,42 for item 2 (new angle, never
+  attempted for this item before): chooser flow worked, scene load OOM-crashed
+  before first frame (reconfirms known container limit from a new angle).
+- Logged a sharper NEEDS_YOU ask: geometry is clean, need her screenshot to
+  find the actual two buildings. No code diff, so no build run (A5).
