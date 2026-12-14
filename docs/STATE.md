@@ -1,4 +1,4 @@
-Latest firing (14 Dec, scheduled, 171st): no-op, 118th in a row on game items; missions-check 401/0/1; temple/sabzi fronts, load 4.63 MB already settled.
+Latest firing (14 Dec, scheduled, 172nd): no-op, 119th in a row on game items; checked
 for a human reply (git log authors, NEEDS_YOU, BACKLOG) - none found.
 All non-merge authors "Claude" since run 94. Chauraha item 2 (13 Dec ask) and the
 duplicate-trigger item (run 154) both still open, unchanged, no reply since 9-10 Dec.
@@ -23,7 +23,7 @@ LAST_FULL_PASS=dd8024f.
   (run 154); hers to delete, don't re-notify until she acts.
 - handoff.md ~1330+ lines, not date-sorted past ~line 190; needs a parsing script
   before pruning. Deferred (A6: not escaped-bug-driven).
-- 117 consecutive no-op runs on game items since ~9 Dec: every open item is
+- 119 consecutive no-op runs on game items since ~9 Dec: every open item is
   genuinely gated on her reply or a confirmed container/network limit.
 
 ## Next items
