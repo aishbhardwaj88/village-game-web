@@ -1,8 +1,7 @@
-Latest firing (14 Dec, scheduled, 155th): no-op, list items settled (temple/sabzi 2 Dec, load gated), missions-check 401/0/1. Prior (154th): no-op on game items (all still genuinely
-gated), but found a real new issue: a 2nd scheduled task ("Dopahar hourly push")
-has been duplicating this loop's hourly firing for weeks (~28 min apart, matches
-the ~27-33 min commit cadence all day) - filed in NEEDS_YOU.md, hers to delete.
-gh still denied, no human commit since 8-9 Dec.
+Latest firing (14 Dec, scheduled, 156th): no-op. Re-checked NEEDS_YOU/BACKLOG fresh -
+no human commit since 8-9 Dec, no new reply (confirmed via git log --since 9 days,
+all non-merge authors "Claude"). Chauraha item 2 and the duplicate-trigger item
+(run 154) both still open, unchanged. gh still Bash-denied.
 LAST_FULL_PASS=dd8024f.
 
 ## Current state
@@ -22,7 +21,7 @@ LAST_FULL_PASS=dd8024f.
   Filed in NEEDS_YOU.md once; hers to delete, don't re-notify until she acts.
 - handoff.md ~1260 lines, not date-sorted past ~line 190; needs a parsing script
   before pruning. Deferred (A6: not escaped-bug-driven).
-- 102 consecutive no-op runs on game items since ~9 Dec: every open item is
+- 103 consecutive no-op runs on game items since ~9 Dec: every open item is
   genuinely gated on her reply or a confirmed container/network limit.
 
 ## Next items
