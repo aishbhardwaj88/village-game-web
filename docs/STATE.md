@@ -1,9 +1,7 @@
-Latest firing (14 Dec, scheduled, 144th): no-op, 95th in a row. origin/main matched
-local, no human commits since run 94, no NEEDS_YOU reply since 9-10 Dec. node_modules
-was missing this run (fresh container) - ran npm ci, then missions-check: 401 pass,
-0 fail, 1 warn - matches every prior run, nothing regressed. gh re-confirmed
-Bash-denied. No code diff needed (Tier 0, docs only).
-LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
+Latest firing (14 Dec, scheduled, 145th): no-op, 96th in a row. Head-of-engineering list re-read:
+temple/sabzi fronts decided 2 Dec, load 4.63 MB in target, moved-place coords done 27 Nov (all in
+NEEDS_YOU/BACKLOG). missions-check 401 pass, 0 fail, 1 warn after npm ci. gh Bash-denied, CI unconfirmed.
+LAST_FULL_PASS=dd8024f (unreachable here - shallow clone).
 
 ## Current state
 - Game complete (GAME_COMPLETE.md ticked); BACKLOG optional polish, same 7
