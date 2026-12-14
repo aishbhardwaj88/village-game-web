@@ -1,5 +1,4 @@
-Latest firing (14 Dec, scheduled, 172nd): no-op, 119th in a row on game items; checked
-for a human reply (git log authors, NEEDS_YOU, BACKLOG) - none found.
+Latest firing (14 Dec, scheduled, 174th): no-op, 121st in a row on game items; list items settled, missions-check 401/0/1, no human reply since 9-10 Dec.
 All non-merge authors "Claude" since run 94. Chauraha item 2 (13 Dec ask) and the
 duplicate-trigger item (run 154) both still open, unchanged, no reply since 9-10 Dec.
 LAST_FULL_PASS=dd8024f.
