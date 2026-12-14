@@ -1130,6 +1130,7 @@ async function main() {
     { speed: 1.8, pauseSeconds: 2, getExtraBoxes: () => npcBoxes(cwPostman, postmanNpc) } // 21 Nov: always in a hurry
   );
   linkPostmanPosition(postmanNpc.position);
+  let postmanRound = null; // where he left his round, while the paper round holds him at the dak ghar
 
   // M6 (docs/STORY.md) — the monkey. Spawns out of the way (near the darzi, where
   // M5/M6 actually happen) and stays invisible/inert until the snatch trigger below
@@ -3619,7 +3620,15 @@ if (!DBG_OFF.has('props3d')) {
         else maaWalk(dt);
         halwaiStir(dt); // halwai's own idle animation (src/main.js) — not animate(), see buildCharacterNpc's doc comment
         childWalk(dt);
-        if (!(storyBeats && storyBeats.postmanHeld())) postmanWalk(dt); // M4: a rung bell makes him stop and wait
+        if (paperRound && paperRound.postmanWaiting()) { // 14 Dec: he waits in front of the dak ghar door (local -2, 3 of post_office_v2)
+          postmanRound = postmanRound || postmanNpc.position.clone();
+          const a = ANCHORS.post, c = Math.cos(a.ry), s = Math.sin(a.ry);
+          postmanNpc.position.set(a.x - 2 * c + 3 * s, postmanRound.y, a.z + 2 * s + 3 * c);
+          postmanNpc.rotation.y = a.ry;
+        } else if (postmanRound) { // met: he stays until the player is well away, then is back on his round (no visible jump, no walking through houses)
+          const p = mountedVehicle ? mountedVehicle.group.position : player.position;
+          if (p.distanceTo(postmanNpc.position) > 40 && p.distanceTo(postmanRound) > 40) { postmanNpc.position.copy(postmanRound); postmanRound = null; }
+        } else if (!(storyBeats && storyBeats.postmanHeld())) postmanWalk(dt); // M4: a rung bell makes him stop and wait
         if (sisterFollowing) sisterFollow(dt);
       }
       MAA_POSITION.copy(maaNpc.position);

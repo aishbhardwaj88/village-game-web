@@ -48,11 +48,10 @@ export function paperStops(get) {
       lines: [
         { en: 'Sarpanch: Good, my paper. Will you take this notice to the postman?', hi: 'सरपंच: बढ़िया, मेरा अख़बार। ये सूचना डाकिये तक पहुँचा दोगे?' },
       ] },
-    { kind: 'meet', id: 'postman', r: 7, en: 'the postman (he is on his cycle round)', hi: 'डाकिया (वो साइकिल पर चक्कर लगा रहा है)', at: get.postman,
+    { kind: 'meet', id: 'postman', r: 7, en: 'the postman at the dak ghar', hi: 'डाक घर पर डाकिया', at: get.postman,
       lines: [
         { en: "Postman: The Sarpanch's notice, thank you. And this letter is for your family. Take it home.", hi: 'डाकिया: सरपंच की सूचना, शुक्रिया। और ये चिट्ठी तुम्हारे घर की है। घर ले जाना।' },
       ] },
-    { kind: 'throw', id: 'post', en: 'the dak ghar', hi: 'डाक घर', at: XZ(559.4, 71.6) },
     { kind: 'throw', id: 'health', en: 'the health centre', hi: 'स्वास्थ्य केंद्र', at: XZ(585.5, 52) },
     { kind: 'meet', id: 'school', en: 'the teacher at the school', hi: 'स्कूल में मास्टर जी', at: get.teacher,
       lines: [
@@ -172,6 +171,8 @@ export function createPaperRound(opts) {
 
   return {
     stops, total,
+    /** true until the player has met the postman: main.js keeps him at the dak ghar door meanwhile */
+    postmanWaiting() { return active() && (quest.paperNext | 0) <= stops.findIndex((s) => s.id === 'postman'); },
     debugSpots() { return stops.map((s) => ({ id: s.id, kind: s.kind, raw: s.at(), spot: spot(s) })); },
     setToast(fn) { toastFn = fn; },
     start() { quest.step = 'paper_round'; quest.paperNext = 0; onChange(); },

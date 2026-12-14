@@ -658,3 +658,17 @@ Keys are the placed `key` values in `src/slimZoneMain.js`, `src/slimZoneLanes.js
 
 | 5 Dec plant colour order: `models_nature/celandine.glb` and `models_nature/shrub_b.glb` are tools/shrink.js reductions (1500-3100 triangles) of the Poly Haven CC0 scans `ph:celandine_01` and `ph:shrub_04` already credited above; no new source. Also reused unchanged, now as per-instance tinted plant species: `slim/flowers_hibiscous_flower`, `slim/flowers_36_zinnias_white_gem`, `props_new/jasmine_climber`, `props_new/mango_tree`, `props_new/pot_plant_a`. |
 | 8 Dec plant shrink: every `*_s.glb` in models_nature, plants3d, props_new and slim is a tools/shrink.js reduction (textures 512 WebP) of the file of the same name without `_s`; same source, same licence, no new asset. Repointed in src/natureModels.js. |
+
+## Added 14 Dec 2026: files that had no licence record
+
+| Asset | File | Source | Licence | Author / note |
+|---|---|---|---|---|
+| Water buffalo | `public/assets/animals/buffalo.glb` | https://sketchfab.com/3d-models/water-buffalo-52704a4f28eb437694affaed27dec3cb | CC BY 4.0 | kenchoo |
+| Farm Cow Animated Dairy cattle | `public/assets/animals/cow.glb` | https://sketchfab.com/3d-models/farm-cow-animated-dairy-cattle-0e780cb5ab6d457198ded7d4e191a03e | CC BY 4.0 | Rukh3D |
+| dog (slim animals_dog) | `public/assets/animals/dog.glb` | https://sketchfab.com/3d-models/dog-e395f26615ca445ab32f01ded17ff3bf | CC BY 4.0 | neighbor |
+| Realsitic Monkey | `public/assets/animals/monkey.glb` | https://sketchfab.com/3d-models/realsitic-monkey-50e4b1da03494429b1265fc095f2c530 | CC BY 4.0 | TdoubleU8 |
+| Cat, cow, dog, hero man, hero woman, thief | `public/assets/models/characters/{cat,cow,dog,hero_man,hero_woman,thief_v2}.glb` | Tripo AI (hero and thief rigs: Mixamo) | Tripo output; depends on the Tripo plan | plan still to be confirmed |
+| Review model list | `public/assets/review-models.json` | written by `tools/gen-review-manifest.mjs` | own work | |
+| Nine new shop signboards | `public/assets/signage-new9/new9.webp` | the art director's own artwork | own work | |
+| Bilingual signboard atlas | `public/assets/signage-atlas/` | generated for this game | own work | the dry-fruit photo on boards SH-130/131/132 has no recorded source; to be confirmed |
+| Baked vehicle pages | `public/assets/vehicles_baked/` (old_tractor.glb, far_all.glb, paint.json, family_c.webp) | `tools/vehicle-bake.mjs` from the vehicle models credited above | CC BY 4.0 | includes the David Brown 25D tractor by Lassi Kaukonen, https://sketchfab.com/3d-models/david-brown-25d-tractor-85720bad20b341ec8508ddbc84f11795 |
