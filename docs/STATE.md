@@ -1,4 +1,4 @@
-Latest firing (14 Dec, scheduled, 154th): no-op on game items (all still genuinely
+Latest firing (14 Dec, scheduled, 155th): no-op, list items settled (temple/sabzi 2 Dec, load gated), missions-check 401/0/1. Prior (154th): no-op on game items (all still genuinely
 gated), but found a real new issue: a 2nd scheduled task ("Dopahar hourly push")
 has been duplicating this loop's hourly firing for weeks (~28 min apart, matches
 the ~27-33 min commit cadence all day) - filed in NEEDS_YOU.md, hers to delete.
