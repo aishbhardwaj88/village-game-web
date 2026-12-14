@@ -1,5 +1,15 @@
 # Handoff log - one entry per run, max 8 lines, newest on top.
 
+## Run 166 (14 Dec, scheduled): no-op, 113th in a row
+- Synced clean to origin/main (c1588ba), no human commits. NEEDS_YOU tail re-read
+  fresh: no reply since 9-10 Dec, chauraha-screenshot ask (13 Dec) and duplicate-
+  trigger ask (run 154) both still open and unchanged.
+- BACKLOG's open [ACTIVE] items re-checked: lane-continuity/NPC-path/MAP-checklist
+  gated on the same browser-container 10min+ limit (A7); CC0 sourcing gated on the
+  same proxy 403; texture-pipeline/architecture items have no reworked place to
+  apply to right now. gh re-tried once (`gh run list`), still Bash-denied.
+- Nothing unblocked. No code change, no commit beyond this log line (A5 exception).
+
 ## Run 136 (13 Dec, scheduled): no-op, 87th in a row
 - Synced clean to origin/main (fa1fbb8), no human commits since run 94. NEEDS_YOU
   re-read fresh (175 lines, 112 open, 13 Dec chauraha-screenshot ask still
