@@ -1,4 +1,4 @@
-Latest firing (14 Dec, scheduled, 151st): no-op. List items settled 2-4 Dec (temple/sabzi fronts decided 2 Dec, load 4.63 MB). missions-check 401/0/1. gh denied, CI unconfirmed.
+Latest firing (14 Dec, scheduled, 152nd): no-op, 101st in a row. CC0 proxy re-checked (polyhaven.com still 403, confirmed), gh still denied, no human commit since 8 Dec. Nothing changed.
 LAST_FULL_PASS=dd8024f.
 
 ## Current state
@@ -14,7 +14,7 @@ LAST_FULL_PASS=dd8024f.
   facts change.
 - handoff.md ~1250 lines, not date-sorted past ~line 190; needs a parsing script
   before pruning. Deferred (A6: not escaped-bug-driven).
-- 100 consecutive no-op runs since ~9 Dec: every open item is genuinely gated on
+- 101 consecutive no-op runs since ~9 Dec: every open item is genuinely gated on
   her reply or a confirmed container/network limit. No new push warranted.
 
 ## Next items
