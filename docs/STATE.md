@@ -1,4 +1,4 @@
-Latest firing (14 Dec, scheduled, 164th): no-op, 111th in a row on game items; missions-check
+Latest firing (14 Dec, scheduled, 165th): no-op, 112th in a row on game items; origin/main == local, gh still Bash-denied.
 skipped on purpose (repeat of logged 401/0/1, A6).
 re-tried (`gh run list`) and still Bash-denied.
 temple/sabzi fronts already decided 2 Dec (NEEDS_YOU l.122); load size and moved-place coords gated on her call.
