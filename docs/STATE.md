@@ -1,4 +1,4 @@
-Latest firing (14 Dec, scheduled, 149th): no-op. Prompt list (temple/sabzi fronts, coords, load 4.63 MB) all settled 2-4 Dec per BACKLOG/NEEDS_YOU. missions-check 401/0/1 (npm ci was needed). No human commit since 9 Dec. gh Bash-denied, CI unconfirmed.
+Latest firing (14 Dec, scheduled, 150th): no-op. Prompt list all settled 2-4 Dec per BACKLOG/NEEDS_YOU. No human commit since 8 Dec (50 commits, all author "Claude"). gh Bash-denied (confirmed again), CI unconfirmed.
 LAST_FULL_PASS=dd8024f.
 
 ## Current state
@@ -14,7 +14,7 @@ LAST_FULL_PASS=dd8024f.
   facts change.
 - handoff.md ~1250 lines, not date-sorted past ~line 190; needs a parsing script
   before pruning. Deferred (A6: not escaped-bug-driven).
-- 99 consecutive no-op runs since ~9 Dec: every open item is genuinely gated on
+- 100 consecutive no-op runs since ~9 Dec: every open item is genuinely gated on
   her reply or a confirmed container/network limit. No new push warranted.
 
 ## Next items
