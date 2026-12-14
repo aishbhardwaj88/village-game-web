@@ -1,7 +1,8 @@
-Latest firing (14 Dec, scheduled, 140th): no-op, 91st in a row. List items all settled (temple/sabzi 2 Dec, load 4.63 MB); missions-check 401/0/1. No new commits, no NEEDS_YOU reply.
-since run 94 and since 9-10 Dec. Confirmed again via git log: every commit since 8 Dec
-authored "Claude", no human commit. gh re-confirmed Bash-denied this run.
-2 Dec, load 4.63 MB). missions-check not re-run this run (Tier 0, docs only, no code diff).
+Latest firing (14 Dec, scheduled, 141st): no-op, 92nd in a row. origin/main matched
+local, no human commits since run 94, no NEEDS_YOU reply since 9-10 Dec. node_modules
+was missing this run (fresh container) - ran npm ci, then missions-check: 401 pass,
+0 fail, 1 warn - matches every prior run, nothing regressed. gh re-confirmed
+Bash-denied. No code diff needed (Tier 0, docs only).
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
@@ -12,13 +13,13 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
   re-confirmed clean in the real background-house dataset (455 houses) vs
   actual road polylines - not a position-data bug. Waiting on her screenshot
   or closer coordinate (asked 13 Dec, still open). Item 8 settled.
-- NEEDS_YOU.md 175+ lines, 112+ open awaiting her - no reply since 9-10 Dec.
+- NEEDS_YOU.md 175 lines, 112+ open awaiting her - no reply since 9-10 Dec.
 - Load-lane/missions-lane: still firing hourly with no repo access (confirmed
   still enabled via list_triggers run 114, deadline for their 24h push passed
   24+ days ago - Nov 25). Escalated runs 76, 87, 109 (push notification sent).
   Not mine to delete (delete_trigger: only on her ask); don't re-notify again,
   same facts as run 109, until she replies or something changes.
-- handoff.md ~1185 lines, not date-sorted past ~line 190; needs a parsing
+- handoff.md ~1200 lines, not date-sorted past ~line 190; needs a parsing
   script before pruning. Deferred (A6: not escaped-bug-driven).
 
 ## Next items
@@ -36,3 +37,5 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
   a fresh ?at= load, even single-location (reconfirmed run 107).
 - gh Bash-denied; raw GitHub API also denied; CC0 sites 403 at proxy
   (confirmed repeatedly, not worth retrying every run).
+- node_modules isn't always cached in a fresh container (missing this run) -
+  check before assuming it's there, npm ci is cheap when needed.
