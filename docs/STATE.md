@@ -1,7 +1,8 @@
-Latest firing (14 Dec, scheduled, 161st): no-op, 108th in a row on game items; missions-check 401/0/1.
+Latest firing (14 Dec, scheduled, 162nd): no-op, 109th in a row on game items; gh
+re-tried (`gh run list`) and still Bash-denied.
 temple/sabzi fronts already decided 2 Dec (NEEDS_YOU l.122); load size and moved-place coords gated on her call.
 All non-merge authors "Claude". Chauraha item 2 and the duplicate-trigger item
-(run 154) both still open, unchanged. gh still Bash-denied (confirmed again this run).
+(run 154) both still open, unchanged.
 LAST_FULL_PASS=dd8024f.
 
 ## Current state
@@ -15,13 +16,12 @@ LAST_FULL_PASS=dd8024f.
   (confirmed enabled, their 24h fix deadline passed Nov 25). Escalated runs 76,
   87, 109; not mine to delete. Don't re-notify again until she replies or the
   facts change.
-- NEW (run 154): a 2nd "Dopahar hourly push" trigger has been duplicating this
-  loop's own hourly firing for weeks (not the load/missions lanes - a 3rd,
-  separate one, stale prompt, cron 38 * * * * vs this loop's 10 * * * *).
-  Filed in NEEDS_YOU.md once; hers to delete, don't re-notify until she acts.
-- handoff.md ~1260 lines, not date-sorted past ~line 190; needs a parsing script
+- A 2nd "Dopahar hourly push" trigger has been duplicating this loop's own hourly
+  firing for weeks (separate from load/missions lanes). Filed in NEEDS_YOU.md once
+  (run 154); hers to delete, don't re-notify until she acts.
+- handoff.md ~1326 lines, not date-sorted past ~line 190; needs a parsing script
   before pruning. Deferred (A6: not escaped-bug-driven).
-- 107 consecutive no-op runs on game items since ~9 Dec: every open item is
+- 108 consecutive no-op runs on game items since ~9 Dec: every open item is
   genuinely gated on her reply or a confirmed container/network limit.
 
 ## Next items
