@@ -1,7 +1,7 @@
-Latest firing (14 Dec, scheduled, 157th, stale 25-Nov-deadline prompt variant): no-op. Temple/sabzi fronts already DECIDED 2 Dec, other list items gated; missions-check 401/0/1.
-no human commit since 8-9 Dec, no new reply (confirmed via git log --since 9 days,
+Latest firing (14 Dec, scheduled, 158th): no-op, 105th in a row on game items.
+no human commit since 8-9 Dec, no new reply (confirmed via git log --since 10 days,
 all non-merge authors "Claude"). Chauraha item 2 and the duplicate-trigger item
-(run 154) both still open, unchanged. gh still Bash-denied.
+(run 154) both still open, unchanged. gh still Bash-denied (confirmed again this run).
 LAST_FULL_PASS=dd8024f.
 
 ## Current state
