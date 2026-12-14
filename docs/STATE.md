@@ -1,4 +1,4 @@
-Latest firing (14 Dec, scheduled, 152nd): no-op, 101st in a row. CC0 proxy re-checked (polyhaven.com still 403, confirmed), gh still denied, no human commit since 8 Dec. Nothing changed.
+Latest firing (14 Dec, scheduled, 153rd): no-op, 102nd in a row, missions-check 401/0/1; temple/sabzi fronts already decided 2 Dec; load size and rest still gated. CC0 proxy re-checked (polyhaven.com still 403, confirmed), gh still denied, no human commit since 8 Dec. Nothing changed.
 LAST_FULL_PASS=dd8024f.
 
 ## Current state
