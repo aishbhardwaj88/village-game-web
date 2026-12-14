@@ -1,4 +1,4 @@
-Latest firing (14 Dec, scheduled, 143rd): no-op, 94th in a row. List items (temple/sabzi fronts, load 4.63 MB) already settled in BACKLOG 4 Dec; NEEDS_YOU 93 load line is stale. gh Bash-denied again, CI unconfirmed. Prior: 142nd, 93rd. origin/main matched
+Latest firing (14 Dec, scheduled, 144th): no-op, 95th in a row. origin/main matched
 local, no human commits since run 94, no NEEDS_YOU reply since 9-10 Dec. node_modules
 was missing this run (fresh container) - ran npm ci, then missions-check: 401 pass,
 0 fail, 1 warn - matches every prior run, nothing regressed. gh re-confirmed
@@ -19,8 +19,11 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
   24+ days ago - Nov 25). Escalated runs 76, 87, 109 (push notification sent).
   Not mine to delete (delete_trigger: only on her ask); don't re-notify again,
   same facts as run 109, until she replies or something changes.
-- handoff.md ~1200 lines, not date-sorted past ~line 190; needs a parsing
+- handoff.md ~1240 lines, not date-sorted past ~line 190; needs a parsing
   script before pruning. Deferred (A6: not escaped-bug-driven).
+- 95 consecutive no-op runs (since ~9 Dec): nothing escaped-bug-driven here,
+  every open item is genuinely gated on her reply or a confirmed container/
+  network limit (not worth a new push - same facts as run 109's escalation).
 
 ## Next items
 1. Re-check NEEDS_YOU/BACKLOG fresh each run - her message may unblock one.
