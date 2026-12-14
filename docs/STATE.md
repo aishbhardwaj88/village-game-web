@@ -1,4 +1,4 @@
-Latest firing (13 Dec, scheduled, 136th): no-op, 87th in a row. No new commits, no NEEDS_YOU reply.
+Latest firing (14 Dec, scheduled, 137th): no-op, 88th in a row. No new commits, no NEEDS_YOU reply.
 since run 94 and since 9-10 Dec. missions-check 401 pass/0 fail/1 warn, build:unchecked ok (fresh container needed npm ci first). gh re-confirmed Bash-denied this run.
 2 Dec, load 4.63 MB). missions-check 401 pass/0 fail/1 warn (matches prior run exactly).
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
@@ -17,7 +17,7 @@ LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
   24+ days ago - Nov 25). Escalated runs 76, 87, 109 (push notification sent).
   Not mine to delete (delete_trigger: only on her ask); don't re-notify again,
   same facts as run 109, until she replies or something changes.
-- handoff.md ~1150 lines, not date-sorted past ~line 190; needs a parsing
+- handoff.md ~1185 lines, not date-sorted past ~line 190; needs a parsing
   script before pruning. Deferred (A6: not escaped-bug-driven).
 
 ## Next items
