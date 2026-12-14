@@ -1,4 +1,8 @@
-Latest firing (14 Dec, scheduled, 153rd): no-op, 102nd in a row, missions-check 401/0/1; temple/sabzi fronts already decided 2 Dec; load size and rest still gated. CC0 proxy re-checked (polyhaven.com still 403, confirmed), gh still denied, no human commit since 8 Dec. Nothing changed.
+Latest firing (14 Dec, scheduled, 154th): no-op on game items (all still genuinely
+gated), but found a real new issue: a 2nd scheduled task ("Dopahar hourly push")
+has been duplicating this loop's hourly firing for weeks (~28 min apart, matches
+the ~27-33 min commit cadence all day) - filed in NEEDS_YOU.md, hers to delete.
+gh still denied, no human commit since 8-9 Dec.
 LAST_FULL_PASS=dd8024f.
 
 ## Current state
@@ -12,10 +16,14 @@ LAST_FULL_PASS=dd8024f.
   (confirmed enabled, their 24h fix deadline passed Nov 25). Escalated runs 76,
   87, 109; not mine to delete. Don't re-notify again until she replies or the
   facts change.
-- handoff.md ~1250 lines, not date-sorted past ~line 190; needs a parsing script
+- NEW (run 154): a 2nd "Dopahar hourly push" trigger has been duplicating this
+  loop's own hourly firing for weeks (not the load/missions lanes - a 3rd,
+  separate one, stale prompt, cron 38 * * * * vs this loop's 10 * * * *).
+  Filed in NEEDS_YOU.md once; hers to delete, don't re-notify until she acts.
+- handoff.md ~1260 lines, not date-sorted past ~line 190; needs a parsing script
   before pruning. Deferred (A6: not escaped-bug-driven).
-- 101 consecutive no-op runs since ~9 Dec: every open item is genuinely gated on
-  her reply or a confirmed container/network limit. No new push warranted.
+- 102 consecutive no-op runs on game items since ~9 Dec: every open item is
+  genuinely gated on her reply or a confirmed container/network limit.
 
 ## Next items
 1. Re-check NEEDS_YOU/BACKLOG fresh each run - her message may unblock one.
