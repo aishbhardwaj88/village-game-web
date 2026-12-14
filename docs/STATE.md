@@ -1,4 +1,4 @@
-Latest firing (14 Dec, scheduled, 170th): no-op, 117th in a row on game items; re-checked
+Latest firing (14 Dec, scheduled, 171st): no-op, 118th in a row on game items; missions-check 401/0/1; temple/sabzi fronts, load 4.63 MB already settled.
 for a human reply (git log authors, NEEDS_YOU, BACKLOG) - none found.
 All non-merge authors "Claude" since run 94. Chauraha item 2 (13 Dec ask) and the
 duplicate-trigger item (run 154) both still open, unchanged, no reply since 9-10 Dec.
