@@ -1,4 +1,4 @@
-Latest firing (14 Dec, scheduled, 146th): no-op, 97th in a row. Head-of-engineering list
+Latest firing (14 Dec, scheduled, 147th): no-op, 98th in a row. Head-of-engineering list
 re-read: temple/sabzi fronts decided 2 Dec, load 4.63 MB in target, moved-place coords
 done 27 Nov (all in NEEDS_YOU/BACKLOG). missions-check SKIPPED this run (see below). gh
 Bash-denied, CI unconfirmed. LAST_FULL_PASS=dd8024f (unreachable here - shallow clone).
