@@ -1,5 +1,5 @@
-Latest firing (14 Dec, scheduled, 158th): no-op, 105th in a row on game items.
-no human commit since 8-9 Dec, no new reply (confirmed via git log --since 10 days,
+Latest firing (14 Dec, scheduled, 159th): no-op, 106th in a row on game items.
+temple/sabzi fronts already decided 2 Dec (NEEDS_YOU l.122); load size and moved-place coords gated on her call; missions-check 401/0/1.
 all non-merge authors "Claude"). Chauraha item 2 and the duplicate-trigger item
 (run 154) both still open, unchanged. gh still Bash-denied (confirmed again this run).
 LAST_FULL_PASS=dd8024f.
