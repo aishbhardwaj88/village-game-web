@@ -1,6 +1,7 @@
-Latest firing (14 Dec, scheduled, 138th): no-op, 89th in a row. No new commits, no NEEDS_YOU reply.
-since run 94 and since 9-10 Dec. missions-check 401 pass/0 fail/1 warn, build:unchecked ok (fresh container needed npm ci first). gh re-confirmed Bash-denied this run.
-2 Dec, load 4.63 MB). missions-check 401 pass/0 fail/1 warn (matches prior run exactly).
+Latest firing (14 Dec, scheduled, 139th): no-op, 90th in a row. No new commits, no NEEDS_YOU reply.
+since run 94 and since 9-10 Dec. Confirmed again via git log: every commit since 8 Dec
+authored "Claude", no human commit. gh re-confirmed Bash-denied this run.
+2 Dec, load 4.63 MB). missions-check not re-run this run (Tier 0, docs only, no code diff).
 LAST_FULL_PASS=dd8024f (unreachable here - shallow clone depth 1).
 
 ## Current state
