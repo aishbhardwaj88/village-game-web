@@ -1,8 +1,5 @@
-Latest firing (14 Dec, scheduled, 148th): no-op, 99th in a row. Confirmed no human
-commit since 9 Dec (git log --since 8 Dec, author filter), NEEDS_YOU/BACKLOG text
-unchanged, no new map/code file. missions-check skipped again (A6: 97 identical
-401/0/1 runs is a repeat-audit, not new signal). gh Bash-denied, CI unconfirmed.
-LAST_FULL_PASS=dd8024f (unreachable here - shallow clone).
+Latest firing (14 Dec, scheduled, 149th): no-op. Prompt list (temple/sabzi fronts, coords, load 4.63 MB) all settled 2-4 Dec per BACKLOG/NEEDS_YOU. missions-check 401/0/1 (npm ci was needed). No human commit since 9 Dec. gh Bash-denied, CI unconfirmed.
+LAST_FULL_PASS=dd8024f.
 
 ## Current state
 - Game complete (GAME_COMPLETE.md ticked); BACKLOG's 7 optional-polish items all
