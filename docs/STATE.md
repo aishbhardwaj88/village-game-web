@@ -1,4 +1,4 @@
-Latest firing (14 Dec, scheduled, 150th): no-op. Prompt list all settled 2-4 Dec per BACKLOG/NEEDS_YOU. No human commit since 8 Dec (50 commits, all author "Claude"). gh Bash-denied (confirmed again), CI unconfirmed.
+Latest firing (14 Dec, scheduled, 151st): no-op. List items settled 2-4 Dec (temple/sabzi fronts decided 2 Dec, load 4.63 MB). missions-check 401/0/1. gh denied, CI unconfirmed.
 LAST_FULL_PASS=dd8024f.
 
 ## Current state
