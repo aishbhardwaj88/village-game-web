@@ -2799,6 +2799,7 @@ if (!DBG_OFF.has('props3d')) {
     playAgainBtn.style.display = isFinal ? 'flex' : 'none';
     endCreditsBtn.style.display = isFinal ? 'flex' : 'none';
     endCard.classList.add('visible');
+    endCard.style.pointerEvents = 'none'; setTimeout(() => { endCard.style.pointerEvents = ''; }, 600); // 17 Dec: on a phone held upright the tap that closes Maa's last line landed on "Continue roaming" underneath and skipped the card
     objectivePanel.classList.remove('visible');
   }
 
