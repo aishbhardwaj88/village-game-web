@@ -228,9 +228,13 @@ export function createWomenBystanders(scene, { getPlayer, getCamera, groundAt })
   (async () => { await load('w35'); await load('w50'); })();
 
   // frustum culling on, with a bounding sphere measured from the posed skeleton plus margin (skinned meshes can't be culled by rest geometry)
+  const sphereOf = new WeakMap();
   function cullable(body) {
     body.updateMatrixWorld(true);
-    body.traverse((o) => { if (o.isSkinnedMesh) { o.skeleton.update(); o.computeBoundingSphere(); if (o.boundingSphere) o.boundingSphere.radius = o.boundingSphere.radius * 1.4 + 0.3; o.frustumCulled = true; } });
+    body.traverse((o) => { if (o.isSkinnedMesh) {
+      const known = sphereOf.get(o.geometry); // 17 Dec (stutter): clones share the template's geometry and rest pose, so the skinned sphere is measured once
+      if (known) o.boundingSphere = known.clone(); else { o.skeleton.update(); o.computeBoundingSphere(); if (o.boundingSphere) { o.boundingSphere.radius = o.boundingSphere.radius * 1.4 + 0.3; sphereOf.set(o.geometry, o.boundingSphere.clone()); } }
+      o.frustumCulled = true; } });
   }
   const tmpF = new THREE.Vector3(), env = { canSwap, notePop, groundAt };
   function makeWoman(i) {

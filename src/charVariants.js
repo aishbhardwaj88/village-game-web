@@ -134,7 +134,7 @@ const FRAG_TINT = `
 }`;
 
 export const clothVec4 = (hex) => { const c = clampCloth(new THREE.Color(hex)); return new THREE.Vector4(c.r, c.g, c.b, 1); }; // 8 Dec (row 28): per-rider cloth uniform
-const lin = (hex) => clampCloth(new THREE.Color(hex)); // 3 Dec: lightest cloth tint = #dcd6c6 (clampCloth), so the tint can never be pure white
+export const lin = (hex) => clampCloth(new THREE.Color(hex)); // 3 Dec: lightest cloth tint = #dcd6c6 (clampCloth), so the tint can never be pure white
 const sharedMaps = {};
 const rest = new WeakMap();
 
@@ -269,7 +269,11 @@ function moustache(r, base, spec) { return buildMoustache(r, { lipY: BASES[base]
 // 3 Dec: ray-cast the rest-pose triangles from the front (the vertex cloud is too sparse on a smooth face): z of the skin at (x, y), null when missed
 function faceHitZ(r, x, y) {
   if (!r.rayMesh) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(r.pts, 3)); if (r.mesh.geometry.index) g.setIndex(r.mesh.geometry.index); r.rayMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); r.rayCaster = new THREE.Raycaster(); }
-  r.rayCaster.set(new THREE.Vector3(x, y, 1), new THREE.Vector3(0, 0, -1)); const h = r.rayCaster.intersectObject(r.rayMesh, false); return h.length ? h[0].point.z : null;
+  // 17 Dec (stutter): each ray tests the whole head mesh (~10 ms per moustache); the face depth is memoised per template on a 0.5 mm x grid
+  const key = Math.round(x * 2000) + ',' + y, memo = (r.hitMemo = r.hitMemo || new Map());
+  if (memo.has(key)) return memo.get(key);
+  r.rayCaster.set(new THREE.Vector3(Math.round(x * 2000) / 2000, y, 1), new THREE.Vector3(0, 0, -1)); const h = r.rayCaster.intersectObject(r.rayMesh, false), z = h.length ? h[0].point.z : null;
+  memo.set(key, z); return z;
 }
 export function buildMoustache(r, cfg, spec) {
   const lipY = cfg.lipY, cx = cfg.cx || 0, size = spec.size || 1;

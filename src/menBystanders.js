@@ -20,7 +20,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { applyCharLight, flatFaceLight } from './characterLight.js';
 import * as crowd from './crowd.js'; // 3 Dec: people never overlap objects, vehicles or each other
 import { rng, measure, wristInfo, colored, strip } from './womenBystanders.js';
-import { buildMoustache, buildGamchha } from './charVariants.js';
+import { buildMoustache, buildGamchha, lin } from './charVariants.js';
 import { ANCHORS } from './anchors.js';
 import { claimOutfit } from './outfitUnique.js'; // 7 Dec (row 19): no two people share clothes
 
@@ -131,7 +131,10 @@ export function applyMan(root, spec, { cloneMaterial = false } = {}) {
     const m = obj.isMesh ? obj : new THREE.Mesh((obj.computeVertexNormals(), obj), accMaterial());
     m.matrixAutoUpdate = false; m.matrix.copy(r.boneRest[bn]).invert(); m.frustumCulled = false; m.castShadow = false; m.userData.manAcc = bn; b.add(m); out.push(m);
   };
-  if (spec.moustache) add('Head', accOnce(r, 'm' + JSON.stringify(spec.moustache), () => buildMoustache(r, MAN_FILES[spec.base], spec.moustache)));
+  if (spec.moustache) { // fitted once per template and size; the colour is only the material
+    const m = accOnce(r, 'm' + spec.moustache.size, () => buildMoustache(r, MAN_FILES[spec.base], spec.moustache));
+    if (m) { m.material = m.material.clone(); m.material.color.copy(lin(spec.moustache.color)); add('Head', m); }
+  }
   if (spec.gamchha) add('Spine2', accOnce(r, 'g' + JSON.stringify(spec.gamchha), () => buildGamchha(r, { shoulderX: SHOULDER_X }, spec.gamchha)));
   if (spec.watch) add('LeftHand', watchGeo(r));
   return out;
@@ -177,9 +180,13 @@ export function createMenBystanders(scene, { getPlayer, getCamera, groundAt }) {
     let skin = null; body.traverse((o) => { if (o.isSkinnedMesh && !skin) skin = o; });
     return { gv, cw: crowd.person(1), sideOff: manSideOff(k), outer, body, acc, mixer, idle, walk, wW: 0, accOn: true, skin, geoFull: skin && skin.geometry, geoLo: t.loGeo, lo: false };
   }
+  const sphereOf = new WeakMap();
   function cullable(body) {
     body.updateMatrixWorld(true);
-    body.traverse((o) => { if (o.isSkinnedMesh) { o.skeleton.update(); o.computeBoundingSphere(); if (o.boundingSphere) o.boundingSphere.radius = o.boundingSphere.radius * 1.4 + 0.3; o.frustumCulled = true; } });
+    body.traverse((o) => { if (o.isSkinnedMesh) {
+      const known = sphereOf.get(o.geometry); // 17 Dec (stutter): clones share the template's geometry and rest pose, so the skinned sphere is measured once
+      if (known) o.boundingSphere = known.clone(); else { o.skeleton.update(); o.computeBoundingSphere(); if (o.boundingSphere) { o.boundingSphere.radius = o.boundingSphere.radius * 1.4 + 0.3; sphereOf.set(o.geometry, o.boundingSphere.clone()); } }
+      o.frustumCulled = true; } });
   }
   let built = 0;
   function update(dt) {

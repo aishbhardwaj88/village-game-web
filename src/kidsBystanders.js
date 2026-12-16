@@ -195,9 +195,13 @@ export function createKidsBystanders(scene, { getPlayer, getCamera, groundAt }) 
     let skin = null; body.traverse((o) => { if (o.isSkinnedMesh && !skin) skin = o; });
     return { gv, cw: crowd.person(2), sideOff: kidSideOff(k), outer, body, acc, mixer, idle, walk, run, wW: 0, wR: 0, accOn: true, skin, geoFull: skin && skin.geometry, geoLo: t.loGeo, lo: false };
   }
+  const sphereOf = new WeakMap();
   function cullable(body) {
     body.updateMatrixWorld(true);
-    body.traverse((o) => { if (o.isSkinnedMesh) { o.skeleton.update(); o.computeBoundingSphere(); if (o.boundingSphere) o.boundingSphere.radius = o.boundingSphere.radius * 1.4 + 0.3; o.frustumCulled = true; } });
+    body.traverse((o) => { if (o.isSkinnedMesh) {
+      const known = sphereOf.get(o.geometry); // 17 Dec (stutter): clones share the template's geometry and rest pose, so the skinned sphere is measured once
+      if (known) o.boundingSphere = known.clone(); else { o.skeleton.update(); o.computeBoundingSphere(); if (o.boundingSphere) { o.boundingSphere.radius = o.boundingSphere.radius * 1.4 + 0.3; sphereOf.set(o.geometry, o.boundingSphere.clone()); } }
+      o.frustumCulled = true; } });
   }
   let built = 0;
   function update(dt) {
