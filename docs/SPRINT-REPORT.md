@@ -25,10 +25,31 @@
 - Ride the route on your phone and computer. Look for papers landing, the chime, and how smooth it feels.
 
 ## What you do
-- Open GitHub, then Actions, then "Deploy to GitHub Pages", and press **Run workflow** on main.
-- Then play: https://aishbhardwaj88.github.io/village-game-web/
+- Publishing is only yours (your rule, 16 Dec). When you want it live: GitHub, then Actions, then "Deploy to GitHub Pages", then **Run workflow** on main.
 
 ## Next (batch 2, already started)
 - More frame-rate work on the route: shaders compiling and textures uploading in the first 40 s.
 - Load time: the bystanders and other big early models.
 - Free roam after the story: side jobs easy to find.
+
+---
+
+# Batch 2 (17 Dec): free roam, smoother riding, lighter load
+
+## What landed
+- **Side jobs:** all 10 pass end to end (pump, ration, kulfi, milk, kanche, gilli, chakki, trolley gate, kite, mango). The two that "failed" were broken tests: the test never picked a character, so the game never started, and it looked for the trolley gate at its old map spot. The game itself was fine.
+- **Smoother riding:** a 60 s ride on the route now runs at about 40 fps (was 33), with about 18 freezes over 0.1 s a minute (was about 70).
+  - The game kept throwing away house shaders and building them again: 374 builds in 40 s, only 117 different. Now they are kept.
+  - Every woman passer-by redid her face setup (about 80 measurements). Now it is done once per body type.
+  - Every man passer-by refitted his moustache and towel. Now each look is fitted once.
+  - Settling props onto the ground ran as one long step per place (about 0.16 s). It is now split into small pieces.
+- **Lighter first load:** road traffic (3.7 MB) downloads once the title is ready, not in the race for it. First visit on 4G: about 31 s (33 s after batch 1, 40 s on the live game).
+
+## Checked
+- Full play-through: all 28 stops, end card, free roam, zero errors.
+- Side jobs: 10 of 10, zero errors.
+- Phone layout: Throw by tap works, clear of the controls.
+- People and animals stand where they did before: the same 31 small foot gaps on the old and new build (an old issue, not new).
+
+## Not changed, noted
+- About 20 small freezes a minute remain: drawing the frame itself, first-time character texture uploads, and the camera's wall check. These are spread out, no single cause.
