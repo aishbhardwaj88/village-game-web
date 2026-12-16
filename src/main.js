@@ -380,7 +380,8 @@ async function main() {
   const lateMods = () => Promise.all([import('./sideJobs.js'), import('./storyBeats.js')]).then(([a, b]) => { createSideJobs = a.createSideJobs; createStoryBeats = b.createStoryBeats; });
   const GATE_RADIUS = 40;
   const warmCtx = { get renderer() { return renderer; }, get composer() { return composer; }, get camera() { return camera; }, get scene() { return scene; } }; // getters: composer is created later in main()
-  let farRelease; const farGo = new Promise((r) => { farRelease = r; }); // far slot models start once the gate has opened
+  let farRelease; const farGo = new Promise((r) => { farRelease = r; }); // what the opening view shows (chowkidar, map signs, road signs, poles) starts once the gate has opened
+  let farSlotsRelease; const farSlotsGo = new Promise((r) => { farSlotsRelease = r; }); // 16 Dec (load time): far slot models and the late builds (nature, slim props, birds, carts, parked owners) wait for the title to finish: about 10 MB and 8-10 s off a first 4G visit
   let slotNear = Promise.resolve(); // set where the slots are resolved below
   const warmState = { left: Infinity, scanAt: 0 }; if (new URLSearchParams(window.location.search).has('nowarm')) { warmState.left = 0; warmState.scanAt = Infinity; }
   const afterMs = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -452,7 +453,7 @@ async function main() {
         for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const k of ['normalMap', 'roughnessMap', 'aoMap']) { const t = m[k]; if (t) { prio.add(t); if (t.source) prio.add(t.source); } }
       });
     } catch (e) { console.warn('[prio_maps]', e); }
-    releaseDeferredMaps(prio); // normal/roughness/ao maps download from here, still inside the ONE loading screen (src/deferredMaps.js)
+    farRelease(); releaseDeferredMaps(prio); // normal/roughness/ao maps download from here, still inside the ONE loading screen (src/deferredMaps.js)
     // 7 Dec (her THIRD "more than one loading screen"): the loader now waits for EVERYTHING the first frames need, so the press has
     // nothing left to do: late chunks, the deferred maps, the rider bake, and a real warm frame at the opening spawn AND the saved spot.
     await Promise.all([lateMods().catch(() => {}).then(() => { _lm.lateModsReady = performance.now(); }), Promise.race([priorityMapsReady(), afterMs(120000)]).then(() => { _lm.prioReady = performance.now(); })]); _lm.mapsReady = performance.now(); reportStage('maps');
@@ -463,7 +464,7 @@ async function main() {
     await downloadsIdle(); _lm.dlIdle2 = Math.round(performance.now()); // the rider bake and anything the maps/compile pulled in
     warmAt(gateSpawns[0], 'spawn'); if (gateSpawns[1]) warmAt(gateSpawns[1], 'saved');
     gateFinished = true; _lm.gateEnd = performance.now();
-    farRelease(); // 16 Dec (load time): far slot models (beyond GATE_RADIUS, unseen at the start) download after the title, not inside it: ~7 MB, about 10 s off a first visit on 4G
+    farSlotsRelease(); // 16 Dec (load time): far slot models (beyond GATE_RADIUS, unseen at the start) download after the title, not inside it
   });
   setupLoadingScreen(); // before any texture/model/HDRI load below — see ui.js
   // D1: every model except the asset-slot buildings waits until the opening-view slots are in (released below at
@@ -555,8 +556,8 @@ async function main() {
   // S7 WIRING (mapobjects): tubewells, channels, ponds, tank, tower, gate, field and yard props of the approved map; ?layout=new only (docs/s7/mapobjects.md)
   initMapObjects(scene, { camera }).then((mo) => { if (mo) { window.__s7mapobjHeight = mo.group.userData.heightAt; requestColliderRebuild(); compileLate(mo.group); } });
   farGo.then(() => import("./kit/mapSigns.js")).then((m) => m.initMapSigns(scene)).then((r) => { if (r) { requestColliderRebuild(); compileLate(r.group); } }).catch((e) => console.warn("map signs did not build", e)); // map new_sign boards, after Play
-  farGo.then(() => import("./natureModels.js")).then((m) => m.initNature(scene)).catch((e) => console.warn("nature models did not build", e)); // stage 2: real tree, animal, pot and flower models after Play (src/natureModels.js)
-  farGo.then(() => new Promise((r) => setTimeout(r, 4000))).then(() => import("./slimAssets.js")).then((m) => m.initSlim(scene)).catch((e) => console.warn("slim assets did not start", e)); // 5 Dec: free slim models placed from src/slimPlacements.js, after Play, idle only (src/slimAssets.js)
+  farSlotsGo.then(() => import("./natureModels.js")).then((m) => m.initNature(scene)).catch((e) => console.warn("nature models did not build", e)); // stage 2: real tree, animal, pot and flower models after Play (src/natureModels.js)
+  farSlotsGo.then(() => new Promise((r) => setTimeout(r, 4000))).then(() => import("./slimAssets.js")).then((m) => m.initSlim(scene)).catch((e) => console.warn("slim assets did not start", e)); // 5 Dec: free slim models placed from src/slimPlacements.js, after Play, idle only (src/slimAssets.js)
   farGo.then(() => new Promise((r) => setTimeout(r, 3500))).then(() => import("./utilityPoles.js")).then((m) => m.initUtilityPoles(scene)).then((r) => { if (r) { requestColliderRebuild(); compileLate(r.group); } }).catch((e) => console.warn("utility poles did not build", e)); // concrete poles + sagging wires along the main roads and lanes, after Play (src/utilityPoles.js)
 
   // Day-end sequence (item 13, stretch) — warms/lowers the sun as the errand
@@ -604,8 +605,8 @@ async function main() {
     .catch((err) => console.error('Failed to build the wayfinding signs', err));
 
   // 3 Dec road signs (src/roadSigns.js): a few bilingual warning boards at the school zone and the chowk, built lazily after boot.
-  farGo.then(() => import('./parkedOwners.js')).then((m) => m.releaseParkedOwners(gateSpawns)).catch(() => {}); // 9 Dec: before Play only owners within 60 m of a spawn load their model; the rest after the press (makeBystanders timer)
-  farGo.then(() => { import('./birds.js').then((m) => m.createBirds(scene)).catch((err) => console.error('Failed to build the perched pigeons', err)); }); // 4 Dec perched pigeons (src/birds.js), model fetched ~4 s after boot
+  farSlotsGo.then(() => import('./parkedOwners.js')).then((m) => m.releaseParkedOwners(gateSpawns)).catch(() => {}); // 9 Dec: before Play only owners within 60 m of a spawn load their model; the rest after the press (makeBystanders timer)
+  farSlotsGo.then(() => { import('./birds.js').then((m) => m.createBirds(scene)).catch((err) => console.error('Failed to build the perched pigeons', err)); }); // 4 Dec perched pigeons (src/birds.js), model fetched ~4 s after boot
   farGo.then(() => import('./roadSigns.js')).then((m) => m.createRoadSigns()).then((g) => { scene.add(g); initStaticColliders(scene); }).catch((err) => console.error('Failed to build the road signs', err));
 
   // The map's "To the city" boards at the highway ends and the posts at the back-lane mouths (src/mapGates.js).
@@ -993,7 +994,7 @@ async function main() {
   playerCycle.setGroundProbe((x, z, y) => Math.max(groundHeightAt(x, z, y), moverSurfaceAt(scene, x, z, y, 0.25)));
 
   // 25 Nov (her order: first scene = the bicycle only; vehicles load after Play): ice-cream carts, parked scooters and the jeep were boot loads that the Play gate waited for (about 0.5 MB, none near the new highway spawn).
-  farGo.then(() => { createIceCreamCarts(scene); createScooters(scene); import('./jeep.js').then((m) => m.createJeep(scene)); }); // src/iceCreamCarts.js, src/scooters.js, src/jeep.js
+  farSlotsGo.then(() => { createIceCreamCarts(scene); createScooters(scene); import('./jeep.js').then((m) => m.createJeep(scene)); }); // src/iceCreamCarts.js, src/scooters.js, src/jeep.js
   // 8 Dec (bug bash row 34): the Chowkidar sits on a plastic chair beside the welcome gate, always, and greets whoever rides or walks in (src/chowkidarGate.js, spot from the map's own gate: src/chowkidarSpot.js)
   let chowkidarGate = null;
   farGo.then(() => import('./chowkidarGate.js')).then((m) => { chowkidarGate = m.createChowkidarGate(scene, { getPlayerPos: () => (mountedVehicle ? mountedVehicle.group.position : player.position), groundAt: (x, z, y) => groundHeightAt(x, z, y || 0), toast: (en, hi, ms) => freeRoam.toast(en, hi, ms), canGreet: () => !dialogue.isOpen, onBuilt: (g) => { requestColliderRebuild(); compileLate(g); } }); }).catch((e) => console.warn('chowkidar did not start', e));
@@ -1291,7 +1292,7 @@ async function main() {
   const assetSlots = createAssetSlotRegistry();
   playerCycle.attachRider(assetSlots, { x: OPENING_SPAWN.x, z: OPENING_SPAWN.z }, getCharacter()); // 7 Dec: every player's rider (a new player's default) bakes inside the one loading screen, not behind the chooser. 3 Dec seated rider, never the capsule. 4 Dec: a returning player's chosen rider downloads with the start area; a new player picks first (setupStartOverlay onChoose), and only that rider is ever loaded
   { const sg = loadSavedGame(), pts = [{ x: OPENING_SPAWN.x, z: OPENING_SPAWN.z }]; if (sg && sg.player && Number.isFinite(sg.player.x) && Number.isFinite(sg.player.z)) pts.push({ x: sg.player.x, z: sg.player.z }); setPlantGate(pts, GATE_RADIUS, farGo); } // plant models with no copy inside the start area load after Play (src/realPlants.js)
-  assetSlots.holdFar({ x: OPENING_SPAWN.x, z: OPENING_SPAWN.z, radius: GATE_RADIUS, open: farGo }); // zone builds must not pull far models before Play either
+  assetSlots.holdFar({ x: OPENING_SPAWN.x, z: OPENING_SPAWN.z, radius: GATE_RADIUS, open: farSlotsGo }); // zone builds must not pull far models before Play either
   {
     const tractor = vehicles.find((v) => v.preset.kind === 'tractor');
     const cart = vehicles.find((v) => v.preset.kind === 'cart');
@@ -1612,7 +1613,7 @@ async function main() {
   // streaming behind the title screen and the first minute of play (tools/load-time-test.mjs holds the number).
   slotFiles = new Set(Array.from(assetSlots.slots.values()).map((s) => s.file || s.name));
   _lm.slotsStart = performance.now();
-  const slotLoads = assetSlots.resolveAllNearFirst({ x: OPENING_SPAWN.x, z: OPENING_SPAWN.z, radius: GATE_RADIUS, farAfter: farGo }); // start area only (70 m): what is visible at the spawn plus the first seconds of travel; the rest streams after Play
+  const slotLoads = assetSlots.resolveAllNearFirst({ x: OPENING_SPAWN.x, z: OPENING_SPAWN.z, radius: GATE_RADIUS, farAfter: farSlotsGo }); // start area only (70 m): what is visible at the spawn plus the first seconds of travel; the rest streams after Play
   slotNear = slotLoads.near;
   window.__slotNearDbg = () => Array.from(assetSlots.slots.values()).map((s) => [s.file || s.name, Math.round(Math.min(...s.placements.map((p) => (p.container.isScene !== true ? -1 : Math.hypot(p.position.x - OPENING_SPAWN.x, p.position.z - OPENING_SPAWN.z)))))]); // D1 debug: [file, nearest m, -1 = not in scene root]
   slotLoads.near.then(() => {
@@ -2408,7 +2409,7 @@ if (!DBG_OFF.has('props3d')) {
     onChoose: (id, trav) => { clearTimeout(pickBake); setCharacter(id); setTravel(trav); if (getTravel() === 'walk') onCycle = false; else { onCycle = true; playerCycle.attachRider(assetSlots, null, getCharacter()); } }, // 5 Dec: walk starts on foot (no rider download; C mounts later and bakes it then). 6 Dec: bicycle and tractor both start on the bicycle (the tractor is reached by its icon on a broad road); idempotent when onPick already baked this rider
     storyDone: !!(savedGame && (ERRANDS_ON || savedGame.roam?.paperDone) && (savedGame.roam?.storyDone || savedGame.questStep === 'all_complete' || savedGame.questStep === 'free_roam')), // 16 Dec: matches continueFromSave
     onStart: (isContinue) => {
-      started = true; markPlaying(); farRelease(); // 16 Dec: never later than the press, even if the loader gate is still running
+      started = true; markPlaying(); farRelease(); farSlotsRelease(); // 16 Dec: never later than the press, even if the loader gate is still running
       if (isContinue && contSpawn) { player.position.set(contSpawn.x, 0, contSpawn.z); if (contSpawn.yaw !== null) camRig.yaw = contSpawn.yaw; } // 5 Dec: Continue restores the saved spot and facing, never the opening point
       { const sv = isContinue ? savedVehicle(savedGame) : null, playQ = new URLSearchParams(window.location.search).get('play'); // 6 Dec: Continue restores the vehicle she was riding (older saves: the chosen travel)
         if (isContinue && !playQ && (sv === 'walk' || (sv === null && getTravel() === 'walk'))) onCycle = false;
