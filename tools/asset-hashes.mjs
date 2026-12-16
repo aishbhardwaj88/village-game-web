@@ -35,7 +35,8 @@ function dietSalt() {
   try { recipe = /const RECIPE = '([^']+)'/.exec(readFileSync(join(ROOT, 'tools/char-diet.mjs'), 'utf8'))[1]; } catch { /* keep default */ }
   let profile = process.env.CHAR_PROFILE || '';
   if (!profile) { try { profile = /WEB_QUALITY\s*=\s*'(\w+)'/.exec(readFileSync(join(ROOT, 'src/edition.js'), 'utf8'))[1]; } catch { profile = 'full'; } }
-  return `${recipe}|${profile}`;
+  let kt = ''; try { kt = createHash('sha1').update(readFileSync(join(ROOT, 'tools/data/hero-ktx2/sources.json'))).digest('hex').slice(0, 8); } catch { /* none */ }
+  return `${recipe}|${profile}|ktx2:${kt}`; // 9 Dec: hero skins become KTX2 in dist (tools/hero-ktx2.mjs)
 }
 
 function hasSkin(buf) {
