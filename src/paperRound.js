@@ -93,7 +93,7 @@ function paperTexture() {
  * onChange() (objective changed, save), onFinish(), canAct() (false while paused / a dialogue is open).
  */
 export function createPaperRound(opts) {
-  const { scene, quest, getPlayerPos, groundAt = () => 0, dialogue, inBuilding = () => false, get, onChange = () => {}, onFinish = () => {}, canAct = () => true } = opts;
+  const { scene, quest, getPlayerPos, groundAt = () => 0, dialogue, audio = null, inBuilding = () => false, get, onChange = () => {}, onFinish = () => {}, canAct = () => true } = opts;
   const stops = paperStops(get);
   const total = stops.filter((s) => s.kind === 'throw').length;
   const fixed = new Map(); // throw targets nudged out of buildings once
@@ -118,7 +118,14 @@ export function createPaperRound(opts) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(1.6, HIT_M, 40), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.renderOrder = 2; ring.visible = false; ring.name = 'paper_ring'; scene.add(ring);
   const paperGeo = new THREE.BoxGeometry(0.34, 0.06, 0.24), paperMat = new THREE.MeshStandardMaterial({ map: paperTexture(), roughness: 0.9 });
-  const flying = [], landed = [];
+  const flying = [], landed = [], bursts = [];
+  const sfx = (fn) => { try { if (audio) fn(audio); } catch (e) { /* sound is optional */ } };
+  // 16 Dec (sprint: feedback on every action): a soft ring that widens and fades where a delivered paper lands
+  const burstGeo = new THREE.RingGeometry(0.5, 0.75, 32);
+  function burst(x, y, z) {
+    const m = new THREE.Mesh(burstGeo, new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
+    m.rotation.x = -Math.PI / 2; m.renderOrder = 3; m.position.set(x, y + 0.06, z); scene.add(m); bursts.push({ m, t: 0 });
+  }
 
   // on-screen throw button (always shown during the round; tap or click)
   const btn = document.createElement('button');
@@ -155,12 +162,16 @@ export function createPaperRound(opts) {
     const m = new THREE.Mesh(paperGeo, paperMat); m.castShadow = true;
     const y0 = (p.y || groundAt(p.x, p.z)) + 1.4; m.position.set(p.x, y0, p.z); scene.add(m);
     const dist = Math.hypot(tx - p.x, tz - p.z), dur = 0.45 + dist * 0.035;
+    sfx((a) => a.playBlip(420, 0.09, 0.35, 'triangle')); // the flick of the throw
     flying.push({ m, x0: p.x, z0: p.z, y0, tx, tz, ty: groundAt(tx, tz) + 0.04, t: 0, dur, hit, s });
   }
 
   function landedPaper(f) {
     landed.push(f.m); if (landed.length > 40) scene.remove(landed.shift());
+    sfx((a) => a.playThump(0.5, 110)); // the paper slaps the ground
     if (!f.hit || cur() !== f.s) return;
+    burst(f.tx, f.ty, f.tz); sfx((a) => a.playBlip(990, 0.18, 0.5));
+    btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 260 }); // the count pops
     quest.paperNext = (quest.paperNext | 0) + 1;
     toastFn(`Delivered at ${f.s.en}! (${delivered()} / ${total})`, `${f.s.hi} पर अख़बार पहुँचा! (${delivered()} / ${total})`);
     onChange();
@@ -168,6 +179,7 @@ export function createPaperRound(opts) {
 
   function meet(s) {
     talking = true;
+    sfx((a) => { a.playBlip(660, 0.2, 0.45); setTimeout(() => a.playBlip(990, 0.28, 0.45), 130); }); // a small two-note chime
     dialogue.say(s.lines, () => {
       talking = false;
       quest.paperNext = (quest.paperNext | 0) + 1;
@@ -197,6 +209,11 @@ export function createPaperRound(opts) {
       if (throwing && btn.style.display !== 'block') placeBtn();
       btn.style.display = throwing ? 'block' : 'none'; // 16 Dec: only when a paper is due; before the Chowkidar it said "no paper due here"
       if (throwing) { const left = `${total - delivered()} left`; if (leftEl.textContent !== left) leftEl.textContent = left; }
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i]; b.t += dt; const k = b.t / 0.6;
+        if (k >= 1) { scene.remove(b.m); b.m.material.dispose(); bursts.splice(i, 1); continue; }
+        b.m.scale.setScalar(1 + k * 4); b.m.material.opacity = 0.9 * (1 - k);
+      }
       for (let i = flying.length - 1; i >= 0; i--) {
         const f = flying[i]; f.t += dt; const k = Math.min(1, f.t / f.dur);
         f.m.position.set(f.x0 + (f.tx - f.x0) * k, f.y0 + (f.ty - f.y0) * k + Math.sin(k * Math.PI) * (1.2 + f.dur), f.z0 + (f.tz - f.z0) * k);

@@ -2561,7 +2561,7 @@ if (!DBG_OFF.has('props3d')) {
   try {
     const heroAt = (key, anchor) => () => { const h = heroCast && heroCast.heroes && heroCast.heroes.find((x) => x.e && x.e.key === key); if (h && h.group) { const v = new THREE.Vector3(); h.group.getWorldPosition(v); return { x: v.x, z: v.z }; } const a = ANCHORS[anchor]; return a ? { x: a.x, z: a.z } : null; };
     paperRound = createPaperRound({
-      scene, quest, dialogue,
+      scene, quest, dialogue, audio,
       getPlayerPos: () => (mountedVehicle ? mountedVehicle.group.position : player.position),
       getYaw: () => (mountedVehicle ? mountedVehicle.group.rotation.y : player.rotation.y),
       groundAt: (x, z) => groundHeightAt(x, z, 0),
