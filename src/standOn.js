@@ -496,17 +496,22 @@ function settleStatic(scene, top) {
   }
   // 2. touching pieces (boxes within 1 cm, any mesh of this top) are one rigid prop
   if (!st.clusters) {
-    const P = st.pieces, n = P.length, parent = new Int32Array(n); for (let i = 0; i < n; i++) parent[i] = i;
+    // 17 Dec (ride stutter): resumable like step 1; one pass over a big place's pieces was a ~160 ms frame
+    const P = st.pieces, n = P.length;
+    if (!st.cl) { const parent = new Int32Array(n); for (let i = 0; i < n; i++) parent[i] = i; st.cl = { parent, grid: new Map(), i: 0 }; }
+    const { parent, grid } = st.cl;
     const find = (a) => { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; };
-    const grid = new Map(), E = 0.01;
-    P.forEach((p, i) => {
-      const b = p.b;
+    const E = 0.01;
+    for (; st.cl.i < n; st.cl.i++) {
+      if ((st.cl.i & 63) === 63 && sliceSpent(deadline)) return;
+      const i = st.cl.i, b = P[i].b;
       for (let gx = Math.floor((b[0] - E)); gx <= Math.floor(b[3] + E); gx++) for (let gz = Math.floor(b[2] - E); gz <= Math.floor(b[5] + E); gz++) {
         const key = gx * 100003 + gz; let a = grid.get(key); if (!a) grid.set(key, (a = []));
         for (const j of a) { const c = P[j].b; if (b[0] - E <= c[3] && b[3] + E >= c[0] && b[1] - E <= c[4] && b[4] + E >= c[1] && b[2] - E <= c[5] && b[5] + E >= c[2]) { const ra = find(i), rb = find(j); if (ra !== rb) parent[ra] = rb; } }
         a.push(i);
       }
-    });
+    }
+    st.cl = null;
     const by = new Map();
     for (let i = 0; i < n; i++) { const r = find(i); let a = by.get(r); if (!a) by.set(r, (a = [])); a.push(P[i]); }
     st.clusters = [];
