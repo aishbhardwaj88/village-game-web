@@ -11,7 +11,7 @@ import { CANAL_MIN_X, CANAL_MAX_X, CANAL_Z } from './canal.js';
 import { mapRoadLines } from './mapRoads.js';
 import { MAP_PLAN } from './mapPlan.js';
 import { STAGED_PLACES } from './stagedPlaces.js';
-import { QUEST_STEPS as S, OBJECTIVE_TEXT } from './quest.js';
+import { QUEST_STEPS as S, OBJECTIVE_TEXT, ERRANDS_ON } from './quest.js';
 import { SPURS, ROAD_PTS } from './eastRoad.js';
 import { JOBS } from './jobs/data.js';
 import { isNewLayout } from './layout/layout.js';
@@ -572,7 +572,14 @@ export function createFreeRoam({ quest, getPlayerPos, onChange, onVisit, onPinTa
     tasksNote.textContent = '';
     tasksList.textContent = '';
     const cur = missionIndex();
-    MISSIONS.forEach((m, i) => {
+    if (!ERRANDS_ON) { // 17 Dec: the story is the paper round now; the eight old errands are hidden, so listing them as "Locked - finish mission 0" only confused
+      const o = OBJECTIVE_TEXT[quest.step], obj = typeof o === 'function' ? o(quest) : o;
+      const done = quest.paperDone || quest.storyDone;
+      taskRow('1. The paper round', 'अख़बार बाँटना', done ? 'done' : 'current', done ? 'Done / पूरा' : `Now: ${obj?.en || 'Deliver the papers'}`, () => {
+        if (done) { tasksNote.textContent = 'Already done. / पहले ही पूरा हो चुका।'; return; }
+        onPinTask?.(null); closeTasks();
+      });
+    } else MISSIONS.forEach((m, i) => {
       if (i < cur) {
         // Out-of-order switching: a finished mission can be replayed from its hub step while the story is still running
         // (after the story ends the saved state is free roam, so replay stays off there).
