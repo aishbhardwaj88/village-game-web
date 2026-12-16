@@ -98,6 +98,7 @@ function* buildCollidersGen(scene, sliceMs) {
     if (performance.now() - sliceStart > sliceMs) { yield; sliceStart = performance.now(); }
     let [obj, top, hidden] = stack.pop();
     if (obj.userData.zoneHidden) continue;
+    if (obj !== scene && !obj.parent) continue; // 16 Dec: removed from the scene while this walk was paused between slices (threw every frame, ~1000 errors a ride)
     // World matrices are refreshed here, parent before child, instead of one scene.updateMatrixWorld(true) block up front.
     if (obj !== scene) {
       if (obj.matrixAutoUpdate) obj.updateMatrix();
