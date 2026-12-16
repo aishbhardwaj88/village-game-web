@@ -124,6 +124,7 @@ async function fetchResumable(target, init) {
 const modelInFlight = new Map(); // 4 Dec load time: two callers asking for one model at the same moment share one request (each gets its own copy of the bytes)
 export async function fetchModel(url, init) {
   if (init) return fetchModelOnce(url, init);
+  url = assetUrl(url); // 17 Dec (load): 'assets/x.glb' and its absolute form are one file; keyed apart, 5 vehicles and a rider downloaded twice before Play (1.2 MB)
   const kept = modelDone.get(url);
   if (kept) return kept.slice(0); // 5 Dec load pass: 15 models (moped x3, bicycle x2, scooty, pots...) were fetched, unzipped and cached again by a later caller, 3.1 MB of 20 MB in one session
   let p = modelInFlight.get(url);
