@@ -1,0 +1,42 @@
+{
+ "maa": {
+  "source": "391a62375b1df74e9365063ad2374f195d8faf31fddc34a3cddd975a4acea5b0",
+  "ktx2": "08d5a4609b8e49d7"
+ },
+ "pitaji": {
+  "source": "c56642a42399f21bd3fcf2c586bb69868aa12200550e6dbb81e932391ecef35c",
+  "ktx2": "5278f49c466c1d1c"
+ },
+ "dadi": {
+  "source": "cc4661a20e7d7ec3bfcb9087666727062a6fcdec6d1b94c0b722ee14c5e187d4",
+  "ktx2": "bb525e28d6450de2"
+ },
+ "dada": {
+  "source": "de1f56c9c6f8018f27b6d78faa68cd308ea9c066c9563fac90280ff69f8a208a",
+  "ktx2": "69cddb7fa86e1c7e"
+ },
+ "sister": {
+  "source": "6ab5d262fe334065ecf45044782acf73219ea4098a07442d7b8807878e127415",
+  "ktx2": "93a3c5229384793d"
+ },
+ "postman": {
+  "source": "8870ea4f47ba02419378f3501a23c2cfd8c4c50b317791fe33ecfb861d8e85de",
+  "ktx2": "289d794972c39512"
+ },
+ "sarpanch": {
+  "source": "0d2e3b14fef1ba62bc96eb1352e8c04263246add61bda4e41c21b72e62806c44",
+  "ktx2": "d923869364972080"
+ },
+ "teacher": {
+  "source": "803d4abc274b69920ec1ace408fac2dd38557e6a3fa22231f65622ec44fb19b9",
+  "ktx2": "d6c9c92cd8267946"
+ },
+ "parlour_didi": {
+  "source": "521d968ddc1d5351cf3c56aa5ffa6f61fcfb6a00de284129bff0eeec28cb355e",
+  "ktx2": "ed67ecd8cc5a45ab"
+ },
+ "brother": {
+  "source": "61d0121deae7f3be8e0d9509129b043da1ff1f563b74dc97a6c3d1e8f46dd28c",
+  "ktx2": "e912a9a63c41b8e1"
+ }
+}

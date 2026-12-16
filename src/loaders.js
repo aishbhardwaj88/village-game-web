@@ -18,14 +18,24 @@ export function setLoaderRenderer(renderer) {
   // No .ktx2 / KHR_texture_basisu asset ships today (checked 25 Nov), so KTX2Loader is a separate chunk fetched 10 s after boot,
   // never on the boot path. A model that needs it before then would fail to parse; add the first KTX2 asset only together
   // with an eager import here.
-  const start = () => import('three/examples/jsm/loaders/KTX2Loader.js').then(({ KTX2Loader }) => {
-    if (!ktx2) ktx2 = new KTX2Loader().setTranscoderPath(`${import.meta.env.BASE_URL}basis/`).setWorkerLimit(2);
-    ktx2.detectSupport(renderer);
-    if (sharedLoader) sharedLoader.setKTX2Loader(ktx2);
-  }).catch(() => {});
+  if (ktx2) ktx2.detectSupport(renderer); // a hero model may have started the KTX2 loader first
+  const start = ensureKTX2;
   // Starts only once the Play gate has opened (window.__loadMarks.gateEnd, src/main.js), at least 10 s in: the chunk is not needed to unlock Play.
-  const wait = setInterval(() => { if (window.__loadMarks && window.__loadMarks.gateEnd && performance.now() > 10000) { clearInterval(wait); start(); } }, 500);
+  const wait = setInterval(() => { if (window.__loadMarks && window.__loadMarks.gateEnd && performance.now() > 10000) { clearInterval(wait); start().catch(() => {}); } }, 500);
 }
+
+let ktx2Start = null;
+/** 9 Dec: the 10 main characters' skins ship as KTX2 (tools/hero-ktx2.mjs), so a model that needs the KTX2 loader starts it
+ * at once instead of waiting for the 10 s idle start below. Safe to call many times. */
+export function ensureKTX2() {
+  if (!ktx2Start) ktx2Start = import('three/examples/jsm/loaders/KTX2Loader.js').then(({ KTX2Loader }) => {
+    if (!ktx2) ktx2 = new KTX2Loader().setTranscoderPath(`${import.meta.env.BASE_URL}basis/`).setWorkerLimit(2);
+    if (loaderRenderer) ktx2.detectSupport(loaderRenderer);
+    if (sharedLoader) sharedLoader.setKTX2Loader(ktx2);
+  }).catch((e) => { ktx2Start = null; throw e; });
+  return ktx2Start;
+}
+const needsKTX2 = (buf) => { try { const v = new DataView(buf), n = v.getUint32(12, true); return new TextDecoder().decode(new Uint8Array(buf, 20, n)).includes('KHR_texture_basisu'); } catch (e) { return false; } };
 
 /** Bumped every time a .glb finishes loading. Models are swapped into the scene by the caller's own callback after this
  * fires, and their collision boxes only exist once that has happened, so src/zoneManager.js watches this counter and
@@ -135,7 +145,9 @@ async function fetchModelOnce(url, init) {
   await gzReady;
   const target = modelFetchUrl(url);
   const buf = await fetchResumable(target, init);
-  return target === url ? buf : gunzip(buf);
+  const out = target === url ? buf : await gunzip(buf);
+  if (needsKTX2(out)) await ensureKTX2(); // 9 Dec: hero skins are KTX2; every parse path goes through here
+  return out;
 }
 const held = (url) => { if (!holdKeep || exemptModelUrls.has(url)) return false; try { return !holdKeep(url); } catch (e) { return true; } };
 
