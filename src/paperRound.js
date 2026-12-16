@@ -125,6 +125,12 @@ export function createPaperRound(opts) {
   btn.type = 'button'; btn.id = 'paper-throw-btn';
   btn.innerHTML = '<span style="display:block;font-size:15px;font-weight:700">Throw</span><span style="display:block;font-size:13px">फेंको</span><span class="paper-left" style="display:block;font-size:12px;opacity:.9"></span>';
   const leftEl = btn.querySelector('.paper-left');
+  // 16 Dec: on a phone the default spot covered the minimap and the cycle button; sit left of the minimap, level with its bottom
+  function placeBtn() {
+    const mm = document.getElementById('minimap-wrap'), r = mm && mm.getBoundingClientRect();
+    if (!r || !r.width || r.bottom < window.innerHeight - 260) return; // desktop: the minimap is at the top, the default spot is clear
+    Object.assign(btn.style, { right: `${Math.round(window.innerWidth - r.left + 12)}px`, bottom: `${Math.round(window.innerHeight - r.bottom)}px` });
+  }
   Object.assign(btn.style, { position: 'fixed', right: '22px', bottom: '120px', width: '84px', height: '84px', borderRadius: '50%', border: '2px solid rgba(255,255,255,.7)', background: 'rgba(196,97,42,.88)', color: '#fff', zIndex: 40, display: 'none', cursor: 'pointer', touchAction: 'manipulation', fontFamily: 'inherit' });
   document.body.appendChild(btn);
   btn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); throwPaper(); });
@@ -188,6 +194,7 @@ export function createPaperRound(opts) {
     update(dt) {
       const on = active();
       const sNow = on ? cur() : null, throwing = !!(sNow && sNow.kind === 'throw');
+      if (throwing && btn.style.display !== 'block') placeBtn();
       btn.style.display = throwing ? 'block' : 'none'; // 16 Dec: only when a paper is due; before the Chowkidar it said "no paper due here"
       if (throwing) { const left = `${total - delivered()} left`; if (leftEl.textContent !== left) leftEl.textContent = left; }
       for (let i = flying.length - 1; i >= 0; i--) {
