@@ -452,7 +452,7 @@ async function main() {
         for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const k of ['normalMap', 'roughnessMap', 'aoMap']) { const t = m[k]; if (t) { prio.add(t); if (t.source) prio.add(t.source); } }
       });
     } catch (e) { console.warn('[prio_maps]', e); }
-    farRelease(); releaseDeferredMaps(prio); // normal/roughness/ao maps download from here, still inside the ONE loading screen (src/deferredMaps.js)
+    releaseDeferredMaps(prio); // normal/roughness/ao maps download from here, still inside the ONE loading screen (src/deferredMaps.js)
     // 7 Dec (her THIRD "more than one loading screen"): the loader now waits for EVERYTHING the first frames need, so the press has
     // nothing left to do: late chunks, the deferred maps, the rider bake, and a real warm frame at the opening spawn AND the saved spot.
     await Promise.all([lateMods().catch(() => {}).then(() => { _lm.lateModsReady = performance.now(); }), Promise.race([priorityMapsReady(), afterMs(120000)]).then(() => { _lm.prioReady = performance.now(); })]); _lm.mapsReady = performance.now(); reportStage('maps');
@@ -463,6 +463,7 @@ async function main() {
     await downloadsIdle(); _lm.dlIdle2 = Math.round(performance.now()); // the rider bake and anything the maps/compile pulled in
     warmAt(gateSpawns[0], 'spawn'); if (gateSpawns[1]) warmAt(gateSpawns[1], 'saved');
     gateFinished = true; _lm.gateEnd = performance.now();
+    farRelease(); // 16 Dec (load time): far slot models (beyond GATE_RADIUS, unseen at the start) download after the title, not inside it: ~7 MB, about 10 s off a first visit on 4G
   });
   setupLoadingScreen(); // before any texture/model/HDRI load below — see ui.js
   // D1: every model except the asset-slot buildings waits until the opening-view slots are in (released below at
@@ -2407,7 +2408,7 @@ if (!DBG_OFF.has('props3d')) {
     onChoose: (id, trav) => { clearTimeout(pickBake); setCharacter(id); setTravel(trav); if (getTravel() === 'walk') onCycle = false; else { onCycle = true; playerCycle.attachRider(assetSlots, null, getCharacter()); } }, // 5 Dec: walk starts on foot (no rider download; C mounts later and bakes it then). 6 Dec: bicycle and tractor both start on the bicycle (the tractor is reached by its icon on a broad road); idempotent when onPick already baked this rider
     storyDone: !!(savedGame && (ERRANDS_ON || savedGame.roam?.paperDone) && (savedGame.roam?.storyDone || savedGame.questStep === 'all_complete' || savedGame.questStep === 'free_roam')), // 16 Dec: matches continueFromSave
     onStart: (isContinue) => {
-      started = true; markPlaying();
+      started = true; markPlaying(); farRelease(); // 16 Dec: never later than the press, even if the loader gate is still running
       if (isContinue && contSpawn) { player.position.set(contSpawn.x, 0, contSpawn.z); if (contSpawn.yaw !== null) camRig.yaw = contSpawn.yaw; } // 5 Dec: Continue restores the saved spot and facing, never the opening point
       { const sv = isContinue ? savedVehicle(savedGame) : null, playQ = new URLSearchParams(window.location.search).get('play'); // 6 Dec: Continue restores the vehicle she was riding (older saves: the chosen travel)
         if (isContinue && !playQ && (sv === 'walk' || (sv === null && getTravel() === 'walk'))) onCycle = false;
