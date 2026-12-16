@@ -389,7 +389,7 @@ async function main() {
   function makePostPlaySystems() { // 6 Dec (the second loading wait): everything onStart used to create is built behind the title, so its shaders compile and its textures upload before Play is offered
     if (_postPlayMade) return; _postPlayMade = true;
     try { startWallPosters(scene).catch((e) => console.warn('[wall_posters]', e)); } catch (e) { console.warn('[wall_posters]', e); }
-    try { roaming = createRoamingTraffic(scene, { getPlayer: () => player.position, groundAt: (x, z) => groundHeightAt(x, z, 0), getPeople: () => crowdMod.obstacles(), assetSlots }); } catch (e) { console.warn('[roaming_traffic]', e); }
+    try { roaming = createRoamingTraffic(scene, { getPlayer: () => player.position, groundAt: (x, z) => groundHeightAt(x, z, 0), getPeople: () => crowdMod.obstacles(), assetSlots, open: farSlotsGo }); } catch (e) { console.warn('[roaming_traffic]', e); }
   }
   // 9 Dec (load time): the six walker models (6.2 MB with their low-detail twins, 60 % of the pre-Play download) are fetched only once Play is pressed.
   // Walkers always spawn 46+ m from the player and are shown at low detail beyond 22 m (src/crowd.js WALK / LOD), and a group appears only after its model

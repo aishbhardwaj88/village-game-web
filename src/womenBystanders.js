@@ -99,12 +99,14 @@ function patch(mat, spec) {
 }
 
 // ---- rest-pose measurement (once per base template) ----------------------------------------------------------------------------------------
-const restCache = new WeakMap();
+const restCache = new WeakMap(), geoCache = new WeakMap();
 export function measure(root) { // 3 Dec: shared with src/kidsBystanders.js
   if (restCache.has(root)) return restCache.get(root);
   let mesh = null; const bones = {};
   root.traverse((o) => { if (o.isSkinnedMesh && !mesh) mesh = o; if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o; });
   if (!mesh) return null;
+  const same = geoCache.get(mesh.geometry); // 17 Dec (ride stutter): every pool clone shares its template's geometry, so its measure (and the ~80 head ray casts) is the template's
+  if (same) { restCache.set(root, same); return same; }
   root.updateWorldMatrix(true, true);
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), M0 = new THREE.Matrix4().copy(inv).multiply(mesh.matrixWorld);
   const P = mesh.geometry.attributes.position, n = P.count, V = new THREE.Vector3(), pts = new Float32Array(n * 3); let mn = 1e9, mxv = -1e9;
@@ -119,7 +121,7 @@ export function measure(root) { // 3 Dec: shared with src/kidsBystanders.js
   const N = new THREE.Matrix4().makeScale(1 / H, 1 / H, 1 / H).multiply(new THREE.Matrix4().makeTranslation(0, -mn, 0)), sk = mesh.skeleton;
   for (const nm of ['Head', 'LeftHand', 'RightHand', 'LeftForeArm', 'RightForeArm', 'Spine2']) { const b = bones[nm]; if (!b) continue; const bi = sk.bones.indexOf(b); if (bi < 0) continue; boneRest[nm] = new THREE.Matrix4().copy(N).multiply(new THREE.Matrix4().copy(sk.boneInverses[bi]).invert()); } // rest joint global = inverse(IBM) (root was identity when the loader bound the skin)
   const r = { mesh, pts, n, H, mn, boneRest };
-  restCache.set(root, r); return r;
+  restCache.set(root, r); geoCache.set(mesh.geometry, r); return r;
 }
 function front(r, x, y, dx, dy) { let b = -9; for (let i = 0; i < r.n; i++) { if (Math.abs(r.pts[i * 3] - x) > dx || Math.abs(r.pts[i * 3 + 1] - y) > dy) continue; if (r.pts[i * 3 + 2] > b) b = r.pts[i * 3 + 2]; } return b < -5 ? null : b; }
 function headInfo(r) {

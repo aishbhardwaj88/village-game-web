@@ -32,6 +32,12 @@ export function createRenderer(canvas, isTouch = false) {
   // 16 Dec (stutter): checking every new shader's info log made the browser finish its compile on the spot (getProgramInfoLog was
   // 3.3 s of a 60 s ride profile). Players never see that log; ?dev=1 and ?shadercheck keep it for debugging.
   try { const q = new URLSearchParams(location.search); renderer.debug.checkShaderErrors = q.has('dev') || q.has('shadercheck'); } catch (e) { /* node */ }
+  // 17 Dec (ride stutter): zones and prop sites dispose their materials on stream-out, which frees the shader program, so the
+  // next house of the same kind compiled it again (40 s ride: 374 compiles, only 117 different). Pin every program once made;
+  // the set is bounded by the distinct material kinds (~250), so this costs a little GPU memory, no frames.
+  const progs = renderer.info.programs, render = renderer.render.bind(renderer);
+  let pinned = 0;
+  renderer.render = (s, c) => { render(s, c); if (progs.length !== pinned) { for (const p of progs) if (!p.dpPin) { p.dpPin = true; p.usedTimes++; } pinned = progs.length; } };
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatioFor(isTouch)));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 

@@ -326,7 +326,7 @@ const RIDERS = [ // buildVillager options (existing figure builder), cycled
   { skin: 0xb98a62, shirt: 0x5a7a4a, lower: 'trousers', lowerColor: 0x3a3a4a, hair: 0x1c1712 },
 ];
 
-export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, assetSlots }) {
+export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, assetSlots, open = null }) {
   const regBuf = [];
   const graph = buildLaneGraph(), core = createTrafficCore(graph, (() => { let sd = 90210; return () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; }; })(), agents.markYield);
   const tr = { vehicles: [], core }; if (typeof window !== 'undefined') window.__traffic = tr;
@@ -350,6 +350,7 @@ export function createRoamingTraffic(scene, { getPlayer, groundAt, getPeople, as
   async function loadModel(file) {
     const prev = models.get(file); models.set(file, { state: 'loading', tries: prev && prev.tries ? prev.tries : 0 });
     try {
+      if (open) await open; // 17 Dec (load): roaming vehicles (3.7 MB) download once the title is ready, not in the race for it; they spawn 46 m+ away anyway
       const { fetchModel, getGLTFLoader, assetUrl, exemptModelUrls } = await import('./loaders.js');
       const { mergeSameMaterial } = await import('./mergeStatic.js');
       if (!buildVillagerFn) buildVillagerFn = (await import('./characters.js')).buildVillager;
