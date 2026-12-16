@@ -62,7 +62,10 @@ export function releaseDeferredMaps(priority) {
   const go = (it, prio) => L.load(it[0], (t) => { it[1](t); settle(prio); }, undefined, () => settle(prio)); // a failed file counts as done, like the other loaders
   for (const it of priority ? first : items) go(it, true);
   for (const fn of tasks.splice(0)) Promise.resolve().then(fn).catch(() => {}).then(() => settle(true));
-  if (priority) for (const it of rest) go(it, false);
+  if (priority) { // 9 Dec (Fable load plan #4): late maps 3 at a time in their listed order, instead of all at once during play
+    let i = 0; const next = () => { if (i < rest.length) { const it = rest[i++]; L.load(it[0], (t) => { it[1](t); settle(false); next(); }, undefined, () => { settle(false); next(); }); } };
+    for (let k = 0; k < 3; k++) next();
+  }
   settle(true);
 }
 

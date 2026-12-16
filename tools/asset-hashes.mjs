@@ -59,7 +59,7 @@ export function computeAssetHashes() {
     map[key] = hex;
     // tools/gz-models.mjs turns every non-skinned .glb into <name>.glb.gz in dist/ (same bytes, gzipped), so the .gz url
     // carries the hash of its source model: same content = same url. Skinned models (characters) stay plain.
-    if (f.endsWith('.glb') && !hasSkin(buf)) map[key + '.gz'] = hex;
+    if (f.endsWith('.glb') && buf.readUInt32LE(0) === 0x46546c67) map[key + '.gz'] = hex; // 9 Dec: characters ship gzipped too (tools/gz-models.mjs)
   }
   return map;
 }

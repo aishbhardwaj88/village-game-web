@@ -8152,6 +8152,165 @@
    "licence": "CC BY 4.0",
    "creditsKey": "Zebu bull",
    "evidence": "GLB asset.extras: author, CC-BY-4.0 and source URL match docs/CREDITS.md section for this file (2 Dec 2026)."
+  },
+  {
+   "match": [
+    "public/assets/animals/buffalo.glb"
+   ],
+   "category": "credited",
+   "title": "Water Buffalo (animal)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/water-buffalo-52704a4f28eb437694affaed27dec3cb",
+   "author": "kenchoo",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Water buffalo",
+   "evidence": "GLB asset.extras: author, licence CC-BY-4.0 and source url"
+  },
+  {
+   "match": [
+    "public/assets/animals/cow.glb"
+   ],
+   "category": "credited",
+   "title": "Farm Cow Animated Dairy cattle (animal)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/farm-cow-animated-dairy-cattle-0e780cb5ab6d457198ded7d4e191a03e",
+   "author": "Rukh3D",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Farm Cow Animated Dairy cattle",
+   "evidence": "GLB asset.extras: author, licence CC-BY-4.0 and source url"
+  },
+  {
+   "match": [
+    "public/assets/animals/dog.glb"
+   ],
+   "category": "credited",
+   "title": "dog (animal)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/dog-e395f26615ca445ab32f01ded17ff3bf",
+   "author": "neighbor",
+   "licence": "CC BY 4.0",
+   "creditsKey": "dog (slim animals_dog)",
+   "evidence": "GLB asset.extras: author, licence CC-BY-4.0 and source url"
+  },
+  {
+   "match": [
+    "public/assets/animals/monkey.glb"
+   ],
+   "category": "credited",
+   "title": "Realsitic Monkey (animal)",
+   "source": "Sketchfab",
+   "url": "https://sketchfab.com/3d-models/realsitic-monkey-50e4b1da03494429b1265fc095f2c530",
+   "author": "TdoubleU8",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Realsitic Monkey",
+   "evidence": "GLB asset.extras: author, licence CC-BY-4.0 and source url"
+  },
+  {
+   "match": [
+    "public/assets/models/characters/cat.glb"
+   ],
+   "category": "tripo",
+   "title": "Character: cat",
+   "source": "Tripo AI",
+   "licence": "Tripo output: paid plan = private + commercial use; free plan = public, CC BY 4.0",
+   "evidence": "GLB AIGC metadata and tripo material names"
+  },
+  {
+   "match": [
+    "public/assets/models/characters/cow.glb"
+   ],
+   "category": "tripo",
+   "title": "Character: cow",
+   "source": "Tripo AI",
+   "licence": "Tripo output: paid plan = private + commercial use; free plan = public, CC BY 4.0",
+   "evidence": "GLB AIGC metadata and tripo material names"
+  },
+  {
+   "match": [
+    "public/assets/models/characters/dog.glb"
+   ],
+   "category": "tripo",
+   "title": "Character: dog",
+   "source": "Tripo AI",
+   "licence": "Tripo output: paid plan = private + commercial use; free plan = public, CC BY 4.0",
+   "evidence": "GLB AIGC metadata and tripo material names"
+  },
+  {
+   "match": [
+    "public/assets/models/characters/hero_man.glb"
+   ],
+   "category": "tripo",
+   "title": "Character: hero_man",
+   "source": "Tripo AI",
+   "licence": "Tripo output: paid plan = private + commercial use; free plan = public, CC BY 4.0",
+   "evidence": "GLB AIGC metadata and tripo material names; mixamorig skeleton (Mixamo)"
+  },
+  {
+   "match": [
+    "public/assets/models/characters/hero_woman.glb"
+   ],
+   "category": "tripo",
+   "title": "Character: hero_woman",
+   "source": "Tripo AI",
+   "licence": "Tripo output: paid plan = private + commercial use; free plan = public, CC BY 4.0",
+   "evidence": "GLB AIGC metadata and tripo material names; mixamorig skeleton (Mixamo)"
+  },
+  {
+   "match": [
+    "public/assets/models/characters/thief_v2.glb"
+   ],
+   "category": "tripo",
+   "title": "Character: thief_v2",
+   "source": "Tripo AI",
+   "licence": "Tripo output: paid plan = private + commercial use; free plan = public, CC BY 4.0",
+   "evidence": "GLB AIGC metadata and tripo material names; mixamorig skeleton (Mixamo)"
+  },
+  {
+   "match": [
+    "public/assets/review-models.json"
+   ],
+   "category": "self-made",
+   "title": "Review model list (build-time)",
+   "builder": [
+    "tools/gen-review-manifest.mjs"
+   ],
+   "licence": "Own work",
+   "evidence": "written by the build"
+  },
+  {
+   "match": [
+    "public/assets/signage-new9/new9.webp"
+   ],
+   "category": "self-made",
+   "title": "Nine new shop signboards (the art director's own artwork)",
+   "builder": [],
+   "licence": "Own work",
+   "evidence": "confirmed by the owner, 14 Dec 2026"
+  },
+  {
+   "match": [
+    "public/assets/signage-atlas/*"
+   ],
+   "category": "self-made",
+   "title": "Bilingual signboard atlas",
+   "builder": [],
+   "licence": "Own work (one photo source unconfirmed)",
+   "evidence": "generated signboard pages (commit 2e31ec58); the dry-fruit photo on the general-store boards SH-130/131/132 has no recorded source - owner to confirm"
+  },
+  {
+   "match": [
+    "public/assets/vehicles_baked/old_tractor.glb",
+    "public/assets/vehicles_baked/far_all.glb",
+    "public/assets/vehicles_baked/paint.json",
+    "public/assets/vehicles_baked/family_c.webp"
+   ],
+   "category": "credited",
+   "title": "Baked vehicle pages and far models (built from CC BY vehicle models)",
+   "source": "Sketchfab",
+   "author": "Lassi Kaukonen and the authors of the public/assets/vehicles_free models",
+   "licence": "CC BY 4.0",
+   "creditsKey": "Baked vehicle pages",
+   "evidence": "tools/vehicle-bake.mjs output; old_tractor.glb metadata names Lassi Kaukonen (David Brown 25D)"
   }
  ],
  "worthKnowing": [

@@ -285,8 +285,8 @@ function nextEntry() {
   for (const e of entries) {
     if (e.state !== 'idle') continue;
     if (e.tier === 'area' && nearestItem(e, f[0], f[1]) > M.near) continue;
-    if (!pick || (pick.tier === 'area' && e.tier === 'core')) pick = e; // core first
-    if (pick.tier === 'core') break;
+    // core first; 9 Dec (Fable load plan #1, no-look-change version): among core files, nearest to the player first
+    if (!pick || (pick.tier === 'area' && e.tier === 'core') || (pick.tier === e.tier && nearestItem(e, f[0], f[1]) < nearestItem(pick, f[0], f[1]))) pick = e;
   }
   return pick;
 }
