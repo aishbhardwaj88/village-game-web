@@ -29,6 +29,9 @@ export function createRenderer(canvas, isTouch = false) {
     powerPreference: 'high-performance',
   });
 
+  // 16 Dec (stutter): checking every new shader's info log made the browser finish its compile on the spot (getProgramInfoLog was
+  // 3.3 s of a 60 s ride profile). Players never see that log; ?dev=1 and ?shadercheck keep it for debugging.
+  try { const q = new URLSearchParams(location.search); renderer.debug.checkShaderErrors = q.has('dev') || q.has('shadercheck'); } catch (e) { /* node */ }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatioFor(isTouch)));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 

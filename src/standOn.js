@@ -374,7 +374,7 @@ function tick() {
   // Time budget, scaled to the frame: 4 ms at 60 fps, up to 15% of a slow frame (a 1 fps test browser still settles everything).
   const frame = lastTick ? Math.min(1000, now - lastTick) : 16;
   lastTick = now;
-  const budgetMs = Math.max(4, frame * 0.15);
+  const budgetMs = frame > 250 ? frame * 0.15 : 3; // 16 Dec (stutter): 15% of every frame made slow frames slower in play (20% of a ride's main thread); the 15% share is kept only for the near-1 fps test browsers it was made for
   // Surfaces that stream in after a figure's last timed stage (a house zone built when the player rides near) were never seen:
   // refresh the index every few seconds; buildIndex flags the entries whose feet a new surface covers (e.redo).
   if (!/[?&]off=[^&]*settle/.test(location.search) && index && index.scene && (job || now - index.at > REFRESH_MS)) stepIndexJob(index.scene); // ?off=settle skips this refresh (lag test); the old 150 ms full traverse is now ~2 ms a frame
