@@ -535,6 +535,10 @@ function settleStatic(scene, top) {
     if (o.userData.placeBatched && refreshBatched) refreshBatched(o);
   }
   st.dirty.clear();
+  // 17 Dec (memory): a finished run keeps nothing. The per-vertex self masks (4 bytes a vertex of every settled place) and the piece
+  // lists were held for the whole session (~50 MB after a tour); the next run (2 / 6 / 15 s, or a new surface) lists them again.
+  for (const o of st.meshes) delete o.userData._selfMask;
+  sstate.delete(top);
 }
 let refreshBatched = null;
 /** src/placeBatch.js hands in its re-upload, so a settled prop that draws through a shared batch shows its new height (no import cycle). */
