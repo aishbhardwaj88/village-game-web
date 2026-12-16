@@ -45,7 +45,7 @@ async function main() {
   let browser;
   try {
     await waitForServer(BASE_URL);
-    browser = await chromium.launch({ headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-sandbox'] });
+    browser = await chromium.launch({ headless: true, args: process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-sandbox'] });
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     page.on('pageerror', (e) => errors.push(`pageerror: ${e.message} @ ${(e.stack || '').split('\n').slice(1, 3).join(' ').trim()}`));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`console.error: ${m.text()}`); });
@@ -53,6 +53,9 @@ async function main() {
     await page.goto(`${BASE_URL}?dev=1`, { waitUntil: 'load', timeout: 120000 });
     await page.waitForSelector('#start-overlay.ready', { timeout: 60000 }).catch(() => {});
     await page.evaluate(() => document.getElementById('play-btn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+    await page.waitForTimeout(500);
+    // the character chooser (added Dec) opens after Play; the game is not started until a card is picked
+    await page.evaluate(() => document.getElementById('choose-go')?.click());
     await page.waitForTimeout(1500);
     await page.evaluate(() => window.__dopahar.dialogue._advanceFromInput());
     await page.waitForTimeout(1500);
@@ -278,14 +281,15 @@ async function main() {
       const pj = await ev(() => { const p = window.__dopahar.interactions.PITAJI_POSITION; return { x: p.x, z: p.z }; });
       await tele(pj.x, pj.z + 0.6); await frame();
       await interact();
-      need(await until(() => /Hitch the trolley/.test(document.getElementById('job-hud-en').textContent)), 'Pitaji did not start the gate job');
-      // tractor south of the gate (30,40), nose pointing south, trolley hitched behind it: reverse = real held S key
+      need(await until(() => /hitch the trolley/i.test(document.getElementById('job-hud-en').textContent)), 'Pitaji did not start the gate job');
+      // tractor south of the gate, nose pointing south, trolley hitched behind it: reverse = real held S key
       await ev(() => {
         const d = window.__dopahar;
         const t = d.vehicles.find((v) => v.preset.kind === 'tractor');
         d.teleportPlayer(t.group.position.x, t.group.position.z);
         d.mount(t);
-        d.teleportVehicle('tractor', 30, 47, Math.PI); // snaps the attached trolley back behind it too
+        const g = d.scene.getObjectByName('job_gate_yard').position; // the gate's own spot (moves with the map: ?layout=new puts it at the field by the house)
+        d.teleportVehicle('tractor', g.x, g.z + 7, Math.PI); // snaps the attached trolley back behind it too
       });
       const hitched = await ev(() => !!window.__dopahar.vehicles.find((v) => v.preset.kind === 'tractor').trolley);
       need(hitched, 'tractor has no trolley hitched (test setup)');
