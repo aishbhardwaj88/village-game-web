@@ -111,6 +111,14 @@ function watchGeo(r) {
   return mergeGeometries([colored(band, '#151515'), colored(dial, '#3a3a3a')].map(strip));
 }
 
+// 17 Dec (stutter): moustache and gamchha are fitted by scanning the body's vertices (~150 ms a man); one fit per template and look, then shared
+const accFits = new WeakMap();
+function accOnce(r, key, make) {
+  let m = accFits.get(r); if (!m) accFits.set(r, (m = new Map()));
+  if (!m.has(key)) m.set(key, make());
+  const o = m.get(key); return o && o.isMesh ? o.clone() : o;
+}
+
 /** give a freshly loaded / cloned man his look. Returns accessory meshes. */
 export function applyMan(root, spec, { cloneMaterial = false } = {}) {
   const r = measure(root); if (!r) return [];
@@ -123,8 +131,8 @@ export function applyMan(root, spec, { cloneMaterial = false } = {}) {
     const m = obj.isMesh ? obj : new THREE.Mesh((obj.computeVertexNormals(), obj), accMaterial());
     m.matrixAutoUpdate = false; m.matrix.copy(r.boneRest[bn]).invert(); m.frustumCulled = false; m.castShadow = false; m.userData.manAcc = bn; b.add(m); out.push(m);
   };
-  if (spec.moustache) add('Head', buildMoustache(r, MAN_FILES[spec.base], spec.moustache));
-  if (spec.gamchha) add('Spine2', buildGamchha(r, { shoulderX: SHOULDER_X }, spec.gamchha));
+  if (spec.moustache) add('Head', accOnce(r, 'm' + JSON.stringify(spec.moustache), () => buildMoustache(r, MAN_FILES[spec.base], spec.moustache)));
+  if (spec.gamchha) add('Spine2', accOnce(r, 'g' + JSON.stringify(spec.gamchha), () => buildGamchha(r, { shoulderX: SHOULDER_X }, spec.gamchha)));
   if (spec.watch) add('LeftHand', watchGeo(r));
   return out;
 }
