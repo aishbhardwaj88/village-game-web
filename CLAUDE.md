@@ -2,6 +2,8 @@
 
 Standing instructions for Claude Code in this repo. Keep this file under 120 lines.
 
+## 00. FIRST: read docs/WORKING-WITH-AISH.md every session (her request, 16 Dec). It says how to talk to her and which calls are yours.
+
 ## 0. Read exactly these files at the start of every session
 
 Reading is governed by `docs/efficiency.md` (ORDER-24NOV, her yes 24 Nov): read only
