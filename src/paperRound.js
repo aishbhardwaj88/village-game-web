@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { ANCHORS } from './anchors.js';
 import { waterAt } from './waterZones.js';
 
-export const THROW_RANGE = 16, HIT_M = 2.6, MEET_M = 3.6;
+export const THROW_RANGE = 16, HIT_M = 2.6, MEET_M = 5; // 16 Dec: 3.6 made players stop on the cycle beside the Chowkidar and nothing happened
 
 const A = (k, dx = 0, dz = 0) => () => { const a = ANCHORS[k]; return a ? { x: a.x + dx, z: a.z + dz } : null; };
 
@@ -123,7 +123,8 @@ export function createPaperRound(opts) {
   // on-screen throw button (always shown during the round; tap or click)
   const btn = document.createElement('button');
   btn.type = 'button'; btn.id = 'paper-throw-btn';
-  btn.innerHTML = '<span style="display:block;font-size:15px;font-weight:700">Throw</span><span style="display:block;font-size:13px">फेंको</span>';
+  btn.innerHTML = '<span style="display:block;font-size:15px;font-weight:700">Throw</span><span style="display:block;font-size:13px">फेंको</span><span class="paper-left" style="display:block;font-size:12px;opacity:.9"></span>';
+  const leftEl = btn.querySelector('.paper-left');
   Object.assign(btn.style, { position: 'fixed', right: '22px', bottom: '120px', width: '84px', height: '84px', borderRadius: '50%', border: '2px solid rgba(255,255,255,.7)', background: 'rgba(196,97,42,.88)', color: '#fff', zIndex: 40, display: 'none', cursor: 'pointer', touchAction: 'manipulation', fontFamily: 'inherit' });
   document.body.appendChild(btn);
   btn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); throwPaper(); });
@@ -165,6 +166,7 @@ export function createPaperRound(opts) {
       talking = false;
       quest.paperNext = (quest.paperNext | 0) + 1;
       if (quest.paperNext >= stops.length) { onFinish(); return; }
+      if (s.id === 'gate') toastFn(`You have ${total} papers. Ride to the glowing ring and press Q (or tap Throw).`, `तुम्हारे पास ${total} अख़बार हैं। चमकते घेरे तक जाओ और Q दबाओ (या फेंको)।`); // 16 Dec: the hand-over was dialogue only, easy to miss
       onChange();
     });
   }
@@ -185,7 +187,9 @@ export function createPaperRound(opts) {
     },
     update(dt) {
       const on = active();
-      btn.style.display = on ? 'block' : 'none';
+      const sNow = on ? cur() : null, throwing = !!(sNow && sNow.kind === 'throw');
+      btn.style.display = throwing ? 'block' : 'none'; // 16 Dec: only when a paper is due; before the Chowkidar it said "no paper due here"
+      if (throwing) { const left = `${total - delivered()} left`; if (leftEl.textContent !== left) leftEl.textContent = left; }
       for (let i = flying.length - 1; i >= 0; i--) {
         const f = flying[i]; f.t += dt; const k = Math.min(1, f.t / f.dur);
         f.m.position.set(f.x0 + (f.tx - f.x0) * k, f.y0 + (f.ty - f.y0) * k + Math.sin(k * Math.PI) * (1.2 + f.dur), f.z0 + (f.tz - f.z0) * k);

@@ -2405,7 +2405,7 @@ if (!DBG_OFF.has('props3d')) {
     travel: getTravel(),
     onPick: (id, trav) => { if (trav === 'walk') return; clearTimeout(pickBake); pickBake = setTimeout(() => { try { playerCycle.attachRider(assetSlots, null, id); } catch (e) { /* the bake is retried at Start */ } }, 350); }, // 6 Dec: the rider bake starts the moment a character card is tapped (not at Start); 350 ms after the LAST tap, so flipping between the two cards never bakes both; walkers skip it (C bakes it later)
     onChoose: (id, trav) => { clearTimeout(pickBake); setCharacter(id); setTravel(trav); if (getTravel() === 'walk') onCycle = false; else { onCycle = true; playerCycle.attachRider(assetSlots, null, getCharacter()); } }, // 5 Dec: walk starts on foot (no rider download; C mounts later and bakes it then). 6 Dec: bicycle and tractor both start on the bicycle (the tractor is reached by its icon on a broad road); idempotent when onPick already baked this rider
-    storyDone: !!(savedGame && (savedGame.roam?.storyDone || savedGame.questStep === 'all_complete' || savedGame.questStep === 'free_roam')),
+    storyDone: !!(savedGame && (ERRANDS_ON || savedGame.roam?.paperDone) && (savedGame.roam?.storyDone || savedGame.questStep === 'all_complete' || savedGame.questStep === 'free_roam')), // 16 Dec: matches continueFromSave
     onStart: (isContinue) => {
       started = true; markPlaying();
       if (isContinue && contSpawn) { player.position.set(contSpawn.x, 0, contSpawn.z); if (contSpawn.yaw !== null) camRig.yaw = contSpawn.yaw; } // 5 Dec: Continue restores the saved spot and facing, never the opening point
@@ -2522,7 +2522,7 @@ if (!DBG_OFF.has('props3d')) {
   const quest = createQuestState();
   createAmbientBeds(audio, () => ({ day: dayProgressForQuestStep(quest.step), night: night.mix })); // afternoon cicada drone (src/ambientBeds.js)
   // Free roam (docs/MISSIONS_PLAN.md): the part of the quest state that survives the story and is saved with it.
-  const roamSnapshot = () => ({ paperNext: quest.paperNext | 0, storyDone: quest.storyDone, pocket: quest.pocket, discovered: quest.discovered, jobsDone: quest.jobsDone, marbles: quest.marbles, kites: quest.kites, mangoVarieties: quest.mangoVarieties, records: quest.records });
+  const roamSnapshot = () => ({ paperNext: quest.paperNext | 0, paperDone: !!quest.paperDone, storyDone: quest.storyDone, pocket: quest.pocket, discovered: quest.discovered, jobsDone: quest.jobsDone, marbles: quest.marbles, kites: quest.kites, mangoVarieties: quest.mangoVarieties, records: quest.records });
   const freeRoam = createFreeRoam({
     quest,
     getPlayerPos: () => (mountedVehicle ? mountedVehicle.group.position : player.position),
@@ -2637,6 +2637,9 @@ if (!DBG_OFF.has('props3d')) {
     if (!ERRANDS_ON && ![QUEST_STEPS.PAPER_ROUND, QUEST_STEPS.FREE_ROAM, QUEST_STEPS.ALL_COMPLETE].includes(quest.step)) quest.step = QUEST_STEPS.PAPER_ROUND;
     quest.paperNext = quest.step === QUEST_STEPS.PAPER_ROUND ? (roam.paperNext | 0) : 0;
     quest.storyDone = !!roam.storyDone || quest.step === QUEST_STEPS.ALL_COMPLETE || quest.step === QUEST_STEPS.FREE_ROAM;
+    quest.paperDone = !!roam.paperDone;
+    // 16 Dec: a save that finished the old errands but never the paper round starts the paper round (it went straight to free roam, with no papers)
+    if (!ERRANDS_ON && quest.storyDone && !quest.paperDone) { quest.storyDone = false; quest.step = QUEST_STEPS.PAPER_ROUND; quest.paperNext = 0; }
     quest.pocket = roam.pocket || 0;
     quest.discovered = Array.isArray(roam.discovered) ? roam.discovered : [];
     quest.jobsDone = roam.jobsDone || {};
