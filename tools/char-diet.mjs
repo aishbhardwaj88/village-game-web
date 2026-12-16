@@ -53,11 +53,13 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Main family and the faces the camera gets close to: 2048 skin. Everybody else 1024.
 // If a face looks soft at 1024 in the lineup proof, add the name here (docs/s7/characters.md).
 export const HEROES = new Set(['brother', 'dada', 'dadi', 'maa', 'pitaji', 'postman', 'sarpanch', 'teacher']);
+export const FULL_SHRINK = { chowkidar: 2048 };
 const BUDGET = { hero: 2.5 * 1024 * 1024, other: 1.5 * 1024 * 1024 };
 export const PROFILES = {
   light: { textureSize: (name) => (HEROES.has(name) ? 2048 : 1024), budget: true, normalBits: 8 },
   // full: skin textures untouched (0), and smooth-skin shading kept exact: normals stored at 12 bits instead of 8
-  full: { textureSize: () => 0, budget: false, normalBits: 12 },
+  // 16 Dec (her yes to shrinking hidden textures with no visible change): the Chowkidar, seen only at mid-distance at the gate, gets a 2048 skin (1.6 MB of the first load)
+  full: { textureSize: (name) => FULL_SHRINK[name] || 0, budget: false, normalBits: 12 },
 };
 // Bump when the recipe below changes, so cached slim files are rebuilt.
 const RECIPE = 'char-diet-v3:webp88:q-scene:pos14:nrm8oct|12:uv12';
