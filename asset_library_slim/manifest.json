@@ -1,0 +1,1531 @@
+{
+ "note": "gltf-transform meshopt+webp, slimmer settings (approved 5 Dec). core<=0.5MB, area<=1.5MB lazy-load, review>1.5MB. Credits: see ../3d models_downloaded from internet/INDEX.md",
+ "models": [
+  {
+   "path": "objects/animals/52cffc22bf2441468739ac3ba6d599aa.glb",
+   "folder": "objects/animals",
+   "mb": 0.32,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/an_animated_cat.glb",
+   "folder": "objects/animals",
+   "mb": 0.23,
+   "tier": "core",
+   "animated": true
+  },
+  {
+   "path": "objects/animals/animated_flying_fluttering_butterfly_loop.glb",
+   "folder": "objects/animals",
+   "mb": 0.35,
+   "tier": "core",
+   "animated": true
+  },
+  {
+   "path": "objects/animals/boer_goat__3d_model_free.glb",
+   "folder": "objects/animals",
+   "mb": 0.2,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/bull.glb",
+   "folder": "objects/animals",
+   "mb": 0.3,
+   "tier": "core",
+   "animated": true
+  },
+  {
+   "path": "objects/animals/chicken.glb",
+   "folder": "objects/animals",
+   "mb": 0.5,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/crow.glb",
+   "folder": "objects/animals",
+   "mb": 0.12,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/dog.glb",
+   "folder": "objects/animals",
+   "mb": 0.47,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/eurasian_robin__free_download.glb",
+   "folder": "objects/animals",
+   "mb": 4.29,
+   "tier": "review",
+   "animated": true
+  },
+  {
+   "path": "objects/animals/farm_cow_animated_dairy_cattle.glb",
+   "folder": "objects/animals",
+   "mb": 0.23,
+   "tier": "core",
+   "animated": true
+  },
+  {
+   "path": "objects/animals/goat.glb",
+   "folder": "objects/animals",
+   "mb": 0.38,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/horse_free_download.glb",
+   "folder": "objects/animals",
+   "mb": 0.23,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/labrador_dog.glb",
+   "folder": "objects/animals",
+   "mb": 0.62,
+   "tier": "area",
+   "animated": true
+  },
+  {
+   "path": "objects/animals/parrot_rebuilt.glb",
+   "folder": "objects/animals",
+   "mb": 0.13,
+   "tier": "core",
+   "animated": true
+  },
+  {
+   "path": "objects/animals/pigeon.glb",
+   "folder": "objects/animals",
+   "mb": 0.13,
+   "tier": "core",
+   "animated": true
+  },
+  {
+   "path": "objects/animals/rabbit_animal_3d_model_free.glb",
+   "folder": "objects/animals",
+   "mb": 0.2,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/realistic_cow_3d_model_free.glb",
+   "folder": "objects/animals",
+   "mb": 0.29,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/realistic_frog.glb",
+   "folder": "objects/animals",
+   "mb": 0.47,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/realistic_holstein_cow_-_game_ready_asset.glb",
+   "folder": "objects/animals",
+   "mb": 0.2,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/realistic_squirrel_3d_model.glb",
+   "folder": "objects/animals",
+   "mb": 0.08,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/realistic_woolly_sheep_-_game_ready_asset.glb",
+   "folder": "objects/animals",
+   "mb": 2.08,
+   "tier": "review",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/realsitic_monkey.glb",
+   "folder": "objects/animals",
+   "mb": 0.33,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/snow_goose_bird_3d_model_free.glb",
+   "folder": "objects/animals",
+   "mb": 0.27,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/sparrow.glb",
+   "folder": "objects/animals",
+   "mb": 0.09,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/animals/water_buffalo.glb",
+   "folder": "objects/animals",
+   "mb": 0.49,
+   "tier": "core",
+   "animated": true
+  },
+  {
+   "path": "objects/animals/zebu_bull.glb",
+   "folder": "objects/animals",
+   "mb": 0.6,
+   "tier": "area",
+   "animated": true
+  },
+  {
+   "path": "objects/bags/backpack_kit.glb",
+   "folder": "objects/bags",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/bags/backpack_madebyyeshe.glb",
+   "folder": "objects/bags",
+   "mb": 0.1,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/bags/backpack_ugurykyk.glb",
+   "folder": "objects/bags",
+   "mb": 0.28,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/bags/crochet_clutch_bag_red.glb",
+   "folder": "objects/bags",
+   "mb": 0.01,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/bags/crochet_shoulder_bag.glb",
+   "folder": "objects/bags",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/bags/pink_backpack_3d_scan.glb",
+   "folder": "objects/bags",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/bags/purse.glb",
+   "folder": "objects/bags",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/bags/red_backpack.glb",
+   "folder": "objects/bags",
+   "mb": 0.01,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/bags/sling_clutch_bag_blue.glb",
+   "folder": "objects/bags",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/barber_shop/apron.glb",
+   "folder": "objects/barber_shop",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/barber_shop/barber_chair.glb",
+   "folder": "objects/barber_shop",
+   "mb": 0.09,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/barber_shop/old_barber_chair.glb",
+   "folder": "objects/barber_shop",
+   "mb": 0.08,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/bus_stops/bus_sign.glb",
+   "folder": "objects/bus_stops",
+   "mb": 0.01,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/bus_stops/bus_stop_-_low.glb",
+   "folder": "objects/bus_stops",
+   "mb": 0.04,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/bus_stops/bus_stop_shelter.glb",
+   "folder": "objects/bus_stops",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/crops/banana_plant.glb",
+   "folder": "objects/crops",
+   "mb": 0.15,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/crops/banana_tree_low_poly.glb",
+   "folder": "objects/crops",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/crops/cabbage.glb",
+   "folder": "objects/crops",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/crops/corn_corn_corn.glb",
+   "folder": "objects/crops",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": true
+  },
+  {
+   "path": "objects/crops/eggplant_game_ready__2k_pbr.glb",
+   "folder": "objects/crops",
+   "mb": 0.02,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/crops/jalapeno_plant.glb",
+   "folder": "objects/crops",
+   "mb": 0.04,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/crops/maize_corn_plant.glb",
+   "folder": "objects/crops",
+   "mb": 0.09,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/crops/mango.glb",
+   "folder": "objects/crops",
+   "mb": 0.02,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/crops/mango_tree.glb",
+   "folder": "objects/crops",
+   "mb": 1.84,
+   "tier": "review",
+   "animated": false
+  },
+  {
+   "path": "objects/crops/produce/red_onion_game_ready__2k_pbr.glb",
+   "folder": "objects/crops/produce",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/crops/radish_leaf_01.glb",
+   "folder": "objects/crops",
+   "mb": 0.02,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/crops/tomato_plant.glb",
+   "folder": "objects/crops",
+   "mb": 0.04,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/crops/watermelon_bush.glb",
+   "folder": "objects/crops",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/crops/wheat__free.glb",
+   "folder": "objects/crops",
+   "mb": 0.49,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/crops/yard_wheat_clump.glb",
+   "folder": "objects/crops",
+   "mb": 0.77,
+   "tier": "area",
+   "animated": true
+  },
+  {
+   "path": "objects/farm_props/american_old_barn.glb",
+   "folder": "objects/farm_props",
+   "mb": 0.09,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/farm_props/barn.glb",
+   "folder": "objects/farm_props",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/farm_props/fence_pack_-_low_poly_game_ready.glb",
+   "folder": "objects/farm_props",
+   "mb": 0.24,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/farm_props/house_farm_wooden_-_28mb.glb",
+   "folder": "objects/farm_props",
+   "mb": 0.12,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/farm_props/scarecrow.glb",
+   "folder": "objects/farm_props",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/flowers/32_zinnias_california_giant.glb",
+   "folder": "objects/flowers",
+   "mb": 0.05,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/flowers/33_zinnia_lilliput_dark_ruby.glb",
+   "folder": "objects/flowers",
+   "mb": 0.04,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/flowers/36_zinnias_white_gem.glb",
+   "folder": "objects/flowers",
+   "mb": 0.04,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/flowers/hibiscous_flower.glb",
+   "folder": "objects/flowers",
+   "mb": 0.14,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/flowers/white_zinnia_angustifolia.glb",
+   "folder": "objects/flowers",
+   "mb": 0.09,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/haystacks/hay_bales.glb",
+   "folder": "objects/haystacks",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/haystacks/haystack.glb",
+   "folder": "objects/haystacks",
+   "mb": 0.08,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/haystacks/haystack_1.glb",
+   "folder": "objects/haystacks",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/haystacks/haystack_2.glb",
+   "folder": "objects/haystacks",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/mannequins/store_mannequin.glb",
+   "folder": "objects/mannequins",
+   "mb": 0.02,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/mannequins/vintage_dress_form_-_tailor_mannequin_pbr.glb",
+   "folder": "objects/mannequins",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/mats/doormat_with_beautiful_design_-_scanned_-_free.glb",
+   "folder": "objects/mats",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/mats/mat.glb",
+   "folder": "objects/mats",
+   "mb": 0.02,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/mats/straw_mat.glb",
+   "folder": "objects/mats",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/mats/woven_sisal_doormat__patterned_rug.glb",
+   "folder": "objects/mats",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/people/girl_3d_model_free.glb",
+   "folder": "objects/people",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/people/indian_character_named_sanjay_t_pose_with_rigged.glb",
+   "folder": "objects/people",
+   "mb": 0.52,
+   "tier": "area",
+   "animated": false
+  },
+  {
+   "path": "objects/people/indian_man.glb",
+   "folder": "objects/people",
+   "mb": 0.73,
+   "tier": "area",
+   "animated": true
+  },
+  {
+   "path": "objects/people/indian_man_in_dhoti.glb",
+   "folder": "objects/people",
+   "mb": 0.28,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/people/indian_man_in_pattern_shirt.glb",
+   "folder": "objects/people",
+   "mb": 0.73,
+   "tier": "area",
+   "animated": true
+  },
+  {
+   "path": "objects/people/indian_man_in_tshirt.glb",
+   "folder": "objects/people",
+   "mb": 0.71,
+   "tier": "area",
+   "animated": true
+  },
+  {
+   "path": "objects/people/indian_man_with_red_clothes.glb",
+   "folder": "objects/people",
+   "mb": 1.36,
+   "tier": "area",
+   "animated": true
+  },
+  {
+   "path": "objects/people/indian_old_man_walking.glb",
+   "folder": "objects/people",
+   "mb": 0.2,
+   "tier": "core",
+   "animated": true
+  },
+  {
+   "path": "objects/people/pakistani_salwar_kameez_man_1.glb",
+   "folder": "objects/people",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/people/pakistani_salwar_kameez_man_with_beard.glb",
+   "folder": "objects/people",
+   "mb": 0.08,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/people/raju_talking_standing.glb",
+   "folder": "objects/people",
+   "mb": 0.37,
+   "tier": "core",
+   "animated": true
+  },
+  {
+   "path": "objects/people/teen-boy.glb",
+   "folder": "objects/people",
+   "mb": 0.56,
+   "tier": "area",
+   "animated": true
+  },
+  {
+   "path": "objects/people/village_head.glb",
+   "folder": "objects/people",
+   "mb": 0.13,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/people/woman.glb",
+   "folder": "objects/people",
+   "mb": 0.23,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/plants_pots/flower_pot.glb",
+   "folder": "objects/plants_pots",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/plants_pots/free_pothos_potted_plant_-_money_plant.glb",
+   "folder": "objects/plants_pots",
+   "mb": 0.1,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/plants_pots/jasmine.glb",
+   "folder": "objects/plants_pots",
+   "mb": 0.08,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/plants_pots/optimized_potted_plants.glb",
+   "folder": "objects/plants_pots",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/plants_pots/plant_in_pot.glb",
+   "folder": "objects/plants_pots",
+   "mb": 0.08,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/plants_pots/potted_plant-1.glb",
+   "folder": "objects/plants_pots",
+   "mb": 0.05,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/plants_pots/potted_plant.glb",
+   "folder": "objects/plants_pots",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/plants_pots/potted_plant_mediterranean_med_leaf_low_poly.glb",
+   "folder": "objects/plants_pots",
+   "mb": 0.02,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/plants_pots/snail_vine_-_free_download.glb",
+   "folder": "objects/plants_pots",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/pond_plants/cattail_plant.glb",
+   "folder": "objects/pond_plants",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/pond_plants/cattails.glb",
+   "folder": "objects/pond_plants",
+   "mb": 0.01,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/pond_plants/lotus_leaf.glb",
+   "folder": "objects/pond_plants",
+   "mb": 0.05,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/pond_plants/lotus_water_lily.glb",
+   "folder": "objects/pond_plants",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/pond_plants/water_lily.glb",
+   "folder": "objects/pond_plants",
+   "mb": 0.05,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/asian_charpai_-_wooden_bed_low_poly.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.02,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/elizabeths_food_stand.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.18,
+   "tier": "core",
+   "animated": true
+  },
+  {
+   "path": "objects/props_sketchfab/grind_stone.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/handpump_indian_style.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/hay_bale.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.15,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/hay_bales.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.08,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/indian_bed_charpayi.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/indian_terracotta_matka_red_clay_water_pot.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.04,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/kerosene_lamp.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/kettle.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/kite.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.02,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/kite_festival.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.04,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/milk_can.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/milk_can_b.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/milk_churn.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.01,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/old_radio.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.09,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/old_village_well.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/paper__kite_v03.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.02,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/pitchfork.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.02,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/pressure_cooker.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.05,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/sickle.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.02,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/trunk.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.02,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/vintage_sewing_machine.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.19,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/water_well.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.14,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/well_wooden_village_-_13mb.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.05,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/wheelbarrow.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.14,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/wheelbarrow_13_mb.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.05,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/wooden_bucket_sprinkler_4_part_25_mb.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.17,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/wooden_chair.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.02,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/props_sketchfab/wooden_gate.glb",
+   "folder": "objects/props_sketchfab",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/railway/indian_railway_station_platform.glb",
+   "folder": "objects/railway",
+   "mb": 0.12,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/railway/indian_railway_track_terrain_modular.glb",
+   "folder": "objects/railway",
+   "mb": 0.32,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/bangles.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.05,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/burlap_sack.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.04,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/cc0_-_shirt_on_hanger.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/chappal.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.1,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/clothesline.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/clothesline_for_drying_-_8mb.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/cooking_pot.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/foldable_metal_clothes_drying_airer.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/guru_chappal.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.1,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/hangers_and_long_sleeve_shirt.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/leather_shoes.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/old_tire.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/oxford_shoe.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.05,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/pooja__aarti_thali__indian_worship_plate_3d.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/slipper.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/t-shirt_on_hanger.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.01,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/teracota_handi.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/tractor_tire.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.1,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/shop_items/worn_flip_flop.glb",
+   "folder": "objects/shop_items",
+   "mb": 0.1,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/signage/funny_indian_road_sign_2.glb",
+   "folder": "objects/signage",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/signage/funny_indian_road_sign_3.glb",
+   "folder": "objects/signage",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/signage/metal_road_billboard_single_sided.glb",
+   "folder": "objects/signage",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/signage/road_barrier.glb",
+   "folder": "objects/signage",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": true
+  },
+  {
+   "path": "objects/signage/road_barrier_collection.glb",
+   "folder": "objects/signage",
+   "mb": 0.08,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/signage/road_sign.glb",
+   "folder": "objects/signage",
+   "mb": 0.03,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/signage/road_sign_avenue_highway.glb",
+   "folder": "objects/signage",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/signage/road_sign_metal_-_6mb.glb",
+   "folder": "objects/signage",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/signage/signpost.glb",
+   "folder": "objects/signage",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/signage/traffic_signs.glb",
+   "folder": "objects/signage",
+   "mb": 0.04,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/signage/traffic_signs_20_assets__game_ready.glb",
+   "folder": "objects/signage",
+   "mb": 0.04,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/signage/warning_signs_set.glb",
+   "folder": "objects/signage",
+   "mb": 0.05,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/trees/acacia_tree.glb",
+   "folder": "objects/trees",
+   "mb": 0.13,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/trees/acaciatree.glb",
+   "folder": "objects/trees",
+   "mb": 0.28,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/trees/bamboo.glb",
+   "folder": "objects/trees",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/trees/banana_tree.glb",
+   "folder": "objects/trees",
+   "mb": 0.06,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/trees/coconut_palm.glb",
+   "folder": "objects/trees",
+   "mb": 0.2,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/trees/date_palm.glb",
+   "folder": "objects/trees",
+   "mb": 0.21,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/trees/free_acacia_african.glb",
+   "folder": "objects/trees",
+   "mb": 0.15,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/vendors/bhelpuri_shop_by_ajay_indian_local_shop.glb",
+   "folder": "objects/vendors",
+   "mb": 0.27,
+   "tier": "core",
+   "animated": true
+  },
+  {
+   "path": "objects/vendors/ice_cream_thela.glb",
+   "folder": "objects/vendors",
+   "mb": 0.13,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/vendors/mexican_ice_cream_cart.glb",
+   "folder": "objects/vendors",
+   "mb": 0.2,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "objects/vendors/old_fruit_cart.glb",
+   "folder": "objects/vendors",
+   "mb": 0.82,
+   "tier": "area",
+   "animated": false
+  },
+  {
+   "path": "objects/vendors/pani_puri_thela__golgappa_thela__chant_redi.glb",
+   "folder": "objects/vendors",
+   "mb": 0.52,
+   "tier": "area",
+   "animated": false
+  },
+  {
+   "path": "objects/vendors/panipuri_cart_indian_appetizers.glb",
+   "folder": "objects/vendors",
+   "mb": 11.22,
+   "tier": "drop (11 MB after 2 passes)",
+   "animated": false
+  },
+  {
+   "path": "objects/vendors/thela_street_food_stall.glb",
+   "folder": "objects/vendors",
+   "mb": 1.13,
+   "tier": "area",
+   "animated": false
+  },
+  {
+   "path": "vehicles/bicycles/bicycle_-_flying_pigeon_game_ready.glb",
+   "folder": "vehicles/bicycles",
+   "mb": 0.15,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/bicycles/cycle_bike_lowpoly.glb",
+   "folder": "vehicles/bicycles",
+   "mb": 0.05,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/bicycles/old_bicycle.glb",
+   "folder": "vehicles/bicycles",
+   "mb": 0.42,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/bicycles/old_red_bicycle.glb",
+   "folder": "vehicles/bicycles",
+   "mb": 0.15,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/bicycles/vintage_bicycle.glb",
+   "folder": "vehicles/bicycles",
+   "mb": 0.71,
+   "tier": "area",
+   "animated": false
+  },
+  {
+   "path": "vehicles/buses/ashok_leyland_mi_tr_2024.glb",
+   "folder": "vehicles/buses",
+   "mb": 0.08,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/buses/indian__bus.glb",
+   "folder": "vehicles/buses",
+   "mb": 0.93,
+   "tier": "area",
+   "animated": false
+  },
+  {
+   "path": "vehicles/buses/ksrtc_bus_kerala.glb",
+   "folder": "vehicles/buses",
+   "mb": 0.1,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/buses/ksrtc_karnataka_bus_1.glb",
+   "folder": "vehicles/buses",
+   "mb": 0.07,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/carts/free_indian_bull_cart.glb",
+   "folder": "vehicles/carts",
+   "mb": 0.04,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/carts/indian_bullock_cart.glb",
+   "folder": "vehicles/carts",
+   "mb": 0.52,
+   "tier": "area",
+   "animated": false
+  },
+  {
+   "path": "vehicles/carts/low_poly_wooden_cart.glb",
+   "folder": "vehicles/carts",
+   "mb": 0.29,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/carts/old_wooden_wagon.glb",
+   "folder": "vehicles/carts",
+   "mb": 0.22,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/cranes/ks-5363_mobile_crane.glb",
+   "folder": "vehicles/cranes",
+   "mb": 0.31,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/cranes/tower_crane_kb-405.glb",
+   "folder": "vehicles/cranes",
+   "mb": 0.84,
+   "tier": "area",
+   "animated": false
+  },
+  {
+   "path": "vehicles/handcarts/indian_thela_3d_model.glb",
+   "folder": "vehicles/handcarts",
+   "mb": 0.3,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/handcarts/thela_gadi.glb",
+   "folder": "vehicles/handcarts",
+   "mb": 0.12,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/jeeps/willy_jeep.glb",
+   "folder": "vehicles/jeeps",
+   "mb": 0.97,
+   "tier": "area",
+   "animated": false
+  },
+  {
+   "path": "vehicles/motorbikes_scooters/moped_-_vespa_piaggio_bravo.glb",
+   "folder": "vehicles/motorbikes_scooters",
+   "mb": 0.43,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/motorbikes_scooters/moped_derbi_ds-50_scooter.glb",
+   "folder": "vehicles/motorbikes_scooters",
+   "mb": 0.1,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/motorbikes_scooters/rusty_motorbike.glb",
+   "folder": "vehicles/motorbikes_scooters",
+   "mb": 0.73,
+   "tier": "area",
+   "animated": false
+  },
+  {
+   "path": "vehicles/motorbikes_scooters/vespa_scooty.glb",
+   "folder": "vehicles/motorbikes_scooters",
+   "mb": 0.15,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/motorbikes_scooters/yamaha_rx100.glb",
+   "folder": "vehicles/motorbikes_scooters",
+   "mb": 0.43,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/three_wheelers/autorikshaw_-_indian_tuk_tuk.glb",
+   "folder": "vehicles/three_wheelers",
+   "mb": 0.18,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/three_wheelers/tuk_tuk_rikshaw.glb",
+   "folder": "vehicles/three_wheelers",
+   "mb": 0.32,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/tractors/david_brown_25d_tractor.glb",
+   "folder": "vehicles/tractors",
+   "mb": 0.83,
+   "tier": "area",
+   "animated": false
+  },
+  {
+   "path": "vehicles/tractors/tractor.glb",
+   "folder": "vehicles/tractors",
+   "mb": 0.34,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/trailers_tankers/autosan_d46_farming_trailer_pack.glb",
+   "folder": "vehicles/trailers_tankers",
+   "mb": 0.4,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/trailers_tankers/water_tower_water_tanker_14_mb.glb",
+   "folder": "vehicles/trailers_tankers",
+   "mb": 0.27,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/trains/exquisite_3d_indian_lhb_train_model.glb",
+   "folder": "vehicles/trains",
+   "mb": 0.13,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/trains/indian_express_train__passenger_compartment.glb",
+   "folder": "vehicles/trains",
+   "mb": 0.44,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/trains/indian_train.glb",
+   "folder": "vehicles/trains",
+   "mb": 0.23,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/trains/wam-4__indian_electric_engine_locomotive.glb",
+   "folder": "vehicles/trains",
+   "mb": 0.93,
+   "tier": "area",
+   "animated": false
+  },
+  {
+   "path": "vehicles/trucks/asian_mini_truck.glb",
+   "folder": "vehicles/trucks",
+   "mb": 0.36,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/trucks/eicher_truck.glb",
+   "folder": "vehicles/trucks",
+   "mb": 0.1,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/trucks/japanese_mini_truck.glb",
+   "folder": "vehicles/trucks",
+   "mb": 0.19,
+   "tier": "core",
+   "animated": false
+  },
+  {
+   "path": "vehicles/trucks/tata_ace.glb",
+   "folder": "vehicles/trucks",
+   "mb": 0.05,
+   "tier": "core",
+   "animated": false
+  }
+ ]
+}

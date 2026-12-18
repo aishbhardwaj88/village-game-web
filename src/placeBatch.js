@@ -83,7 +83,7 @@ function batchFor(mat, cast = true, exact = false) {
   if (want !== nat) { let t = castTwins.get(mat); if (!t) castTwins.set(mat, t = {}); bk = t[want] || (t[want] = { mat, want }); }
   let b = batches.get(bk);
   if (!b) {
-    b = new THREE.BatchedMesh(16, 60000, 180000, mat);
+    b = new THREE.BatchedMesh(16, 12000, 36000, mat); // 17 Dec (memory): starts small and grows 1.5x (was 60k and 2x: 240 MB reserved for 115 MB used, on CPU and GPU)
     b.name = 'placebatch_' + mat.name;
     b.castShadow = want; b.receiveShadow = true;
     b.frustumCulled = false; // instances are culled one by one
@@ -126,7 +126,7 @@ function batchOne(o, key, exactCast) {
     if (gid === undefined) {
       const geo = flat(o.geometry, ratio);
       const nv = geo.attributes.position.count, ni = geo.index.count;
-      if (b.unusedVertexCount < nv || b.unusedIndexCount < ni) b.setGeometrySize(Math.max(b._maxVertexCount * 2, b._nextVertexStart + nv), Math.max(b._maxIndexCount * 2, b._nextIndexStart + ni));
+      if (b.unusedVertexCount < nv || b.unusedIndexCount < ni) b.setGeometrySize(Math.max(Math.ceil(b._maxVertexCount * 1.5), b._nextVertexStart + nv), Math.max(Math.ceil(b._maxIndexCount * 1.5), b._nextIndexStart + ni));
       gid = b.addGeometry(geo);
       geoCache.set(ck, gid);
     }
@@ -317,7 +317,7 @@ function syncLive() {
       if (!rec) {
         const geo = liveGeometry(m.geometry, names);
         const nv = geo.attributes.position.count, ni = geo.index.count;
-        if (b.unusedVertexCount < nv || b.unusedIndexCount < ni) b.setGeometrySize(Math.max(b._maxVertexCount * 2, b._nextVertexStart + nv), Math.max(b._maxIndexCount * 2, b._nextIndexStart + ni));
+        if (b.unusedVertexCount < nv || b.unusedIndexCount < ni) b.setGeometrySize(Math.max(Math.ceil(b._maxVertexCount * 1.5), b._nextVertexStart + nv), Math.max(Math.ceil(b._maxIndexCount * 1.5), b._nextIndexStart + ni));
         rec = { gid: b.addGeometry(geo), refs: 0 }; liveGeo.set(gk, rec);
       }
       rec.refs++;
@@ -460,7 +460,7 @@ function makeLow(e) {
     }
     low.setIndex(new THREE.BufferAttribute(ni, 1));
     const b = e.batch, nv = used.length;
-    if (b.unusedVertexCount < nv || b.unusedIndexCount < ni.length) b.setGeometrySize(Math.max(b._maxVertexCount * 2, b._nextVertexStart + nv), Math.max(b._maxIndexCount * 2, b._nextIndexStart + ni.length));
+    if (b.unusedVertexCount < nv || b.unusedIndexCount < ni.length) b.setGeometrySize(Math.max(Math.ceil(b._maxVertexCount * 1.5), b._nextVertexStart + nv), Math.max(Math.ceil(b._maxIndexCount * 1.5), b._nextIndexStart + ni.length));
     return b.addGeometry(low);
   } catch (err) { console.warn('far detail level failed for one mesh', err); return -1; }
 }
